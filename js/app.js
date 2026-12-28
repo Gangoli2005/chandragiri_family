@@ -271,7 +271,6 @@
           <div class="family-card-body">
             <h3 class="family-card-title" data-open-family="${family.id}">${escapeHtml(familyTitle(family))}</h3>
             <p class="family-card-sub">${escapeHtml(familySub(family))}</p>
-            <p class="family-card-desc">${escapeHtml(familyDesc(family))}</p>
             <div class="family-card-actions">
               <button type="button" class="btn btn-outline btn-sm" data-open-family="${family.id}">
                 ${escapeHtml(t("viewGallery"))}
@@ -1090,7 +1089,7 @@
       }, 60);
     });
     $("heroBrowseBtn").addEventListener("click", () => {
-      $("familiesSection").scrollIntoView({ behavior: "smooth" });
+      openFamilyGallery("all-memories");
     });
     $("navStudioBtn").addEventListener("click", () => openStudioModal());
     $("heroStudioBtn").addEventListener("click", () => openStudioModal());
