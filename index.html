@@ -21,7 +21,55 @@
 
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
+  <body class="intro-active">
+    <!-- ================= FULL-SCREEN WELCOME VIDEO GATE ================= -->
+    <div class="welcome-intro" id="welcomeIntro" role="dialog" aria-modal="true" aria-label="Chandragiri Family Welcome Video">
+      <div class="welcome-intro-inner">
+        <div class="welcome-brand">
+          <span class="welcome-eyebrow">Chandragiri Family Archive</span>
+          <h1 class="welcome-title">చంద్రగిరి కుటుంబం</h1>
+          <p class="welcome-subtitle">స్వాగతం • Welcome to Our Family Album</p>
+        </div>
+
+        <div class="welcome-video-frame">
+          <video
+            id="welcomeVideo"
+            src="assets/welcome-video.mp4"
+            playsinline
+            webkit-playsinline
+            preload="auto"
+          ></video>
+
+          <!-- Shown automatically when browser requires a tap to play with Telugu audio -->
+          <button type="button" class="welcome-play-overlay" id="welcomePlayBtn" hidden aria-label="Play welcome video with sound">
+            <span class="welcome-play-circle" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+            <span class="welcome-play-label">వీడియో చూడండి • Play Welcome Video</span>
+          </button>
+
+          <button type="button" class="welcome-mute-btn" id="welcomeMuteBtn" aria-label="Toggle sound" title="Sound On / Off">
+            🔊
+          </button>
+
+          <div class="welcome-progress-track" aria-hidden="true">
+            <div class="welcome-progress-fill" id="welcomeProgressFill"></div>
+          </div>
+        </div>
+
+        <p class="welcome-hint" id="welcomeHint">
+          స్వాగత వీడియో పూర్తయిన తర్వాత వెబ్‌సైట్ తెరుచుకుంటుంది • The album opens automatically after the welcome video
+        </p>
+
+        <!-- Fallback button only shown if video cannot play due to device/network error -->
+        <button type="button" class="btn btn-gold" id="welcomeErrorEnterBtn" hidden>
+          కుటుంబ ఆల్బమ్‌లోకి వెళ్ళండి • Open Family Album
+        </button>
+      </div>
+    </div>
+
     <!-- ================= HEADER ================= -->
     <header class="site-header">
       <div class="container nav-inner">
@@ -280,6 +328,11 @@
         <p class="footer-title">చంద్రగిరి కుటుంబం</p>
         <p class="footer-line" data-i18n="footerLine">ప్రేమతో చంద్రగిరి కుటుంబం కోసం రూపొందించబడింది</p>
         <div class="footer-links" id="footerFamilyLinks"></div>
+        <div style="margin-top: 14px;">
+          <button type="button" class="btn btn-outline btn-sm" id="replayWelcomeBtn">
+            ▶ స్వాగత వీడియో మళ్ళీ చూడండి
+          </button>
+        </div>
       </div>
     </footer>
 

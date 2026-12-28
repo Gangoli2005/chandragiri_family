@@ -1402,10 +1402,142 @@
     });
   }
 
+  /* ---------------- Welcome Video Intro Gate ---------------- */
+  function initWelcomeIntro() {
+    const overlay = $("welcomeIntro");
+    const video = $("welcomeVideo");
+    const playBtn = $("welcomePlayBtn");
+    const muteBtn = $("welcomeMuteBtn");
+    const progressFill = $("welcomeProgressFill");
+    const errorEnterBtn = $("welcomeErrorEnterBtn");
+    const replayBtn = $("replayWelcomeBtn");
+
+    if (!overlay || !video) {
+      document.body.classList.remove("intro-active");
+      return;
+    }
+
+    let revealed = false;
+
+    function openMainWebsite() {
+      if (revealed) return;
+      revealed = true;
+      overlay.classList.add("is-leaving");
+      document.body.classList.remove("intro-active");
+      setTimeout(() => {
+        overlay.hidden = true;
+        overlay.classList.remove("is-leaving");
+        try {
+          video.pause();
+        } catch {
+          // ignore
+        }
+      }, 680);
+    }
+
+    function updateMuteIcon() {
+      if (!muteBtn) return;
+      muteBtn.textContent = video.muted ? "🔇" : "🔊";
+      muteBtn.setAttribute("aria-label", video.muted ? "Unmute sound" : "Mute sound");
+    }
+
+    function tryPlayWithSound() {
+      video.muted = false;
+      updateMuteIcon();
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            if (playBtn) playBtn.hidden = true;
+          })
+          .catch(() => {
+            // Browser blocked autoplay with sound — show clear Play button so Telugu audio is heard
+            if (playBtn) playBtn.hidden = false;
+          });
+      }
+    }
+
+    function startIntro() {
+      revealed = false;
+      overlay.hidden = false;
+      overlay.classList.remove("is-leaving");
+      document.body.classList.add("intro-active");
+      if (progressFill) progressFill.style.width = "0%";
+      if (errorEnterBtn) errorEnterBtn.hidden = true;
+      try {
+        video.currentTime = 0;
+      } catch {
+        // ignore if not ready yet
+      }
+      tryPlayWithSound();
+    }
+
+    if (playBtn) {
+      playBtn.addEventListener("click", () => {
+        video.muted = false;
+        updateMuteIcon();
+        playBtn.hidden = true;
+        video.play().catch(() => {
+          // If still blocked, fallback to muted so user can proceed
+          video.muted = true;
+          updateMuteIcon();
+          video.play().catch(() => {
+            if (errorEnterBtn) errorEnterBtn.hidden = false;
+          });
+        });
+      });
+    }
+
+    if (muteBtn) {
+      muteBtn.addEventListener("click", () => {
+        video.muted = !video.muted;
+        updateMuteIcon();
+      });
+    }
+
+    video.addEventListener("timeupdate", () => {
+      if (progressFill && video.duration > 0) {
+        const pct = Math.min(100, (video.currentTime / video.duration) * 100);
+        progressFill.style.width = pct.toFixed(1) + "%";
+      }
+    });
+
+    // Main website opens automatically ONLY after the welcome video finishes
+    video.addEventListener("ended", () => {
+      if (progressFill) progressFill.style.width = "100%";
+      openMainWebsite();
+    });
+
+    // Safety fallback if the video file fails to load on a device
+    video.addEventListener("error", () => {
+      if (playBtn) playBtn.hidden = true;
+      if (errorEnterBtn) errorEnterBtn.hidden = false;
+    });
+
+    if (errorEnterBtn) {
+      errorEnterBtn.addEventListener("click", openMainWebsite);
+    }
+
+    if (replayBtn) {
+      replayBtn.addEventListener("click", startIntro);
+    }
+
+    // Also allow tapping directly on the video element to start/pause if play button was hidden
+    video.addEventListener("click", () => {
+      if (video.paused && !revealed) {
+        tryPlayWithSound();
+      }
+    });
+
+    // Begin on initial page load
+    startIntro();
+  }
+
   /* ---------------- Boot ---------------- */
   async function init() {
     bindEvents();
     applyTranslations();
+    initWelcomeIntro();
     await loadData();
 
     // Handle direct hash link like #kalyani-seenu
