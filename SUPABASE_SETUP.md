@@ -37,7 +37,13 @@ create table if not exists public.family_meta (
   value jsonb not null default '{}'::jsonb
 );
 
--- 3. Enable Row-Level Security (RLS)
+-- 3. Grant table privileges to anon role — SELECT, INSERT, UPDATE ONLY (NO DELETE!)
+grant select, insert, update on public.family_media to anon, authenticated;
+grant select, insert, update on public.family_meta to anon, authenticated;
+revoke delete on public.family_media from anon, authenticated;
+revoke delete on public.family_meta from anon, authenticated;
+
+-- 4. Enable Row-Level Security (RLS)
 alter table public.family_media enable row level security;
 alter table public.family_meta enable row level security;
 

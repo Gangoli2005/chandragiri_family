@@ -10,8 +10,8 @@
  * See SUPABASE_SETUP.md for the 3-minute free setup guide.
  */
 window.CF_CLOUD_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://yxamjnfaujoxonuwlqco.supabase.co",
+  supabaseAnonKey: "sb_publishable_1moZzzWolxBREJI40c2zCw_63034CmX",
   storageBucket: "family-media",
   tableName: "family_media",
   metaTableName: "family_meta",
