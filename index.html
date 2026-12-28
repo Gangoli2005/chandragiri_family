@@ -34,20 +34,22 @@
         <div class="welcome-video-frame">
           <video
             id="welcomeVideo"
-            src="assets/welcome-video.mp4"
+            src="assets/welcome-video.mp4#t=0.001"
             playsinline
             webkit-playsinline
             preload="auto"
           ></video>
 
-          <!-- Shown automatically when browser requires a tap to play with Telugu audio -->
+          <!-- Compact bottom play pill — zero blur, faces remain 100% clear -->
           <button type="button" class="welcome-play-overlay" id="welcomePlayBtn" hidden aria-label="Play welcome video with sound">
-            <span class="welcome-play-circle" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8 5v14l11-7z" />
-              </svg>
+            <span class="welcome-play-pill">
+              <span class="welcome-play-circle" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+              <span class="welcome-play-label">వీడియో చూడండి • Play with Sound</span>
             </span>
-            <span class="welcome-play-label">వీడియో చూడండి • Play Welcome Video</span>
           </button>
 
           <button type="button" class="welcome-mute-btn" id="welcomeMuteBtn" aria-label="Toggle sound" title="Sound On / Off">
