@@ -110,6 +110,8 @@
 
   function getMediaUrl(item, useThumb = false) {
     if (!item) return "";
+    if (useThumb && item.remoteThumbUrl) return item.remoteThumbUrl;
+    if (item.remoteUrl) return item.remoteUrl;
     const key = item.id + (useThumb && item.thumbBlob ? "_thumb" : "_full");
     if (state.objectUrls.has(key)) return state.objectUrls.get(key);
     const blob = useThumb && item.thumbBlob ? item.thumbBlob : item.blob;
@@ -117,6 +119,17 @@
     const url = URL.createObjectURL(blob);
     state.objectUrls.set(key, url);
     return url;
+  }
+
+  async function resolveItemBlob(item) {
+    if (!item) return null;
+    if (item.blob) return item.blob;
+    if (item.remoteUrl) {
+      const resp = await fetch(item.remoteUrl);
+      if (!resp.ok) throw new Error("Could not fetch media file.");
+      return resp.blob();
+    }
+    return null;
   }
 
   function revokeItemUrls(id) {
@@ -780,16 +793,7 @@
     toast(t("updatedToast"));
   }
 
-  async function handleDeleteCurrent() {
-    const item = currentLightboxItem();
-    if (!item) return;
-    if (!window.confirm(t("deleteConfirm"))) return;
-    await DB.deleteMedia(item.id);
-    revokeItemUrls(item.id);
-    closeModal("lightboxModal");
-    await loadData();
-    toast(t("deletedToast"));
-  }
+  /* Deletion is permanently disabled to protect all family uploads across every device. */
 
   function downloadBlob(blob, fileName) {
     const url = URL.createObjectURL(blob);
@@ -1055,6 +1059,16 @@
     $("shareItemCount").textContent = String(stats.totalItems);
     $("shareUsedSize").textContent = DB.formatBytes(stats.totalBytes);
     $("shareStatusBox").hidden = true;
+    const badge = $("syncModeBadge");
+    if (badge) {
+      if (stats.cloudEnabled) {
+        badge.className = "status-box success";
+        badge.textContent = "🟢 Live Family Sync Active — అన్ని మొబైల్స్ & ల్యాప్‌టాప్‌లలో ఆటోమేటిక్ అప్‌డేట్ • తొలగింపు బ్లాక్ చేయబడింది";
+      } else {
+        badge.className = "status-box";
+        badge.textContent = "🟡 Local Mode (ఈ బ్రౌజర్‌లో మాత్రమే) — అన్ని ఫోన్‌లలో సింక్ కావడానికి js/cloud-config.js లో Supabase కీలు జతచేయండి (తొలగింపు ఎప్పటికీ బ్లాక్ చేయబడింది).";
+      }
+    }
     openModal("shareModal");
   }
 
@@ -1292,9 +1306,15 @@
       const item = currentLightboxItem();
       if (item) toggleLike(item.id);
     });
-    $("lbDownloadBtn").addEventListener("click", () => {
+    $("lbDownloadBtn").addEventListener("click", async () => {
       const item = currentLightboxItem();
-      if (item && item.blob) downloadBlob(item.blob, item.fileName);
+      if (!item) return;
+      try {
+        const blob = await resolveItemBlob(item);
+        if (blob) downloadBlob(blob, item.fileName);
+      } catch {
+        if (item.remoteUrl) window.open(item.remoteUrl, "_blank", "noopener");
+      }
     });
     $("lbCoverBtn").addEventListener("click", async () => {
       const item = currentLightboxItem();
@@ -1304,21 +1324,26 @@
       renderAll();
       toast(t("coverUpdated"));
     });
-    $("lbAiBtn").addEventListener("click", () => {
+    $("lbAiBtn").addEventListener("click", async () => {
       const item = currentLightboxItem();
-      if (!item || item.type !== "image" || !item.blob) return;
-      closeModal("lightboxModal");
-      openStudioWithBlob(item.blob, {
-        familyId: item.familyId,
-        uploader: item.uploader,
-        caption: item.caption,
-      });
+      if (!item || item.type !== "image") return;
+      try {
+        const blob = await resolveItemBlob(item);
+        if (!blob) return;
+        closeModal("lightboxModal");
+        openStudioWithBlob(blob, {
+          familyId: item.familyId,
+          uploader: item.uploader,
+          caption: item.caption,
+        });
+      } catch {
+        toast(state.lang === "en" ? "Could not load photo into AI Studio." : "ఫోటోను AI స్టూడియోలో తెరవలేకపోయాము.");
+      }
     });
     $("lbEditBtn").addEventListener("click", () => {
       const item = currentLightboxItem();
       if (item) openEditModal(item);
     });
-    $("lbDeleteBtn").addEventListener("click", handleDeleteCurrent);
     $("lbCommentForm").addEventListener("submit", handleAddComment);
     $("editSaveBtn").addEventListener("click", handleSaveEdit);
 
@@ -1539,6 +1564,22 @@
     applyTranslations();
     initWelcomeIntro();
     await loadData();
+
+    // Real-time cloud sync so every phone & laptop sees every upload/edit/like/comment live
+    if (DB.isCloudEnabled && DB.isCloudEnabled()) {
+      let syncTimer = null;
+      const scheduleSync = () => {
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          await loadData();
+          if (!$("lightboxModal").hidden) renderLightbox();
+        }, 300);
+      };
+      DB.subscribeChanges(scheduleSync);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") scheduleSync();
+      });
+    }
 
     // Handle direct hash link like #kalyani-seenu
     const hash = (location.hash || "").replace("#", "");

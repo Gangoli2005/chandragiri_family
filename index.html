@@ -567,8 +567,10 @@
                 <button type="button" class="btn btn-outline btn-sm" id="lbCoverBtn" data-i18n="setCoverBtn">కవర్ ఫోటోగా పెట్టండి</button>
                 <button type="button" class="btn btn-outline btn-sm" id="lbAiBtn" data-i18n="openStudioBtn">AI స్టూడియో</button>
                 <button type="button" class="btn btn-outline btn-sm" id="lbEditBtn" data-i18n="editBtn">సవరించు</button>
-                <button type="button" class="btn btn-danger btn-sm" id="lbDeleteBtn" data-i18n="deleteBtn">తొలగించు</button>
               </div>
+              <p style="margin: 0 0 14px; font-size: 0.78rem; color: var(--ink-muted);">
+                🔒 శాశ్వత కుటుంబ జ్ఞాపకం — తొలగించబడదు (Permanent memory — deletion disabled)
+              </p>
               <h3 style="margin: 6px 0 8px; font-size: 0.9rem; color: var(--oxblood);" data-i18n="commentsHeading">కుటుంబ శుభాకాంక్షలు / వ్యాఖ్యలు</h3>
               <div class="comment-list" id="lbCommentList"></div>
             </div>
@@ -659,14 +661,16 @@
             </div>
           </details>
 
+          <div id="syncModeBadge" class="status-box" style="margin: 0 0 14px; text-align: center; font-weight: 600;"></div>
+
           <details class="accordion">
-            <summary>క్లౌడ్ సింక్ గైడ్ — Cloud Sync Setup Guide</summary>
+            <summary>క్లౌడ్ సింక్ గైడ్ — Live Sync Across All Phones &amp; Laptops</summary>
             <div class="accordion-body">
-              <p>వేర్వేరు నగరాల్లో ఉన్న కుటుంబ సభ్యులందరికీ ఒకరి అప్‌లోడ్ మరొకరికి వెంటనే కనిపించాలంటే:</p>
+              <p>ఏ ఫోన్ లేదా ల్యాప్‌టాప్ నుండి అప్‌లోడ్ చేసినా అందరికీ వెంటనే లైవ్‌లో కనిపించడానికి &amp; ఎప్పటికీ తొలగించబడకుండా ఉండటానికి:</p>
               <ol>
-                <li>ఉచిత <strong>Firebase</strong> లేదా <strong>Supabase</strong> అకౌంట్ క్రియేట్ చేసి Storage + Database ఎనేబుల్ చేయండి.</li>
-                <li><code>js/db.js</code> ఫైల్‌లోని నిల్వ ఫంక్షన్లను మీ క్లౌడ్ కీలతో కనెక్ట్ చేయండి.</li>
-                <li>ఆ లింక్‌ను కుటుంబ WhatsApp గ్రూప్‌లో షేర్ చేయండి.</li>
+                <li>ఉచిత <strong>Supabase</strong> అకౌంట్ క్రియేట్ చేసి <code>SUPABASE_SETUP.md</code> లోని SQL రన్ చేయండి (<code>DELETE</code> పూర్తిగా బ్లాక్ చేయబడింది).</li>
+                <li>Project URL &amp; anon key ను <code>js/cloud-config.js</code> లో పేస్ట్ చేసి GitHub కు పుష్ చేయండి.</li>
+                <li>ఆ తర్వాత ప్రతి కొత్త ఫోటో, వీడియో, లైక్, కామెంట్ అన్ని మొబైల్స్ &amp; ల్యాప్‌టాప్‌లలో వెంటనే అప్‌డేట్ అవుతుంది!</li>
               </ol>
               <button type="button" class="btn btn-outline btn-sm" id="copyPageLinkBtn">లింక్ కాపీ చేయండి (Copy Link)</button>
             </div>
@@ -677,7 +681,9 @@
 
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/data.js" defer></script>
+    <script src="js/cloud-config.js" defer></script>
     <script src="js/db.js" defer></script>
     <script src="js/ai-studio.js" defer></script>
     <script src="js/app.js" defer></script>

@@ -1,12 +1,16 @@
 /**
- * Chandragiri Family (చంద్రగిరి కుటుంబం) — Storage Layer (IndexedDB)
+ * Chandragiri Family (చంద్రగిరి కుటుంబం) — Permanent Storage & Live Sync Layer
  *
- * Works offline right in the browser with generous storage capacity for real photos & videos.
- * Also supports full JSON backup export/import so families can share albums via WhatsApp / Drive.
+ * Protection Rule:
+ *   • Uploaded photos and videos CANNOT be deleted from the website (mobile or laptop).
+ *   • Imports ALWAYS merge safely (never clear/overwrite existing memories).
  *
- * Optional Cloud Sync:
- * To share uploads live across different phones & cities, configure a free Firebase or Supabase
- * backend and wire its upload/list/delete calls behind the window.CF_DB interface below.
+ * Modes:
+ *   1. Cloud Live Sync (when js/cloud-config.js has supabaseUrl + supabaseAnonKey):
+ *      All uploads, edits, likes, comments, and cover changes sync in real time across
+ *      every mobile & laptop via Supabase Storage + Postgres + Realtime.
+ *   2. Local Mode (default before Supabase keys are added):
+ *      Saves permanently inside this browser's IndexedDB with no delete capability.
  */
 (function () {
   const DB_NAME = "chandragiri_family_album_v1";
@@ -15,6 +19,38 @@
   const META_STORE = "meta";
 
   let dbPromise = null;
+  let supabaseClient = null;
+  let realtimeChannel = null;
+
+  function getCloudConfig() {
+    const cfg = window.CF_CLOUD_CONFIG || {};
+    const url = (cfg.supabaseUrl || "").trim().replace(/\/+$/, "");
+    const key = (cfg.supabaseAnonKey || "").trim();
+    const bucket = (cfg.storageBucket || "family-media").trim();
+    const table = (cfg.tableName || "family_media").trim();
+    const metaTable = (cfg.metaTableName || "family_meta").trim();
+    return {
+      enabled: Boolean(url && key && window.supabase && typeof window.supabase.createClient === "function"),
+      url,
+      key,
+      bucket,
+      table,
+      metaTable,
+    };
+  }
+
+  function isCloudEnabled() {
+    return getCloudConfig().enabled;
+  }
+
+  function getSupabase() {
+    const cfg = getCloudConfig();
+    if (!cfg.enabled) return null;
+    if (!supabaseClient) {
+      supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+    }
+    return supabaseClient;
+  }
 
   function openDB() {
     if (dbPromise) return dbPromise;
@@ -52,12 +88,103 @@
     });
   }
 
+  function sanitizeFileName(name) {
+    return String(name || "memory")
+      .replace(/[^a-zA-Z0-9._-]/g, "_")
+      .slice(-80);
+  }
+
+  function rowToMediaItem(row) {
+    return {
+      id: row.id,
+      familyId: row.family_id,
+      type: row.type || "image",
+      mimeType: row.mime_type || (row.type === "video" ? "video/mp4" : "image/jpeg"),
+      fileName: row.file_name || "memory",
+      caption: row.caption || "",
+      uploader: row.uploader || "",
+      eventTag: row.event_tag || "everyday",
+      date: row.date || "",
+      isAI: Boolean(row.is_ai),
+      aiNote: row.ai_note || "",
+      likes: Number(row.likes || 0),
+      likedByMe: Boolean(localStorage.getItem("cf_liked_" + row.id)),
+      comments: Array.isArray(row.comments) ? row.comments : [],
+      sizeBytes: Number(row.size_bytes || 0),
+      remoteUrl: row.media_url || "",
+      remoteThumbUrl: row.thumb_url || row.media_url || "",
+      blob: null,
+      thumbBlob: null,
+      createdAt: Number(row.created_at || Date.now()),
+    };
+  }
+
   async function addMedia(record) {
+    const id = record.id || generateId();
+    const createdAt = record.createdAt || Date.now();
+    const cfg = getCloudConfig();
+
+    if (cfg.enabled) {
+      const sb = getSupabase();
+      const safeName = sanitizeFileName(record.fileName);
+      const filePath = `${record.familyId}/${id}_${safeName}`;
+
+      // Upload full photo/video to Supabase Storage
+      const { error: uploadErr } = await sb.storage
+        .from(cfg.bucket)
+        .upload(filePath, record.blob, {
+          contentType: record.mimeType || record.blob.type || "application/octet-stream",
+          upsert: false,
+        });
+      if (uploadErr) throw uploadErr;
+
+      const { data: pubData } = sb.storage.from(cfg.bucket).getPublicUrl(filePath);
+      const mediaUrl = pubData.publicUrl;
+
+      // Upload lightweight thumbnail for photos if present
+      let thumbUrl = mediaUrl;
+      if (record.thumbBlob) {
+        const thumbPath = `${record.familyId}/thumb_${id}.jpg`;
+        const { error: tErr } = await sb.storage
+          .from(cfg.bucket)
+          .upload(thumbPath, record.thumbBlob, { contentType: "image/jpeg", upsert: false });
+        if (!tErr) {
+          const { data: tPub } = sb.storage.from(cfg.bucket).getPublicUrl(thumbPath);
+          thumbUrl = tPub.publicUrl;
+        }
+      }
+
+      const row = {
+        id,
+        family_id: record.familyId,
+        type: record.type,
+        mime_type: record.mimeType || (record.type === "video" ? "video/mp4" : "image/jpeg"),
+        file_name: record.fileName || "memory",
+        caption: (record.caption || "").trim(),
+        uploader: (record.uploader || "").trim(),
+        event_tag: record.eventTag || "everyday",
+        date: record.date || new Date().toISOString().slice(0, 10),
+        is_ai: Boolean(record.isAI),
+        ai_note: record.aiNote || "",
+        likes: Number(record.likes || 0),
+        comments: Array.isArray(record.comments) ? record.comments : [],
+        size_bytes: record.blob ? record.blob.size : Number(record.sizeBytes || 0),
+        media_url: mediaUrl,
+        thumb_url: thumbUrl,
+        created_at: createdAt,
+      };
+
+      const { error: dbErr } = await sb.from(cfg.table).insert(row);
+      if (dbErr) throw dbErr;
+      return rowToMediaItem(row);
+    }
+
+    // Local IndexedDB fallback
     const db = await openDB();
     const item = {
-      id: record.id || generateId(),
+      id,
       familyId: record.familyId,
-      type: record.type, // "image" | "video"
+      type: record.type,
       mimeType: record.mimeType || (record.type === "video" ? "video/mp4" : "image/jpeg"),
       fileName: record.fileName || "memory",
       caption: (record.caption || "").trim(),
@@ -72,7 +199,7 @@
       sizeBytes: record.blob ? record.blob.size : Number(record.sizeBytes || 0),
       blob: record.blob,
       thumbBlob: record.thumbBlob || null,
-      createdAt: record.createdAt || Date.now(),
+      createdAt,
     };
     const tx = db.transaction(MEDIA_STORE, "readwrite");
     tx.objectStore(MEDIA_STORE).put(item);
@@ -81,6 +208,17 @@
   }
 
   async function getAllMedia() {
+    const cfg = getCloudConfig();
+    if (cfg.enabled) {
+      const sb = getSupabase();
+      const { data, error } = await sb
+        .from(cfg.table)
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data || []).map(rowToMediaItem);
+    }
+
     const db = await openDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(MEDIA_STORE, "readonly");
@@ -95,6 +233,14 @@
   }
 
   async function getMediaById(id) {
+    const cfg = getCloudConfig();
+    if (cfg.enabled) {
+      const sb = getSupabase();
+      const { data, error } = await sb.from(cfg.table).select("*").eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data ? rowToMediaItem(data) : null;
+    }
+
     const db = await openDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(MEDIA_STORE, "readonly");
@@ -105,6 +251,35 @@
   }
 
   async function updateMedia(id, patch) {
+    const cfg = getCloudConfig();
+    if (cfg.enabled) {
+      if (typeof patch.likedByMe === "boolean") {
+        if (patch.likedByMe) localStorage.setItem("cf_liked_" + id, "1");
+        else localStorage.removeItem("cf_liked_" + id);
+      }
+
+      const dbPatch = {};
+      if (patch.familyId !== undefined) dbPatch.family_id = patch.familyId;
+      if (patch.caption !== undefined) dbPatch.caption = String(patch.caption).trim();
+      if (patch.uploader !== undefined) dbPatch.uploader = String(patch.uploader).trim();
+      if (patch.eventTag !== undefined) dbPatch.event_tag = patch.eventTag;
+      if (patch.date !== undefined) dbPatch.date = patch.date;
+      if (patch.likes !== undefined) dbPatch.likes = Math.max(0, Number(patch.likes));
+      if (patch.comments !== undefined) dbPatch.comments = patch.comments;
+
+      if (!Object.keys(dbPatch).length) return getMediaById(id);
+
+      const sb = getSupabase();
+      const { data, error } = await sb
+        .from(cfg.table)
+        .update(dbPatch)
+        .eq("id", id)
+        .select("*")
+        .single();
+      if (error) throw error;
+      return data ? rowToMediaItem(data) : null;
+    }
+
     const existing = await getMediaById(id);
     if (!existing) return null;
     const updated = Object.assign({}, existing, patch);
@@ -115,14 +290,26 @@
     return updated;
   }
 
-  async function deleteMedia(id) {
-    const db = await openDB();
-    const tx = db.transaction(MEDIA_STORE, "readwrite");
-    tx.objectStore(MEDIA_STORE).delete(id);
-    await txPromise(tx);
+  /**
+   * Deletion is intentionally disabled permanently so family memories can never be removed.
+   */
+  async function deleteMedia() {
+    throw new Error("Deleting memories is disabled to protect all family uploads permanently.");
   }
 
   async function getMeta(key, fallback = null) {
+    const cfg = getCloudConfig();
+    if (cfg.enabled) {
+      const sb = getSupabase();
+      const { data, error } = await sb
+        .from(cfg.metaTable)
+        .select("value")
+        .eq("key", key)
+        .maybeSingle();
+      if (error) return fallback;
+      return data ? data.value : fallback;
+    }
+
     const db = await openDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(META_STORE, "readonly");
@@ -133,6 +320,16 @@
   }
 
   async function setMeta(key, value) {
+    const cfg = getCloudConfig();
+    if (cfg.enabled) {
+      const sb = getSupabase();
+      const { error } = await sb
+        .from(cfg.metaTable)
+        .upsert({ key, value }, { onConflict: "key" });
+      if (error) throw error;
+      return;
+    }
+
     const db = await openDB();
     const tx = db.transaction(META_STORE, "readwrite");
     tx.objectStore(META_STORE).put({ key, value });
@@ -150,6 +347,38 @@
     return covers;
   }
 
+  /**
+   * Subscribe to real-time updates from Supabase so every mobile & laptop updates instantly.
+   */
+  function subscribeChanges(onChange) {
+    const cfg = getCloudConfig();
+    if (!cfg.enabled || typeof onChange !== "function") return () => {};
+    const sb = getSupabase();
+    if (realtimeChannel) {
+      try {
+        sb.removeChannel(realtimeChannel);
+      } catch {
+        // ignore
+      }
+    }
+    realtimeChannel = sb
+      .channel("chandragiri-family-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: cfg.table }, () => onChange())
+      .on("postgres_changes", { event: "*", schema: "public", table: cfg.metaTable }, () => onChange())
+      .subscribe();
+
+    return () => {
+      if (realtimeChannel) {
+        try {
+          sb.removeChannel(realtimeChannel);
+        } catch {
+          // ignore
+        }
+        realtimeChannel = null;
+      }
+    };
+  }
+
   async function getStorageStats() {
     const items = await getAllMedia();
     let totalBytes = 0;
@@ -162,27 +391,16 @@
       else photos += 1;
       if (item.isAI) aiCount += 1;
     });
-    let quotaInfo = null;
-    if (navigator.storage && navigator.storage.estimate) {
-      try {
-        quotaInfo = await navigator.storage.estimate();
-      } catch {
-        quotaInfo = null;
-      }
-    }
     return {
       totalItems: items.length,
       photos,
       videos,
       aiCount,
       totalBytes,
-      quotaInfo,
+      cloudEnabled: isCloudEnabled(),
     };
   }
 
-  /**
-   * Generate a lightweight thumbnail blob for images so the gallery scrolls smoothly.
-   */
   async function createImageThumbnail(fileOrBlob, maxDim = 640) {
     return new Promise((resolve) => {
       const url = URL.createObjectURL(fileOrBlob);
@@ -243,7 +461,18 @@
         skippedVideos += 1;
         continue;
       }
-      const dataUrl = item.blob ? await blobToDataUrl(item.blob) : null;
+      let dataUrl = null;
+      if (item.blob) {
+        dataUrl = await blobToDataUrl(item.blob);
+      } else if (item.remoteUrl) {
+        try {
+          const resp = await fetch(item.remoteUrl);
+          if (resp.ok) dataUrl = await blobToDataUrl(await resp.blob());
+        } catch {
+          dataUrl = null;
+        }
+      }
+      if (!dataUrl) continue;
       exported.push({
         id: item.id,
         familyId: item.familyId,
@@ -276,19 +505,17 @@
     };
   }
 
-  async function importBackup(payload, { merge = true } = {}) {
+  // Always merges safely — NEVER clears or deletes existing memories
+  async function importBackup(payload) {
     if (!payload || payload.app !== "chandragiri-family-album" || !Array.isArray(payload.items)) {
       throw new Error("Invalid Chandragiri Family backup file.");
     }
-    const db = await openDB();
-    if (!merge) {
-      const clearTx = db.transaction(MEDIA_STORE, "readwrite");
-      clearTx.objectStore(MEDIA_STORE).clear();
-      await txPromise(clearTx);
-    }
+    const existing = await getAllMedia();
+    const existingIds = new Set(existing.map((m) => m.id));
     let importedCount = 0;
     for (const raw of payload.items) {
       if (!raw.dataUrl || !raw.familyId) continue;
+      if (raw.id && existingIds.has(raw.id)) continue; // keep existing intact, never overwrite
       const blob = await dataUrlToBlob(raw.dataUrl);
       const thumbBlob = raw.type === "image" ? await createImageThumbnail(blob) : null;
       await addMedia({
@@ -312,7 +539,7 @@
       importedCount += 1;
     }
     if (payload.covers && typeof payload.covers === "object") {
-      const existingCovers = merge ? await getCovers() : {};
+      const existingCovers = await getCovers();
       await setMeta("familyCovers", Object.assign({}, existingCovers, payload.covers));
     }
     return importedCount;
@@ -327,6 +554,8 @@
 
   window.CF_DB = {
     openDB,
+    isCloudEnabled,
+    subscribeChanges,
     addMedia,
     getAllMedia,
     getMediaById,
