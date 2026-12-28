@@ -256,33 +256,56 @@
     const grid = $("familyGrid");
     if (!grid) return;
 
-    grid.innerHTML = FAMILY_SECTIONS.map((family) => {
+    const cards = FAMILY_SECTIONS.map((family) => {
       const counts = getFamilyCounts(family.id);
       const coverSrc = getFamilyCoverSrc(family);
-      const countText = `📷 ${counts.photos} &nbsp;•&nbsp; 🎬 ${counts.videos}`;
+      const chapter = String(family.order).padStart(2, "0");
+      const metaText =
+        state.lang === "en"
+          ? `${counts.photos} Photos · ${counts.videos} Videos`
+          : `${counts.photos} ఫోటోలు · ${counts.videos} వీడియోలు`;
       return `
         <article class="family-card ${family.featured ? "featured" : ""}">
           <div class="family-card-media" data-open-family="${family.id}" role="button" tabindex="0" aria-label="${escapeHtml(family.titleEn)}">
             <img src="${coverSrc}" alt="${escapeHtml(family.titleEn)}" loading="lazy" />
-            <div class="family-card-shade"></div>
-            <span class="family-order-badge">${family.order}</span>
-            <span class="family-counts-pill">${countText}</span>
+            <button type="button" class="card-quick-add" data-upload-family="${family.id}" title="${escapeHtml(t("addHere"))}" aria-label="${escapeHtml(t("addHere"))}">+</button>
           </div>
-          <div class="family-card-body">
-            <h3 class="family-card-title" data-open-family="${family.id}">${escapeHtml(familyTitle(family))}</h3>
+          <div class="family-card-body" data-open-family="${family.id}">
+            <span class="family-chapter">${chapter}</span>
+            <h3 class="family-card-title">${escapeHtml(familyTitle(family))}</h3>
             <p class="family-card-sub">${escapeHtml(familySub(family))}</p>
-            <div class="family-card-actions">
-              <button type="button" class="btn btn-outline btn-sm" data-open-family="${family.id}">
-                ${escapeHtml(t("viewGallery"))}
-              </button>
-              <button type="button" class="btn btn-primary btn-sm" data-upload-family="${family.id}">
-                + ${escapeHtml(t("addHere"))}
-              </button>
-            </div>
+            <div class="family-card-meta">${metaText}</div>
           </div>
         </article>
       `;
     }).join("");
+
+    // Symmetrical 8th editorial tile so the 4 × 2 desktop grid is perfectly balanced
+    const quickTile = `
+      <aside class="album-action-tile" aria-label="Quick upload and AI Studio">
+        <div class="tile-icon-ring" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+        <h3>${state.lang === "en" ? "Add a Memory" : "కొత్త జ్ఞాపకం జతచేయండి"}</h3>
+        <p>${
+          state.lang === "en"
+            ? "Upload photos, videos, or design a Telugu greeting card."
+            : "ఫోటోలు, వీడియోలు లేదా తెలుగు శుభాకాంక్ష కార్డు జతచేయండి."
+        }</p>
+        <div class="tile-btn-row">
+          <button type="button" class="btn btn-primary btn-sm" data-upload-family="all-together">+ ${escapeHtml(
+            t("uploadBtn")
+          )}</button>
+          <button type="button" class="btn btn-outline btn-sm" data-open-studio-quick="1">${escapeHtml(
+            t("navStudio")
+          )}</button>
+        </div>
+      </aside>
+    `;
+
+    grid.innerHTML = cards + quickTile;
   }
 
   function createMediaCardHtml(item) {
@@ -1129,7 +1152,14 @@
 
       const upFam = e.target.closest("[data-upload-family]");
       if (upFam) {
+        e.stopPropagation();
         openUploadModal(upFam.getAttribute("data-upload-family"));
+        return;
+      }
+
+      const openStudioQuick = e.target.closest("[data-open-studio-quick]");
+      if (openStudioQuick) {
+        openStudioModal();
         return;
       }
 
