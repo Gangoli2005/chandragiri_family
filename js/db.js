@@ -291,10 +291,48 @@
   }
 
   /**
-   * Deletion is intentionally disabled permanently so family memories can never be removed.
+   * Delete a photo or video from Supabase (Storage + DB row) or local IndexedDB.
    */
-  async function deleteMedia() {
-    throw new Error("Deleting memories is disabled to protect all family uploads permanently.");
+  async function deleteMedia(id, itemMeta) {
+    const cfg = getCloudConfig();
+    if (cfg.enabled) {
+      const sb = getSupabase();
+      const target = itemMeta || (await getMediaById(id));
+
+      // Remove row from Postgres first
+      const { error: dbErr } = await sb.from(cfg.table).delete().eq("id", id);
+      if (dbErr) throw dbErr;
+
+      // Best-effort cleanup of stored photo/video & thumbnail in Storage bucket
+      if (target && target.remoteUrl) {
+        try {
+          const marker = `/object/public/${cfg.bucket}/`;
+          const paths = [];
+          const idx = target.remoteUrl.indexOf(marker);
+          if (idx !== -1) {
+            paths.push(decodeURIComponent(target.remoteUrl.slice(idx + marker.length)));
+          }
+          if (target.remoteThumbUrl && target.remoteThumbUrl !== target.remoteUrl) {
+            const tIdx = target.remoteThumbUrl.indexOf(marker);
+            if (tIdx !== -1) {
+              paths.push(decodeURIComponent(target.remoteThumbUrl.slice(tIdx + marker.length)));
+            }
+          }
+          if (paths.length) {
+            await sb.storage.from(cfg.bucket).remove(paths);
+          }
+        } catch {
+          // Row is already deleted; storage cleanup failure is non-blocking
+        }
+      }
+      localStorage.removeItem("cf_liked_" + id);
+      return;
+    }
+
+    const db = await openDB();
+    const tx = db.transaction(MEDIA_STORE, "readwrite");
+    tx.objectStore(MEDIA_STORE).delete(id);
+    await txPromise(tx);
   }
 
   async function getMeta(key, fallback = null) {

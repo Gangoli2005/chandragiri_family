@@ -99,7 +99,6 @@
     { id: "temple", labelTe: "ఆలయం / పూజ", labelEn: "Temple / Puja" },
     { id: "gathering", labelTe: "కుటుంబ కలయిక", labelEn: "Family Gathering" },
     { id: "everyday", labelTe: "రోజువారీ జ్ఞాపకం", labelEn: "Everyday Moment" },
-    { id: "ai-art", labelTe: "AI సృష్టి", labelEn: "AI Creation" },
   ];
 
   const TELUGU_BLESSINGS = [

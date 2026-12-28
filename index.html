@@ -7,7 +7,7 @@
     <title>చంద్రగిరి కుటుంబం — Chandragiri Family Album</title>
     <meta
       name="description"
-      content="చంద్రగిరి కుటుంబం (Chandragiri Family) ఫోటో మరియు వీడియో జ్ఞాపకాల ఆల్బమ్. Family members can upload photos, videos, and optional AI creations across all seven family sections."
+      content="చంద్రగిరి కుటుంబం (Chandragiri Family) ఫోటో మరియు వీడియో జ్ఞాపకాల ఆల్బమ్. Family members can share photos and videos across all seven family sections."
     />
     <meta name="theme-color" content="#6f1d21" />
 
@@ -65,7 +65,6 @@
           స్వాగత వీడియో పూర్తయిన తర్వాత వెబ్‌సైట్ తెరుచుకుంటుంది • The album opens automatically after the welcome video
         </p>
 
-        <!-- Fallback button only shown if video cannot play due to device/network error -->
         <button type="button" class="btn btn-gold" id="welcomeErrorEnterBtn" hidden>
           కుటుంబ ఆల్బమ్‌లోకి వెళ్ళండి • Open Family Album
         </button>
@@ -92,7 +91,6 @@
         <nav class="nav-links" aria-label="Primary navigation">
           <button type="button" class="nav-link is-active" id="navHomeBtn" data-i18n="navHome">హోమ్</button>
           <button type="button" class="nav-link" id="navFamiliesBtn" data-i18n="navFamilies">కుటుంబాలు</button>
-          <button type="button" class="nav-link" id="navStudioBtn" data-i18n="navStudio">AI స్టూడియో</button>
           <button type="button" class="nav-link" id="navShareBtn" data-i18n="navShare">షేర్ &amp; బ్యాకప్</button>
         </nav>
 
@@ -110,7 +108,6 @@
 
     <!-- ================= HOME VIEW ================= -->
     <main id="homeView">
-      <!-- Sleek Book-Cover Banner (compact so 7 family cards appear right above the fold) -->
       <section class="hero-section" aria-label="Chandragiri Family Album">
         <div class="container">
           <div class="hero-frame">
@@ -136,12 +133,6 @@
                     </svg>
                     <span data-i18n="heroPrimaryCta">ఫోటో / వీడియో అప్‌లోడ్</span>
                   </button>
-                  <button type="button" class="btn btn-ghost-light" id="heroStudioBtn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
-                    </svg>
-                    <span data-i18n="heroSecondaryCta">AI స్టూడియో</span>
-                  </button>
                 </div>
               </div>
             </div>
@@ -166,10 +157,6 @@
                 <span class="stat-num" id="statVideos">0</span>
                 <span class="stat-label" data-i18n="statsVideos">వీడియోలు</span>
               </span>
-              <span class="stat-item">
-                <span class="stat-num" id="statAi">0</span>
-                <span class="stat-label" data-i18n="statsAi">AI సృష్టులు</span>
-              </span>
             </div>
             <button type="button" class="ribbon-link" id="heroBrowseBtn">
               <span data-i18n="viewAllMemories">అన్ని జ్ఞాపకాలు</span> →
@@ -178,14 +165,14 @@
         </div>
       </section>
 
-      <!-- 4 × 2 Symmetrical Photo-Album Plates Grid (7 Families + Quick Add/AI Tile) -->
+      <!-- 4 × 2 Symmetrical Photo-Album Plates Grid (7 Families + Quick Add Tile) -->
       <section class="families-section">
         <div class="container">
           <div class="family-grid" id="familyGrid"></div>
         </div>
       </section>
 
-      <!-- Recent Memories (appears once uploads exist) -->
+      <!-- Recent Memories -->
       <section class="page-section warm" id="recentSection" hidden>
         <div class="container">
           <div class="section-head-row">
@@ -202,42 +189,6 @@
           <div class="media-grid" id="recentGrid"></div>
         </div>
       </section>
-
-      <!-- Editorial AI Creation Studio Diptych -->
-      <section class="studio-band">
-        <div class="container">
-          <div class="editorial-diptych">
-            <div class="keepsake-preview" aria-hidden="true">
-              <div class="mini-card-frame">
-                <div class="mini-card-inner">
-                  <div class="mini-card-flourish">✦</div>
-                  <strong>చంద్రగిరి కుటుంబ శుభాకాంక్షలు</strong>
-                  <span>Festive Keepsake Edition</span>
-                </div>
-              </div>
-            </div>
-            <div class="diptych-copy">
-              <span class="diptych-eyebrow" data-i18n="aiPromoBadge">ఐచ్ఛికం • Optional</span>
-              <h2 data-i18n="aiPromoTitle">AI ఫోటో క్రియేషన్ స్టూడియో</h2>
-              <p data-i18n="aiPromoDesc">
-                మీ కుటుంబ ఫోటోలను తెలుగు శుభాకాంక్షల కార్డులుగా, పండుగ ఫ్రేమ్‌లతో, లేదా కళాత్మక శైలిలో మార్చుకుని నేరుగా ఆల్బమ్‌లో అప్‌లోడ్ చేయండి.
-              </p>
-              <div class="diptych-chips">
-                <span>బంగారు &amp; పట్టు ఫ్రేమ్‌లు</span>
-                <span>తెలుగు శుభాకాంక్షలు</span>
-                <span>ఆయిల్ &amp; జలవర్ణ శైలులు</span>
-                <span>Gemini AI (ఐచ్ఛికం)</span>
-              </div>
-              <button type="button" class="btn btn-primary" id="promoStudioBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
-                </svg>
-                <span data-i18n="aiPromoBtn">AI స్టూడియో తెరవండి</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
     <!-- ================= GALLERY VIEW ================= -->
@@ -251,20 +202,12 @@
               </svg>
               <span data-i18n="backToFamilies">అన్ని కుటుంబాలు</span>
             </button>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-outline btn-sm" id="galleryStudioBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
-                </svg>
-                <span data-i18n="navStudio">AI స్టూడియో</span>
-              </button>
-              <button type="button" class="btn btn-primary btn-sm" id="galleryUploadBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                <span data-i18n="uploadBtn">అప్‌లోడ్</span>
-              </button>
-            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="galleryUploadBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span data-i18n="uploadBtn">అప్‌లోడ్</span>
+            </button>
           </div>
 
           <div class="gallery-banner" id="galleryBanner">
@@ -286,7 +229,6 @@
               <button type="button" class="filter-tab is-active" data-filter="all" data-i18n="filterAll">అన్నీ</button>
               <button type="button" class="filter-tab" data-filter="image" data-i18n="filterPhotos">ఫోటోలు</button>
               <button type="button" class="filter-tab" data-filter="video" data-i18n="filterVideos">వీడియోలు</button>
-              <button type="button" class="filter-tab" data-filter="ai" data-i18n="filterAi">AI సృష్టి</button>
               <button type="button" class="filter-tab" data-filter="favorites" data-i18n="filterFavorites">ఇష్టమైనవి</button>
             </div>
             <div class="toolbar-right">
@@ -395,149 +337,12 @@
                   <textarea id="uploadCaptionInput" class="textarea-control" rows="2" placeholder="ఈ మధుర క్షణం గురించి ఏదైనా రాయండి..."></textarea>
                 </div>
               </div>
-              <label class="ai-toggle-card" id="uploadAiOptionRow" hidden>
-                <input type="checkbox" id="uploadOpenInAiCheckbox" />
-                <span data-i18n="aiOptionToggle">✨ ఫోటోను AI స్టూడియోలో అలంకరించి అప్‌లోడ్ చేయాలా? (ఐచ్ఛికం)</span>
-              </label>
             </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" data-close-modal="uploadModal" data-i18n="cancel">రద్దు</button>
           <button type="button" class="btn btn-primary" id="uploadSubmitBtn" data-i18n="saveUploadBtn">ఆల్బమ్‌లో సేవ్ చేయండి</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ================= TABBED AI STUDIO MODAL ================= -->
-    <div class="modal-backdrop" id="studioModal" hidden role="dialog" aria-modal="true" aria-labelledby="studioModalTitle">
-      <div class="modal-panel wide">
-        <div class="modal-header">
-          <h2 id="studioModalTitle" data-i18n="aiStudioTitle">AI ఫోటో క్రియేషన్ స్టూడియో</h2>
-          <button type="button" class="icon-btn" data-close-modal="studioModal" aria-label="Close">✕</button>
-        </div>
-        <div class="modal-body">
-          <div class="studio-tabs">
-            <button type="button" class="studio-tab is-active" data-studio-tab="instant" data-i18n="studioTabInstant">
-              తక్షణ ఫ్రేమ్ &amp; కార్డు (ఉచితం)
-            </button>
-            <button type="button" class="studio-tab" data-studio-tab="generative" data-i18n="studioTabGen">
-              జెనరేటివ్ AI (Gemini API కీ)
-            </button>
-          </div>
-
-          <div id="studioInstantPane" class="studio-layout">
-            <div class="studio-preview-col">
-              <div class="studio-canvas-wrap">
-                <canvas id="studioCanvas" width="960" height="720"></canvas>
-              </div>
-              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center;">
-                <input type="file" id="studioPhotoInput" accept="image/*" hidden />
-                <button type="button" class="btn btn-outline btn-sm" id="studioPickPhotoBtn">ఫోటో ఎంచుకోండి</button>
-                <button type="button" class="btn btn-outline btn-sm" id="studioClearPhotoBtn">శుభాకాంక్ష కార్డు</button>
-                <button type="button" class="btn btn-outline btn-sm" id="studioDownloadBtn" data-i18n="downloadBtn">డౌన్‌లోడ్</button>
-              </div>
-            </div>
-
-            <div class="studio-controls">
-              <div class="studio-group">
-                <p class="studio-group-title">సాంప్రదాయ ఫ్రేమ్ (Frame)</p>
-                <div class="chip-grid" id="studioFrameChips"></div>
-              </div>
-              <div class="studio-group">
-                <p class="studio-group-title">కళాత్మక శైలి &amp; సర్దుబాట్లు</p>
-                <div class="chip-grid" id="studioFilterChips"></div>
-                <div class="slider-row">
-                  <span>కాంతి</span>
-                  <input type="range" id="studioBrightness" min="60" max="150" value="100" />
-                  <span id="studioBrightnessVal">100%</span>
-                </div>
-                <div class="slider-row">
-                  <span>కాంట్రాస్ట్</span>
-                  <input type="range" id="studioContrast" min="60" max="150" value="100" />
-                  <span id="studioContrastVal">100%</span>
-                </div>
-                <div class="slider-row">
-                  <span>రంగుల వెలుగు</span>
-                  <input type="range" id="studioSaturate" min="0" max="180" value="100" />
-                  <span id="studioSaturateVal">100%</span>
-                </div>
-                <div class="slider-row">
-                  <span>విగ్నెట్</span>
-                  <input type="range" id="studioVignette" min="0" max="100" value="20" />
-                  <span id="studioVignetteVal">20%</span>
-                </div>
-              </div>
-              <div class="studio-group">
-                <p class="studio-group-title">తెలుగు శుభాకాంక్షలు</p>
-                <input type="text" id="studioTextInput" class="input-control" style="width: 100%; margin-bottom: 8px;" placeholder="ఉదా: చంద్రగిరి కుటుంబ శుభాకాంక్షలు" />
-                <input type="text" id="studioSubTextInput" class="input-control" style="width: 100%; margin-bottom: 8px;" placeholder="ఉప-శీర్షిక (ఉదా: సంక్రాంతి 2026)" />
-                <div class="chip-grid" id="studioBlessingChips" style="margin-bottom: 8px;"></div>
-                <div style="display: flex; gap: 8px; align-items: center;">
-                  <select id="studioTextPos" class="select-control" style="flex: 1;">
-                    <option value="bottom">కింద (Bottom)</option>
-                    <option value="center">మధ్యలో (Center)</option>
-                    <option value="top">పైన (Top)</option>
-                  </select>
-                  <input type="range" id="studioTextSize" min="65" max="140" value="100" title="Text size" style="flex: 1;" />
-                </div>
-              </div>
-              <div class="studio-group">
-                <p class="studio-group-title">కుటుంబంలో సేవ్ చేయండి</p>
-                <div class="form-grid">
-                  <div class="form-field full">
-                    <select id="studioFamilySelect" class="select-control" style="width: 100%;"></select>
-                  </div>
-                  <div class="form-field full">
-                    <input type="text" id="studioUploaderInput" class="input-control" style="width: 100%;" placeholder="మీ పేరు (ఐచ్ఛికం)" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="studioGenPane" class="studio-layout" hidden>
-            <div class="studio-preview-col">
-              <div class="studio-canvas-wrap">
-                <div id="genPreviewPlaceholder" style="text-align: center; color: rgba(255,248,236,0.78); padding: 24px;">
-                  <p style="margin: 0 0 6px; font-weight: 700; color: #e8c982;">ఐచ్ఛిక Gemini AI ఇమేజ్ సృష్టి</p>
-                  <p style="margin: 0; font-size: 0.86rem;">మీ స్వంత Gemini API కీని జతచేసి, ప్రాంప్ట్ లేదా కుటుంబ ఫోటో నుండి కొత్త కళాత్మక చిత్రాన్ని రూపొందించండి.</p>
-                </div>
-                <img id="genResultImg" alt="Generated AI creation" hidden />
-              </div>
-              <div id="genStatusBox" class="status-box" hidden></div>
-              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center;">
-                <button type="button" class="btn btn-outline btn-sm" id="genApplyToCardBtn" hidden>తక్షణ ఫ్రేమ్ స్టూడియోలో తెరవండి</button>
-                <button type="button" class="btn btn-gold btn-sm" id="genSaveToAlbumBtn" hidden>ఆల్బమ్‌లో సేవ్ చేయండి</button>
-              </div>
-            </div>
-
-            <div class="studio-controls">
-              <div class="studio-group">
-                <p class="studio-group-title">Gemini API కీ (బ్రౌజర్‌లో మాత్రమే సేవ్ అవుతుంది)</p>
-                <input type="password" id="genApiKeyInput" class="input-control" style="width: 100%; margin-bottom: 8px;" placeholder="AIza... (Google AI Studio API Key)" />
-                <div style="display: flex; gap: 8px;">
-                  <input type="text" id="genModelInput" class="input-control" style="flex: 1; font-size: 0.82rem;" value="gemini-2.5-flash-image" title="Gemini image generation model" />
-                  <button type="button" class="btn btn-outline btn-sm" id="genSaveKeyBtn">Save Key</button>
-                </div>
-              </div>
-              <div class="studio-group">
-                <p class="studio-group-title">రెఫరెన్స్ ఫోటో &amp; శైలి</p>
-                <input type="file" id="genSourceInput" accept="image/*" class="input-control" style="width: 100%; margin-bottom: 10px;" />
-                <div class="chip-grid" id="genStyleChips"></div>
-              </div>
-              <div class="studio-group">
-                <p class="studio-group-title">మీ ఆలోచన (Prompt)</p>
-                <textarea id="genPromptInput" class="textarea-control" rows="3" style="width: 100%;" placeholder="Warm traditional South Indian family celebration with rangoli, marigold garlands, glowing brass lamps"></textarea>
-                <select id="genFamilySelect" class="select-control" style="width: 100%; margin-top: 8px;"></select>
-                <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 10px;" id="genRunBtn">AI చిత్రం రూపొందించండి</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer" id="studioInstantFooter">
-          <button type="button" class="btn btn-outline" data-close-modal="studioModal" data-i18n="cancel">రద్దు</button>
-          <button type="button" class="btn btn-primary" id="studioSaveToAlbumBtn">కుటుంబ ఆల్బమ్‌లో అప్‌లోడ్ చేయండి</button>
         </div>
       </div>
     </div>
@@ -565,12 +370,9 @@
                 <button type="button" class="btn btn-outline btn-sm" id="lbLikeBtn">♡ <span id="lbLikeCount">0</span></button>
                 <button type="button" class="btn btn-outline btn-sm" id="lbDownloadBtn" data-i18n="downloadBtn">డౌన్‌లోడ్</button>
                 <button type="button" class="btn btn-outline btn-sm" id="lbCoverBtn" data-i18n="setCoverBtn">కవర్ ఫోటోగా పెట్టండి</button>
-                <button type="button" class="btn btn-outline btn-sm" id="lbAiBtn" data-i18n="openStudioBtn">AI స్టూడియో</button>
                 <button type="button" class="btn btn-outline btn-sm" id="lbEditBtn" data-i18n="editBtn">సవరించు</button>
+                <button type="button" class="btn btn-danger btn-sm" id="lbDeleteBtn" data-i18n="deleteBtn">తొలగించు</button>
               </div>
-              <p style="margin: 0 0 14px; font-size: 0.78rem; color: var(--ink-muted);">
-                🔒 శాశ్వత కుటుంబ జ్ఞాపకం — తొలగించబడదు (Permanent memory — deletion disabled)
-              </p>
               <h3 style="margin: 6px 0 8px; font-size: 0.9rem; color: var(--oxblood);" data-i18n="commentsHeading">కుటుంబ శుభాకాంక్షలు / వ్యాఖ్యలు</h3>
               <div class="comment-list" id="lbCommentList"></div>
             </div>
@@ -632,6 +434,8 @@
           <button type="button" class="icon-btn" data-close-modal="shareModal" aria-label="Close">✕</button>
         </div>
         <div class="modal-body">
+          <div id="syncModeBadge" class="status-box" style="margin: 0 0 14px; text-align: center; font-weight: 600;"></div>
+
           <div class="storage-meter">
             <div class="meter-box">
               <strong id="shareItemCount">0</strong>
@@ -650,7 +454,7 @@
           <details class="accordion" open>
             <summary>లోకల్ బ్యాకప్ — Local Backup (JSON)</summary>
             <div class="accordion-body">
-              <p>మీ ఫోటోలు &amp; వీడియోలు ఈ బ్రౌజర్ యొక్క <strong>IndexedDB</strong> లో సేవ్ అవుతాయి. బ్యాకప్ ఫైల్ డౌన్‌లోడ్ చేసి WhatsApp / Google Drive ద్వారా కుటుంబ సభ్యులకు పంపండి.</p>
+              <p>కుటుంబ ఫోటోలు &amp; వీడియోల బ్యాకప్ ఫైల్ డౌన్‌లోడ్ చేసుకుని WhatsApp / Google Drive ద్వారా పంచుకోండి.</p>
               <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
                 <button type="button" class="btn btn-primary btn-sm" id="exportPhotosBtn">ఫోటోల బ్యాకప్ (.json)</button>
                 <button type="button" class="btn btn-outline btn-sm" id="exportAllBtn">వీడియోలతో సహా</button>
@@ -661,17 +465,10 @@
             </div>
           </details>
 
-          <div id="syncModeBadge" class="status-box" style="margin: 0 0 14px; text-align: center; font-weight: 600;"></div>
-
           <details class="accordion">
-            <summary>క్లౌడ్ సింక్ గైడ్ — Live Sync Across All Phones &amp; Laptops</summary>
+            <summary>లింక్ షేర్ &amp; క్లౌడ్ సింక్ వివరాలు</summary>
             <div class="accordion-body">
-              <p>ఏ ఫోన్ లేదా ల్యాప్‌టాప్ నుండి అప్‌లోడ్ చేసినా అందరికీ వెంటనే లైవ్‌లో కనిపించడానికి &amp; ఎప్పటికీ తొలగించబడకుండా ఉండటానికి:</p>
-              <ol>
-                <li>ఉచిత <strong>Supabase</strong> అకౌంట్ క్రియేట్ చేసి <code>SUPABASE_SETUP.md</code> లోని SQL రన్ చేయండి (<code>DELETE</code> పూర్తిగా బ్లాక్ చేయబడింది).</li>
-                <li>Project URL &amp; anon key ను <code>js/cloud-config.js</code> లో పేస్ట్ చేసి GitHub కు పుష్ చేయండి.</li>
-                <li>ఆ తర్వాత ప్రతి కొత్త ఫోటో, వీడియో, లైక్, కామెంట్ అన్ని మొబైల్స్ &amp; ల్యాప్‌టాప్‌లలో వెంటనే అప్‌డేట్ అవుతుంది!</li>
-              </ol>
+              <p>ఏ ఫోన్ లేదా ల్యాప్‌టాప్ నుండి అప్‌లోడ్ చేసినా, ఎడిట్ చేసినా, లేదా తొలగించినా అన్ని పరికరాల్లో లైవ్‌లో అప్‌డేట్ అవుతుంది.</p>
               <button type="button" class="btn btn-outline btn-sm" id="copyPageLinkBtn">లింక్ కాపీ చేయండి (Copy Link)</button>
             </div>
           </details>
@@ -685,7 +482,6 @@
     <script src="js/data.js" defer></script>
     <script src="js/cloud-config.js" defer></script>
     <script src="js/db.js" defer></script>
-    <script src="js/ai-studio.js" defer></script>
     <script src="js/app.js" defer></script>
   </body>
 </html>
