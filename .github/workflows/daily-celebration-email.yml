@@ -23,10 +23,13 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install Telugu fonts for crisp card rendering
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-lohit-telu
+
       - name: Install nodemailer
         run: npm install --no-save nodemailer
 
-      - name: Send today's celebration wish email
+      - name: Render all 5 celebration cards & send email
         env:
           TO_EMAIL: "gangoli200511@gmail.com"
           GMAIL_USER: "gangoli200511@gmail.com"

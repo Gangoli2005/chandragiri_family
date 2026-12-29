@@ -1,12 +1,16 @@
 /**
  * Daily Celebration Email Sender (runs automatically via GitHub Actions at 7:00 AM IST).
- * Reads js/celebrations.js and emails gangoli200511@gmail.com whenever today matches
- * any Birthday, Festival, Wedding Anniversary, Welcome Day, or Remembrance Day.
+ * Reads js/celebrations.js, renders ALL 5 celebration greeting cards with today's
+ * exact Telugu + English wish printed directly onto every card (1080×1080 PNG),
+ * and emails all 5 cards to gangoli200511@gmail.com!
  */
 const fs = require("fs");
 const path = require("path");
 const nodemailer = require("nodemailer");
+const { renderFiveCards } = require("./render_cards");
 
+const ROOT_DIR = path.join(__dirname, "..");
+const OUT_DIR = path.join(__dirname, "..", ".rendered_cards");
 const TO_EMAIL = process.env.TO_EMAIL || "gangoli200511@gmail.com";
 const GMAIL_USER = process.env.GMAIL_USER || "gangoli200511@gmail.com";
 const GMAIL_APP_PASSWORD = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
@@ -15,7 +19,7 @@ const FORCE_DATE = process.env.TEST_DATE || "";
 
 // Load js/celebrations.js safely
 global.window = {};
-require(path.join(__dirname, "..", "js", "celebrations.js"));
+require(path.join(ROOT_DIR, "js", "celebrations.js"));
 const cal = global.window.CF_CELEBRATIONS;
 
 function getTodayIST() {
@@ -50,19 +54,11 @@ function getMatches(today) {
   return list;
 }
 
-const CARD_FILES = {
-  birthday: "assets/cards/card-birthday.jpg",
-  festival: "assets/cards/card-festival.jpg",
-  occasion: "assets/cards/card-anniversary.jpg",
-  welcome: "assets/cards/card-welcome.jpg",
-  remembrance: "assets/cards/card-remembrance.jpg",
-};
-
 function formatWish({ kind, entry }) {
   if (kind === "birthday") {
     return {
       icon: "🎂",
-      label: "Birthday",
+      tag: "🎂 పుట్టినరోజు • BIRTHDAY",
       te: entry.wishTe || `${entry.nameTe} గారికి పుట్టినరోజు శుభాకాంక్షలు!`,
       en: entry.wishEn || `Happy Birthday, ${entry.nameEn}!`,
     };
@@ -70,7 +66,7 @@ function formatWish({ kind, entry }) {
   if (kind === "festival") {
     return {
       icon: "🪔",
-      label: "Festival",
+      tag: "🪔 పండుగ • FESTIVAL",
       te: entry.wishTe || `అందరికీ ${entry.nameTe} శుభాకాంక్షలు!`,
       en: entry.wishEn || `Happy ${entry.nameEn}!`,
     };
@@ -78,7 +74,7 @@ function formatWish({ kind, entry }) {
   if (kind === "welcome") {
     return {
       icon: "🙏",
-      label: "Welcome Day",
+      tag: "🙏 స్వాగతం • WELCOME",
       te: entry.wishTe || entry.nameTe,
       en: entry.wishEn || entry.nameEn,
     };
@@ -86,16 +82,16 @@ function formatWish({ kind, entry }) {
   if (kind === "remembrance") {
     return {
       icon: "🕯️",
-      label: "Remembrance",
+      tag: "🕯️ సంస్మరణ • IN LOVING MEMORY",
       te: entry.wishTe || entry.nameTe,
       en: entry.wishEn || entry.nameEn,
     };
   }
   return {
     icon: "💍",
-    label: "Wedding Anniversary",
+    tag: "💍 పెళ్లి రోజు • ANNIVERSARY",
     te: entry.wishTe || `${entry.nameTe} శుభాకాంక్షలు!`,
-    en: entry.wishEn || entry.nameEn,
+    en: entry.wishEn || `Happy Anniversary, ${entry.nameEn}!`,
   };
 }
 
@@ -117,8 +113,30 @@ async function main() {
   const formatted = matches.map((m) => ({ ...m, w: formatWish(m) }));
   const subject =
     formatted.length === 1
-      ? `${formatted[0].w.icon} Today: ${formatted[0].w.en} — Chandragiri Family`
-      : `✨ ${formatted.length} Family Celebrations Today — Chandragiri Family`;
+      ? `${formatted[0].w.icon} ${formatted[0].w.en} — 5 Cards Ready (Chandragiri Family)`
+      : `✨ ${formatted.length} Family Celebrations Today — 5 Cards Ready (Chandragiri Family)`;
+
+  // Combine wishes for the printed card text (handles multi-event days like Jan 1 or Oct 22 cleanly!)
+  const combinedTag =
+    formatted.length === 1
+      ? formatted[0].w.tag
+      : formatted.map((f) => f.w.icon).join("  ") + "  చంద్రగిరి కుటుంబం";
+  const combinedTe = formatted.map((f) => f.w.te).join("\n");
+  const combinedEn = formatted.map((f) => f.w.en).join("\n");
+
+  // Render ALL 5 cards with exact Telugu + English wishes printed on each image!
+  const renderedCards = renderFiveCards({
+    rootDir: ROOT_DIR,
+    outDir: OUT_DIR,
+    tag: combinedTag,
+    wishTe: combinedTe,
+    wishEn: combinedEn,
+  });
+
+  const attachments = renderedCards.map((c) => ({
+    filename: c.filename,
+    path: c.path,
+  }));
 
   const waText = [
     ...formatted.map((f) => `${f.w.icon} ${f.w.te}\n${f.w.en}`),
@@ -127,37 +145,31 @@ async function main() {
     SITE_URL,
   ].join("\n");
 
-  const attachments = [];
-  const attachedPaths = new Set();
-  for (const item of formatted) {
-    const rel = CARD_FILES[item.kind] || CARD_FILES.welcome;
-    const abs = path.join(__dirname, "..", rel);
-    if (fs.existsSync(abs) && !attachedPaths.has(abs)) {
-      attachedPaths.add(abs);
-      attachments.push({
-        filename: path.basename(abs),
-        path: abs,
-      });
-    }
-  }
-
   const waUrl = cal.whatsappChannelUrl || "https://whatsapp.com/channel/0029VbE6ZuN2kNFpnUvOzC21";
+  const cardListHtml = renderedCards
+    .map((c) => `<li style="margin: 4px 0;"><strong>${c.label}</strong> (<code>${c.filename}</code>)</li>`)
+    .join("");
+
   const html = `
-    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #FAF6F0; padding: 24px; border: 1px solid #E4DBCE; border-radius: 14px;">
-      <h2 style="margin: 0 0 6px; color: #6F1D21; text-align: center;">చంద్రగిరి కుటుంబం</h2>
-      <p style="margin: 0 0 18px; color: #7D6D62; text-align: center; font-size: 13px;">Ready-to-Post Wishes for Your WhatsApp Channel</p>
-      <div style="background: #FFFFFF; border: 1px solid #E4DBCE; border-radius: 10px; padding: 18px; white-space: pre-wrap; font-size: 15px; line-height: 1.65; color: #271F1A;">${waText
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 620px; margin: 0 auto; background: #FAF6F0; padding: 24px; border: 1px solid #E4DBCE; border-radius: 16px;">
+      <h2 style="margin: 0 0 4px; color: #6F1D21; text-align: center; font-size: 24px;">చంద్రగిరి కుటుంబం</h2>
+      <p style="margin: 0 0 18px; color: #7D6D62; text-align: center; font-size: 13px;">5 Custom Cards Attached with Today's Wishes Printed on Every Card</p>
+
+      <div style="background: #FFFFFF; border: 1px solid #E4DBCE; border-left: 4px solid #A9843C; border-radius: 10px; padding: 18px; white-space: pre-wrap; font-size: 15px; line-height: 1.65; color: #271F1A;">${waText
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")}</div>
-      <div style="text-align: center; margin-top: 20px;">
-        <a href="${waUrl}" style="display: inline-block; background: #1F8A4C; color: #FFFFFF; text-decoration: none; padding: 12px 22px; border-radius: 999px; font-weight: 700; font-size: 14px;">
+
+      <div style="background: #FFFFFF; border: 1px solid #E4DBCE; border-radius: 10px; padding: 14px 18px; margin-top: 16px; font-size: 14px; color: #271F1A;">
+        <p style="margin: 0 0 6px; font-weight: 700; color: #6F1D21;">Choose your favorite card below (${attachments.length} PNGs attached):</p>
+        <ul style="margin: 0; padding-left: 18px;">${cardListHtml}</ul>
+      </div>
+
+      <div style="text-align: center; margin-top: 22px;">
+        <a href="${waUrl}" style="display: inline-block; background: #1F8A4C; color: #FFFFFF; text-decoration: none; padding: 12px 24px; border-radius: 999px; font-weight: 700; font-size: 14px;">
           📲 Open WhatsApp Channel &amp; Post
         </a>
       </div>
-      <p style="margin: 18px 0 0; font-size: 12px; color: #7D6D62; text-align: center;">
-        Celebration card image(s) are attached to this email — download and post directly with the wish above!
-      </p>
     </div>
   `;
 
@@ -178,7 +190,14 @@ async function main() {
     attachments,
   });
 
-  console.log(`Sent email successfully to ${TO_EMAIL} with ${attachments.length} card(s)!`);
+  console.log(`Sent email successfully to ${TO_EMAIL} with ALL ${attachments.length} text-printed card(s)!`);
+
+  // Clean temp rendered directory
+  try {
+    fs.rmSync(OUT_DIR, { recursive: true, force: true });
+  } catch {
+    // ignore
+  }
 }
 
 main().catch((err) => {
