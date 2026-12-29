@@ -124,10 +124,22 @@ async function main() {
   const combinedTe = formatted.map((f) => f.w.te).join("\n");
   const combinedEn = formatted.map((f) => f.w.en).join("\n");
 
-  // Render ALL 5 cards with exact Telugu + English wishes printed on each image!
+  // Pick joyful occasion-matched card theme set (bright confetti for birthdays, serene ONLY for remembrance!)
+  const primaryKind =
+    formatted.every((f) => f.kind === "remembrance")
+      ? "remembrance"
+      : formatted.some((f) => f.kind === "birthday")
+      ? "birthday"
+      : formatted.some((f) => f.kind === "festival")
+      ? "festival"
+      : formatted.some((f) => f.kind === "welcome")
+      ? "welcome"
+      : "occasion";
+
   const renderedCards = renderFiveCards({
     rootDir: ROOT_DIR,
     outDir: OUT_DIR,
+    kind: primaryKind,
     tag: combinedTag,
     wishTe: combinedTe,
     wishEn: combinedEn,
