@@ -234,6 +234,15 @@ window.CF_CELEBRATIONS = {
       wishTe: "చంద్రగిరి కుటుంబానికి హృదయపూర్వక స్వాగతం!",
       wishEn: "Welcome to Chandragiri Family!",
     },
+    {
+      month: 12,
+      day: 30,
+      kind: "welcome",
+      nameTe: "చంద్రగిరి కుటుంబ ప్రత్యేక దినోత్సవం",
+      nameEn: "Special Day — Chandragiri Family",
+      wishTe: "చంద్రగిరి కుటుంబ ప్రత్యేక దినోత్సవ శుభాకాంక్షలు!",
+      wishEn: "Happy Special Day, Chandragiri Family!",
+    },
   ],
 
   // 🕯️ Remembrance Dates (displayed respectfully, never with celebratory wording)

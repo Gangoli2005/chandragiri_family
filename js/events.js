@@ -14,6 +14,15 @@
  *                    "nandini-anandh" | "kumari-ashok" | "venky-kalavathi" | "all-together"
  */
 window.CF_EVENTS = [
+  // Dec 30 — Special Day
+  {
+    name: "Chandragiri Family Special Day",
+    eventType: "ceremony",
+    date: "12-30",
+    photoUrl: "assets/family-founders.jpg",
+    customMessage: "Celebrating love, unity, and every precious memory of the Chandragiri Family!",
+    familyId: "all-together",
+  },
   // Sample 1 — Birthday
   {
     name: "Gangoli",
