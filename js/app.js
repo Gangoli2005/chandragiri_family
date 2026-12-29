@@ -399,7 +399,38 @@
     const grid = $("familyGrid");
     if (!grid) return;
 
-    const cards = FAMILY_SECTIONS.map((family) => {
+    const allTogether = FAMILY_SECTIONS.find((f) => f.id === "all-together");
+    const branches = FAMILY_SECTIONS.filter((f) => f.id !== "all-together");
+
+    const buildFeatured = (family) => {
+      const counts = getFamilyCounts(family.id);
+      const coverSrc = getFamilyCoverSrc(family);
+      const metaText =
+        state.lang === "en"
+          ? `${counts.photos} Photos · ${counts.videos} Videos`
+          : `${counts.photos} ఫోటోలు · ${counts.videos} వీడియోలు`;
+      return `
+        <article class="fam-featured-card">
+          <div class="fam-featured-media" data-open-family="${family.id}" role="button" tabindex="0" aria-label="${escapeHtml(family.titleEn)}">
+            <img src="${coverSrc}" alt="${escapeHtml(family.titleEn)}" loading="lazy" />
+            <div class="fam-media-sheen"></div>
+          </div>
+          <div class="fam-featured-body">
+            <span class="fam-featured-eyebrow">✦ ${state.lang === "en" ? "Combined Family" : "మన అందరి ఆల్బమ్"} ✦</span>
+            <h3 class="fam-featured-title" data-open-family="${family.id}">${escapeHtml(familyTitle(family))}</h3>
+            <p class="fam-featured-sub">${escapeHtml(familySub(family))}</p>
+            <p class="fam-featured-desc">${escapeHtml(familyDesc(family))}</p>
+            <div class="fam-featured-meta">${metaText}</div>
+            <div class="fam-featured-actions">
+              <button type="button" class="btn btn-gold" data-open-family="${family.id}">${escapeHtml(t("viewGallery"))} →</button>
+              <button type="button" class="btn btn-ghost-light" data-upload-family="${family.id}">+ ${escapeHtml(t("addHere"))}</button>
+            </div>
+          </div>
+        </article>
+      `;
+    };
+
+    const buildBranch = (family) => {
       const counts = getFamilyCounts(family.id);
       const coverSrc = getFamilyCoverSrc(family);
       const chapter = String(family.order).padStart(2, "0");
@@ -408,43 +439,30 @@
           ? `${counts.photos} Photos · ${counts.videos} Videos`
           : `${counts.photos} ఫోటోలు · ${counts.videos} వీడియోలు`;
       return `
-        <article class="family-card ${family.featured ? "featured" : ""}">
-          <div class="family-card-media" data-open-family="${family.id}" role="button" tabindex="0" aria-label="${escapeHtml(family.titleEn)}">
+        <article class="fam-branch-card">
+          <div class="fam-branch-media" data-open-family="${family.id}" role="button" tabindex="0" aria-label="${escapeHtml(family.titleEn)}">
             <img src="${coverSrc}" alt="${escapeHtml(family.titleEn)}" loading="lazy" />
-            <button type="button" class="card-quick-add" data-upload-family="${family.id}" title="${escapeHtml(t("addHere"))}" aria-label="${escapeHtml(t("addHere"))}">+</button>
+            <div class="fam-media-sheen"></div>
+            <span class="fam-chapter-seal">${chapter}</span>
+            <span class="fam-count-badge">${metaText}</span>
           </div>
-          <div class="family-card-body" data-open-family="${family.id}">
-            <span class="family-chapter">${chapter}</span>
-            <h3 class="family-card-title">${escapeHtml(familyTitle(family))}</h3>
-            <p class="family-card-sub">${escapeHtml(familySub(family))}</p>
-            <div class="family-card-meta">${metaText}</div>
+          <div class="fam-branch-body">
+            <h3 class="fam-branch-title" data-open-family="${family.id}">${escapeHtml(familyTitle(family))}</h3>
+            <p class="fam-branch-sub">${escapeHtml(familySub(family))}</p>
+            <div class="fam-ornament-line" aria-hidden="true"><span></span>◆<span></span></div>
+            <p class="fam-branch-desc">${escapeHtml(familyDesc(family))}</p>
+            <div class="fam-branch-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-open-family="${family.id}">${escapeHtml(t("viewGallery"))}</button>
+              <button type="button" class="btn btn-primary btn-sm" data-upload-family="${family.id}">+ ${escapeHtml(t("addHere"))}</button>
+            </div>
           </div>
         </article>
       `;
-    }).join("");
+    };
 
-    const quickTile = `
-      <aside class="album-action-tile" aria-label="Quick upload">
-        <div class="tile-icon-ring" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </div>
-        <h3>${state.lang === "en" ? "Add a Memory" : "కొత్త జ్ఞాపకం జతచేయండి"}</h3>
-        <p>${
-          state.lang === "en"
-            ? "Upload photos or videos to share with everyone in the family."
-            : "ఫోటోలు లేదా వీడియోలు అప్‌లోడ్ చేసి కుటుంబమందరితో పంచుకోండి."
-        }</p>
-        <div class="tile-btn-row">
-          <button type="button" class="btn btn-primary btn-sm" data-upload-family="all-together">+ ${escapeHtml(
-            t("uploadBtn")
-          )}</button>
-        </div>
-      </aside>
-    `;
-
-    grid.innerHTML = cards + quickTile;
+    grid.innerHTML =
+      (allTogether ? buildFeatured(allTogether) : "") +
+      `<div class="fam-branch-grid">${branches.map(buildBranch).join("")}</div>`;
   }
 
   function createMediaCardHtml(item) {
@@ -493,12 +511,15 @@
     const sec = $("recentSection");
     const grid = $("recentGrid");
     if (!sec || !grid) return;
-    if (!state.mediaItems.length) {
+    // Show ONLY "All Together" uploads in Recent Memories (individual family uploads stay inside their own section)
+    const togetherItems = state.mediaItems.filter((m) => m.familyId === "all-together");
+    if (!togetherItems.length) {
       sec.hidden = true;
+      grid.innerHTML = "";
       return;
     }
     sec.hidden = false;
-    grid.innerHTML = state.mediaItems.slice(0, 8).map(createMediaCardHtml).join("");
+    grid.innerHTML = togetherItems.slice(0, 8).map(createMediaCardHtml).join("");
   }
 
   function renderFooterLinks() {
