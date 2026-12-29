@@ -210,8 +210,103 @@
     };
   }
 
+  /* ---------------- Automatic Top Celebration Banner ---------------- */
+  function getTodayPartsIST() {
+    try {
+      const params = new URLSearchParams(location.search);
+      const testDate = params.get("testDate");
+      if (testDate && /^\d{4}-\d{2}-\d{2}$/.test(testDate)) {
+        const [y, m, d] = testDate.split("-").map(Number);
+        return { year: y, month: m, day: d };
+      }
+    } catch {
+      // ignore
+    }
+    try {
+      const fmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+      const [y, m, d] = fmt.format(new Date()).split("-").map(Number);
+      return { year: y, month: m, day: d };
+    } catch {
+      const now = new Date();
+      return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+    }
+  }
+
+  function renderCelebrationBanner() {
+    const banner = $("celebrationBanner");
+    const cal = window.CF_CELEBRATIONS;
+    if (!banner || !cal) return;
+
+    const today = getTodayPartsIST();
+    const matchesDate = (entry) =>
+      entry &&
+      Number(entry.month) === today.month &&
+      Number(entry.day) === today.day &&
+      (!entry.year || Number(entry.year) === today.year);
+
+    const events = [];
+    (cal.birthdays || []).filter(matchesDate).forEach((b) => events.push({ kind: "birthday", entry: b }));
+    (cal.festivals || []).filter(matchesDate).forEach((f) => events.push({ kind: "festival", entry: f }));
+    (cal.occasions || []).filter(matchesDate).forEach((o) => events.push({ kind: "occasion", entry: o }));
+
+    if (!events.length) {
+      banner.hidden = true;
+      banner.innerHTML = "";
+      return;
+    }
+
+    banner.classList.remove("is-festival", "is-occasion");
+    if (events.every((ev) => ev.kind === "festival")) banner.classList.add("is-festival");
+    else if (events.every((ev) => ev.kind === "occasion")) banner.classList.add("is-occasion");
+
+    const rowsHtml = events
+      .map(({ kind, entry }) => {
+        const nameTe = entry.nameTe || entry.nameEn || "";
+        const nameEn = entry.nameEn || entry.nameTe || "";
+        let icon = "🎉";
+        let tag = state.lang === "en" ? "OCCASION" : "శుభ సందర్భం";
+        let main = entry.wishTe || `${nameTe} శుభాకాంక్షలు!`;
+        let sub = entry.wishEn || nameEn;
+
+        if (kind === "birthday") {
+          icon = "🎂";
+          tag = state.lang === "en" ? "BIRTHDAY" : "పుట్టినరోజు";
+          main = entry.wishTe || `${nameTe} గారికి పుట్టినరోజు శుభాకాంక్షలు!`;
+          sub = entry.wishEn || `Happy Birthday, ${nameEn}!`;
+        } else if (kind === "festival") {
+          icon = "🪔";
+          tag = state.lang === "en" ? "FESTIVAL" : "పండుగ";
+          main = entry.wishTe || `అందరికీ ${nameTe} శుభాకాంక్షలు!`;
+          sub = entry.wishEn || `Happy ${nameEn}!`;
+        }
+
+        const primaryText = state.lang === "en" ? sub : main;
+        const secondaryText = state.lang === "en" ? main : sub;
+
+        return `
+          <div class="celebration-item">
+            <span class="celebration-emoji" aria-hidden="true">${icon}</span>
+            <span class="celebration-tag">${escapeHtml(tag)}</span>
+            <span class="celebration-main">${escapeHtml(primaryText)}</span>
+            <span class="celebration-sub">${escapeHtml(secondaryText)}</span>
+            <span class="celebration-emoji" aria-hidden="true">${icon}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    banner.innerHTML = `<div class="celebration-inner">${rowsHtml}</div>`;
+    banner.hidden = false;
+  }
+
   /* ---------------- Rendering ---------------- */
   function renderAll() {
+    renderCelebrationBanner();
     renderStats();
     renderFamilyGrid();
     renderRecentSection();

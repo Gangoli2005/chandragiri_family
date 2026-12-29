@@ -380,6 +380,110 @@ body.intro-active > .mobile-fab {
 }
 
 /* ==========================================================================
+   FULL-WIDTH AUTOMATIC CELEBRATION BANNER (Birthdays, Festivals, Occasions)
+   ========================================================================== */
+body.intro-active > .celebration-banner {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.celebration-banner {
+  width: 100%;
+  background: linear-gradient(100deg, #5d1318 0%, #862229 48%, #9c6f18 100%);
+  color: #fffaf0;
+  border-bottom: 2px solid #e2be6d;
+  box-shadow: 0 4px 18px rgba(82, 19, 22, 0.24);
+  position: relative;
+  z-index: 45;
+  overflow: hidden;
+}
+
+.celebration-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 18% 50%, rgba(247, 214, 128, 0.22), transparent 42%),
+    radial-gradient(circle at 82% 50%, rgba(247, 214, 128, 0.18), transparent 42%);
+  pointer-events: none;
+}
+
+.celebration-banner.is-festival {
+  background: linear-gradient(100deg, #8b3609 0%, #c46a10 50%, #7d1d1f 100%);
+  border-bottom-color: #f7d27c;
+}
+
+.celebration-banner.is-occasion {
+  background: linear-gradient(100deg, #551624 0%, #872335 50%, #9b731d 100%);
+  border-bottom-color: #ecd084;
+}
+
+.celebration-banner[hidden] {
+  display: none !important;
+}
+
+.celebration-inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 13px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.celebration-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  line-height: 1.5;
+}
+
+.celebration-item + .celebration-item {
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 240, 200, 0.28);
+  width: 100%;
+}
+
+.celebration-emoji {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.celebration-main {
+  font-family: var(--font-serif-te);
+  font-size: clamp(1rem, 2.2vw, 1.24rem);
+  font-weight: 700;
+  color: #fff8e8;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
+}
+
+.celebration-sub {
+  font-family: var(--font-sans-en);
+  font-size: clamp(0.8rem, 1.6vw, 0.92rem);
+  font-weight: 600;
+  color: #fae3a8;
+  letter-spacing: 0.02em;
+}
+
+.celebration-tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 248, 224, 0.18);
+  border: 1px solid rgba(255, 232, 168, 0.55);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff6dc;
+}
+
+/* ==========================================================================
    WHISPER-THIN EDITORIAL HEADER
    ========================================================================== */
 .site-header {
