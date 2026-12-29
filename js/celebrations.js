@@ -7,6 +7,9 @@
  * Preview any date anytime by adding ?testDate=YYYY-MM-DD to the URL.
  */
 window.CF_CELEBRATIONS = {
+  // Official family WhatsApp Channel (used by 1-tap Share Wishes button on celebration days)
+  whatsappChannelUrl: "https://whatsapp.com/channel/0029VbE6ZuN2kNFpnUvOzC21",
+
   // 🎂 Family Birthdays (repeat every year)
   birthdays: [
     { month: 1, day: 1, nameTe: "రాధమ్మ", nameEn: "Radhamma" },

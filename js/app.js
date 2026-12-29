@@ -314,8 +314,62 @@
       })
       .join("");
 
-    banner.innerHTML = `<div class="celebration-inner">${rowsHtml}</div>`;
+    const shareLines = events.map(({ kind, entry }) => {
+      const icon =
+        kind === "birthday"
+          ? "🎂"
+          : kind === "festival"
+          ? "🪔"
+          : kind === "welcome"
+          ? "🙏"
+          : kind === "remembrance"
+          ? "🕯️"
+          : "💍";
+      const te =
+        entry.wishTe ||
+        (kind === "birthday"
+          ? `${entry.nameTe || entry.nameEn} గారికి పుట్టినరోజు శుభాకాంక్షలు!`
+          : kind === "festival"
+          ? `అందరికీ ${entry.nameTe || entry.nameEn} శుభాకాంక్షలు!`
+          : entry.nameTe || entry.nameEn);
+      const en =
+        entry.wishEn ||
+        (kind === "birthday"
+          ? `Happy Birthday, ${entry.nameEn || entry.nameTe}!`
+          : kind === "festival"
+          ? `Happy ${entry.nameEn || entry.nameTe}!`
+          : entry.nameEn || entry.nameTe);
+      return `${icon} ${te}\n${en}`;
+    });
+    const shareMessage = `${shareLines.join("\n\n")}\n\n— చంద్రగిరి కుటుంబం (Chandragiri Family)\n${location.origin}${location.pathname}`;
+    const waUrl = cal.whatsappChannelUrl || "";
+
+    const waBtnHtml = waUrl
+      ? `<button type="button" class="celebration-wa-btn" id="celebrationWaShareBtn" data-wa-url="${escapeHtml(waUrl)}">📲 ${
+          state.lang === "en" ? "Copy & Post to WhatsApp Channel" : "WhatsApp ఛానెల్‌లో షేర్ చేయండి"
+        }</button>`
+      : "";
+
+    banner.innerHTML = `<div class="celebration-inner">${rowsHtml}${waBtnHtml}</div>`;
     banner.hidden = false;
+
+    const waBtn = $("celebrationWaShareBtn");
+    if (waBtn) {
+      waBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(shareMessage);
+          toast(
+            state.lang === "en"
+              ? "Wish copied! Opening WhatsApp Channel — just Paste & Send."
+              : "శుభాకాంక్ష కాపీ అయింది! WhatsApp ఛానెల్‌లో Paste చేసి పంపండి."
+          );
+        } catch {
+          // Clipboard blocked — still open channel
+          toast(state.lang === "en" ? "Opening WhatsApp Channel..." : "WhatsApp ఛానెల్ తెరుచుకుంటోంది...");
+        }
+        window.open(waUrl, "_blank", "noopener");
+      });
+    }
   }
 
   /* ---------------- Rendering ---------------- */
