@@ -1036,6 +1036,123 @@
         padding: 8px 14px;
         font-size: 0.82rem;
       }
+
+      /* Voice & Lyric Search Controls */
+      .voice-search-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .voice-lang-pills {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--paper-warm);
+        border: 1px solid var(--line);
+        gap: 2px;
+      }
+      .voice-lang-btn {
+        min-height: 32px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        font-size: 0.76rem;
+        font-weight: 800;
+        color: var(--muted);
+      }
+      .voice-lang-btn.active {
+        background: var(--oxblood);
+        color: #fffaf2;
+      }
+      .mic-search-btn {
+        min-height: 46px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        border: none;
+        background: linear-gradient(135deg, #c81e51 0%, #9f1239 100%);
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.84rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+        box-shadow: 0 6px 16px rgba(159, 18, 57, 0.28);
+        transition: transform 0.14s ease, box-shadow 0.14s ease;
+      }
+      .mic-search-btn:hover { transform: translateY(-1px); }
+      .mic-search-btn.is-listening {
+        background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%);
+        animation: micPulse 1.1s ease-in-out infinite;
+      }
+      @keyframes micPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+        50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      }
+      .voice-status-box {
+        margin: 0 0 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: #fff5f5;
+        border: 1.5px solid #f3a6b4;
+        color: #881337;
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        line-height: 1.45;
+      }
+      .voice-status-box.show { display: flex; }
+      .voice-status-box.is-found {
+        background: #f0fdf4;
+        border-color: #86efac;
+        color: #166534;
+      }
+      .voice-dots {
+        display: inline-flex;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .voice-dots span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: voiceBounce 0.8s ease-in-out infinite;
+      }
+      .voice-dots span:nth-child(2) { animation-delay: 0.16s; }
+      .voice-dots span:nth-child(3) { animation-delay: 0.32s; }
+      @keyframes voiceBounce {
+        0%, 100% { transform: translateY(0); opacity: 0.5; }
+        50% { transform: translateY(-5px); opacity: 1; }
+      }
+      .song-item.is-best-match {
+        border: 2px solid #c59b27;
+        background: linear-gradient(135deg, #fffdf4 0%, #fbf0d3 100%);
+        box-shadow: 0 6px 18px rgba(176, 136, 52, 0.2);
+      }
+      .best-match-tag {
+        display: inline-block;
+        padding: 1px 7px;
+        margin-left: 4px;
+        border-radius: 999px;
+        background: #b08834;
+        color: #fff;
+        font-size: 0.64rem;
+        font-weight: 800;
+        vertical-align: middle;
+      }
+      .search-row {
+        flex-wrap: wrap;
+      }
+      .search-row .field-input {
+        flex: 1 1 200px;
+      }
     </style>
   </head>
   <body>
@@ -1255,8 +1372,16 @@
               <button type="button" class="music-tab" data-mtab="upload">📂 Upload from Device</button>
             </div>
 
-            <!-- Option B: Telugu Music Library + Live iTunes Search -->
+            <!-- Option B: Telugu Music Library + Voice / Lyric Search -->
             <div id="musicLibraryPane">
+              <div class="voice-search-bar">
+                <span style="font-size:0.78rem;font-weight:700;color:var(--muted);">Speak/Sing Language:</span>
+                <div class="voice-lang-pills" role="group" aria-label="Voice recognition language">
+                  <button type="button" class="voice-lang-btn active" data-vlang="te-IN">తెలుగు (Telugu)</button>
+                  <button type="button" class="voice-lang-btn" data-vlang="en-IN">English (India)</button>
+                </div>
+              </div>
+
               <form class="search-row" id="songSearchForm">
                 <input
                   type="search"
@@ -1264,15 +1389,20 @@
                   class="field-input"
                   placeholder="Search Telugu celebration, birthday, or family songs..."
                 />
-                <button type="submit" class="btn btn-primary btn-sm" style="min-height: 44px;">🔍 Search</button>
+                <button type="button" class="mic-search-btn" id="voiceSearchBtn" title="Speak song name or sing a few lines">
+                  🎤 Speak / Sing Song
+                </button>
+                <button type="submit" class="btn btn-primary btn-sm" style="min-height: 46px;">🔍 Search</button>
               </form>
+
+              <div class="voice-status-box" id="voiceStatusBox" role="status" aria-live="polite"></div>
 
               <div id="itunesResultsWrap" hidden>
                 <div class="section-mini-label" id="itunesStatusLabel">Search Results (30s Previews)</div>
                 <div class="song-list" id="itunesResultsList"></div>
               </div>
 
-              <div class="section-mini-label">Built-in Telugu Celebration Instrumentals (Always Work Offline &amp; Export!)</div>
+              <div class="section-mini-label" id="presetSectionLabel">Built-in Telugu Celebration Instrumentals (Always Work Offline &amp; Export!)</div>
               <div class="song-list" id="presetSongsList"></div>
             </div>
 
@@ -1425,6 +1555,7 @@
             id: "birthday-beats",
             title: "Birthday Beats — Happy Birthday",
             category: "Birthday • Warm music-box & soft groove",
+            keywords: "happy birthday janmadina puttinroju puttinaroju wish wishes cake celebration పుట్టినరోజు హ్యాపీ బర్త్డే జన్మదిన",
             icon: "🎂",
             beatSec: 0.48,
             voice: "triangle",
@@ -1441,6 +1572,7 @@
             id: "nadaswaram-wedding",
             title: "Auspicious Shehnai / Nadaswaram",
             category: "Wedding & Ceremony • Mayamalavagowla feel",
+            keywords: "wedding marriage anniversary shehnai nadaswaram mangala vadyam ceremony pelli subham పెళ్లి వివాహం కల్యాణం నాదస్వరం",
             icon: "🎺",
             beatSec: 0.44,
             voice: "sawtooth",
@@ -1457,6 +1589,7 @@
             id: "festive-folk",
             title: "Festive Folk — Sankranti Rhythm",
             category: "Festival • Joyful folk melody & dhol beat",
+            keywords: "festival sankranti ugadi dasara deepavali diwali bhogi folk dance dhol celebration పండుగ సంక్రాంతి ఉగాది దీపావళి దసరా",
             icon: "🪔",
             beatSec: 0.36,
             voice: "triangle",
@@ -1473,6 +1606,7 @@
             id: "family-melody",
             title: "Emotional Family Melody",
             category: "Family Memories • Soft nostalgic piano",
+            keywords: "family emotional love memories piano amma nanna akka anna home kutumbam కుటుంబం అమ్మ నాన్న జ్ఞాపకాలు ప్రేమ",
             icon: "💖",
             beatSec: 0.62,
             voice: "sine",
@@ -1489,6 +1623,7 @@
             id: "joyful-reunion",
             title: "Joyful Reunion Groove",
             category: "Anniversary & Party • Bright upbeat tune",
+            keywords: "reunion party happy dance anniversary celebrate together sandadi సంతోషం పార్టీ వేడుక",
             icon: "✨",
             beatSec: 0.4,
             voice: "triangle",
@@ -2704,7 +2839,47 @@
           }).join("");
         }
 
-        async function searchTeluguSongs(query) {
+        // Popular Telugu lyric/script -> exact searchable song title helper
+        const TELUGU_LYRIC_MAP = [
+          { match: /బుట్ట\s*బొమ్మ|butta\s*bomma/i, query: "Butta Bomma Ala Vaikunthapurramuloo" },
+          { match: /సామజవరగమన|samajavaragamana/i, query: "Samajavaragamana" },
+          { match: /నాటు\s*నాటు|naatu\s*naatu|natu\s*natu/i, query: "Naatu Naatu RRR" },
+          { match: /శ్రీవల్లి|srivalli/i, query: "Srivalli Pushpa" },
+          { match: /ఊ\s*అంటావా|oo\s*antava/i, query: "Oo Antava Pushpa" },
+          { match: /రాములో\s*రాములా|ramuloo\s*ramulaa|ramulo\s*ramula/i, query: "Ramuloo Ramulaa" },
+          { match: /ఇంకేం\s*ఇంకేం|inkem\s*inkem/i, query: "Inkem Inkem Geetha Govindam" },
+          { match: /సీతమ్మ\s*వాకిట్లో|seethamma\s*vakitlo/i, query: "Seethamma Vakitlo Sirimalle Chettu" },
+          { match: /సారంగ\s*దరియా|saranga\s*dariya/i, query: "Saranga Dariya Love Story" },
+          { match: /పుట్టినరోజు|హ్యాపీ\s*బర్త్|happy\s*birthday/i, query: "Happy Birthday Telugu" },
+          { match: /పెళ్లి|వివాహం|wedding|marriage/i, query: "Telugu Wedding Song" },
+          { match: /అమ్మ|amma\s*song/i, query: "Amma Song Telugu" },
+          { match: /నాన్న|nanna\s*song/i, query: "Nanna Song Telugu" },
+        ];
+
+        function showVoiceStatus(html, found = false, show = true) {
+          const box = document.getElementById("voiceStatusBox");
+          if (!box) return;
+          box.innerHTML = html;
+          box.classList.toggle("is-found", Boolean(found));
+          box.classList.toggle("show", Boolean(show));
+        }
+
+        function announceTopMatch(songTitle) {
+          if (!("speechSynthesis" in window) || !songTitle) return;
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(`I found ${songTitle}. Tap Use This Song to add it to your video.`);
+            u.lang = "en-IN";
+            u.rate = 0.96;
+            u.volume = 0.85;
+            window.speechSynthesis.speak(u);
+          } catch {
+            // ignore
+          }
+        }
+
+        async function searchTeluguSongs(rawQuery, fromVoice = false) {
+          const query = String(rawQuery || "").trim();
           const wrap = document.getElementById("itunesResultsWrap");
           const label = document.getElementById("itunesStatusLabel");
           const list = document.getElementById("itunesResultsList");
@@ -2712,24 +2887,75 @@
           label.textContent = "Searching Telugu songs...";
           list.innerHTML = "";
 
-          const term = encodeURIComponent(`telugu ${query}`.trim());
-          try {
-            const resp = await fetch(`https://itunes.apple.com/search?term=${term}&country=IN&media=music&entity=song&limit=10`);
+          // Layer 1: Local Curated Telugu Library match (title + lyric keywords)
+          const qLower = query.toLowerCase();
+          const words = qLower.split(/\s+/).filter((w) => w.length >= 2);
+          const localMatches = PRESET_TRACKS.filter((t) => {
+            const hay = `${t.title} ${t.category} ${t.keywords || ""}`.toLowerCase();
+            return hay.includes(qLower) || (words.length > 0 && words.some((w) => hay.includes(w)));
+          });
+
+          const presetEl = document.getElementById("presetSongsList");
+          const presetLbl = document.getElementById("presetSectionLabel");
+          if (localMatches.length > 0 && query) {
+            presetLbl.textContent = `⭐ Built-in Matches for "${query}" (Ready for Full Video Export!)`;
+            presetEl.querySelectorAll(".song-item").forEach((el, idx) => {
+              const id = PRESET_TRACKS[idx] && PRESET_TRACKS[idx].id;
+              const isMatch = localMatches.some((m) => m.id === id);
+              el.classList.toggle("is-best-match", isMatch && idx === PRESET_TRACKS.indexOf(localMatches[0]));
+            });
+          } else {
+            presetLbl.textContent = "Built-in Telugu Celebration Instrumentals (Always Work Offline & Export!)";
+            presetEl.querySelectorAll(".song-item").forEach((el) => el.classList.remove("is-best-match"));
+          }
+
+          // Map sung Telugu lyric fragments to canonical searchable titles when known
+          let searchTerm = query;
+          for (const rule of TELUGU_LYRIC_MAP) {
+            if (rule.match.test(query)) {
+              searchTerm = rule.query;
+              break;
+            }
+          }
+
+          // Layer 2: Live iTunes Search API (with automatic shorter-phrase retry for sung lyrics!)
+          const fetchItunes = async (t) => {
+            const encoded = encodeURIComponent(`${t} telugu`.trim());
+            const resp = await fetch(`https://itunes.apple.com/search?term=${encoded}&country=IN&media=music&entity=song&limit=10`);
             const data = await resp.json();
-            const tracks = (data.results || []).filter((r) => r.previewUrl);
+            return (data.results || []).filter((r) => r.previewUrl);
+          };
+
+          try {
+            let tracks = await fetchItunes(searchTerm);
+            if (!tracks.length && words.length > 2) {
+              // Retry with first 2-3 words (great for partial sung lines!)
+              tracks = await fetchItunes(words.slice(0, 3).join(" "));
+            }
+            if (!tracks.length && words.length > 1) {
+              tracks = await fetchItunes(words[0]);
+            }
+
             if (!tracks.length) {
-              label.textContent = "No matching 30s previews found. Try another Telugu song or movie name!";
+              label.textContent = localMatches.length
+                ? `No external 30s previews found for "${query}" — check our highlighted Built-in match below!`
+                : `No matching songs found for "${query}". Try another song name or tap 🎤 Speak / Sing again!`;
+              if (fromVoice && localMatches.length) {
+                showVoiceStatus(`✅ Found built-in match: <strong>${localMatches[0].title}</strong>! Tap "Use" below.`, true);
+                announceTopMatch(localMatches[0].title);
+              }
               return;
             }
-            label.textContent = `Found ${tracks.length} Telugu song preview(s):`;
+
+            label.textContent = `Found ${tracks.length} Telugu song preview(s) — tap "Use This Song" to trim:`;
             list.innerHTML = tracks
               .map(
                 (r, idx) => `
-                <div class="song-item">
+                <div class="song-item ${idx === 0 ? "is-best-match" : ""}">
                   <div class="song-meta">
                     <div class="song-art"><img src="${r.artworkUrl60 || ""}" alt="" /></div>
                     <div class="song-info">
-                      <strong>${(r.trackName || "Song").replace(/</g, "&lt;")}</strong>
+                      <strong>${(r.trackName || "Song").replace(/</g, "&lt;")}${idx === 0 ? `<span class="best-match-tag">⭐ Best Match</span>` : ""}</strong>
                       <span>${(r.artistName || "").replace(/</g, "&lt;")} • ${(r.collectionName || "").replace(/</g, "&lt;")}</span>
                     </div>
                   </div>
@@ -2741,10 +2967,117 @@
               `
               )
               .join("");
+
+            if (fromVoice) {
+              const topName = tracks[0].trackName || "your song";
+              showVoiceStatus(`✅ Found <strong>${topName.replace(/</g, "&lt;")}</strong>! Tap <strong>"Use This Song"</strong> to load it into the waveform trimmer.`, true);
+              announceTopMatch(topName);
+            }
           } catch {
             label.textContent = "Could not reach song search right now. Check internet or use our Built-in tracks below!";
+            if (fromVoice) {
+              showVoiceStatus("Could not search online right now — try one of our built-in Telugu celebration tracks below!", false);
+            }
           }
         }
+
+        // Voice & Lyric Capture Controller (SpeechRecognition API)
+        let activeRecognition = null;
+        let voiceLang = "te-IN";
+
+        document.querySelectorAll("[data-vlang]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-vlang]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            voiceLang = btn.getAttribute("data-vlang");
+          });
+        });
+
+        function startVoiceSongSearch() {
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          const micBtn = document.getElementById("voiceSearchBtn");
+          const input = document.getElementById("songSearchInput");
+
+          if (!SpeechRec) {
+            showVoiceStatus(
+              "Voice search is not supported in this browser. Please try Chrome or Edge, or type the song name in the box.",
+              false
+            );
+            return;
+          }
+
+          if (activeRecognition) {
+            try { activeRecognition.stop(); } catch {}
+            activeRecognition = null;
+            micBtn.classList.remove("is-listening");
+            micBtn.innerHTML = "🎤 Speak / Sing Song";
+            return;
+          }
+
+          const rec = new SpeechRec();
+          rec.lang = voiceLang;
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+          rec.continuous = false;
+          activeRecognition = rec;
+
+          let finalTranscript = "";
+          micBtn.classList.add("is-listening");
+          micBtn.innerHTML = "🛑 Listening...";
+          showVoiceStatus(
+            `<span class="voice-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+             <span>Listening (${voiceLang === "te-IN" ? "తెలుగు" : "English"})... Say the song name or sing a few lines!</span>`,
+            false
+          );
+
+          rec.onresult = (event) => {
+            let interim = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const txt = event.results[i][0].transcript;
+              if (event.results[i].isFinal) finalTranscript += txt + " ";
+              else interim += txt;
+            }
+            const live = (finalTranscript + interim).trim();
+            if (live) input.value = live;
+          };
+
+          rec.onerror = () => {
+            activeRecognition = null;
+            micBtn.classList.remove("is-listening");
+            micBtn.innerHTML = "🎤 Speak / Sing Song";
+            showVoiceStatus(
+              "Couldn't hear clearly — tap the mic and try singing or saying the song name again.",
+              false
+            );
+          };
+
+          rec.onend = () => {
+            activeRecognition = null;
+            micBtn.classList.remove("is-listening");
+            micBtn.innerHTML = "🎤 Speak / Sing Song";
+            const spoken = (finalTranscript || input.value || "").trim();
+            if (!spoken) {
+              showVoiceStatus(
+                "Couldn't hear clearly — tap the mic and try singing or saying the song name again.",
+                false
+              );
+              return;
+            }
+            input.value = spoken;
+            showVoiceStatus(`🔎 Searching for <strong>"${spoken.replace(/</g, "&lt;")}"</strong>...`, false);
+            searchTeluguSongs(spoken, true);
+          };
+
+          try {
+            rec.start();
+          } catch {
+            activeRecognition = null;
+            micBtn.classList.remove("is-listening");
+            micBtn.innerHTML = "🎤 Speak / Sing Song";
+          }
+        }
+
+        document.getElementById("voiceSearchBtn").addEventListener("click", startVoiceSongSearch);
 
         /* =====================================================================
            8. Family Album Photo Picker (Supabase)
