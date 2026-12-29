@@ -34,34 +34,46 @@
         </div>
       </div>
 
-      <!-- Stage 2: Entire-screen welcome video (zero blur, all faces fully visible) -->
+      <!-- Stage 2: Split full-screen — Left: చంద్రగిరి కుటుంబం text | Right: crisp uncropped video -->
       <div class="welcome-video-stage" id="welcomeVideoStage" hidden>
-        <video
-          id="welcomeVideo"
-          src="assets/welcome-video.mp4?v=2#t=0.001"
-          playsinline
-          webkit-playsinline
-          preload="auto"
-        ></video>
+        <div class="welcome-split">
+          <div class="welcome-split-text">
+            <span class="welcome-title-rule" aria-hidden="true"></span>
+            <h2 class="welcome-split-title">చంద్రగిరి కుటుంబం</h2>
+            <p class="welcome-split-sub">Chandragiri Family</p>
+            <p class="welcome-split-tagline">మన జ్ఞాపకాలు • మన ప్రేమ • మన కుటుంబం</p>
+            <span class="welcome-title-rule" aria-hidden="true"></span>
+          </div>
 
-        <!-- Compact bottom play pill — shown only if browser blocks unmuted autoplay -->
-        <button type="button" class="welcome-play-overlay" id="welcomePlayBtn" hidden aria-label="Play welcome video with sound">
-          <span class="welcome-play-pill">
-            <span class="welcome-play-circle" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </span>
-            <span class="welcome-play-label">వీడియో చూడండి • Play with Sound</span>
-          </span>
-        </button>
+          <div class="welcome-split-video">
+            <video
+              id="welcomeVideo"
+              src="assets/welcome-video.mp4?v=2#t=0.001"
+              playsinline
+              webkit-playsinline
+              preload="auto"
+            ></video>
 
-        <button type="button" class="welcome-mute-btn" id="welcomeMuteBtn" aria-label="Toggle sound" title="Sound On / Off">
-          🔊
-        </button>
+            <!-- Compact bottom play pill — shown only if browser blocks unmuted autoplay -->
+            <button type="button" class="welcome-play-overlay" id="welcomePlayBtn" hidden aria-label="Play welcome video with sound">
+              <span class="welcome-play-pill">
+                <span class="welcome-play-circle" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
+                <span class="welcome-play-label">వీడియో చూడండి • Play with Sound</span>
+              </span>
+            </button>
 
-        <div class="welcome-progress-track" aria-hidden="true">
-          <div class="welcome-progress-fill" id="welcomeProgressFill"></div>
+            <button type="button" class="welcome-mute-btn" id="welcomeMuteBtn" aria-label="Toggle sound" title="Sound On / Off">
+              🔊
+            </button>
+
+            <div class="welcome-progress-track" aria-hidden="true">
+              <div class="welcome-progress-fill" id="welcomeProgressFill"></div>
+            </div>
+          </div>
         </div>
 
         <button type="button" class="btn btn-gold welcome-error-btn" id="welcomeErrorEnterBtn" hidden>

@@ -232,7 +232,7 @@ body.intro-active > .mobile-fab {
   }
 }
 
-/* Stage 2: Normal Full Video (zero crop, zero zoom, all faces & heads fully visible) */
+/* Stage 2: Split Full-Screen — Left: చంద్రగిరి కుటుంబం | Right: Uncropped Video */
 .welcome-video-stage {
   position: absolute;
   inset: 0;
@@ -240,9 +240,10 @@ body.intro-active > .mobile-fab {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  padding: 16px;
+  padding: 28px 40px;
   background:
-    radial-gradient(circle at 50% 50%, rgba(111, 29, 33, 0.2), transparent 65%),
+    radial-gradient(circle at 26% 50%, rgba(169, 132, 60, 0.2), transparent 52%),
+    radial-gradient(circle at 76% 50%, rgba(111, 29, 33, 0.3), transparent 56%),
     #140a09;
   display: flex;
   align-items: center;
@@ -259,17 +260,103 @@ body.intro-active > .mobile-fab {
   display: none !important;
 }
 
-.welcome-video-stage video {
+.welcome-split {
+  width: 100%;
+  max-width: 1240px;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  justify-items: center;
+  gap: 36px;
+}
+
+.welcome-split-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.welcome-split-title {
+  margin: 0;
+  font-family: var(--font-serif-te);
+  font-size: clamp(2.3rem, 5.2vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.32;
+  color: #fff6e0;
+  text-shadow: 0 6px 32px rgba(197, 155, 39, 0.32), 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.welcome-split-sub {
+  margin: -4px 0 0;
+  font-family: var(--font-serif-en);
+  font-size: clamp(0.95rem, 1.8vw, 1.28rem);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #e2c074;
+}
+
+.welcome-split-tagline {
+  margin: 2px 0 4px;
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  color: rgba(255, 244, 224, 0.86);
+  line-height: 1.6;
+}
+
+.welcome-split-video {
+  position: relative;
+  height: 100%;
+  max-height: 88vh;
   max-width: 100%;
-  max-height: 100%;
-  width: auto;
+  aspect-ratio: 478 / 850;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(217, 181, 102, 0.68);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+  background: #000000;
+  justify-self: end;
+}
+
+.welcome-split-video video {
+  width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: center center;
-  border-radius: 14px;
   display: block;
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
   background: #000000;
+}
+
+@media (max-width: 820px) {
+  .welcome-video-stage {
+    padding: 16px;
+  }
+  .welcome-split {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 14px;
+  }
+  .welcome-split-text {
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+  .welcome-split-title {
+    font-size: clamp(1.65rem, 7vw, 2.35rem);
+  }
+  .welcome-split-tagline {
+    display: none;
+  }
+  .welcome-split-video {
+    justify-self: center;
+    max-height: 74dvh;
+    height: auto;
+    width: auto;
+    max-width: 100%;
+  }
 }
 
 .welcome-play-overlay {
