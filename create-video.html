@@ -816,6 +816,157 @@
         width: 100%;
         accent-color: var(--oxblood);
       }
+
+      /* Instagram Reels / CapCut-style Visual Waveform Trimmer */
+      .wf-source-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        background: #dcfce7;
+        color: #166534;
+        margin-bottom: 10px;
+      }
+      .wf-source-badge.is-preview30 {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .wf-outer {
+        position: relative;
+        padding-top: 28px;
+        margin-bottom: 8px;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .wf-stage {
+        position: relative;
+        width: 100%;
+        height: 98px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #241413 0%, #160c0b 100%);
+        border: 1.5px solid #4a2d28;
+        overflow: visible;
+        touch-action: none;
+        cursor: pointer;
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
+      }
+      #waveformCanvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        border-radius: 12px;
+      }
+      .wf-dim {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: rgba(12, 6, 6, 0.68);
+        pointer-events: none;
+      }
+      .wf-dim-left {
+        left: 0;
+        border-radius: 12px 0 0 12px;
+      }
+      .wf-dim-right {
+        right: 0;
+        border-radius: 0 12px 12px 0;
+      }
+      .wf-selection {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-top: 3px solid #f4c542;
+        border-bottom: 3px solid #f4c542;
+        background: rgba(244, 197, 66, 0.08);
+        cursor: grab;
+        touch-action: none;
+      }
+      .wf-selection:active { cursor: grabbing; }
+      .wf-handle {
+        position: absolute;
+        top: -3px;
+        bottom: -3px;
+        width: 22px;
+        background: linear-gradient(180deg, #f6cf5e 0%, #c59b27 100%);
+        border: 2px solid #fffdf5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: ew-resize;
+        touch-action: none;
+        z-index: 6;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      }
+      .wf-handle::before {
+        content: "";
+        position: absolute;
+        top: -8px;
+        bottom: -8px;
+        left: -10px;
+        right: -10px;
+      }
+      .wf-handle::after {
+        content: "";
+        width: 3px;
+        height: 30px;
+        border-radius: 3px;
+        background: rgba(74, 34, 10, 0.65);
+        box-shadow: 4px 0 0 rgba(74, 34, 10, 0.45);
+      }
+      .wf-handle-start {
+        left: -11px;
+        border-radius: 10px 4px 4px 10px;
+      }
+      .wf-handle-end {
+        right: -11px;
+        border-radius: 4px 10px 10px 4px;
+      }
+      .wf-badge {
+        position: absolute;
+        top: -26px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--oxblood);
+        color: #fffaf0;
+        font-size: 0.7rem;
+        font-weight: 800;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        pointer-events: none;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      }
+      .wf-handle-end .wf-badge {
+        background: #9c7519;
+      }
+      .wf-playhead {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        width: 3px;
+        background: #ffffff;
+        border-radius: 2px;
+        transform: translateX(-50%);
+        pointer-events: none;
+        z-index: 8;
+        box-shadow: 0 0 10px rgba(255, 62, 62, 0.95), 0 0 2px rgba(255, 255, 255, 1);
+        display: none;
+      }
+      .wf-playhead.show { display: block; }
+      .wf-playhead::before {
+        content: "";
+        position: absolute;
+        top: -6px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 8px solid #ff3b3b;
+      }
     </style>
   </head>
   <body>
@@ -1063,19 +1214,30 @@
               <div id="uploadedAudioInfo" style="margin-top: 12px; font-size: 0.86rem; color: var(--oxblood); font-weight: 600;"></div>
             </div>
 
-            <!-- Interactive Audio Trimmer Panel (shown automatically for selected song!) -->
+            <!-- Interactive Visual Waveform Audio Trimmer (Reels / CapCut style!) -->
             <div class="trim-panel" id="trimPanel" hidden aria-label="Trim Audio Clip">
               <div class="trim-head">
                 <h4>✂️ Trim Audio Clip <span id="trimSongTag" style="font-weight:600;color:var(--muted);font-size:0.78rem;"></span></h4>
                 <span class="trim-duration-pill" id="trimDurationBadge">Selected: 0s</span>
               </div>
 
-              <div class="trim-slider-wrap">
-                <div class="trim-track-bg"></div>
-                <div class="trim-track-fill" id="trimTrackFill"></div>
-                <div class="trim-playhead" id="trimPlayhead"></div>
-                <input type="range" class="trim-range trim-range-start" id="trimStartSlider" min="0" max="100" step="0.5" value="0" aria-label="Clip start time" />
-                <input type="range" class="trim-range trim-range-end" id="trimEndSlider" min="0" max="100" step="0.5" value="100" aria-label="Clip end time" />
+              <div class="wf-source-badge" id="wfSourceBadge">✓ Full Song Loaded on Waveform</div>
+
+              <div class="wf-outer">
+                <div class="wf-stage" id="wfStage" aria-label="Audio waveform timeline">
+                  <canvas id="waveformCanvas"></canvas>
+                  <div class="wf-dim wf-dim-left" id="wfDimLeft"></div>
+                  <div class="wf-dim wf-dim-right" id="wfDimRight"></div>
+                  <div class="wf-selection" id="wfSelection" title="Drag to slide the whole clip">
+                    <div class="wf-handle wf-handle-start" id="wfHandleStart" role="slider" aria-label="Drag start handle">
+                      <span class="wf-badge" id="wfBadgeStart">00:00</span>
+                    </div>
+                    <div class="wf-handle wf-handle-end" id="wfHandleEnd" role="slider" aria-label="Drag end handle">
+                      <span class="wf-badge" id="wfBadgeEnd">00:15</span>
+                    </div>
+                  </div>
+                  <div class="wf-playhead" id="trimPlayhead"></div>
+                </div>
               </div>
               <div class="trim-ruler">
                 <span>00:00</span>
@@ -1101,7 +1263,7 @@
                 <button type="button" class="btn btn-sm" id="resetTrimBtn">↺ Full Song</button>
               </div>
               <p style="margin:8px 0 0;font-size:0.74rem;color:var(--muted);">
-                Tip: If your photo slideshow is longer than the clip, this segment loops smoothly with a gentle 1-second fade-out at the end!
+                Tip: Drag the gold handles to trim, drag the glowing box to move the clip, or tap inside the waveform to jump!
               </p>
             </div>
           </section>
@@ -1815,6 +1977,82 @@
           document.getElementById("trimErrorMsg").textContent = msg || "";
         }
 
+        let waveformPeaks = [];
+
+        function computeWaveformPeaks(buffer, barCount = 136) {
+          if (!buffer) {
+            // Subtle decorative fallback bars if external preview couldn't be CORS-decoded
+            waveformPeaks = Array.from({ length: barCount }, (_, i) => 0.25 + 0.55 * Math.abs(Math.sin(i * 0.34) * Math.cos(i * 0.11)));
+            return;
+          }
+          const ch0 = buffer.getChannelData(0);
+          const ch1 = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : null;
+          const blockSize = Math.max(1, Math.floor(ch0.length / barCount));
+          const raw = new Array(barCount).fill(0);
+          let maxVal = 0.01;
+          for (let i = 0; i < barCount; i++) {
+            const start = i * blockSize;
+            const end = Math.min(ch0.length, start + blockSize);
+            let peak = 0;
+            const step = Math.max(1, Math.floor((end - start) / 120));
+            for (let j = start; j < end; j += step) {
+              const v = ch1 ? (Math.abs(ch0[j]) + Math.abs(ch1[j])) * 0.5 : Math.abs(ch0[j]);
+              if (v > peak) peak = v;
+            }
+            raw[i] = peak;
+            if (peak > maxVal) maxVal = peak;
+          }
+          waveformPeaks = raw.map((v) => Math.max(0.08, v / maxVal));
+        }
+
+        function drawWaveformCanvas() {
+          const wfCv = document.getElementById("waveformCanvas");
+          if (!wfCv) return;
+          const rect = wfCv.getBoundingClientRect();
+          const W = Math.max(240, Math.round(rect.width || wfCv.parentElement.clientWidth || 420));
+          const H = 98;
+          if (wfCv.width !== W || wfCv.height !== H) {
+            wfCv.width = W;
+            wfCv.height = H;
+          }
+          const wctx = wfCv.getContext("2d");
+          wctx.clearRect(0, 0, W, H);
+
+          const peaks = waveformPeaks.length ? waveformPeaks : [];
+          if (!peaks.length) return;
+          const tot = Math.max(1, state.audioTotalDur);
+          const sFrac = state.trimStart / tot;
+          const eFrac = state.trimEnd / tot;
+
+          const n = peaks.length;
+          const slotW = W / n;
+          const barW = Math.max(2, slotW * 0.62);
+          const midY = H / 2;
+
+          for (let i = 0; i < n; i++) {
+            const x = i * slotW + (slotW - barW) / 2;
+            const frac = (i + 0.5) / n;
+            const inSel = frac >= sFrac && frac <= eFrac;
+            const barH = Math.max(6, peaks[i] * (H - 22));
+            const y = midY - barH / 2;
+
+            if (inSel) {
+              const g = wctx.createLinearGradient(0, y, 0, y + barH);
+              g.addColorStop(0, "#ffe48a");
+              g.addColorStop(0.5, "#f4c542");
+              g.addColorStop(1, "#d97706");
+              wctx.fillStyle = g;
+            } else {
+              wctx.fillStyle = "rgba(180, 165, 155, 0.36)";
+            }
+
+            const r = Math.min(2, barW / 2);
+            wctx.beginPath();
+            wctx.roundRect ? wctx.roundRect(x, y, barW, barH, r) : wctx.rect(x, y, barW, barH);
+            wctx.fill();
+          }
+        }
+
         function syncTrimVisuals() {
           const tot = Math.max(1, state.audioTotalDur);
           const s = Math.max(0, Math.min(state.trimStart, tot - 1));
@@ -1823,25 +2061,29 @@
           state.trimEnd = e;
           const clipLen = Math.max(1, e - s);
 
-          const startSl = document.getElementById("trimStartSlider");
-          const endSl = document.getElementById("trimEndSlider");
-          startSl.max = String(tot);
-          endSl.max = String(tot);
-          startSl.value = String(s);
-          endSl.value = String(e);
-
           const leftPct = (s / tot) * 100;
           const widthPct = ((e - s) / tot) * 100;
-          const fill = document.getElementById("trimTrackFill");
-          fill.style.left = `${leftPct.toFixed(2)}%`;
-          fill.style.width = `${widthPct.toFixed(2)}%`;
+          const rightPct = Math.max(0, 100 - leftPct - widthPct);
 
+          const dimL = document.getElementById("wfDimLeft");
+          const dimR = document.getElementById("wfDimRight");
+          const sel = document.getElementById("wfSelection");
+          if (dimL && dimR && sel) {
+            dimL.style.width = `${leftPct.toFixed(2)}%`;
+            dimR.style.width = `${rightPct.toFixed(2)}%`;
+            sel.style.left = `${leftPct.toFixed(2)}%`;
+            sel.style.width = `${widthPct.toFixed(2)}%`;
+          }
+
+          document.getElementById("wfBadgeStart").textContent = formatMMSS(s);
+          document.getElementById("wfBadgeEnd").textContent = formatMMSS(e);
           document.getElementById("trimStartInput").value = formatMMSS(s);
           document.getElementById("trimEndInput").value = formatMMSS(e);
           document.getElementById("trimTotalLabel").textContent = formatMMSS(tot);
           document.getElementById("trimRangeSummary").textContent = `${formatMMSS(s)} – ${formatMMSS(e)}`;
           document.getElementById("trimDurationBadge").textContent =
             `Selected Clip: ${Math.round(clipLen)}s (${formatMMSS(clipLen)})`;
+          drawWaveformCanvas();
         }
 
         function openTrimPanelForBuffer(buffer, label) {
@@ -1850,9 +2092,22 @@
           state.trimStart = 0;
           state.trimEnd = state.audioTotalDur;
           document.getElementById("trimSongTag").textContent = label ? `— ${label.slice(0, 26)}` : "";
+          const badge = document.getElementById("wfSourceBadge");
+          if (state.musicSource.kind === "itunes") {
+            badge.textContent = "⚠️ 30s External Preview Only";
+            badge.classList.add("is-preview30");
+          } else if (state.musicSource.kind === "upload") {
+            badge.textContent = `✓ Full Song Loaded (${formatMMSS(state.audioTotalDur)})`;
+            badge.classList.remove("is-preview30");
+          } else {
+            badge.textContent = `✓ Built-in Full Instrumental (${formatMMSS(state.audioTotalDur)})`;
+            badge.classList.remove("is-preview30");
+          }
           document.getElementById("trimPanel").hidden = !(state.audioTotalDur > 1);
+          computeWaveformPeaks(buffer, 136);
           setTrimUIError("");
           syncTrimVisuals();
+          requestAnimationFrame(drawWaveformCanvas);
         }
 
         function stopAudioEngine() {
@@ -2063,6 +2318,15 @@
             }
             drawFrameAt(state.elapsedSec);
             updateTimeUI();
+            if (state.audioTotalDur > 0 && state.mixMode !== "video-only" && state.audioCtx && state.activeSourceNode) {
+              const clipLen = Math.max(0.5, state.trimEnd - state.trimStart);
+              const posInTrack = state.trimStart + ((state.audioCtx.currentTime - state.clipStartCtxTime) % clipLen);
+              const ph = document.getElementById("trimPlayhead");
+              if (ph) {
+                ph.classList.add("show");
+                ph.style.left = `${Math.min(100, (posInTrack / state.audioTotalDur) * 100).toFixed(2)}%`;
+              }
+            }
             state.rafId = requestAnimationFrame(tick);
           };
           state.rafId = requestAnimationFrame(tick);
@@ -2686,19 +2950,152 @@
           drawFrameAt(state.elapsedSec);
         });
 
-        // Interactive Audio Trimmer Controls & Validation
-        document.getElementById("trimStartSlider").addEventListener("input", (e) => {
-          const v = Number(e.target.value);
-          state.trimStart = Math.max(0, Math.min(v, state.trimEnd - 1));
-          setTrimUIError("");
-          syncTrimVisuals();
-        });
-        document.getElementById("trimEndSlider").addEventListener("input", (e) => {
-          const v = Number(e.target.value);
-          state.trimEnd = Math.min(state.audioTotalDur, Math.max(v, state.trimStart + 1));
-          setTrimUIError("");
-          syncTrimVisuals();
-        });
+        // Interactive Visual Waveform Dragging (Start Handle, End Handle, Selection Slide & Tap-to-Seek!)
+        (() => {
+          const stage = document.getElementById("wfStage");
+          const hStart = document.getElementById("wfHandleStart");
+          const hEnd = document.getElementById("wfHandleEnd");
+          const selBox = document.getElementById("wfSelection");
+
+          let dragMode = null; // "start" | "end" | "move"
+          let dragStartX = 0;
+          let origStart = 0;
+          let origEnd = 0;
+
+          function getClientX(ev) {
+            if (ev.touches && ev.touches.length) return ev.touches[0].clientX;
+            if (ev.changedTouches && ev.changedTouches.length) return ev.changedTouches[0].clientX;
+            return ev.clientX;
+          }
+
+          function secFromClientX(clientX) {
+            const rect = stage.getBoundingClientRect();
+            const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+            return frac * Math.max(1, state.audioTotalDur);
+          }
+
+          function seekClipToOffset(secInTrack) {
+            const offsetInClip = Math.max(0, secInTrack - state.trimStart);
+            if (state.isPreviewingClip && state.activeBuffer) {
+              stopAudioEngine();
+              playBufferSegment(state.activeBuffer, state.trimStart, state.trimEnd, offsetInClip, 0);
+              state.isPreviewingClip = true;
+              document.getElementById("previewClipBtn").textContent = "⏹ Stop Clip";
+              const ph = document.getElementById("trimPlayhead");
+              ph.classList.add("show");
+              const clipLen = Math.max(0.5, state.trimEnd - state.trimStart);
+              const tot = Math.max(1, state.audioTotalDur);
+              const animateHead = () => {
+                if (!state.isPreviewingClip || !state.audioCtx) return;
+                const elapsed = state.audioCtx.currentTime - state.clipStartCtxTime;
+                const posInTrack = state.trimStart + (elapsed % clipLen);
+                ph.style.left = `${Math.min(100, (posInTrack / tot) * 100).toFixed(2)}%`;
+                state.clipRafId = requestAnimationFrame(animateHead);
+              };
+              state.clipRafId = requestAnimationFrame(animateHead);
+            } else if (state.activeBuffer) {
+              // Start playing immediately from tapped spot!
+              stopAudioEngine();
+              playBufferSegment(state.activeBuffer, state.trimStart, state.trimEnd, offsetInClip, 0);
+              state.isPreviewingClip = true;
+              document.getElementById("previewClipBtn").textContent = "⏹ Stop Clip";
+              const ph = document.getElementById("trimPlayhead");
+              ph.classList.add("show");
+              const clipLen = Math.max(0.5, state.trimEnd - state.trimStart);
+              const tot = Math.max(1, state.audioTotalDur);
+              const animateHead = () => {
+                if (!state.isPreviewingClip || !state.audioCtx) return;
+                const elapsed = state.audioCtx.currentTime - state.clipStartCtxTime;
+                const posInTrack = state.trimStart + (elapsed % clipLen);
+                ph.style.left = `${Math.min(100, (posInTrack / tot) * 100).toFixed(2)}%`;
+                state.clipRafId = requestAnimationFrame(animateHead);
+              };
+              state.clipRafId = requestAnimationFrame(animateHead);
+            }
+          }
+
+          function onDown(mode, ev) {
+            ev.stopPropagation();
+            if (ev.cancelable) ev.preventDefault();
+            dragMode = mode;
+            dragStartX = getClientX(ev);
+            origStart = state.trimStart;
+            origEnd = state.trimEnd;
+            setTrimUIError("");
+          }
+
+          function onMove(ev) {
+            if (!dragMode) return;
+            if (ev.cancelable) ev.preventDefault();
+            const cx = getClientX(ev);
+            const rect = stage.getBoundingClientRect();
+            const tot = Math.max(1, state.audioTotalDur);
+            if (dragMode === "start") {
+              const t = secFromClientX(cx);
+              state.trimStart = Math.max(0, Math.min(t, state.trimEnd - 1));
+              syncTrimVisuals();
+            } else if (dragMode === "end") {
+              const t = secFromClientX(cx);
+              state.trimEnd = Math.min(tot, Math.max(t, state.trimStart + 1));
+              syncTrimVisuals();
+            } else if (dragMode === "move") {
+              const deltaSec = ((cx - dragStartX) / Math.max(1, rect.width)) * tot;
+              const len = origEnd - origStart;
+              const ns = Math.max(0, Math.min(origStart + deltaSec, tot - len));
+              state.trimStart = ns;
+              state.trimEnd = ns + len;
+              syncTrimVisuals();
+            }
+          }
+
+          function onUp(ev) {
+            if (!dragMode) return;
+            const finishedMode = dragMode;
+            dragMode = null;
+            const cx = getClientX(ev);
+            const movedPx = Math.abs(cx - dragStartX);
+            if (finishedMode === "start" || finishedMode === "move") {
+              // Immediately seek audio to new start point so user hears where clip begins!
+              seekClipToOffset(state.trimStart);
+            } else if (movedPx < 6 && finishedMode === "move") {
+              seekClipToOffset(secFromClientX(cx));
+            }
+          }
+
+          hStart.addEventListener("mousedown", (e) => onDown("start", e));
+          hStart.addEventListener("touchstart", (e) => onDown("start", e), { passive: false });
+          hEnd.addEventListener("mousedown", (e) => onDown("end", e));
+          hEnd.addEventListener("touchstart", (e) => onDown("end", e), { passive: false });
+          selBox.addEventListener("mousedown", (e) => onDown("move", e));
+          selBox.addEventListener("touchstart", (e) => onDown("move", e), { passive: false });
+
+          window.addEventListener("mousemove", onMove);
+          window.addEventListener("touchmove", onMove, { passive: false });
+          window.addEventListener("mouseup", onUp);
+          window.addEventListener("touchend", onUp);
+
+          // Tap anywhere inside the waveform stage to jump playhead & listen immediately!
+          stage.addEventListener("click", (e) => {
+            if (e.target.closest(".wf-handle")) return;
+            const t = secFromClientX(e.clientX);
+            if (t >= state.trimStart && t <= state.trimEnd) {
+              seekClipToOffset(t);
+            } else {
+              // Clicking outside selection moves start smoothly or plays from there
+              const len = state.trimEnd - state.trimStart;
+              const tot = Math.max(1, state.audioTotalDur);
+              const ns = Math.max(0, Math.min(t, tot - len));
+              state.trimStart = ns;
+              state.trimEnd = ns + len;
+              syncTrimVisuals();
+              seekClipToOffset(ns);
+            }
+          });
+
+          window.addEventListener("resize", () => {
+            if (!document.getElementById("trimPanel").hidden) drawWaveformCanvas();
+          });
+        })();
 
         function applyManualTrimInputs() {
           const tot = state.audioTotalDur;
