@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Modern Celebration Cards — చంద్రగిరి కుటుంబం</title>
+    <title>Celebration Cards — చంద్రగిరి కుటుంబం</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Telugu:wght@500;600;700;800&family=Noto+Serif+Telugu:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Great+Vibes&family=Kaushan+Script&family=Noto+Sans+Telugu:wght@500;600;700;800&family=Noto+Serif+Telugu:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -65,14 +65,38 @@
       .btn-primary { background: var(--oxblood); color: #fffaf2; border-color: var(--oxblood); }
       .btn-wa { background: #1f8a4c; color: #fff; border-color: #1f8a4c; }
       .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
-      main { max-width: 1240px; margin: 0 auto; padding: 26px 20px 60px; }
-      .intro { text-align: center; max-width: 680px; margin: 0 auto 22px; }
+      main { max-width: 1260px; margin: 0 auto; padding: 24px 20px 60px; }
+      .intro { text-align: center; max-width: 720px; margin: 0 auto 18px; }
       .intro h2 {
         margin: 0 0 6px;
         font-family: "Noto Serif Telugu", Georgia, serif;
         font-size: clamp(1.45rem, 3vw, 1.95rem);
       }
       .intro p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+      .mode-tabs {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 0 auto 20px;
+      }
+      .mode-tab {
+        padding: 10px 20px;
+        border-radius: 999px;
+        border: 1.5px solid #d5cab9;
+        background: #fff;
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.18s;
+      }
+      .mode-tab.active {
+        background: var(--oxblood);
+        color: #fffaf2;
+        border-color: var(--oxblood);
+        box-shadow: 0 6px 16px rgba(111, 29, 33, 0.22);
+      }
       .controls {
         background: var(--card);
         border: 1px solid var(--line);
@@ -93,6 +117,18 @@
         padding-top: 12px;
         border-top: 1px solid var(--line);
       }
+      .photo-toggle-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--ink);
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #f5eedf;
+        cursor: pointer;
+      }
       .selected-photo-chip {
         display: inline-flex;
         align-items: center;
@@ -108,7 +144,7 @@
       .selected-photo-chip img {
         width: 30px;
         height: 30px;
-        border-radius: 50%;
+        border-radius: 6px;
         object-fit: cover;
         object-position: center top;
       }
@@ -124,7 +160,7 @@
       }
       .cards-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
         gap: 24px;
       }
       .card-box {
@@ -142,6 +178,7 @@
         height: auto;
         border-radius: 14px;
         display: block;
+        background: #fff9f1;
       }
       .card-label {
         display: flex;
@@ -246,7 +283,7 @@
   </head>
   <body>
     <header>
-      <h1>చంద్రగిరి కుటుంబం — Trending Full-Photo Cards</h1>
+      <h1>చంద్రగిరి కుటుంబం — Celebration Cards</h1>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <a class="btn" href="index.html">← ఆల్బమ్‌కు తిరిగి వెళ్ళండి</a>
         <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbE6ZuN2kNFpnUvOzC21" target="_blank" rel="noopener">📲 WhatsApp ఛానెల్</a>
@@ -255,8 +292,13 @@
 
     <main>
       <div class="intro">
-        <h2>5 మోడ్రన్ ఫుల్-ఫోటో కార్డులు</h2>
-        <p>సర్కిల్స్ లేవు, పాత డిజైన్ లేదు — పూర్తి కార్డు అంతా ఫోటోతో, ట్రెండింగ్ మోడ్రన్ టైపోగ్రఫీతో! మీకు నచ్చిన స్టైల్ PNG డౌన్‌లోడ్ చేసుకోండి.</p>
+        <h2>5 లగ్జరీ గ్రీటింగ్ కార్డులు</h2>
+        <p>పుట్టినరోజు కోసం రియల్ కేక్, బెలూన్స్, గోల్డ్ రిబ్బన్ నేమ్‌ప్లేట్ కార్డులు — లేదా పండుగలు &amp; పెళ్లిరోజుల కోసం 5 మోడ్రన్ ఫుల్-ఫోటో కార్డులు! పేరు మార్చి వెంటనే PNG డౌన్‌లోడ్ చేసుకోండి.</p>
+      </div>
+
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" id="modeBirthdayBtn" data-mode="birthday-cake">🎂 Luxury Cake Birthday Cards</button>
+        <button type="button" class="mode-tab" id="modePhotoBtn" data-mode="full-photo">📸 Full-Bleed Photo Cards</button>
       </div>
 
       <div class="controls">
@@ -264,7 +306,11 @@
           <label for="eventSelect">తేదీ / సందర్భం (Calendar)</label>
           <select id="eventSelect"></select>
         </div>
-        <div class="field">
+        <div class="field" id="nameFieldWrap">
+          <label for="birthdayNameInput">పేరు (Name on Ribbon Plaque)</label>
+          <input id="birthdayNameInput" type="text" placeholder="e.g. Gangoli or గంగోళి" value="Gangoli" />
+        </div>
+        <div class="field" id="themeFieldWrap">
           <label for="themeSelect">సందర్భ రంగు (Accent Mood)</label>
           <select id="themeSelect">
             <option value="auto">ఆటోమేటిక్ (Match Event)</option>
@@ -277,18 +323,22 @@
         </div>
         <div class="field">
           <label for="wishTeInput">తెలుగు శుభాకాంక్ష (Telugu Text)</label>
-          <input id="wishTeInput" type="text" value="చంద్రగిరి కుటుంబానికి హృదయపూర్వక స్వాగతం!" />
+          <input id="wishTeInput" type="text" value="పుట్టినరోజు శుభాకాంక్షలు!" />
         </div>
         <div class="field">
           <label for="wishEnInput">English Text</label>
-          <input id="wishEnInput" type="text" value="Welcome to Chandragiri Family!" />
+          <input id="wishEnInput" type="text" value="Happy Birthday!" />
         </div>
 
         <div class="controls-photo-row">
-          <strong style="font-size: 0.84rem; color: var(--oxblood);">📸 ఫుల్ ఫోటో:</strong>
+          <strong style="font-size: 0.84rem; color: var(--oxblood);">📸 ఫోటో (Optional):</strong>
           <button type="button" class="btn btn-primary" id="openFamilyPickerBtn">కుటుంబ ఆల్బమ్ నుండి ఎంచుకోండి</button>
           <input type="file" id="uploadCardPhotoInput" accept="image/*" hidden />
           <button type="button" class="btn btn-gold" id="uploadCardPhotoBtn">ఫోన్ / ల్యాప్‌టాప్ నుండి అప్‌లోడ్</button>
+          <label class="photo-toggle-label" id="cakePhotoToggleWrap">
+            <input type="checkbox" id="showCakePhotoToggle" />
+            కేక్ కార్డుపై ఫోటో చూపించు (Show Photo)
+          </label>
           <select id="photoPosSelect" title="Photo vertical focus" style="padding: 8px 12px; border-radius: 999px; border: 1px solid #d5cab9; background: #fff; font: inherit; font-size: 0.82rem;">
             <option value="0.12">ఫోటో పైకి (Top / Faces)</option>
             <option value="0.35">మధ్యలో (Center)</option>
@@ -326,16 +376,114 @@
     <script src="js/celebrations.js"></script>
     <script src="js/cloud-config.js"></script>
     <script>
-      // Accent palettes per occasion (modern & vibrant!)
-      const ACCENTS = {
-        birthday: { primary: "#E11D74", secondary: "#F59E0B", soft: "#FFF1F6", gradRgb: "190, 24, 93", darkRgb: "24, 8, 18" },
-        festival: { primary: "#EA580C", secondary: "#FBBF24", soft: "#FFFBEB", gradRgb: "180, 62, 10", darkRgb: "28, 14, 6" },
-        occasion: { primary: "#BE185D", secondary: "#EAB308", soft: "#FFF7F9", gradRgb: "136, 19, 55", darkRgb: "24, 10, 16" },
-        welcome: { primary: "#7A1C1C", secondary: "#D4A017", soft: "#FAF6EE", gradRgb: "111, 29, 33", darkRgb: "20, 10, 9" },
-        remembrance: { primary: "#334155", secondary: "#C5A45C", soft: "#F8FAFC", gradRgb: "30, 41, 59", darkRgb: "15, 23, 42" },
-      };
+      // 5 Luxury Photorealistic Cake & Balloon Birthday Themes (matching user's reference card!)
+      const CAKE_STYLES = [
+        {
+          id: "royal-blue-gold",
+          title: "1. Royal Blue & Gold Cake",
+          sub: "Classic chocolate drip & red bow",
+          bg: "assets/cards/bday-1-royal-blue-gold.jpg",
+          scriptTop: "#0D3292",
+          scriptBot: "#1C53D1",
+          highlight: "#C81E51",
+          toYouColor: "#0B2569",
+          nameColor: "#9E1019",
+          bowMain: "#D11B24",
+          bowDark: "#8B0D14",
+          bowLight: "#FF5C63",
+          heartColor: "#C81E51",
+          gold1: "#F4C542",
+          gold2: "#B97D0C",
+          panelBg1: "#FFF8DC",
+          panelBg2: "#FCE8B2",
+        },
+        {
+          id: "rose-pink-gold",
+          title: "2. Rose Pink & Champagne",
+          sub: "Strawberry drip & pink roses",
+          bg: "assets/cards/bday-2-rose-pink-gold.jpg",
+          scriptTop: "#9F1239",
+          scriptBot: "#DB2777",
+          highlight: "#B45309",
+          toYouColor: "#831843",
+          nameColor: "#881337",
+          bowMain: "#BE123C",
+          bowDark: "#7F1D1D",
+          bowLight: "#FB7185",
+          heartColor: "#BE123C",
+          gold1: "#F5C451",
+          gold2: "#B07C10",
+          panelBg1: "#FFF5F7",
+          panelBg2: "#FDE3E9",
+        },
+        {
+          id: "emerald-gold",
+          title: "3. Emerald & Caramel Gold",
+          sub: "Golden macarons & cream roses",
+          bg: "assets/cards/bday-3-emerald-gold.jpg",
+          scriptTop: "#065F46",
+          scriptBot: "#059669",
+          highlight: "#B45309",
+          toYouColor: "#064E3B",
+          nameColor: "#065F46",
+          bowMain: "#C91B22",
+          bowDark: "#88131B",
+          bowLight: "#F87171",
+          heartColor: "#B91C1C",
+          gold1: "#F4C542",
+          gold2: "#A67308",
+          panelBg1: "#FFFBEA",
+          panelBg2: "#F6EAC0",
+        },
+        {
+          id: "purple-lavender",
+          title: "4. Royal Purple & Gold",
+          sub: "Berry velvet drip & lavender roses",
+          bg: "assets/cards/bday-4-purple-lavender.jpg",
+          scriptTop: "#5B21B6",
+          scriptBot: "#7C3AED",
+          highlight: "#BE185D",
+          toYouColor: "#4C1D95",
+          nameColor: "#5B21B6",
+          bowMain: "#BE123C",
+          bowDark: "#881337",
+          bowLight: "#FB7185",
+          heartColor: "#BE185D",
+          gold1: "#F4C542",
+          gold2: "#B07C10",
+          panelBg1: "#FDF7FF",
+          panelBg2: "#EFE2FD",
+        },
+        {
+          id: "marigold-festive",
+          title: "5. Festive Saffron & Marigold",
+          sub: "Traditional festive gold & roses",
+          bg: "assets/cards/bday-5-marigold-festive.jpg",
+          scriptTop: "#991B1B",
+          scriptBot: "#DC2626",
+          highlight: "#C2410C",
+          toYouColor: "#7F1D1D",
+          nameColor: "#991B1B",
+          bowMain: "#DC2626",
+          bowDark: "#991B1B",
+          bowLight: "#FCA5A5",
+          heartColor: "#C2410C",
+          gold1: "#FBBF24",
+          gold2: "#B45309",
+          panelBg1: "#FFFBEB",
+          panelBg2: "#FDE7AE",
+        },
+      ];
 
-      const STYLES = [
+      // Full-bleed Photo Card styles (for festivals, anniversaries, welcome, remembrance)
+      const ACCENTS = {
+        birthday: { primary: "#E11D74", secondary: "#F59E0B", gradRgb: "190, 24, 93", darkRgb: "24, 8, 18" },
+        festival: { primary: "#EA580C", secondary: "#FBBF24", gradRgb: "180, 62, 10", darkRgb: "28, 14, 6" },
+        occasion: { primary: "#BE185D", secondary: "#EAB308", gradRgb: "136, 19, 55", darkRgb: "24, 10, 16" },
+        welcome: { primary: "#7A1C1C", secondary: "#D4A017", gradRgb: "111, 29, 33", darkRgb: "20, 10, 9" },
+        remembrance: { primary: "#334155", secondary: "#C5A45C", gradRgb: "30, 41, 59", darkRgb: "15, 23, 42" },
+      };
+      const PHOTO_STYLES = [
         { id: "editorial", title: "1. Cinematic Fade", sub: "Clean full-bleed editorial" },
         { id: "glass", title: "2. Glassmorphism Card", sub: "Trending frosted bottom panel" },
         { id: "magazine", title: "3. Luxury Magazine Strip", sub: "Crisp white studio caption" },
@@ -348,15 +496,16 @@
       const familySections = (window.CF_DATA && window.CF_DATA.FAMILY_SECTIONS) || [];
 
       const allEvents = [];
-      (cal.occasions || []).forEach((e) => allEvents.push({ kind: e.kind || "occasion", ...e }));
       (cal.birthdays || []).forEach((e) => allEvents.push({ kind: "birthday", ...e }));
       (cal.festivals || []).forEach((e) => allEvents.push({ kind: "festival", ...e }));
+      (cal.occasions || []).forEach((e) => allEvents.push({ kind: e.kind || "occasion", ...e }));
       (cal.remembrances || []).forEach((e) => allEvents.push({ kind: "remembrance", ...e }));
 
       function eventWishes(ev) {
         if (ev.kind === "birthday") {
           return {
             tag: "HAPPY BIRTHDAY • పుట్టినరోజు",
+            name: ev.nameEn || ev.nameTe || "Birthday Star",
             te: ev.wishTe || `${ev.nameTe} గారికి పుట్టినరోజు శుభాకాంక్షలు!`,
             en: ev.wishEn || `Happy Birthday, ${ev.nameEn}!`,
           };
@@ -364,6 +513,7 @@
         if (ev.kind === "festival") {
           return {
             tag: "FESTIVE WISHES • పండుగ",
+            name: ev.nameEn || ev.nameTe,
             te: ev.wishTe || `అందరికీ ${ev.nameTe} శుభాకాంక్షలు!`,
             en: ev.wishEn || `Happy ${ev.nameEn}!`,
           };
@@ -371,6 +521,7 @@
         if (ev.kind === "remembrance") {
           return {
             tag: "IN LOVING MEMORY • సంస్మరణ",
+            name: ev.nameEn || ev.nameTe,
             te: ev.wishTe || ev.nameTe,
             en: ev.wishEn || ev.nameEn,
           };
@@ -378,12 +529,14 @@
         if (ev.kind === "welcome") {
           return {
             tag: "WELCOME • స్వాగతం",
+            name: "Chandragiri Family",
             te: ev.wishTe || ev.nameTe,
             en: ev.wishEn || ev.nameEn,
           };
         }
         return {
           tag: "HAPPY ANNIVERSARY • పెళ్లి రోజు",
+          name: ev.nameEn || ev.nameTe,
           te: ev.wishTe || `${ev.nameTe} శుభాకాంక్షలు!`,
           en: ev.wishEn || `Happy Anniversary, ${ev.nameEn}!`,
         };
@@ -394,15 +547,29 @@
         .map((ev, i) => {
           const mm = String(ev.month).padStart(2, "0");
           const dd = String(ev.day).padStart(2, "0");
-          return `<option value="${i}">${dd}/${mm}${ev.year ? "/" + ev.year : ""} — ${ev.nameEn}</option>`;
+          const emoji = ev.kind === "birthday" ? "🎂 " : ev.kind === "festival" ? "🪔 " : ev.kind === "remembrance" ? "🕯️ " : ev.kind === "welcome" ? "🙏 " : "💍 ";
+          return `<option value="${i}">${emoji}${dd}/${mm}${ev.year ? "/" + ev.year : ""} — ${ev.nameEn}</option>`;
         })
         .join("");
 
-      let activeKind = "welcome";
-      let activeTag = "WELCOME • స్వాగతం";
+      let activeMode = "birthday-cake"; // "birthday-cake" or "full-photo"
+      let activeKind = "birthday";
+      let activeTag = "HAPPY BIRTHDAY • పుట్టినరోజు";
       let selectedPhotoImg = null;
       let photoFocusY = 0.12;
       let familyPhotosCache = null;
+      const cakeBgCache = {};
+
+      function preloadCakeBgs() {
+        CAKE_STYLES.forEach((s) => {
+          const img = new Image();
+          img.onload = () => {
+            cakeBgCache[s.id] = img;
+            if (activeMode === "birthday-cake") drawCakeCard(s);
+          };
+          img.src = s.bg;
+        });
+      }
 
       function currentAccent() {
         const ov = document.getElementById("themeSelect").value;
@@ -451,7 +618,370 @@
         return lines;
       }
 
-      function drawCard(style) {
+      function drawHeartOutline(ctx, cx, cy, size, color, lw) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const s = size / 40;
+        ctx.scale(s, s);
+        ctx.beginPath();
+        ctx.moveTo(0, 16);
+        ctx.bezierCurveTo(-18, 4, -22, -10, -11, -15);
+        ctx.bezierCurveTo(-5, -18, 0, -12, 0, -8);
+        ctx.bezierCurveTo(0, -12, 5, -18, 11, -15);
+        ctx.bezierCurveTo(22, -10, 18, 4, 0, 16);
+        ctx.closePath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw / s;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSatinBow(ctx, cx, cy, style) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        // Subtle drop shadow
+        ctx.shadowColor = "rgba(90, 20, 15, 0.28)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+
+        const gL = ctx.createLinearGradient(-68, -28, 8, 22);
+        gL.addColorStop(0, style.bowLight);
+        gL.addColorStop(0.5, style.bowMain);
+        gL.addColorStop(1, style.bowDark);
+
+        const gR = ctx.createLinearGradient(68, -28, -8, 22);
+        gR.addColorStop(0, style.bowLight);
+        gR.addColorStop(0.5, style.bowMain);
+        gR.addColorStop(1, style.bowDark);
+
+        // Tails
+        ctx.fillStyle = gL;
+        ctx.beginPath();
+        ctx.moveTo(-8, 6);
+        ctx.lineTo(-40, 56);
+        ctx.lineTo(-24, 48);
+        ctx.lineTo(-16, 58);
+        ctx.lineTo(0, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = gR;
+        ctx.beginPath();
+        ctx.moveTo(8, 6);
+        ctx.lineTo(40, 56);
+        ctx.lineTo(24, 48);
+        ctx.lineTo(16, 58);
+        ctx.lineTo(0, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Left loop
+        ctx.fillStyle = gL;
+        ctx.beginPath();
+        ctx.moveTo(-2, -2);
+        ctx.bezierCurveTo(-24, -30, -68, -32, -68, -4);
+        ctx.bezierCurveTo(-68, 18, -30, 14, -2, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = style.bowDark;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Left fold shadow
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = style.bowDark;
+        ctx.globalAlpha = 0.28;
+        ctx.beginPath();
+        ctx.moveTo(-8, 0);
+        ctx.bezierCurveTo(-24, -18, -50, -18, -52, -4);
+        ctx.bezierCurveTo(-52, 6, -28, 7, -8, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Right loop
+        ctx.fillStyle = gR;
+        ctx.beginPath();
+        ctx.moveTo(2, -2);
+        ctx.bezierCurveTo(24, -30, 68, -32, 68, -4);
+        ctx.bezierCurveTo(68, 18, 30, 14, 2, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = style.bowDark;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Right fold shadow
+        ctx.fillStyle = style.bowDark;
+        ctx.globalAlpha = 0.28;
+        ctx.beginPath();
+        ctx.moveTo(8, 0);
+        ctx.bezierCurveTo(24, -18, 50, -18, 52, -4);
+        ctx.bezierCurveTo(52, 6, 28, 7, 8, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Center knot
+        ctx.fillStyle = gL;
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 14, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = style.gold1;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Specular shine
+        ctx.fillStyle = "rgba(255,255,255,0.48)";
+        ctx.beginPath();
+        ctx.ellipse(-4, -3, 5, 3, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawOrnatePlaque(ctx, x, y, w, h, style) {
+        const notch = 28;
+        const tracePath = (ox, oy, ow, oh, n) => {
+          ctx.beginPath();
+          ctx.moveTo(ox + n, oy);
+          ctx.lineTo(ox + ow - n, oy);
+          ctx.quadraticCurveTo(ox + ow - n * 0.2, oy + n * 0.78, ox + ow, oy + n);
+          ctx.lineTo(ox + ow, oy + oh - n);
+          ctx.quadraticCurveTo(ox + ow - n * 0.2, oy + oh - n * 0.78, ox + ow - n, oy + oh);
+          ctx.lineTo(ox + n, oy + oh);
+          ctx.quadraticCurveTo(ox + n * 0.2, oy + oh - n * 0.78, ox, oy + oh - n);
+          ctx.lineTo(ox, oy + n);
+          ctx.quadraticCurveTo(ox + n * 0.2, oy + n * 0.78, ox + n, oy);
+          ctx.closePath();
+        };
+
+        ctx.save();
+        ctx.shadowColor = "rgba(92, 58, 12, 0.22)";
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 8;
+
+        const bgG = ctx.createLinearGradient(x, y, x, y + h);
+        bgG.addColorStop(0, style.panelBg1);
+        bgG.addColorStop(1, style.panelBg2);
+
+        const goldG = ctx.createLinearGradient(x, y, x + w, y + h);
+        goldG.addColorStop(0, style.gold1);
+        goldG.addColorStop(0.35, "#FFF3A8");
+        goldG.addColorStop(0.68, style.gold2);
+        goldG.addColorStop(1, style.gold1);
+
+        tracePath(x, y, w, h, notch);
+        ctx.fillStyle = bgG;
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = goldG;
+        ctx.lineWidth = 10;
+        ctx.stroke();
+
+        tracePath(x + 11, y + 11, w - 22, h - 22, notch * 0.72);
+        ctx.strokeStyle = style.gold2;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.75;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCakeCard(style) {
+        const canvas = document.getElementById("cv-" + style.id);
+        if (!canvas) return;
+        const W = 1080;
+        const H = 1080;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        // 1. Background photorealistic cake & balloons artwork
+        const bgImg = cakeBgCache[style.id];
+        if (bgImg && bgImg.naturalWidth) {
+          drawCover(ctx, bgImg, 0, 0, W, H, 0.5);
+        } else {
+          ctx.fillStyle = "#FFF8EE";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // 2. Soft bright veil on right half so typography is crisp on every card
+        const glow = ctx.createLinearGradient(W * 0.48, 0, W, 0);
+        glow.addColorStop(0, "rgba(255,250,242,0)");
+        glow.addColorStop(0.24, "rgba(255,250,242,0.68)");
+        glow.addColorStop(1, "rgba(255,250,242,0.88)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(W * 0.48, 0, W * 0.52, H);
+
+        // Optional personal photo inset (rounded framed square — NO circle!)
+        const showPhoto = document.getElementById("showCakePhotoToggle").checked;
+        if (showPhoto && selectedPhotoImg && selectedPhotoImg.naturalWidth) {
+          ctx.save();
+          ctx.translate(932, 138);
+          ctx.rotate(0.055);
+          ctx.shadowColor = "rgba(40,20,10,0.28)";
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 6;
+          roundRect(ctx, -90, -100, 180, 200, 14);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fill();
+          ctx.strokeStyle = style.gold1;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.shadowColor = "transparent";
+          roundRect(ctx, -80, -90, 160, 160, 8);
+          ctx.clip();
+          drawCover(ctx, selectedPhotoImg, -80, -90, 160, 160, photoFocusY);
+          ctx.restore();
+        }
+
+        const cx = 804; // center of right typography zone (x: 540..1068)
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        // 3. Top Blessing Line (with bold colored italic highlight words!)
+        const drawMixedLine = (parts, y, fontBase, fontItalic) => {
+          let totalW = 0;
+          const widths = parts.map((p) => {
+            ctx.font = p.em ? fontItalic : fontBase;
+            const w = ctx.measureText(p.t).width;
+            totalW += w;
+            return w;
+          });
+          let curX = cx - totalW / 2;
+          ctx.textAlign = "left";
+          parts.forEach((p, i) => {
+            ctx.font = p.em ? fontItalic : fontBase;
+            ctx.fillStyle = p.em ? style.highlight : "#2A1D18";
+            ctx.fillText(p.t, curX, y);
+            curX += widths[i];
+          });
+          ctx.textAlign = "center";
+        };
+
+        const fBase = '600 28px "Playfair Display", Georgia, serif';
+        const fEm = 'italic 700 30px "Playfair Display", Georgia, serif';
+        drawMixedLine([{ t: "May all your " }, { t: "dreams", em: true }], 104, fBase, fEm);
+        drawMixedLine([{ t: "come true, and may " }, { t: "happiness", em: true }], 142, fBase, fEm);
+        ctx.font = fBase;
+        ctx.fillStyle = "#2A1D18";
+        ctx.fillText("always be with you.", cx, 180);
+
+        // 4. Floating outlined metallic gold hearts
+        drawHeartOutline(ctx, 594, 246, 38, style.gold2, 3.2);
+        drawHeartOutline(ctx, 570, 290, 20, style.gold1, 2.8);
+        drawHeartOutline(ctx, 1004, 242, 40, style.gold2, 3.2);
+        drawHeartOutline(ctx, 1026, 292, 22, style.gold1, 2.8);
+
+        // 5. Bold colored script "Happy Birthday to you!"
+        const scriptGrad = ctx.createLinearGradient(0, 220, 0, 445);
+        scriptGrad.addColorStop(0, style.scriptTop);
+        scriptGrad.addColorStop(1, style.scriptBot);
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.12)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = scriptGrad;
+        ctx.font = '400 94px "Kaushan Script", cursive';
+        ctx.fillText("Happy", cx, 278);
+
+        ctx.font = '400 112px "Kaushan Script", cursive';
+        ctx.fillText("Birthday", cx, 386);
+        ctx.restore();
+
+        // Gold swoosh underline under "Birthday"
+        const swG = ctx.createLinearGradient(600, 448, 996, 448);
+        swG.addColorStop(0, style.gold1);
+        swG.addColorStop(0.55, "#FDE047");
+        swG.addColorStop(1, style.gold2);
+        ctx.save();
+        ctx.strokeStyle = swG;
+        ctx.lineWidth = 9;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(616, 464);
+        ctx.quadraticCurveTo(800, 434, 988, 446);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = style.toYouColor;
+        ctx.font = '400 46px "Kaushan Script", cursive';
+        ctx.fillText("to you!", cx, 492);
+
+        // 6. Ornate Scalloped Gold-Rimmed Cream Nameplate Plaque + Satin Red Ribbon Bow!
+        const pW = 468;
+        const pH = 154;
+        const pX = cx - pW / 2;
+        const pY = 568;
+        drawSatinBow(ctx, cx, pY - 22, style);
+        drawOrnatePlaque(ctx, pX, pY, pW, pH, style);
+
+        // Dynamic Name inside plaque (supports English script OR crisp Telugu!)
+        const rawName = (document.getElementById("birthdayNameInput").value || "Happy Birthday").trim();
+        const isTelugu = /[\u0C00-\u0C7F]/.test(rawName);
+        const len = rawName.length;
+        const nameSize = isTelugu
+          ? len > 14 ? 34 : 46
+          : len > 15 ? 44 : len > 10 ? 54 : 66;
+        ctx.fillStyle = style.nameColor;
+        ctx.font = isTelugu
+          ? `700 ${nameSize}px "Noto Serif Telugu", "Noto Sans Telugu", serif`
+          : `400 ${nameSize}px "Great Vibes", Georgia, serif`;
+        ctx.fillText(rawName, cx, pY + pH / 2 + 8, pW - 64);
+
+        // Tiny decorative flourish under name
+        ctx.save();
+        ctx.strokeStyle = style.nameColor;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - 104, pY + pH - 28);
+        ctx.quadraticCurveTo(cx, pY + pH - 38, cx + 104, pY + pH - 28);
+        ctx.stroke();
+        ctx.fillStyle = style.gold2;
+        ctx.beginPath();
+        ctx.arc(cx, pY + pH - 33, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 7. Bottom warm wish
+        ctx.font = 'italic 600 28px "Playfair Display", Georgia, serif';
+        ctx.fillStyle = "#2A1D18";
+        ctx.fillText("Wishing you a day filled", cx, 774);
+        ctx.fillText("with love, joy and lots of", cx, 814);
+        ctx.fillText("beautiful memories!", cx, 854);
+
+        // Outlined red heart with delicate horizontal flourish lines
+        ctx.save();
+        ctx.strokeStyle = style.heartColor;
+        ctx.lineWidth = 2.2;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.moveTo(cx - 155, 912);
+        ctx.quadraticCurveTo(cx - 88, 902, cx - 28, 910);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + 155, 912);
+        ctx.quadraticCurveTo(cx + 88, 902, cx + 28, 910);
+        ctx.stroke();
+        ctx.restore();
+        drawHeartOutline(ctx, cx, 910, 34, style.heartColor, 3.2);
+
+        // 8. Telugu short wish & family signature
+        const teLine = (document.getElementById("wishTeInput").value || "").trim();
+        if (teLine) {
+          ctx.font = '700 22px "Noto Serif Telugu", "Noto Sans Telugu", serif';
+          ctx.fillStyle = style.nameColor;
+          ctx.fillText(teLine.slice(0, 38), cx, 976, 480);
+        }
+        ctx.font = '700 19px "Noto Serif Telugu", Georgia, serif';
+        ctx.fillStyle = "#8A6216";
+        ctx.fillText("— చంద్రగిరి కుటుంబం —", cx, 1020);
+      }
+
+      function drawPhotoCard(style) {
         const canvas = document.getElementById("cv-" + style.id);
         if (!canvas) return;
         const W = 1080;
@@ -463,7 +993,6 @@
         const teText = document.getElementById("wishTeInput").value.trim();
         const enText = document.getElementById("wishEnInput").value.trim();
 
-        // Always fill card fully with photo!
         const drawFullPhoto = (x, y, w, h) => {
           if (selectedPhotoImg && selectedPhotoImg.naturalWidth) {
             drawCover(ctx, selectedPhotoImg, x, y, w, h, photoFocusY);
@@ -478,7 +1007,6 @@
 
         if (style.id === "editorial") {
           drawFullPhoto(0, 0, W, H);
-          // Smooth bottom-only gradient so faces at top/center are 100% bright & untouched!
           const grad = ctx.createLinearGradient(0, H * 0.44, 0, H);
           grad.addColorStop(0, "rgba(0,0,0,0)");
           grad.addColorStop(0.55, `rgba(${acc.darkRgb}, 0.56)`);
@@ -486,20 +1014,12 @@
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, W, H);
 
-          // Top subtle brand tag
-          const tg = ctx.createLinearGradient(0, 0, 0, 140);
-          tg.addColorStop(0, "rgba(0,0,0,0.42)");
-          tg.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = tg;
-          ctx.fillRect(0, 0, W, 140);
-
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
           ctx.fillStyle = "rgba(255,255,255,0.92)";
           ctx.fillText("CHANDRAGIRI FAMILY", W / 2, 56);
 
-          // Bottom editorial pill + crisp modern wishes
           ctx.font = '700 22px "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif';
           const pw = Math.min(720, ctx.measureText(activeTag).width + 48);
           roundRect(ctx, W / 2 - pw / 2, H - 306, pw, 46, 23);
@@ -510,32 +1030,22 @@
 
           ctx.font = '700 50px "Noto Serif Telugu", "Noto Sans Telugu", serif';
           ctx.fillStyle = "#FFFFFF";
-          ctx.shadowColor = "rgba(0,0,0,0.45)";
-          ctx.shadowBlur = 14;
           const teLines = wrapLines(ctx, teText, W - 130).slice(0, 2);
           let y = H - 208;
           teLines.forEach((l) => { ctx.fillText(l, W / 2, y); y += 64; });
 
-          ctx.shadowBlur = 0;
           ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
           ctx.fillStyle = "#FDE68A";
           ctx.fillText(enText.slice(0, 56), W / 2, H - 72);
         } else if (style.id === "glass") {
           drawFullPhoto(0, 0, W, H);
-
-          // Trendy frosted glass panel floating cleanly along bottom edge (photo 100% visible!)
-          const px = 48;
-          const py = H - 288;
-          const pw = W - 96;
-          const ph = 240;
-          ctx.save();
+          const px = 48, py = H - 288, pw = W - 96, ph = 240;
           roundRect(ctx, px, py, pw, ph, 28);
-          ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
+          ctx.fillStyle = "rgba(255,255,255,0.86)";
           ctx.fill();
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+          ctx.strokeStyle = "rgba(255,255,255,0.96)";
           ctx.lineWidth = 2;
           ctx.stroke();
-          ctx.restore();
 
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -553,12 +1063,9 @@
           ctx.fillStyle = "#5C4B41";
           ctx.fillText(enText.slice(0, 54), W / 2, py + 198);
         } else if (style.id === "magazine") {
-          // Crisp full-bleed photo across top 75%, ultra-clean modern studio caption strip at bottom 25%
           ctx.fillStyle = "#FFFFFF";
           ctx.fillRect(0, 0, W, H);
           drawFullPhoto(0, 0, W, 804);
-
-          // Sleek colored accent bar right below photo
           ctx.fillStyle = acc.primary;
           ctx.fillRect(0, 804, W, 8);
 
@@ -570,8 +1077,7 @@
 
           ctx.font = '700 44px "Noto Serif Telugu", "Noto Sans Telugu", serif';
           ctx.fillStyle = "#1F1A17";
-          const teLines = wrapLines(ctx, teText, W - 124).slice(0, 1);
-          ctx.fillText(teLines[0] || teText, 62, 932);
+          ctx.fillText(wrapLines(ctx, teText, W - 124)[0] || teText, 62, 932);
 
           ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
           ctx.fillStyle = "#5C4B41";
@@ -583,7 +1089,6 @@
           ctx.fillText("CHANDRAGIRI FAMILY", W - 62, 862);
         } else if (style.id === "duotone") {
           drawFullPhoto(0, 0, W, H);
-          // Vibrant trending occasion color wash at bottom
           const grad = ctx.createLinearGradient(0, H * 0.42, 0, H);
           grad.addColorStop(0, `rgba(${acc.gradRgb}, 0)`);
           grad.addColorStop(0.5, `rgba(${acc.gradRgb}, 0.62)`);
@@ -599,9 +1104,8 @@
 
           ctx.fillStyle = "#FFFFFF";
           ctx.font = '700 50px "Noto Serif Telugu", "Noto Sans Telugu", serif';
-          const teLines = wrapLines(ctx, teText, W - 128).slice(0, 2);
           let y = H - 196;
-          teLines.forEach((l) => { ctx.fillText(l, 64, y); y += 64; });
+          wrapLines(ctx, teText, W - 128).slice(0, 2).forEach((l) => { ctx.fillText(l, 64, y); y += 64; });
 
           ctx.fillStyle = "#FEF08A";
           ctx.font = '700 27px "Plus Jakarta Sans", sans-serif';
@@ -619,7 +1123,6 @@
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, W, H);
 
-          // Ultra-sleek thin inner frame line (never blocks faces!)
           ctx.strokeStyle = "rgba(243, 210, 139, 0.78)";
           ctx.lineWidth = 2.5;
           roundRect(ctx, 28, 28, W - 56, H - 56, 18);
@@ -640,9 +1143,8 @@
 
           ctx.fillStyle = "#FFFFFF";
           ctx.font = '700 48px "Noto Serif Telugu", "Noto Sans Telugu", serif';
-          const teLines = wrapLines(ctx, teText, W - 150).slice(0, 2);
           let y = H - 166;
-          teLines.forEach((l) => { ctx.fillText(l, W / 2, y); y += 60; });
+          wrapLines(ctx, teText, W - 150).slice(0, 2).forEach((l) => { ctx.fillText(l, W / 2, y); y += 60; });
 
           ctx.fillStyle = "#F3D28B";
           ctx.font = '600 25px "Plus Jakarta Sans", sans-serif';
@@ -651,13 +1153,27 @@
       }
 
       function renderAll() {
-        STYLES.forEach(drawCard);
+        if (activeMode === "birthday-cake") {
+          CAKE_STYLES.forEach(drawCakeCard);
+        } else {
+          PHOTO_STYLES.forEach(drawPhotoCard);
+        }
+      }
+
+      function syncModeUI() {
+        document.getElementById("modeBirthdayBtn").classList.toggle("active", activeMode === "birthday-cake");
+        document.getElementById("modePhotoBtn").classList.toggle("active", activeMode === "full-photo");
+        document.getElementById("nameFieldWrap").style.display = activeMode === "birthday-cake" ? "" : "none";
+        document.getElementById("cakePhotoToggleWrap").style.display = activeMode === "birthday-cake" ? "" : "none";
+        document.getElementById("themeFieldWrap").style.display = activeMode === "full-photo" ? "" : "none";
       }
 
       function renderGrid() {
-        const grid = document.getElementById("cardsGrid");
-        grid.innerHTML = STYLES.map(
-          (s) => `
+        syncModeUI();
+        const list = activeMode === "birthday-cake" ? CAKE_STYLES : PHOTO_STYLES;
+        document.getElementById("cardsGrid").innerHTML = list
+          .map(
+            (s) => `
             <div class="card-box">
               <canvas id="cv-${s.id}" width="1080" height="1080"></canvas>
               <div class="card-label">
@@ -670,7 +1186,8 @@
               </div>
             </div>
           `
-        ).join("");
+          )
+          .join("");
         renderAll();
       }
 
@@ -681,11 +1198,14 @@
         renderAll();
       }
 
-      async function loadImageForCanvas(url, label) {
+      async function loadImageForCanvas(url, label, autoEnableOnCake) {
         try {
           if (url.startsWith("data:") || url.startsWith("blob:") || url.startsWith("assets/")) {
             const img = new Image();
-            img.onload = () => applySelectedPhoto(img, label, url);
+            img.onload = () => {
+              if (autoEnableOnCake) document.getElementById("showCakePhotoToggle").checked = true;
+              applySelectedPhoto(img, label, url);
+            };
             img.src = url;
             return;
           }
@@ -693,12 +1213,18 @@
           const blob = await resp.blob();
           const objUrl = URL.createObjectURL(blob);
           const img = new Image();
-          img.onload = () => applySelectedPhoto(img, label, objUrl);
+          img.onload = () => {
+            if (autoEnableOnCake) document.getElementById("showCakePhotoToggle").checked = true;
+            applySelectedPhoto(img, label, objUrl);
+          };
           img.src = objUrl;
         } catch {
           const img = new Image();
           img.crossOrigin = "anonymous";
-          img.onload = () => applySelectedPhoto(img, label, url);
+          img.onload = () => {
+            if (autoEnableOnCake) document.getElementById("showCakePhotoToggle").checked = true;
+            applySelectedPhoto(img, label, url);
+          };
           img.src = url;
         }
       }
@@ -733,15 +1259,13 @@
         const filter = document.getElementById("pickerFamilyFilter").value;
         const grid = document.getElementById("pickerGrid");
         const status = document.getElementById("pickerStatus");
-        const list = (familyPhotosCache || []).filter(
-          (p) => filter === "all" || p.family_id === filter
-        );
+        const list = (familyPhotosCache || []).filter((p) => filter === "all" || p.family_id === filter);
         if (!list.length) {
           grid.innerHTML = "";
           status.textContent = "ఈ కుటుంబంలో ఇంకా ఫోటోలు లేవు. (No photos in this section yet.)";
           return;
         }
-        status.textContent = `${list.length} photo(s) — tap one to fill all 5 trending cards:`;
+        status.textContent = `${list.length} photo(s) — tap one to apply to all 5 cards:`;
         grid.innerHTML = list
           .map((p) => {
             const label = (p.caption || p.file_name || "Family Photo").replace(/"/g, "&quot;");
@@ -754,6 +1278,15 @@
           })
           .join("");
       }
+
+      document.getElementById("modeBirthdayBtn").addEventListener("click", () => {
+        activeMode = "birthday-cake";
+        renderGrid();
+      });
+      document.getElementById("modePhotoBtn").addEventListener("click", () => {
+        activeMode = "full-photo";
+        renderGrid();
+      });
 
       const pickerFilter = document.getElementById("pickerFamilyFilter");
       pickerFilter.innerHTML =
@@ -780,7 +1313,7 @@
         const btn = e.target.closest("[data-pick-url]");
         if (btn) {
           document.getElementById("familyPickerModal").hidden = true;
-          loadImageForCanvas(btn.getAttribute("data-pick-url"), btn.getAttribute("data-pick-label"));
+          loadImageForCanvas(btn.getAttribute("data-pick-url"), btn.getAttribute("data-pick-label"), true);
         }
       });
 
@@ -790,12 +1323,14 @@
       document.getElementById("uploadCardPhotoInput").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        loadImageForCanvas(URL.createObjectURL(file), file.name);
+        loadImageForCanvas(URL.createObjectURL(file), file.name, true);
       });
+      document.getElementById("showCakePhotoToggle").addEventListener("change", renderAll);
       document.getElementById("photoPosSelect").addEventListener("change", (e) => {
         photoFocusY = Number(e.target.value);
         renderAll();
       });
+      document.getElementById("birthdayNameInput").addEventListener("input", renderAll);
       document.getElementById("wishTeInput").addEventListener("input", renderAll);
       document.getElementById("wishEnInput").addEventListener("input", renderAll);
       document.getElementById("themeSelect").addEventListener("change", renderAll);
@@ -806,18 +1341,24 @@
         activeKind = ev.kind;
         const w = eventWishes(ev);
         activeTag = w.tag;
+        document.getElementById("birthdayNameInput").value = w.name;
         document.getElementById("wishTeInput").value = w.te;
         document.getElementById("wishEnInput").value = w.en;
-        renderAll();
+        activeMode = ev.kind === "birthday" ? "birthday-cake" : "full-photo";
+        renderGrid();
       });
 
       document.getElementById("cardsGrid").addEventListener("click", async (e) => {
         const dlBtn = e.target.closest("[data-dl]");
         if (dlBtn) {
           const canvas = document.getElementById("cv-" + dlBtn.getAttribute("data-dl"));
+          const safeName = (document.getElementById("birthdayNameInput").value || activeKind)
+            .trim()
+            .replace(/[^a-zA-Z0-9_-]+/g, "-")
+            .toLowerCase();
           try {
             const link = document.createElement("a");
-            link.download = `chandragiri-${activeKind}-${dlBtn.getAttribute("data-dl")}.png`;
+            link.download = `chandragiri-${safeName}-${dlBtn.getAttribute("data-dl")}.png`;
             link.href = canvas.toDataURL("image/png");
             link.click();
           } catch {
@@ -835,23 +1376,27 @@
         }
       });
 
-      // Default to today's celebration date if matched
+      // Default to today's celebration date if matched; otherwise start on first birthday cake card!
       const now = new Date();
-      const idx = allEvents.findIndex(
+      const todayIdx = allEvents.findIndex(
         (ev) => ev.month === now.getMonth() + 1 && ev.day === now.getDate()
       );
-      if (idx >= 0) {
-        eventSelect.value = String(idx);
-        activeKind = allEvents[idx].kind;
-        const w = eventWishes(allEvents[idx]);
+      const startIdx = todayIdx >= 0 ? todayIdx : 0;
+      const startEv = allEvents[startIdx];
+      if (startEv) {
+        eventSelect.value = String(startIdx);
+        activeKind = startEv.kind;
+        const w = eventWishes(startEv);
         activeTag = w.tag;
+        document.getElementById("birthdayNameInput").value = w.name;
         document.getElementById("wishTeInput").value = w.te;
         document.getElementById("wishEnInput").value = w.en;
+        activeMode = startEv.kind === "birthday" ? "birthday-cake" : "full-photo";
       }
 
+      preloadCakeBgs();
       renderGrid();
-      // Pre-load the family founders photo so all 5 cards instantly look full-bleed & trending!
-      loadImageForCanvas("assets/family-founders.jpg", "Chandragiri Family");
+      loadImageForCanvas("assets/family-founders.jpg", "Chandragiri Family", false);
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(renderAll);
       }

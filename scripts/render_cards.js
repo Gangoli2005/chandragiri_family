@@ -1,20 +1,111 @@
 /**
- * Renders 5 high-resolution (1080×1080) PNG celebration cards with joyful,
- * occasion-matched themes (BRIGHT & festive for birthdays/festivals/anniversaries;
- * serene & dignified ONLY for remembrance dates!) using headless Chrome + Noto Serif Telugu.
+ * Renders 5 high-resolution (1080×1080) PNG celebration cards using headless Chrome + Google Fonts.
+ * - For BIRTHDAYS: uses the 5 glossy photorealistic cake-and-balloon card backgrounds in
+ *   assets/cards/bday-*.jpg with luxury script "Happy Birthday to you!", an ornate scalloped
+ *   gold-rimmed cream nameplate topped with a red satin ribbon bow showing the birthday person's
+ *   exact name, and warm Telugu + English blessings!
+ * - For festivals/anniversaries/welcome/remembrance: renders crisp themed occasion cards
+ *   (serene slate ONLY for remembrance dates).
  */
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
 
+const BIRTHDAY_CARDS = [
+  {
+    id: "card-1-royal-blue-gold",
+    label: "1. Royal Blue & Gold Cake",
+    bgFile: "bday-1-royal-blue-gold.jpg",
+    scriptTop: "#0D3292",
+    scriptBot: "#1C53D1",
+    highlight: "#C81E51",
+    toYouColor: "#0B2569",
+    nameColor: "#9E1019",
+    bowMain: "#D11B24",
+    bowDark: "#8B0D14",
+    bowLight: "#FF5C63",
+    heartColor: "#C81E51",
+    gold1: "#F4C542",
+    gold2: "#B97D0C",
+    panelBg1: "#FFF8DC",
+    panelBg2: "#FCE8B2",
+  },
+  {
+    id: "card-2-rose-pink-gold",
+    label: "2. Rose Pink & Champagne",
+    bgFile: "bday-2-rose-pink-gold.jpg",
+    scriptTop: "#9F1239",
+    scriptBot: "#DB2777",
+    highlight: "#B45309",
+    toYouColor: "#831843",
+    nameColor: "#881337",
+    bowMain: "#BE123C",
+    bowDark: "#7F1D1D",
+    bowLight: "#FB7185",
+    heartColor: "#BE123C",
+    gold1: "#F5C451",
+    gold2: "#B07C10",
+    panelBg1: "#FFF5F7",
+    panelBg2: "#FDE3E9",
+  },
+  {
+    id: "card-3-emerald-gold",
+    label: "3. Emerald & Caramel Gold",
+    bgFile: "bday-3-emerald-gold.jpg",
+    scriptTop: "#065F46",
+    scriptBot: "#059669",
+    highlight: "#B45309",
+    toYouColor: "#064E3B",
+    nameColor: "#065F46",
+    bowMain: "#C91B22",
+    bowDark: "#88131B",
+    bowLight: "#F87171",
+    heartColor: "#B91C1C",
+    gold1: "#F4C542",
+    gold2: "#A67308",
+    panelBg1: "#FFFBEA",
+    panelBg2: "#F6EAC0",
+  },
+  {
+    id: "card-4-purple-lavender",
+    label: "4. Royal Purple & Gold",
+    bgFile: "bday-4-purple-lavender.jpg",
+    scriptTop: "#5B21B6",
+    scriptBot: "#7C3AED",
+    highlight: "#BE185D",
+    toYouColor: "#4C1D95",
+    nameColor: "#5B21B6",
+    bowMain: "#BE123C",
+    bowDark: "#881337",
+    bowLight: "#FB7185",
+    heartColor: "#BE185D",
+    gold1: "#F4C542",
+    gold2: "#B07C10",
+    panelBg1: "#FDF7FF",
+    panelBg2: "#EFE2FD",
+  },
+  {
+    id: "card-5-marigold-festive",
+    label: "5. Festive Saffron & Marigold",
+    bgFile: "bday-5-marigold-festive.jpg",
+    scriptTop: "#991B1B",
+    scriptBot: "#DC2626",
+    highlight: "#C2410C",
+    toYouColor: "#7F1D1D",
+    nameColor: "#991B1B",
+    bowMain: "#DC2626",
+    bowDark: "#991B1B",
+    bowLight: "#FCA5A5",
+    heartColor: "#C2410C",
+    gold1: "#FBBF24",
+    gold2: "#B45309",
+    panelBg1: "#FFFBEB",
+    panelBg2: "#FDE7AE",
+  },
+];
+
 const THEME_SETS = {
-  birthday: [
-    { id: "card-1-rose-confetti", label: "1. Rose Pink Confetti", g1: "#FFF2F6", g2: "#FFD1DF", g3: "#F9A8C4", border: "#C2185B", inner: "#D4A017", textMain: "#7A0D3A", textSub: "#9E2A5B", brand: "#B45309", badgeBg: "#C2185B", badgeText: "#FFFFFF", decor: "confetti" },
-    { id: "card-2-sunshine-marigold", label: "2. Sunshine Marigold", g1: "#FFFBEF", g2: "#FFE7A0", g3: "#FFC95C", border: "#B45309", inner: "#DC2626", textMain: "#78240A", textSub: "#9A3412", brand: "#92400E", badgeBg: "#D97706", badgeText: "#FFFFFF", decor: "confetti" },
-    { id: "card-3-festive-magenta", label: "3. Festive Magenta Glow", g1: "#9D174D", g2: "#C0267D", g3: "#7E22CE", border: "#FCD34D", inner: "#FDE68A", textMain: "#FFFFFF", textSub: "#FEF08A", brand: "#FDE68A", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", decor: "confetti-light" },
-    { id: "card-4-peach-balloons", label: "4. Peach Blossom Balloons", g1: "#FFF7F0", g2: "#FFD9BE", g3: "#F9B491", border: "#B91C1C", inner: "#C59B27", textMain: "#7F1D1D", textSub: "#9A3412", brand: "#A16207", badgeBg: "#EA580C", badgeText: "#FFFFFF", decor: "balloons" },
-    { id: "card-5-teal-celebration", label: "5. Celebration Teal & Gold", g1: "#ECFDF5", g2: "#A7F3D0", g3: "#5EEAD4", border: "#0F766E", inner: "#C59B27", textMain: "#064E3B", textSub: "#0F766E", brand: "#92400E", badgeBg: "#0D9488", badgeText: "#FFFFFF", decor: "balloons" },
-  ],
+  birthday: BIRTHDAY_CARDS,
   festival: [
     { id: "card-1-turmeric-kumkum", label: "1. Turmeric & Kumkum", g1: "#FFF9E6", g2: "#FFE082", g3: "#FFAB40", border: "#9E1B1B", inner: "#D4A017", textMain: "#7B1113", textSub: "#9A3412", brand: "#8A4B08", badgeBg: "#B91C1C", badgeText: "#FFFFFF", decor: "festive" },
     { id: "card-2-saffron-marigold", label: "2. Saffron Marigold", g1: "#B45309", g2: "#D97706", g3: "#8B1E22", border: "#FDE68A", inner: "#F59E0B", textMain: "#FFFFFF", textSub: "#FEF3C7", brand: "#FDE68A", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", decor: "sparkles" },
@@ -63,6 +154,8 @@ function findChromeBinary() {
     "/usr/bin/google-chrome",
     "/usr/bin/chromium",
     "/usr/bin/chromium-browser",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
   ].filter(Boolean);
 
   for (const bin of candidates) {
@@ -76,32 +169,278 @@ function findChromeBinary() {
   return null;
 }
 
+function buildBirthdayCardHtml({ card, rootDir, nameEn, wishTe }) {
+  const bgPath = path.join(rootDir, "assets", "cards", card.bgFile);
+  const bgUrl = fs.existsSync(bgPath)
+    ? `data:image/jpeg;base64,${fs.readFileSync(bgPath).toString("base64")}`
+    : "";
+
+  const displayName = (nameEn || "Happy Birthday").trim();
+  const isLong = displayName.length > 14;
+  const isTelugu = /[\u0C00-\u0C7F]/.test(displayName);
+  const nameFontSize = isTelugu
+    ? isLong ? 34 : 44
+    : isLong ? 42 : displayName.length > 9 ? 54 : 62;
+  const nameFontFamily = isTelugu
+    ? `"Noto Serif Telugu", "Noto Sans Telugu", serif`
+    : `"Great Vibes", "Dancing Script", Georgia, serif`;
+
+  const shortTeWish = String(wishTe || "").split("\n")[0].trim();
+
+  return `<!doctype html>
+<html lang="te">
+<head>
+<meta charset="UTF-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Kaushan+Script&family=Noto+Sans+Telugu:wght@600;700&family=Noto+Serif+Telugu:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1080px; overflow: hidden;
+    background: #FFF9F1;
+  }
+  .card {
+    position: relative; width: 1080px; height: 1080px;
+    overflow: hidden;
+  }
+  .bg-img {
+    position: absolute; inset: 0;
+    width: 1080px; height: 1080px;
+    object-fit: cover;
+  }
+  /* Soft luminous glow right behind typography so text pops crisply */
+  .right-glow {
+    position: absolute; top: 0; bottom: 0; right: 0; width: 52%;
+    background: linear-gradient(90deg, rgba(255,250,242,0) 0%, rgba(255,250,242,0.72) 22%, rgba(255,250,242,0.88) 100%);
+  }
+  .right-zone {
+    position: absolute; top: 0; bottom: 0; right: 16px; width: 528px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 36px 14px 32px;
+    text-align: center;
+    z-index: 2;
+  }
+  .blessing {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 27px; font-weight: 600; line-height: 1.38;
+    color: #2A1D18;
+    max-width: 470px;
+    margin-bottom: 18px;
+  }
+  .blessing em {
+    font-style: italic; font-weight: 700; color: ${card.highlight};
+  }
+  .title-wrap {
+    position: relative; width: 100%;
+    margin-bottom: 8px;
+  }
+  .happy-script {
+    font-family: "Kaushan Script", "Great Vibes", cursive;
+    font-size: 86px; line-height: 0.96;
+    background: linear-gradient(180deg, ${card.scriptTop} 0%, ${card.scriptBot} 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.1));
+    margin-bottom: 2px;
+  }
+  .birthday-script {
+    font-family: "Kaushan Script", "Great Vibes", cursive;
+    font-size: 106px; line-height: 0.98;
+    background: linear-gradient(180deg, ${card.scriptTop} 0%, ${card.scriptBot} 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12));
+    padding: 0 10px 6px;
+  }
+  .heart-left { position: absolute; left: 22px; top: 18px; }
+  .heart-left-sm { position: absolute; left: 4px; top: 56px; }
+  .heart-right { position: absolute; right: 20px; top: 14px; }
+  .heart-right-sm { position: absolute; right: 8px; top: 58px; }
+  .swoosh-wrap {
+    margin: -8px auto 0;
+    width: 390px;
+  }
+  .to-you {
+    font-family: "Kaushan Script", cursive;
+    font-size: 44px; line-height: 1.05;
+    color: ${card.toYouColor};
+    margin-top: -12px;
+    margin-bottom: 24px;
+  }
+  .plaque-wrap {
+    position: relative; width: 472px; height: 196px;
+    margin: 26px auto 14px;
+  }
+  .bow-svg {
+    position: absolute; top: -48px; left: 50%; transform: translateX(-50%);
+    z-index: 3; width: 178px; height: 92px;
+  }
+  .name-text {
+    position: absolute; left: 42px; right: 42px; top: 44px; bottom: 52px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: ${nameFontFamily};
+    font-size: ${nameFontSize}px; font-weight: 700;
+    line-height: 1.15;
+    color: ${card.nameColor};
+    text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+    z-index: 4;
+    padding: 0 6px;
+    word-break: break-word;
+  }
+  .name-flourish {
+    position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+    z-index: 4; width: 220px; height: 20px;
+  }
+  .bottom-wish {
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic; font-size: 27px; font-weight: 600;
+    line-height: 1.38; color: #2A1D18;
+    max-width: 468px;
+    margin-bottom: 10px;
+  }
+  .bottom-heart-row {
+    width: 340px; height: 42px; margin: 0 auto 8px;
+  }
+  .telugu-line {
+    font-family: "Noto Serif Telugu", "Noto Sans Telugu", serif;
+    font-size: 22px; font-weight: 700;
+    color: ${card.nameColor};
+    line-height: 1.45;
+    max-width: 470px;
+    margin-bottom: 6px;
+  }
+  .family-sig {
+    font-family: "Noto Serif Telugu", Georgia, serif;
+    font-size: 18px; font-weight: 700;
+    color: #8A6216;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    ${bgUrl ? `<img class="bg-img" src="${bgUrl}" alt="" />` : ""}
+    <div class="right-glow"></div>
+    <div class="right-zone">
+      <div class="blessing">
+        May all your <em>dreams</em><br />
+        come true, and may <em>happiness</em><br />
+        always be with you.
+      </div>
+
+      <div class="title-wrap">
+        <svg class="heart-left" width="44" height="40" viewBox="0 0 44 40" fill="none">
+          <path d="M22 36C12 29 5 22 5 14C5 8.5 9.5 4.5 14.5 4.5C18 4.5 20.8 6.5 22 9.5C23.2 6.5 26 4.5 29.5 4.5C34.5 4.5 39 8.5 39 14C39 22 32 29 22 36Z" stroke="${card.gold2}" stroke-width="3.2" fill="none"/>
+        </svg>
+        <svg class="heart-left-sm" width="24" height="22" viewBox="0 0 44 40" fill="none">
+          <path d="M22 36C12 29 5 22 5 14C5 8.5 9.5 4.5 14.5 4.5C18 4.5 20.8 6.5 22 9.5C23.2 6.5 26 4.5 29.5 4.5C34.5 4.5 39 8.5 39 14C39 22 32 29 22 36Z" stroke="${card.gold1}" stroke-width="4" fill="none"/>
+        </svg>
+        <svg class="heart-right" width="44" height="40" viewBox="0 0 44 40" fill="none">
+          <path d="M22 36C12 29 5 22 5 14C5 8.5 9.5 4.5 14.5 4.5C18 4.5 20.8 6.5 22 9.5C23.2 6.5 26 4.5 29.5 4.5C34.5 4.5 39 8.5 39 14C39 22 32 29 22 36Z" stroke="${card.gold2}" stroke-width="3.2" fill="none"/>
+        </svg>
+        <svg class="heart-right-sm" width="24" height="22" viewBox="0 0 44 40" fill="none">
+          <path d="M22 36C12 29 5 22 5 14C5 8.5 9.5 4.5 14.5 4.5C18 4.5 20.8 6.5 22 9.5C23.2 6.5 26 4.5 29.5 4.5C34.5 4.5 39 8.5 39 14C39 22 32 29 22 36Z" stroke="${card.gold1}" stroke-width="4" fill="none"/>
+        </svg>
+
+        <div class="happy-script">Happy</div>
+        <div class="birthday-script">Birthday</div>
+        <div class="swoosh-wrap">
+          <svg width="390" height="26" viewBox="0 0 390 26" fill="none">
+            <path d="M8 21C112 7 254 2 380 8" stroke="url(#swooshG)" stroke-width="8" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="swooshG" x1="0" y1="0" x2="390" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stop-color="${card.gold1}"/>
+                <stop offset="0.55" stop-color="#FDE047"/>
+                <stop offset="1" stop-color="${card.gold2}"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="to-you">to you!</div>
+      </div>
+
+      <div class="plaque-wrap">
+        <!-- Glossy 3D Satin Ribbon Bow -->
+        <svg class="bow-svg" viewBox="0 0 180 100" fill="none">
+          <defs>
+            <linearGradient id="bowL" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${card.bowLight}"/>
+              <stop offset="48%" stop-color="${card.bowMain}"/>
+              <stop offset="100%" stop-color="${card.bowDark}"/>
+            </linearGradient>
+            <linearGradient id="bowR" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${card.bowLight}"/>
+              <stop offset="48%" stop-color="${card.bowMain}"/>
+              <stop offset="100%" stop-color="${card.bowDark}"/>
+            </linearGradient>
+          </defs>
+          <!-- Ribbon tails -->
+          <path d="M82 40 L52 94 L66 86 L74 96 L90 46 Z" fill="url(#bowL)"/>
+          <path d="M98 40 L128 94 L114 86 L106 96 L90 46 Z" fill="url(#bowR)"/>
+          <!-- Left loop -->
+          <path d="M88 32 C68 6 24 2 22 28 C20 50 58 46 88 38 Z" fill="url(#bowL)" stroke="${card.bowDark}" stroke-width="1"/>
+          <path d="M82 32 C66 14 38 14 36 28 C35 38 60 39 82 35 Z" fill="${card.bowDark}" opacity="0.32"/>
+          <!-- Right loop -->
+          <path d="M92 32 C112 6 156 2 158 28 C160 50 122 46 92 38 Z" fill="url(#bowR)" stroke="${card.bowDark}" stroke-width="1"/>
+          <path d="M98 32 C114 14 142 14 144 28 C145 38 120 39 98 35 Z" fill="${card.bowDark}" opacity="0.32"/>
+          <!-- Center knot -->
+          <ellipse cx="90" cy="34" rx="14" ry="12" fill="url(#bowL)" stroke="${card.gold1}" stroke-width="1.2"/>
+          <ellipse cx="87" cy="30" rx="5" ry="3" fill="#fff" opacity="0.45"/>
+        </svg>
+
+        <!-- Ornate Scalloped Gold-Rimmed Cream Nameplate -->
+        <svg width="472" height="178" viewBox="0 0 472 178" style="position:absolute;left:0;top:14px;z-index:2;filter:drop-shadow(0 8px 14px rgba(92,58,12,0.18));">
+          <defs>
+            <linearGradient id="plaqueBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${card.panelBg1}"/>
+              <stop offset="100%" stop-color="${card.panelBg2}"/>
+            </linearGradient>
+            <linearGradient id="plaqueGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${card.gold1}"/>
+              <stop offset="35%" stop-color="#FFF2A8"/>
+              <stop offset="68%" stop-color="${card.gold2}"/>
+              <stop offset="100%" stop-color="${card.gold1}"/>
+            </linearGradient>
+          </defs>
+          <path d="M44 18 H428 C432 34 446 44 460 48 V130 C446 134 432 144 428 160 H44 C40 144 26 134 12 130 V48 C26 44 40 34 44 18 Z"
+                fill="url(#plaqueBg)" stroke="url(#plaqueGold)" stroke-width="10"/>
+          <path d="M51 28 H421 C426 41 438 50 450 54 V124 C438 128 426 137 421 150 H51 C46 137 34 128 22 124 V54 C34 50 46 41 51 28 Z"
+                fill="none" stroke="${card.gold2}" stroke-width="2" opacity="0.72"/>
+        </svg>
+
+        <div class="name-text">${escapeHtml(displayName)}</div>
+
+        <svg class="name-flourish" viewBox="0 0 220 20" fill="none">
+          <path d="M12 12 Q110 2 208 12" stroke="${card.nameColor}" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="110" cy="7" r="3" fill="${card.gold2}"/>
+        </svg>
+      </div>
+
+      <div class="bottom-wish">
+        Wishing you a day filled<br />
+        with love, joy and lots of<br />
+        beautiful memories!
+      </div>
+
+      <svg class="bottom-heart-row" viewBox="0 0 340 42" fill="none">
+        <path d="M14 26 Q84 18 144 24" stroke="${card.heartColor}" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+        <path d="M326 26 Q256 18 196 24" stroke="${card.heartColor}" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+        <path d="M170 36C159 29 152 22 152 14C152 8.8 156.2 5 161 5C164.6 5 167.8 7 170 10C172.2 7 175.4 5 179 5C183.8 5 188 8.8 188 14C188 22 181 29 170 36Z" stroke="${card.heartColor}" stroke-width="3.2" fill="none"/>
+      </svg>
+
+      ${shortTeWish ? `<div class="telugu-line">${escapeHtml(shortTeWish)}</div>` : ""}
+      <div class="family-sig">— చంద్రగిరి కుటుంబం —</div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
 function decorHtml(decor) {
-  if (decor === "confetti" || decor === "confetti-light") {
-    const colors = decor === "confetti-light" ? ["#FDE68A", "#FBCFE8", "#FFFFFF", "#6EE7B7"] : ["#EC4899", "#F59E0B", "#10B981", "#EF4444", "#8B5CF6"];
-    const flags = Array.from({ length: 10 }, (_, i) => {
-      const left = 60 + i * 96;
-      return `<div style="position:absolute;top:46px;left:${left}px;width:0;height:0;border-left:44px solid transparent;border-right:44px solid transparent;border-top:60px solid ${colors[i % colors.length]};opacity:0.86;"></div>`;
-    }).join("");
-    const dots = [
-      [90, 180], [160, 260], [110, 820], [190, 900], [950, 210], [890, 310], [940, 800], [860, 910],
-    ].map(([x, y], i) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${18 + (i % 3) * 8}px;height:${18 + (i % 3) * 8}px;border-radius:50%;background:${colors[i % colors.length]};opacity:0.78;"></div>`).join("");
-    return flags + dots;
-  }
-  if (decor === "balloons") {
-    return `
-      <div style="position:absolute;left:86px;top:170px;width:86px;height:108px;border-radius:50%;background:#F43F5E;opacity:0.85;"></div>
-      <div style="position:absolute;left:156px;top:130px;width:72px;height:90px;border-radius:50%;background:#F59E0B;opacity:0.85;"></div>
-      <div style="position:absolute;right:86px;top:170px;width:86px;height:108px;border-radius:50%;background:#F59E0B;opacity:0.85;"></div>
-      <div style="position:absolute;right:156px;top:130px;width:72px;height:90px;border-radius:50%;background:#8B5CF6;opacity:0.85;"></div>
-    `;
-  }
   if (decor === "festive") {
-    const dots = Array.from({ length: 19 }, (_, i) => {
+    return Array.from({ length: 19 }, (_, i) => {
       const left = 72 + i * 50;
       return `<div style="position:absolute;top:${54 + Math.sin(i * 0.7) * 12}px;left:${left}px;width:28px;height:28px;border-radius:50%;background:${i % 2 ? "#FBBF24" : "#F97316"};"></div>`;
     }).join("");
-    return dots;
   }
   if (decor === "hearts") {
     return `
@@ -122,7 +461,7 @@ function decorHtml(decor) {
   return "";
 }
 
-function buildCardHtml({ card, tag, wishTe, wishEn }) {
+function buildOccasionCardHtml({ card, tag, wishTe, wishEn }) {
   return `<!doctype html>
 <html lang="te">
 <head>
@@ -189,7 +528,7 @@ function buildCardHtml({ card, tag, wishTe, wishEn }) {
 </html>`;
 }
 
-function renderFiveCards({ rootDir, outDir, kind, tag, wishTe, wishEn }) {
+function renderFiveCards({ rootDir, outDir, kind, tag, wishTe, wishEn, nameEn, nameTe }) {
   fs.mkdirSync(outDir, { recursive: true });
   const cards = THEME_SETS[kind] || THEME_SETS.welcome;
   const chrome = findChromeBinary();
@@ -203,12 +542,16 @@ function renderFiveCards({ rootDir, outDir, kind, tag, wishTe, wishEn }) {
   for (const card of cards) {
     const htmlPath = path.join(outDir, `${card.id}.html`);
     const pngPath = path.join(outDir, `${card.id}.png`);
-    fs.writeFileSync(htmlPath, buildCardHtml({ card, tag, wishTe, wishEn }), "utf8");
+    const html =
+      kind === "birthday"
+        ? buildBirthdayCardHtml({ card, rootDir, nameEn: nameEn || wishEn, nameTe, wishTe })
+        : buildOccasionCardHtml({ card, tag, wishTe, wishEn });
+    fs.writeFileSync(htmlPath, html, "utf8");
     execFileSync(
       chrome,
       [
         "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
-        "--hide-scrollbars", "--window-size=1080,1080", "--virtual-time-budget=4000",
+        "--hide-scrollbars", "--window-size=1080,1080", "--virtual-time-budget=5000",
         `--screenshot=${pngPath}`, `file://${htmlPath}`,
       ],
       { stdio: "inherit" }
@@ -220,4 +563,4 @@ function renderFiveCards({ rootDir, outDir, kind, tag, wishTe, wishEn }) {
   return results;
 }
 
-module.exports = { renderFiveCards, THEME_SETS };
+module.exports = { renderFiveCards, THEME_SETS, BIRTHDAY_CARDS };

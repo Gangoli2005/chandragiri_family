@@ -124,7 +124,7 @@ async function main() {
   const combinedTe = formatted.map((f) => f.w.te).join("\n");
   const combinedEn = formatted.map((f) => f.w.en).join("\n");
 
-  // Pick joyful occasion-matched card theme set (bright confetti for birthdays, serene ONLY for remembrance!)
+  // Pick joyful occasion-matched card theme set (bright photorealistic cakes for birthdays, serene ONLY for remembrance!)
   const primaryKind =
     formatted.every((f) => f.kind === "remembrance")
       ? "remembrance"
@@ -136,6 +136,16 @@ async function main() {
       ? "welcome"
       : "occasion";
 
+  const birthdayEntries = formatted.filter((f) => f.kind === "birthday").map((f) => f.entry);
+  const displayName =
+    birthdayEntries.length > 0
+      ? birthdayEntries.map((e) => e.nameEn).join(" & ")
+      : formatted[0].entry.nameEn || "Chandragiri Family";
+  const displayNameTe =
+    birthdayEntries.length > 0
+      ? birthdayEntries.map((e) => e.nameTe).join(" & ")
+      : formatted[0].entry.nameTe || "చంద్రగిరి కుటుంబం";
+
   const renderedCards = renderFiveCards({
     rootDir: ROOT_DIR,
     outDir: OUT_DIR,
@@ -143,6 +153,8 @@ async function main() {
     tag: combinedTag,
     wishTe: combinedTe,
     wishEn: combinedEn,
+    nameEn: displayName,
+    nameTe: displayNameTe,
   });
 
   const attachments = renderedCards.map((c) => ({
