@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gangoli2005.github.io/chandragiri_family/sitemap.xml
+Sitemap: https://chandragirifamily-lrc8.vercel.app/sitemap.xml
