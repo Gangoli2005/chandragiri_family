@@ -252,7 +252,10 @@
     const events = [];
     (cal.birthdays || []).filter(matchesDate).forEach((b) => events.push({ kind: "birthday", entry: b }));
     (cal.festivals || []).filter(matchesDate).forEach((f) => events.push({ kind: "festival", entry: f }));
-    (cal.occasions || []).filter(matchesDate).forEach((o) => events.push({ kind: "occasion", entry: o }));
+    (cal.occasions || [])
+      .filter(matchesDate)
+      .forEach((o) => events.push({ kind: o.kind || "occasion", entry: o }));
+    (cal.remembrances || []).filter(matchesDate).forEach((r) => events.push({ kind: "remembrance", entry: r }));
 
     if (!events.length) {
       banner.hidden = true;
@@ -260,16 +263,17 @@
       return;
     }
 
-    banner.classList.remove("is-festival", "is-occasion");
-    if (events.every((ev) => ev.kind === "festival")) banner.classList.add("is-festival");
-    else if (events.every((ev) => ev.kind === "occasion")) banner.classList.add("is-occasion");
+    banner.classList.remove("is-festival", "is-occasion", "is-remembrance");
+    if (events.every((ev) => ev.kind === "remembrance")) banner.classList.add("is-remembrance");
+    else if (events.every((ev) => ev.kind === "festival")) banner.classList.add("is-festival");
+    else if (events.every((ev) => ev.kind === "occasion" || ev.kind === "welcome")) banner.classList.add("is-occasion");
 
     const rowsHtml = events
       .map(({ kind, entry }) => {
         const nameTe = entry.nameTe || entry.nameEn || "";
         const nameEn = entry.nameEn || entry.nameTe || "";
-        let icon = "🎉";
-        let tag = state.lang === "en" ? "OCCASION" : "శుభ సందర్భం";
+        let icon = "💍";
+        let tag = state.lang === "en" ? "ANNIVERSARY" : "పెళ్లి రోజు";
         let main = entry.wishTe || `${nameTe} శుభాకాంక్షలు!`;
         let sub = entry.wishEn || nameEn;
 
@@ -283,6 +287,16 @@
           tag = state.lang === "en" ? "FESTIVAL" : "పండుగ";
           main = entry.wishTe || `అందరికీ ${nameTe} శుభాకాంక్షలు!`;
           sub = entry.wishEn || `Happy ${nameEn}!`;
+        } else if (kind === "welcome") {
+          icon = "🙏";
+          tag = state.lang === "en" ? "WELCOME" : "స్వాగతం";
+          main = entry.wishTe || nameTe;
+          sub = entry.wishEn || nameEn;
+        } else if (kind === "remembrance") {
+          icon = "🕯️";
+          tag = state.lang === "en" ? "REMEMBRANCE" : "సంస్మరణ";
+          main = entry.wishTe || nameTe;
+          sub = entry.wishEn || nameEn;
         }
 
         const primaryText = state.lang === "en" ? sub : main;

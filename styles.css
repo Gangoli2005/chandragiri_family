@@ -417,6 +417,11 @@ body.intro-active > .celebration-banner {
   border-bottom-color: #ecd084;
 }
 
+.celebration-banner.is-remembrance {
+  background: linear-gradient(100deg, #1e2128 0%, #2c2f38 50%, #3d3528 100%);
+  border-bottom-color: #c5a45c;
+}
+
 .celebration-banner[hidden] {
   display: none !important;
 }

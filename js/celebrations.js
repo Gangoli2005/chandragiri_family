@@ -1,34 +1,247 @@
 /**
  * Chandragiri Family (చంద్రగిరి కుటుంబం) — Birthdays, Festivals & Occasions Calendar
  *
- * Add dates below! Whenever today's date (IST / India time) matches any entry,
- * a full-width celebration banner automatically appears at the very top of the website
- * for the entire day.
+ * Whenever today's date (India time / IST) matches any entry below, a full-width
+ * banner automatically appears at the very top of the website for the entire day.
  *
- * Format:
- *   - Repeat EVERY year: omit `year` (e.g. { month: 1, day: 15, nameTe: "...", nameEn: "..." })
- *   - Specific year only (for moving lunar festivals): add `year: 2027`
- *
- * Tip: Preview any date live by opening the website with ?testDate=YYYY-MM-DD
+ * Preview any date anytime by adding ?testDate=YYYY-MM-DD to the URL.
  */
 window.CF_CELEBRATIONS = {
-  // 🎂 Family Birthdays (month: 1-12, day: 1-31)
+  // 🎂 Family Birthdays (repeat every year)
   birthdays: [
-    // Example:
-    // { month: 5, day: 14, nameTe: "వెంకీ", nameEn: "Venky" },
+    { month: 1, day: 1, nameTe: "రాధమ్మ", nameEn: "Radhamma" },
+    { month: 1, day: 8, nameTe: "దివ్యశ్రీ", nameEn: "Divyasree" },
+    { month: 1, day: 9, nameTe: "మాధవ్", nameEn: "Madhav" },
+    { month: 1, day: 11, nameTe: "గంగోళి", nameEn: "Gangoli" },
+    { month: 1, day: 24, nameTe: "రక్షిత", nameEn: "Rakshitha" },
+    { month: 2, day: 6, nameTe: "మహి", nameEn: "Mahi" },
+    { month: 5, day: 15, nameTe: "బాలాజీ", nameEn: "Balaji" },
+    { month: 5, day: 19, nameTe: "కుమారి", nameEn: "Kumari" },
+    { month: 5, day: 27, nameTe: "యువన్", nameEn: "Yuvan" },
+    { month: 6, day: 14, nameTe: "వెంకటేష్", nameEn: "Venkatesh" },
+    { month: 7, day: 24, nameTe: "ధనుష్", nameEn: "Dhanush" },
+    { month: 8, day: 13, nameTe: "పునీత్", nameEn: "Puneeth" },
+    { month: 10, day: 20, nameTe: "జయశంకర్", nameEn: "Jayashankar" },
+    { month: 10, day: 22, nameTe: "కౌశల్", nameEn: "Kowshal" },
+    { month: 10, day: 29, nameTe: "కళావతి", nameEn: "Kalavathi" },
+    { month: 11, day: 14, nameTe: "అశోక్", nameEn: "Ashok" },
+    { month: 11, day: 14, nameTe: "రామ్‌చరణ్", nameEn: "Ramcharan" },
+    { month: 12, day: 23, nameTe: "యశ్వంత్", nameEn: "Yashwanth" },
   ],
 
-  // 🪔 Festivals (add `year` for lunar-calendar festivals whose date changes every year)
+  // 🪔 Festivals (fixed dates repeat every year; lunar/2027 dates include year: 2027)
   festivals: [
-    // Example:
-    // { month: 1, day: 14, nameTe: "భోగి", nameEn: "Bhogi" },
-    // { month: 1, day: 15, nameTe: "మకర సంక్రాంతి", nameEn: "Makar Sankranti" },
-    // { month: 3, day: 19, year: 2026, nameTe: "ఉగాది", nameEn: "Ugadi" },
+    {
+      month: 1,
+      day: 1,
+      year: 2027,
+      nameTe: "నూతన సంవత్సరం 2027",
+      nameEn: "New Year 2027",
+      wishTe: "అందరికీ నూతన సంవత్సర శుభాకాంక్షలు 2027!",
+      wishEn: "Happy New Year 2027!",
+    },
+    {
+      month: 1,
+      day: 14,
+      nameTe: "భోగి",
+      nameEn: "Bhogi",
+      wishTe: "అందరికీ భోగి శుభాకాంక్షలు!",
+      wishEn: "Happy Bhogi!",
+    },
+    {
+      month: 1,
+      day: 15,
+      nameTe: "సంక్రాంతి",
+      nameEn: "Sankranti",
+      wishTe: "అందరికీ సంక్రాంతి శుభాకాంక్షలు!",
+      wishEn: "Happy Sankranthi!",
+    },
+    {
+      month: 1,
+      day: 16,
+      nameTe: "కనుమ",
+      nameEn: "Kanuma",
+      wishTe: "అందరికీ కనుమ శుభాకాంక్షలు!",
+      wishEn: "Happy Kanuma!",
+    },
+    {
+      month: 1,
+      day: 26,
+      nameTe: "గణతంత్ర దినోత్సవం",
+      nameEn: "Republic Day",
+      wishTe: "గణతంత్ర దినోత్సవ శుభాకాంక్షలు!",
+      wishEn: "Happy Republic Day!",
+    },
+    {
+      month: 3,
+      day: 6,
+      year: 2027,
+      nameTe: "మహా శివరాత్రి",
+      nameEn: "Maha Shivaratri",
+      wishTe: "అందరికీ మహా శివరాత్రి శుభాకాంక్షలు!",
+      wishEn: "Happy Maha Shivaratri!",
+    },
+    {
+      month: 4,
+      day: 7,
+      year: 2027,
+      nameTe: "ఉగాది",
+      nameEn: "Ugadi",
+      wishTe: "అందరికీ ఉగాది శుభాకాంక్షలు!",
+      wishEn: "Happy Ugadi!",
+    },
+    {
+      month: 4,
+      day: 15,
+      year: 2027,
+      nameTe: "శ్రీ రామ నవమి",
+      nameEn: "Sri Rama Navami",
+      wishTe: "అందరికీ శ్రీ రామ నవమి శుభాకాంక్షలు!",
+      wishEn: "Happy Sri Rama Navami!",
+    },
+    {
+      month: 5,
+      day: 25,
+      year: 2027,
+      nameTe: "గంగమ్మ జాతర",
+      nameEn: "Gangamma Jathara",
+      wishTe: "అందరికీ గంగమ్మ జాతర శుభాకాంక్షలు!",
+      wishEn: "Happy Gangamma Jathara!",
+    },
+    {
+      month: 7,
+      day: 7,
+      year: 2027,
+      nameTe: "గోదావరి పుష్కరాలు",
+      nameEn: "Godavari Pushkaralu",
+      wishTe: "గోదావరి పుష్కరాల శుభాకాంక్షలు!",
+      wishEn: "Godavari Pushkaralu!",
+    },
+    {
+      month: 8,
+      day: 15,
+      nameTe: "స్వాతంత్ర్య దినోత్సవం",
+      nameEn: "Independence Day",
+      wishTe: "స్వాతంత్ర్య దినోత్సవ శుభాకాంక్షలు!",
+      wishEn: "Happy Independence Day!",
+    },
+    {
+      month: 8,
+      day: 24,
+      year: 2027,
+      nameTe: "కృష్ణాష్టమి",
+      nameEn: "Krishnashtami",
+      wishTe: "అందరికీ కృష్ణాష్టమి శుభాకాంక్షలు!",
+      wishEn: "Happy Krishnashtami!",
+    },
+    {
+      month: 9,
+      day: 4,
+      year: 2027,
+      nameTe: "వినాయక చవితి",
+      nameEn: "Vinayaka Chavithi",
+      wishTe: "అందరికీ వినాయక చవితి శుభాకాంక్షలు!",
+      wishEn: "Happy Vinayaka Chavithi!",
+    },
+    {
+      month: 10,
+      day: 9,
+      year: 2027,
+      nameTe: "దసరా",
+      nameEn: "Dasara",
+      wishTe: "అందరికీ దసరా శుభాకాంక్షలు!",
+      wishEn: "Happy Dasara!",
+    },
+    {
+      month: 10,
+      day: 29,
+      year: 2027,
+      nameTe: "దీపావళి",
+      nameEn: "Deepavali",
+      wishTe: "అందరికీ దీపావళి శుభాకాంక్షలు!",
+      wishEn: "Happy Deepavali!",
+    },
+    {
+      month: 11,
+      day: 2,
+      year: 2027,
+      nameTe: "నాగుల చవితి",
+      nameEn: "Nagula Chavithi",
+      wishTe: "అందరికీ నాగుల చవితి శుభాకాంక్షలు!",
+      wishEn: "Happy Nagula Chavithi!",
+    },
+    {
+      month: 12,
+      day: 25,
+      nameTe: "క్రిస్మస్",
+      nameEn: "Christmas",
+      wishTe: "అందరికీ క్రిస్మస్ శుభాకాంక్షలు!",
+      wishEn: "Merry Christmas!",
+    },
   ],
 
-  // 🎉 Family Occasions & Anniversaries
+  // 💍 Wedding Anniversaries & Family Occasions (repeat every year)
   occasions: [
-    // Example:
-    // { month: 2, day: 18, nameTe: "కల్యాణి - శీను పెళ్లి రోజు", nameEn: "Kalyani & Seenu Wedding Anniversary" },
+    {
+      month: 3,
+      day: 3,
+      nameTe: "రాధ - బాలాజీ పెళ్లి రోజు",
+      nameEn: "Radha & Balaji Wedding Anniversary",
+      wishTe: "రాధ - బాలాజీ గారికి పెళ్లి రోజు శుభాకాంక్షలు!",
+      wishEn: "Happy Wedding Anniversary, Radha & Balaji!",
+    },
+    {
+      month: 5,
+      day: 31,
+      nameTe: "నందిని - ఆనంద్ పెళ్లి రోజు",
+      nameEn: "Nandhini & Anandh Wedding Anniversary",
+      wishTe: "నందిని - ఆనంద్ గారికి పెళ్లి రోజు శుభాకాంక్షలు!",
+      wishEn: "Happy Wedding Anniversary, Nandhini & Anandh!",
+    },
+    {
+      month: 7,
+      day: 15,
+      nameTe: "కుమారి - అశోక్ పెళ్లి రోజు",
+      nameEn: "Kumari & Ashok Wedding Anniversary",
+      wishTe: "కుమారి - అశోక్ గారికి పెళ్లి రోజు శుభాకాంక్షలు!",
+      wishEn: "Happy Wedding Anniversary, Kumari & Ashok!",
+    },
+    {
+      month: 10,
+      day: 22,
+      nameTe: "వెంకటేష్ - కళావతి పెళ్లి రోజు",
+      nameEn: "Venkatesh & Kalavathi Wedding Anniversary",
+      wishTe: "వెంకటేష్ - కళావతి గారికి పెళ్లి రోజు శుభాకాంక్షలు!",
+      wishEn: "Happy Wedding Anniversary, Venkatesh & Kalavathi!",
+    },
+    {
+      month: 11,
+      day: 19,
+      nameTe: "కల్యాణి - శ్రీనివాస్ పెళ్లి రోజు",
+      nameEn: "Kalyani & Srinivas Wedding Anniversary",
+      wishTe: "కల్యాణి - శ్రీనివాస్ గారికి పెళ్లి రోజు శుభాకాంక్షలు!",
+      wishEn: "Happy Wedding Anniversary, Kalyani & Srinivas!",
+    },
+    {
+      month: 12,
+      day: 29,
+      kind: "welcome",
+      nameTe: "చంద్రగిరి కుటుంబానికి స్వాగతం",
+      nameEn: "Welcome to Chandragiri Family",
+      wishTe: "చంద్రగిరి కుటుంబానికి హృదయపూర్వక స్వాగతం!",
+      wishEn: "Welcome to Chandragiri Family!",
+    },
+  ],
+
+  // 🕯️ Remembrance Dates (displayed respectfully, never with celebratory wording)
+  remembrances: [
+    {
+      month: 10,
+      day: 30,
+      nameTe: "మాణిక్యం బోయుడు గారి సంస్మరణ దినోత్సవం",
+      nameEn: "Manikyam Boyudu Ceremony",
+      wishTe: "మాణిక్యం బోయుడు గారి స్మృతికి వినమ్ర నివాళులు",
+      wishEn: "In Loving Memory of Manikyam Boyudu",
+    },
   ],
 };
