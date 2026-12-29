@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="te">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Celebration Cards — చంద్రగిరి కుటుంబం</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Telugu:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f7f3ec;
+        --card: #fffdf9;
+        --ink: #271f1a;
+        --muted: #6e5d52;
+        --oxblood: #6f1d21;
+        --gold: #a9843c;
+        --line: #e4dbcd;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Noto Sans Telugu", "Plus Jakarta Sans", sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.6;
+      }
+      header {
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header h1 {
+        margin: 0;
+        font-family: "Noto Serif Telugu", Georgia, serif;
+        font-size: 1.25rem;
+        color: var(--oxblood);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.15s, background 0.15s;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn-primary { background: var(--oxblood); color: #fffaf2; border-color: var(--oxblood); }
+      .btn-wa { background: #1f8a4c; color: #fff; border-color: #1f8a4c; }
+      .btn-gold { background: var(--gold); color: #1f1712; border-color: var(--gold); }
+      main {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 28px 20px 60px;
+      }
+      .intro {
+        text-align: center;
+        max-width: 680px;
+        margin: 0 auto 24px;
+      }
+      .intro h2 {
+        margin: 0 0 6px;
+        font-family: "Noto Serif Telugu", Georgia, serif;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        color: var(--ink);
+      }
+      .intro p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+      .controls {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-bottom: 28px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+      .field { display: flex; flex-direction: column; gap: 4px; }
+      .field label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+      .field input, .field select {
+        padding: 9px 12px;
+        border: 1px solid #d3c6b2;
+        border-radius: 10px;
+        background: #fff;
+        font: inherit;
+        font-size: 0.9rem;
+      }
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+      }
+      .card-box {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 12px;
+        box-shadow: 0 8px 24px rgba(39, 31, 26, 0.06);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .card-box canvas {
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        display: block;
+        background: #1a0d0b;
+      }
+      .card-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 4px;
+      }
+      .card-label strong {
+        font-family: "Noto Serif Telugu", Georgia, serif;
+        color: var(--oxblood);
+        font-size: 1rem;
+      }
+      .card-label span {
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .card-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .card-actions .btn { flex: 1; justify-content: center; font-size: 0.82rem; padding: 9px 12px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>చంద్రగిరి కుటుంబం — Celebration Cards</h1>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a class="btn" href="index.html">← ఆల్బమ్‌కు తిరిగి వెళ్ళండి</a>
+        <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbE6ZuN2kNFpnUvOzC21" target="_blank" rel="noopener">📲 WhatsApp ఛానెల్</a>
+      </div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h2>5 ప్రత్యేక శుభాకాంక్ష కార్డులు</h2>
+        <p>మీకు నచ్చిన కార్డును ఎంచుకుని PNG డౌన్‌లోడ్ చేసుకోండి, మరియు ఒకే క్లిక్‌లో WhatsApp ఛానెల్‌లో పోస్ట్ చేయండి!</p>
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <label for="eventSelect">తేదీ / సందర్భం ఎంచుకోండి (Auto-load from Calendar)</label>
+          <select id="eventSelect"></select>
+        </div>
+        <div class="field">
+          <label for="wishTeInput">తెలుగు శుభాకాంక్ష (Telugu Wish)</label>
+          <input id="wishTeInput" type="text" value="చంద్రగిరి కుటుంబానికి హృదయపూర్వక స్వాగతం!" />
+        </div>
+        <div class="field">
+          <label for="wishEnInput">English Wish</label>
+          <input id="wishEnInput" type="text" value="Welcome to Chandragiri Family!" />
+        </div>
+      </div>
+
+      <div class="cards-grid" id="cardsGrid"></div>
+    </main>
+
+    <script src="js/celebrations.js"></script>
+    <script>
+      const CARDS = [
+        {
+          id: "royal-maroon",
+          titleTe: "1. పుట్టినరోజు / రాజస కార్డు",
+          titleEn: "Royal Plum & Gold",
+          bg: "assets/cards/card-birthday.jpg",
+          tint: "rgba(38, 12, 22, 0.56)",
+          border: "#e3c173",
+        },
+        {
+          id: "courtyard-festive",
+          titleTe: "2. పండుగ తోరణం కార్డు",
+          titleEn: "Festive Courtyard",
+          bg: "assets/cards/card-festival.jpg",
+          tint: "rgba(36, 16, 10, 0.58)",
+          border: "#f0c96f",
+        },
+        {
+          id: "lotus-anniversary",
+          titleTe: "3. పద్మ దీపం / పెళ్లి రోజు",
+          titleEn: "Sacred Lotus & Diya",
+          bg: "assets/cards/card-anniversary.jpg",
+          tint: "rgba(42, 10, 16, 0.54)",
+          border: "#e9c981",
+        },
+        {
+          id: "urli-welcome",
+          titleTe: "4. ఏడు దీపాల స్వాగతం",
+          titleEn: "Seven Lamps United",
+          bg: "assets/cards/card-welcome.jpg",
+          tint: "rgba(28, 12, 12, 0.54)",
+          border: "#e8c474",
+        },
+        {
+          id: "jasmine-serene",
+          titleTe: "5. మల్లెపూల శాంతి కార్డు",
+          titleEn: "Indigo Jasmine Tribute",
+          bg: "assets/cards/card-remembrance.jpg",
+          tint: "rgba(14, 22, 42, 0.58)",
+          border: "#d9bc7a",
+        },
+      ];
+
+      const cal = window.CF_CELEBRATIONS;
+      const waUrl = cal.whatsappChannelUrl || "https://whatsapp.com/channel/0029VbE6ZuN2kNFpnUvOzC21";
+
+      const allEvents = [];
+      (cal.occasions || []).forEach((e) => allEvents.push({ kind: e.kind || "occasion", ...e }));
+      (cal.birthdays || []).forEach((e) => allEvents.push({ kind: "birthday", ...e }));
+      (cal.festivals || []).forEach((e) => allEvents.push({ kind: "festival", ...e }));
+      (cal.remembrances || []).forEach((e) => allEvents.push({ kind: "remembrance", ...e }));
+
+      function eventWishes(ev) {
+        if (ev.kind === "birthday") {
+          return {
+            tag: "🎂 పుట్టినరోజు • BIRTHDAY",
+            te: ev.wishTe || `${ev.nameTe} గారికి పుట్టినరోజు శుభాకాంక్షలు!`,
+            en: ev.wishEn || `Happy Birthday, ${ev.nameEn}!`,
+          };
+        }
+        if (ev.kind === "festival") {
+          return {
+            tag: "🪔 పండుగ • FESTIVAL",
+            te: ev.wishTe || `అందరికీ ${ev.nameTe} శుభాకాంక్షలు!`,
+            en: ev.wishEn || `Happy ${ev.nameEn}!`,
+          };
+        }
+        if (ev.kind === "remembrance") {
+          return {
+            tag: "🕯️ సంస్మరణ • IN LOVING MEMORY",
+            te: ev.wishTe || ev.nameTe,
+            en: ev.wishEn || ev.nameEn,
+          };
+        }
+        if (ev.kind === "welcome") {
+          return {
+            tag: "🙏 స్వాగతం • WELCOME",
+            te: ev.wishTe || ev.nameTe,
+            en: ev.wishEn || ev.nameEn,
+          };
+        }
+        return {
+          tag: "💍 పెళ్లి రోజు • ANNIVERSARY",
+          te: ev.wishTe || `${ev.nameTe} శుభాకాంక్షలు!`,
+          en: ev.wishEn || `Happy Anniversary, ${ev.nameEn}!`,
+        };
+      }
+
+      const eventSelect = document.getElementById("eventSelect");
+      eventSelect.innerHTML = allEvents
+        .map((ev, i) => {
+          const mm = String(ev.month).padStart(2, "0");
+          const dd = String(ev.day).padStart(2, "0");
+          return `<option value="${i}">${dd}/${mm}${ev.year ? "/" + ev.year : ""} — ${ev.nameEn}</option>`;
+        })
+        .join("");
+
+      const loadedImgs = {};
+      let activeTag = "🙏 స్వాగతం • WELCOME";
+
+      function wrapLines(ctx, text, maxW) {
+        const words = String(text || "").split(/\s+/).filter(Boolean);
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? cur + " " + w : w;
+          if (ctx.measureText(test).width > maxW && cur) {
+            lines.push(cur);
+            cur = w;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function drawCard(card) {
+        const canvas = document.getElementById("cv-" + card.id);
+        if (!canvas) return;
+        const W = 1080;
+        const H = 1080;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        const img = loadedImgs[card.id];
+        if (img && img.naturalWidth) {
+          const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+          const sw = img.naturalWidth * scale;
+          const sh = img.naturalHeight * scale;
+          ctx.drawImage(img, (W - sw) / 2, (H - sh) / 2, sw, sh);
+        } else {
+          ctx.fillStyle = "#3b1116";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Elegant warm overlay for crisp Telugu legibility
+        ctx.fillStyle = card.tint;
+        ctx.fillRect(0, 0, W, H);
+
+        // Double antique gold heirloom border
+        ctx.strokeStyle = card.border;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(34, 34, W - 68, H - 68);
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.72;
+        ctx.strokeRect(50, 50, W - 100, H - 100);
+        ctx.globalAlpha = 1;
+
+        // Corner diamond accents
+        [
+          [34, 34],
+          [W - 34, 34],
+          [34, H - 34],
+          [W - 34, H - 34],
+        ].forEach(([cx, cy]) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = card.border;
+          ctx.fillRect(-7, -7, 14, 14);
+          ctx.restore();
+        });
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        // Family brand header
+        ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
+        ctx.fillStyle = "#f2d692";
+        ctx.fillText("CHANDRAGIRI FAMILY", W / 2, 130);
+
+        ctx.font = '600 26px "Noto Sans Telugu", "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = "#fae8be";
+        ctx.fillText(activeTag, W / 2, 185);
+
+        // Ornamental divider
+        ctx.strokeStyle = card.border;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 140, 226);
+        ctx.lineTo(W / 2 + 140, 226);
+        ctx.stroke();
+
+        // Main Telugu wish
+        const teText = document.getElementById("wishTeInput").value.trim();
+        const enText = document.getElementById("wishEnInput").value.trim();
+        ctx.shadowColor = "rgba(0,0,0,0.65)";
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = "#fff8e8";
+        ctx.font = '700 66px "Noto Serif Telugu", "Noto Sans Telugu", serif';
+        const teLines = wrapLines(ctx, teText, W - 180);
+        const lh = 96;
+        let y = H * 0.49 - ((teLines.length - 1) * lh) / 2;
+        teLines.forEach((line) => {
+          ctx.fillText(line, W / 2, y);
+          y += lh;
+        });
+
+        // English subtitle
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = "#f4d78f";
+        ctx.font = '600 34px "Plus Jakarta Sans", sans-serif';
+        const enLines = wrapLines(ctx, enText, W - 200);
+        let ey = Math.max(y + 44, H * 0.72);
+        enLines.forEach((line) => {
+          ctx.fillText(line, W / 2, ey);
+          ey += 48;
+        });
+
+        ctx.shadowBlur = 0;
+        ctx.font = '600 28px "Noto Serif Telugu", Georgia, serif';
+        ctx.fillStyle = "rgba(255, 245, 222, 0.9)";
+        ctx.fillText("— చంద్రగిరి కుటుంబం —", W / 2, H - 108);
+      }
+
+      function renderAll() {
+        CARDS.forEach(drawCard);
+      }
+
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = CARDS.map(
+        (c) => `
+          <div class="card-box">
+            <canvas id="cv-${c.id}" width="1080" height="1080"></canvas>
+            <div class="card-label">
+              <strong>${c.titleTe}</strong>
+              <span>${c.titleEn}</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-primary" data-dl="${c.id}">⬇ Download PNG</button>
+              <button type="button" class="btn btn-wa" data-wa="${c.id}">📲 Post to Channel</button>
+            </div>
+          </div>
+        `
+      ).join("");
+
+      CARDS.forEach((c) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImgs[c.id] = img;
+          drawCard(c);
+        };
+        img.src = c.bg;
+      });
+
+      document.getElementById("wishTeInput").addEventListener("input", renderAll);
+      document.getElementById("wishEnInput").addEventListener("input", renderAll);
+      eventSelect.addEventListener("change", () => {
+        const ev = allEvents[Number(eventSelect.value)];
+        if (!ev) return;
+        const w = eventWishes(ev);
+        activeTag = w.tag;
+        document.getElementById("wishTeInput").value = w.te;
+        document.getElementById("wishEnInput").value = w.en;
+        renderAll();
+      });
+
+      grid.addEventListener("click", async (e) => {
+        const dlBtn = e.target.closest("[data-dl]");
+        if (dlBtn) {
+          const id = dlBtn.getAttribute("data-dl");
+          const canvas = document.getElementById("cv-" + id);
+          const link = document.createElement("a");
+          link.download = `chandragiri-${id}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          return;
+        }
+        const waBtn = e.target.closest("[data-wa]");
+        if (waBtn) {
+          const te = document.getElementById("wishTeInput").value.trim();
+          const en = document.getElementById("wishEnInput").value.trim();
+          const msg = `${te}\n${en}\n\n— చంద్రగిరి కుటుంబం (Chandragiri Family)`;
+          try {
+            await navigator.clipboard.writeText(msg);
+          } catch {}
+          window.open(waUrl, "_blank", "noopener");
+        }
+      });
+
+      // Default to today's event (Welcome Day Dec 29 if matching)
+      const now = new Date();
+      const idx = allEvents.findIndex(
+        (ev) => ev.month === now.getMonth() + 1 && ev.day === now.getDate()
+      );
+      if (idx >= 0) {
+        eventSelect.value = String(idx);
+        const w = eventWishes(allEvents[idx]);
+        activeTag = w.tag;
+        document.getElementById("wishTeInput").value = w.te;
+        document.getElementById("wishEnInput").value = w.en;
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(renderAll);
+      } else {
+        setTimeout(renderAll, 400);
+      }
+    </script>
+  </body>
+</html>

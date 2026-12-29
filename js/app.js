@@ -345,9 +345,14 @@
     const waUrl = cal.whatsappChannelUrl || "";
 
     const waBtnHtml = waUrl
-      ? `<button type="button" class="celebration-wa-btn" id="celebrationWaShareBtn" data-wa-url="${escapeHtml(waUrl)}">📲 ${
-          state.lang === "en" ? "Copy & Post to WhatsApp Channel" : "WhatsApp ఛానెల్‌లో షేర్ చేయండి"
-        }</button>`
+      ? `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+          <button type="button" class="celebration-wa-btn" id="celebrationWaShareBtn" data-wa-url="${escapeHtml(waUrl)}">📲 ${
+            state.lang === "en" ? "Copy & Post to WhatsApp Channel" : "WhatsApp ఛానెల్‌లో షేర్ చేయండి"
+          }</button>
+          <a class="celebration-wa-btn" style="background:rgba(255,248,224,0.16);border-color:rgba(255,232,168,0.6);" href="cards.html">🎨 ${
+            state.lang === "en" ? "Choose 5 Cards" : "5 కార్డులు చూడండి"
+          }</a>
+        </div>`
       : "";
 
     banner.innerHTML = `<div class="celebration-inner">${rowsHtml}${waBtnHtml}</div>`;

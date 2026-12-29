@@ -1,0 +1,36 @@
+name: Daily Celebration Wish Email
+
+on:
+  schedule:
+    # Runs every day at 7:00 AM IST (01:30 UTC)
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+    inputs:
+      test_date:
+        description: "Optional YYYY-MM-DD date to test (leave blank for today IST)"
+        required: false
+        default: ""
+
+jobs:
+  send-wish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install nodemailer
+        run: npm install --no-save nodemailer
+
+      - name: Send today's celebration wish email
+        env:
+          TO_EMAIL: "gangoli200511@gmail.com"
+          GMAIL_USER: "gangoli200511@gmail.com"
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TEST_DATE: ${{ github.event.inputs.test_date || '' }}
+          SITE_URL: "https://gangoli2005.github.io/chandragiri_family/"
+        run: node scripts/send_daily_wish.js
