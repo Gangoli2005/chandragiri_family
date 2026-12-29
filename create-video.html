@@ -735,6 +735,87 @@
         flex-wrap: wrap;
       }
       .trim-actions .btn { flex: 1 1 150px; }
+
+      /* Mixed Media Badges & Audio Mixer */
+      .slide-thumb {
+        width: 122px;
+        cursor: pointer;
+      }
+      .slide-thumb.is-selected {
+        border-color: var(--oxblood);
+        box-shadow: 0 0 0 3px rgba(111, 29, 33, 0.22);
+      }
+      .slide-kind-badge {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: rgba(111, 29, 33, 0.88);
+        color: #fff6e0;
+        font-size: 0.65rem;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 999px;
+      }
+      .slide-kind-badge.is-photo {
+        background: rgba(31, 138, 76, 0.86);
+      }
+      .mixer-box {
+        margin-bottom: 14px;
+        padding: 14px;
+        border-radius: 14px;
+        background: #faf5ea;
+        border: 1px solid var(--line);
+      }
+      .mixer-box h4 {
+        margin: 0 0 10px;
+        font-size: 0.88rem;
+        color: var(--oxblood);
+      }
+      .mixer-modes {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      @media (max-width: 560px) {
+        .mixer-modes { grid-template-columns: 1fr; }
+      }
+      .mixer-btn {
+        min-height: 44px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        border: 1.5px solid #d5c9b6;
+        background: #fff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.25;
+      }
+      .mixer-btn.active {
+        background: var(--oxblood);
+        color: #fffaf2;
+        border-color: var(--oxblood);
+      }
+      .mixer-sliders {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      @media (max-width: 480px) {
+        .mixer-sliders { grid-template-columns: 1fr; }
+      }
+      .mixer-slider-item label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .mixer-slider-item input[type="range"] {
+        width: 100%;
+        accent-color: var(--oxblood);
+      }
     </style>
   </head>
   <body>
@@ -803,17 +884,68 @@
             </div>
 
             <div class="dropzone" id="dropzone">
-              <div class="dropzone-icon">📸</div>
-              <strong>ఫోటోలు ఇక్కడ డ్రాగ్ చేయండి లేదా ఎంచుకోండి</strong>
-              <p>Select multiple photos from your phone or computer</p>
+              <div class="dropzone-icon">🎬</div>
+              <strong>ఫోటోలు &amp; వీడియోలు ఇక్కడ డ్రాగ్ చేయండి లేదా ఎంచుకోండి</strong>
+              <p>Upload photos &amp; video clips together (.jpg, .png, .mp4, .mov, .webm)</p>
               <div class="dropzone-btns">
-                <input type="file" id="photoFileInput" accept="image/*" multiple hidden />
-                <button type="button" class="btn btn-primary btn-sm" id="pickDevicePhotosBtn">+ ఫోన్ నుండి జోడించండి</button>
+                <input type="file" id="photoFileInput" accept="image/*,video/*,.mp4,.mov,.webm" multiple hidden />
+                <button type="button" class="btn btn-primary btn-sm" id="pickDevicePhotosBtn">+ ఫోటోలు / వీడియోలు జోడించండి</button>
                 <button type="button" class="btn btn-gold btn-sm" id="openAlbumPickerBtn">📚 Family Album నుండి</button>
               </div>
             </div>
 
             <div class="timeline-strip" id="timelineStrip" aria-label="Slide order"></div>
+
+            <!-- Per-Clip Video Trimmer (opens automatically when clicking any video clip!) -->
+            <div class="trim-panel" id="videoTrimPanel" hidden aria-label="Trim Video Clip">
+              <div class="trim-head">
+                <h4>🎬 Trim Video Clip <span id="vtClipLabel" style="font-weight:600;color:var(--muted);font-size:0.78rem;"></span></h4>
+                <span class="trim-duration-pill" id="vtDurationBadge">Selected: 0s</span>
+              </div>
+              <div class="trim-slider-wrap">
+                <div class="trim-track-bg"></div>
+                <div class="trim-track-fill" id="vtTrackFill"></div>
+                <input type="range" class="trim-range trim-range-start" id="vtStartSlider" min="0" max="10" step="0.2" value="0" aria-label="Video clip start" />
+                <input type="range" class="trim-range trim-range-end" id="vtEndSlider" min="0" max="10" step="0.2" value="10" aria-label="Video clip end" />
+              </div>
+              <div class="trim-ruler">
+                <span>00:00</span>
+                <span id="vtRangeSummary">00:00 – 00:00</span>
+                <span id="vtTotalLabel">00:00</span>
+              </div>
+              <div class="trim-inputs-row">
+                <div class="trim-input-box">
+                  <label for="vtStartInput">Clip Start (MM:SS)</label>
+                  <input type="text" id="vtStartInput" value="00:00" inputmode="numeric" />
+                </div>
+                <div class="trim-input-box">
+                  <label for="vtEndInput">Clip End (MM:SS)</label>
+                  <input type="text" id="vtEndInput" value="00:08" inputmode="numeric" />
+                </div>
+              </div>
+              <div class="trim-error" id="vtErrorMsg" role="alert"></div>
+              <div class="trim-actions">
+                <button type="button" class="btn btn-gold" id="splitClipBtn">✂️ Split Clip Here</button>
+                <button type="button" class="btn btn-sm" id="resetVtBtn">↺ Full Clip</button>
+              </div>
+              <p style="margin:8px 0 0;font-size:0.74rem;color:var(--muted);">
+                Tip: Play preview to the spot you want to cut, pause, and tap <strong>Split Clip Here</strong> to remove the middle!
+              </p>
+            </div>
+
+            <!-- Selected Photo Duration Control (opens when clicking a photo slide!) -->
+            <div class="trim-panel" id="photoDurPanel" hidden style="padding:12px 14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:0.84rem;color:var(--oxblood);">🖼️ Selected Photo Duration:</strong>
+                <div class="pill-row" id="selectedPhotoDurPills">
+                  <button type="button" class="chip" data-sdur="2">2s</button>
+                  <button type="button" class="chip" data-sdur="3">3s</button>
+                  <button type="button" class="chip" data-sdur="4">4s</button>
+                  <button type="button" class="chip" data-sdur="5">5s</button>
+                  <button type="button" class="chip" data-sdur="7">7s</button>
+                </div>
+              </div>
+            </div>
 
             <div class="options-grid">
               <div class="opt-group">
@@ -870,7 +1002,27 @@
           <!-- Step 2: Dual Music Selection -->
           <section class="panel">
             <div class="panel-title">
-              <h3>2️⃣ మ్యూజిక్ ఎంచుకోండి (Music &amp; Songs)</h3>
+              <h3>2️⃣ మ్యూజిక్ &amp; ఆడియో మిక్సర్ (Music &amp; Sound)</h3>
+            </div>
+
+            <!-- Original Video Sound vs. Background Music Mixer -->
+            <div class="mixer-box" id="audioMixerBox">
+              <h4>🎚 Original Video Sound vs. Background Music</h4>
+              <div class="mixer-modes" role="radiogroup" aria-label="Audio mix mode">
+                <button type="button" class="mixer-btn active" data-mix="mute-video">🔇 Mute Video Audio</button>
+                <button type="button" class="mixer-btn" data-mix="video-only">🔊 Video Audio Only</button>
+                <button type="button" class="mixer-btn" data-mix="blend">🎚 Blend Both</button>
+              </div>
+              <div class="mixer-sliders" id="mixerSlidersRow" hidden>
+                <div class="mixer-slider-item">
+                  <label>Original Video Volume <span id="videoVolLabel">80%</span></label>
+                  <input type="range" id="videoVolSlider" min="0" max="100" value="80" />
+                </div>
+                <div class="mixer-slider-item">
+                  <label>Background Music Volume <span id="musicVolLabel">55%</span></label>
+                  <input type="range" id="musicVolSlider" min="0" max="100" value="55" />
+                </div>
+              </div>
             </div>
 
             <div class="music-tabs" role="tablist">
@@ -1077,7 +1229,8 @@
            2. Studio State
            ===================================================================== */
         const state = {
-          slides: [], // { id, img, url, label }
+          slides: [], // Photo: { id, kind:"image", img, url, label, duration } | Video: { id, kind:"video", video, url, thumbUrl, label, totalDur, trimStart, trimEnd }
+          selectedSlideId: null,
           durationSec: 3,
           transition: "fade", // "fade" | "zoom" | "slide"
           aspect: "square", // "square" | "wide"
@@ -1087,6 +1240,12 @@
           elapsedSec: 0,
           lastFrameTs: 0,
           rafId: null,
+          // Original Video Audio vs. Background Music Mixer
+          mixMode: "mute-video", // "mute-video" | "video-only" | "blend"
+          videoVol: 0.8,
+          musicVol: 0.55,
+          videoGain: null,
+          musicGain: null,
           // Audio & Interactive Trimmer
           musicSource: { kind: "preset", preset: PRESET_TRACKS[0], label: PRESET_TRACKS[0].title },
           uploadedBuffer: null,
@@ -1110,8 +1269,44 @@
         const canvas = document.getElementById("videoCanvas");
         const ctx = canvas.getContext("2d");
 
+        function clipDur(item) {
+          if (!item) return state.durationSec;
+          if (item.kind === "video") {
+            return Math.max(0.5, (item.trimEnd || item.totalDur || 3) - (item.trimStart || 0));
+          }
+          return Math.max(0.5, Number(item.duration || state.durationSec));
+        }
+
         function totalDurationSec() {
-          return Math.max(1, state.slides.length * state.durationSec);
+          if (!state.slides.length) return 1;
+          return Math.max(1, state.slides.reduce((sum, item) => sum + clipDur(item), 0));
+        }
+
+        function getSlideStartOffset(targetIdx) {
+          let sum = 0;
+          for (let i = 0; i < targetIdx && i < state.slides.length; i++) {
+            sum += clipDur(state.slides[i]);
+          }
+          return sum;
+        }
+
+        function getSlideAtTime(tSec) {
+          if (!state.slides.length) return null;
+          let acc = 0;
+          for (let i = 0; i < state.slides.length; i++) {
+            const d = clipDur(state.slides[i]);
+            if (tSec < acc + d || i === state.slides.length - 1) {
+              return {
+                idx: i,
+                item: state.slides[i],
+                prevItem: i > 0 ? state.slides[i - 1] : null,
+                localT: Math.max(0, Math.min(d, tSec - acc)),
+                clipLen: d,
+              };
+            }
+            acc += d;
+          }
+          return null;
         }
 
         function formatTime(sec) {
@@ -1127,75 +1322,243 @@
         }
 
         /* =====================================================================
-           3. Slide Loading & Timeline
+           3. Mixed Media Slide Loading (Photos + Videos) & Timeline
            ===================================================================== */
+        function makeId() {
+          return "s_" + Math.random().toString(36).slice(2, 9);
+        }
+
         function loadImageUrl(url, label) {
           return new Promise((resolve) => {
             const img = new Image();
             if (/^https?:\/\//i.test(url)) img.crossOrigin = "anonymous";
-            img.onload = () => resolve({ id: "s_" + Math.random().toString(36).slice(2, 9), img, url, label });
+            img.onload = () =>
+              resolve({ id: makeId(), kind: "image", img, url, thumbUrl: url, label, duration: state.durationSec });
             img.onerror = () => resolve(null);
             img.src = url;
           });
         }
 
-        async function addImageFiles(files) {
-          const list = Array.from(files || []).filter((f) => f.type.startsWith("image/"));
+        function loadVideoUrl(url, label, initialStart = null, initialEnd = null) {
+          return new Promise((resolve) => {
+            const video = document.createElement("video");
+            video.src = url;
+            video.playsInline = true;
+            video.preload = "auto";
+            video.muted = false;
+            if (/^https?:\/\//i.test(url)) video.crossOrigin = "anonymous";
+
+            let settled = false;
+            const finish = (thumbUrl) => {
+              if (settled) return;
+              settled = true;
+              const dur = Math.max(1, Number(video.duration) || 5);
+              const ts = initialStart !== null ? Math.max(0, Math.min(initialStart, dur - 0.5)) : 0;
+              const te = initialEnd !== null ? Math.max(ts + 0.5, Math.min(initialEnd, dur)) : dur;
+              try { video.currentTime = ts; } catch {}
+              resolve({
+                id: makeId(),
+                kind: "video",
+                video,
+                url,
+                thumbUrl: thumbUrl || "",
+                label,
+                totalDur: dur,
+                trimStart: ts,
+                trimEnd: te,
+              });
+            };
+
+            video.onloadedmetadata = () => {
+              const snapT = initialStart !== null ? initialStart : Math.min(0.3, (video.duration || 1) / 3);
+              const grab = () => {
+                try {
+                  const tc = document.createElement("canvas");
+                  tc.width = 240;
+                  tc.height = 160;
+                  const tctx = tc.getContext("2d");
+                  const vw = video.videoWidth || 240;
+                  const vh = video.videoHeight || 160;
+                  const sc = Math.max(240 / vw, 160 / vh);
+                  tctx.drawImage(video, (240 - vw * sc) / 2, (160 - vh * sc) / 2, vw * sc, vh * sc);
+                  finish(tc.toDataURL("image/jpeg", 0.72));
+                } catch {
+                  finish("");
+                }
+              };
+              video.onseeked = grab;
+              try {
+                video.currentTime = Math.max(0.01, snapT);
+              } catch {
+                grab();
+              }
+              setTimeout(() => finish(""), 1800);
+            };
+            video.onerror = () => {
+              if (!settled) {
+                settled = true;
+                resolve(null);
+              }
+            };
+          });
+        }
+
+        async function addMediaFiles(files) {
+          const list = Array.from(files || []);
           if (!list.length) return;
+          setStatus(`Loading ${list.length} item(s)...`);
+          let added = 0;
           for (const file of list) {
+            const isVid = file.type.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(file.name);
+            const isImg = file.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name);
             const objUrl = URL.createObjectURL(file);
-            const slide = await loadImageUrl(objUrl, file.name);
-            if (slide) state.slides.push(slide);
+            if (isVid) {
+              const slide = await loadVideoUrl(objUrl, file.name);
+              if (slide) {
+                state.slides.push(slide);
+                state.selectedSlideId = slide.id;
+                added++;
+              }
+            } else if (isImg) {
+              const slide = await loadImageUrl(objUrl, file.name);
+              if (slide) {
+                state.slides.push(slide);
+                state.selectedSlideId = slide.id;
+                added++;
+              }
+            }
           }
+          setStatus(added ? `✅ Added ${added} photo/video item(s)! Tap any video clip to trim or split it.` : "No supported photos or videos found.");
           renderTimeline();
+          syncSelectedSlidePanel();
           updateTimeUI();
           drawFrameAt(state.elapsedSec);
         }
 
-        function renderTimeline() {
-          document.getElementById("slideCountBadge").textContent =
-            `${state.slides.length} slide${state.slides.length === 1 ? "" : "s"}`;
-          const strip = document.getElementById("timelineStrip");
-          if (!state.slides.length) {
-            strip.innerHTML = `<p style="margin:6px 0;font-size:0.84rem;color:var(--muted);">No photos yet — tap "+ ఫోన్ నుండి జోడించండి" above!</p>`;
+        function getSelectedSlide() {
+          return state.slides.find((s) => s.id === state.selectedSlideId) || null;
+        }
+
+        function syncSelectedSlidePanel() {
+          const item = getSelectedSlide();
+          const vtPanel = document.getElementById("videoTrimPanel");
+          const pdPanel = document.getElementById("photoDurPanel");
+          if (!item) {
+            vtPanel.hidden = true;
+            pdPanel.hidden = true;
             return;
           }
-          const curIdx = Math.min(state.slides.length - 1, Math.floor(state.elapsedSec / state.durationSec));
+          if (item.kind === "video") {
+            pdPanel.hidden = true;
+            vtPanel.hidden = false;
+            const tot = Math.max(0.5, item.totalDur);
+            const s = Math.max(0, Math.min(item.trimStart, tot - 0.5));
+            const e = Math.max(s + 0.5, Math.min(item.trimEnd, tot));
+            item.trimStart = s;
+            item.trimEnd = e;
+
+            document.getElementById("vtClipLabel").textContent = `— ${item.label.slice(0, 22)}`;
+            document.getElementById("vtDurationBadge").textContent = `Selected: ${formatTime(e - s)}`;
+            const sl = document.getElementById("vtStartSlider");
+            const el = document.getElementById("vtEndSlider");
+            sl.max = String(tot);
+            el.max = String(tot);
+            sl.value = String(s);
+            el.value = String(e);
+            const fill = document.getElementById("vtTrackFill");
+            fill.style.left = `${((s / tot) * 100).toFixed(2)}%`;
+            fill.style.width = `${(((e - s) / tot) * 100).toFixed(2)}%`;
+            document.getElementById("vtStartInput").value = formatMMSS(s);
+            document.getElementById("vtEndInput").value = formatMMSS(e);
+            document.getElementById("vtTotalLabel").textContent = formatMMSS(tot);
+            document.getElementById("vtRangeSummary").textContent = `${formatMMSS(s)} – ${formatMMSS(e)}`;
+            document.getElementById("vtErrorMsg").textContent = "";
+          } else {
+            vtPanel.hidden = true;
+            pdPanel.hidden = false;
+            document.querySelectorAll("[data-sdur]").forEach((b) => {
+              b.classList.toggle("active", Number(b.getAttribute("data-sdur")) === Math.round(item.duration));
+            });
+          }
+        }
+
+        function renderTimeline() {
+          const vidCount = state.slides.filter((s) => s.kind === "video").length;
+          const imgCount = state.slides.length - vidCount;
+          document.getElementById("slideCountBadge").textContent =
+            `${imgCount} photo${imgCount === 1 ? "" : "s"} · ${vidCount} video${vidCount === 1 ? "" : "s"}`;
+          const strip = document.getElementById("timelineStrip");
+          if (!state.slides.length) {
+            strip.innerHTML = `<p style="margin:6px 0;font-size:0.84rem;color:var(--muted);">No photos or videos yet — tap "+ ఫోటోలు / వీడియోలు జోడించండి" above!</p>`;
+            return;
+          }
+          const info = getSlideAtTime(state.elapsedSec);
+          const curIdx = info ? info.idx : 0;
           strip.innerHTML = state.slides
-            .map(
-              (s, i) => `
-              <div class="slide-thumb ${i === curIdx && state.playing ? "is-current" : ""}">
-                <img src="${s.url}" alt="${s.label}" />
-                <span class="slide-num">${i + 1}</span>
-                <div class="slide-ctrls">
-                  <button type="button" data-mv-left="${i}" title="Move left" ${i === 0 ? "disabled" : ""}>←</button>
-                  <button type="button" data-mv-right="${i}" title="Move right" ${i === state.slides.length - 1 ? "disabled" : ""}>→</button>
-                  <button type="button" class="rm-btn" data-rm="${i}" title="Remove">✕</button>
+            .map((s, i) => {
+              const isSel = s.id === state.selectedSlideId;
+              const badge =
+                s.kind === "video"
+                  ? `<span class="slide-kind-badge">🎬 ${formatTime(clipDur(s))}</span>`
+                  : `<span class="slide-kind-badge is-photo">${Math.round(clipDur(s))}s</span>`;
+              const thumb = s.thumbUrl || s.url;
+              return `
+                <div class="slide-thumb ${i === curIdx && state.playing ? "is-current" : ""} ${isSel ? "is-selected" : ""}" data-select-slide="${s.id}">
+                  <img src="${thumb}" alt="${s.label}" />
+                  <span class="slide-num">${i + 1}</span>
+                  ${badge}
+                  <div class="slide-ctrls">
+                    <button type="button" data-mv-left="${i}" title="Move left" ${i === 0 ? "disabled" : ""}>←</button>
+                    <button type="button" data-mv-right="${i}" title="Move right" ${i === state.slides.length - 1 ? "disabled" : ""}>→</button>
+                    <button type="button" data-dup="${i}" title="Duplicate">⧉</button>
+                    <button type="button" class="rm-btn" data-rm="${i}" title="Delete">✕</button>
+                  </div>
                 </div>
-              </div>
-            `
-            )
+              `;
+            })
             .join("");
         }
 
         /* =====================================================================
-           4. Canvas Slideshow Renderer (Fade / Zoom / Slide + Text Overlay)
+           4. Canvas Mixed-Media Renderer (Videos + Photos + Transitions + Text)
            ===================================================================== */
-        function drawCoverTransformed(img, W, H, zoom = 1, offsetX = 0, alpha = 1) {
-          if (!img || !img.naturalWidth) return;
+        function pauseAllVideosExcept(activeVideo) {
+          state.slides.forEach((s) => {
+            if (s.kind === "video" && s.video && s.video !== activeVideo) {
+              try { s.video.pause(); } catch {}
+            }
+          });
+        }
+
+        function connectVideoToMixer(video) {
+          if (!video || !state.audioCtx || !state.videoGain) return;
+          if (!video._cfSourceNode) {
+            try {
+              const src = state.audioCtx.createMediaElementSource(video);
+              src.connect(state.videoGain);
+              video._cfSourceNode = src;
+            } catch {
+              // ignore if browser already connected
+            }
+          }
+        }
+
+        function drawVisualTransformed(item, W, H, zoom = 1, offsetX = 0, alpha = 1) {
+          if (!item) return;
+          const el = item.kind === "video" ? item.video : item.img;
+          const iw = item.kind === "video" ? el.videoWidth : el.naturalWidth;
+          const ih = item.kind === "video" ? el.videoHeight : el.naturalHeight;
+          if (!el || !iw || !ih) return;
+
           ctx.save();
           ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
           ctx.translate(offsetX, 0);
-
-          const iw = img.naturalWidth;
-          const ih = img.naturalHeight;
           const scale = Math.max(W / iw, H / ih) * zoom;
           const dw = iw * scale;
           const dh = ih * scale;
           const dx = (W - dw) / 2;
-          // Gentle top bias so faces never crop!
           const dy = Math.max(H - dh, Math.min(0, (H - dh) * 0.25));
-          ctx.drawImage(img, dx, dy, dw, dh);
+          ctx.drawImage(el, dx, dy, dw, dh);
           ctx.restore();
         }
 
@@ -1205,47 +1568,65 @@
           ctx.fillStyle = "#160d0b";
           ctx.fillRect(0, 0, W, H);
 
-          const count = state.slides.length;
-          if (!count) {
+          const info = getSlideAtTime(tSec);
+          if (!info) {
             ctx.fillStyle = "#f5e6c8";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.font = '700 42px "Noto Serif Telugu", Georgia, serif';
-            ctx.fillText("Add photos to start", W / 2, H / 2);
+            ctx.fillText("Add photos or videos to start", W / 2, H / 2);
             return;
           }
 
-          const dur = state.durationSec;
-          const transDur = Math.min(0.75, dur * 0.3);
-          const idx = Math.min(count - 1, Math.floor(tSec / dur));
-          const localT = tSec - idx * dur;
-          const slideProg = Math.min(1, localT / dur);
-          const curSlide = state.slides[idx];
-          const prevSlide = idx > 0 ? state.slides[idx - 1] : null;
+          const { item: curSlide, prevItem: prevSlide, localT, clipLen } = info;
+          const transDur = Math.min(0.65, clipLen * 0.25);
+          const slideProg = Math.min(1, localT / Math.max(0.1, clipLen));
           const inTrans = localT < transDur && prevSlide;
           const tr = inTrans ? localT / transDur : 1;
           const ease = tr * tr * (3 - 2 * tr);
 
-          if (state.transition === "zoom") {
-            const zCur = 1.02 + 0.14 * slideProg;
-            if (inTrans) {
-              drawCoverTransformed(prevSlide.img, W, H, 1.16, 0, 1 - ease);
-            }
-            drawCoverTransformed(curSlide.img, W, H, zCur, 0, ease);
-          } else if (state.transition === "slide") {
-            if (inTrans) {
-              drawCoverTransformed(prevSlide.img, W, H, 1.02, -ease * W, 1);
-              drawCoverTransformed(curSlide.img, W, H, 1.02, (1 - ease) * W, 1);
+          // Sync video clip playback position cleanly!
+          if (curSlide.kind === "video" && curSlide.video) {
+            const v = curSlide.video;
+            const targetTime = Math.min(curSlide.totalDur - 0.05, curSlide.trimStart + localT);
+            if (state.playing || state.recording) {
+              ensureAudio();
+              connectVideoToMixer(v);
+              v.muted = state.mixMode === "mute-video";
+              pauseAllVideosExcept(v);
+              if (Math.abs((v.currentTime || 0) - targetTime) > 0.32) {
+                try { v.currentTime = targetTime; } catch {}
+              }
+              if (v.paused) {
+                v.play().catch(() => {});
+              }
             } else {
-              drawCoverTransformed(curSlide.img, W, H, 1.02, 0, 1);
+              pauseAllVideosExcept(null);
+              if (Math.abs((v.currentTime || 0) - targetTime) > 0.15) {
+                try { v.currentTime = targetTime; } catch {}
+              }
             }
           } else {
-            // Smooth Fade
+            pauseAllVideosExcept(null);
+          }
+
+          if (state.transition === "zoom" && curSlide.kind === "image") {
+            const zCur = 1.02 + 0.14 * slideProg;
+            if (inTrans) drawVisualTransformed(prevSlide, W, H, 1.12, 0, 1 - ease);
+            drawVisualTransformed(curSlide, W, H, zCur, 0, ease);
+          } else if (state.transition === "slide") {
             if (inTrans) {
-              drawCoverTransformed(prevSlide.img, W, H, 1.02, 0, 1);
-              drawCoverTransformed(curSlide.img, W, H, 1.02, 0, ease);
+              drawVisualTransformed(prevSlide, W, H, 1.0, -ease * W, 1);
+              drawVisualTransformed(curSlide, W, H, 1.0, (1 - ease) * W, 1);
             } else {
-              drawCoverTransformed(curSlide.img, W, H, 1.02, 0, 1);
+              drawVisualTransformed(curSlide, W, H, 1.0, 0, 1);
+            }
+          } else {
+            if (inTrans) {
+              drawVisualTransformed(prevSlide, W, H, 1.0, 0, 1);
+              drawVisualTransformed(curSlide, W, H, 1.0, 0, ease);
+            } else {
+              drawVisualTransformed(curSlide, W, H, 1.0, 0, 1);
             }
           }
 
@@ -1326,15 +1707,50 @@
           return NaN;
         }
 
+        function applyMixLevels() {
+          if (!state.videoGain || !state.musicGain) return;
+          const vLevel =
+            state.mixMode === "mute-video"
+              ? 0
+              : state.mixMode === "video-only"
+              ? 1.0
+              : state.videoVol;
+          const mLevel =
+            state.mixMode === "video-only"
+              ? 0
+              : state.mixMode === "mute-video"
+              ? 1.0
+              : state.musicVol;
+          try {
+            const t = state.audioCtx.currentTime;
+            state.videoGain.gain.setValueAtTime(vLevel, t);
+            state.musicGain.gain.setValueAtTime(mLevel, t);
+          } catch {
+            state.videoGain.gain.value = vLevel;
+            state.musicGain.gain.value = mLevel;
+          }
+          // Sync muted flag immediately on all video elements
+          state.slides.forEach((s) => {
+            if (s.kind === "video" && s.video) {
+              s.video.muted = state.mixMode === "mute-video";
+            }
+          });
+        }
+
         function ensureAudio() {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!state.audioCtx) {
             state.audioCtx = new AC();
             state.masterGain = state.audioCtx.createGain();
-            state.masterGain.gain.value = 0.72;
+            state.masterGain.gain.value = 0.85;
+            state.videoGain = state.audioCtx.createGain();
+            state.musicGain = state.audioCtx.createGain();
             state.mediaDest = state.audioCtx.createMediaStreamDestination();
+            state.videoGain.connect(state.masterGain);
+            state.musicGain.connect(state.masterGain);
             state.masterGain.connect(state.audioCtx.destination);
             state.masterGain.connect(state.mediaDest);
+            applyMixLevels();
           }
           if (state.audioCtx.state === "suspended") {
             state.audioCtx.resume().catch(() => {});
@@ -1486,16 +1902,17 @@
           node.loop = true;
           node.loopStart = clipStart;
           node.loopEnd = clipEnd;
-          node.connect(state.masterGain);
+          node.connect(state.musicGain || state.masterGain);
 
-          // Reset volume and schedule gentle 1-second fade-out at the very end of the video!
+          // Apply mix levels & schedule gentle 1-second fade-out at the very end of the video!
           const now = ctx.currentTime;
           state.masterGain.gain.cancelScheduledValues(now);
-          state.masterGain.gain.setValueAtTime(0.72, now);
+          state.masterGain.gain.setValueAtTime(0.85, now);
+          applyMixLevels();
           if (videoTotalSec > 0) {
             const fadeLen = Math.min(1.0, videoTotalSec * 0.25);
             const fadeStart = now + Math.max(0.05, videoTotalSec - fadeLen);
-            state.masterGain.gain.setValueAtTime(0.72, fadeStart);
+            state.masterGain.gain.setValueAtTime(0.85, fadeStart);
             state.masterGain.gain.linearRampToValueAtTime(0.0001, now + videoTotalSec);
           }
 
@@ -1507,6 +1924,11 @@
         async function startSelectedMusic(startOffsetSec = 0, videoTotalSec = 0) {
           stopAudioEngine();
           ensureAudio();
+          applyMixLevels();
+          if (state.mixMode === "video-only") {
+            // Skip background music when user selects Original Video Audio Only
+            return;
+          }
           const src = state.musicSource;
 
           // Ensure activeBuffer is populated
@@ -1604,6 +2026,7 @@
             cancelAnimationFrame(state.rafId);
             state.rafId = null;
           }
+          pauseAllVideosExcept(null);
           stopAudioEngine();
           document.getElementById("playPreviewBtn").textContent = "▶ Play Preview";
         }
@@ -1715,6 +2138,7 @@
 
           recorder.stop();
           await donePromise;
+          pauseAllVideosExcept(null);
           stopAudioEngine();
 
           const ext = chosenMime.includes("mp4") ? "mp4" : "webm";
@@ -1871,24 +2295,27 @@
           document.getElementById("photoFileInput").click();
         });
         document.getElementById("photoFileInput").addEventListener("change", (e) => {
-          addImageFiles(e.target.files);
+          addMediaFiles(e.target.files);
           e.target.value = "";
         });
 
         const dz = document.getElementById("dropzone");
         ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("is-drag"); }));
         ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("is-drag"); }));
-        dz.addEventListener("drop", (e) => addImageFiles(e.dataTransfer.files));
+        dz.addEventListener("drop", (e) => addMediaFiles(e.dataTransfer.files));
 
-        document.getElementById("timelineStrip").addEventListener("click", (e) => {
+        document.getElementById("timelineStrip").addEventListener("click", async (e) => {
           const l = e.target.closest("[data-mv-left]");
           const r = e.target.closest("[data-mv-right]");
+          const dup = e.target.closest("[data-dup]");
           const rm = e.target.closest("[data-rm]");
+          const sel = e.target.closest("[data-select-slide]");
           if (l) {
             const i = Number(l.getAttribute("data-mv-left"));
             if (i > 0) {
               [state.slides[i - 1], state.slides[i]] = [state.slides[i], state.slides[i - 1]];
               renderTimeline();
+              updateTimeUI();
               drawFrameAt(state.elapsedSec);
             }
           } else if (r) {
@@ -1896,16 +2323,177 @@
             if (i < state.slides.length - 1) {
               [state.slides[i + 1], state.slides[i]] = [state.slides[i], state.slides[i + 1]];
               renderTimeline();
+              updateTimeUI();
+              drawFrameAt(state.elapsedSec);
+            }
+          } else if (dup) {
+            const i = Number(dup.getAttribute("data-dup"));
+            const orig = state.slides[i];
+            if (!orig) return;
+            const copy =
+              orig.kind === "video"
+                ? await loadVideoUrl(orig.url, orig.label + " (copy)", orig.trimStart, orig.trimEnd)
+                : { ...orig, id: makeId(), label: orig.label + " (copy)" };
+            if (copy) {
+              state.slides.splice(i + 1, 0, copy);
+              state.selectedSlideId = copy.id;
+              renderTimeline();
+              syncSelectedSlidePanel();
+              updateTimeUI();
               drawFrameAt(state.elapsedSec);
             }
           } else if (rm) {
             const i = Number(rm.getAttribute("data-rm"));
-            state.slides.splice(i, 1);
-            state.elapsedSec = 0;
+            const removed = state.slides.splice(i, 1)[0];
+            if (removed && removed.kind === "video" && removed.video) {
+              try { removed.video.pause(); } catch {}
+            }
+            if (removed && removed.id === state.selectedSlideId) {
+              state.selectedSlideId = state.slides[0] ? state.slides[0].id : null;
+            }
+            state.elapsedSec = Math.min(state.elapsedSec, Math.max(0, totalDurationSec() - 0.05));
+            renderTimeline();
+            syncSelectedSlidePanel();
+            updateTimeUI();
+            drawFrameAt(state.elapsedSec);
+          } else if (sel) {
+            const id = sel.getAttribute("data-select-slide");
+            state.selectedSlideId = id;
+            const idx = state.slides.findIndex((s) => s.id === id);
+            if (idx >= 0 && !state.playing) {
+              state.elapsedSec = getSlideStartOffset(idx);
+              updateTimeUI();
+              drawFrameAt(state.elapsedSec);
+            }
+            renderTimeline();
+            syncSelectedSlidePanel();
+          }
+        });
+
+        // Per-Clip Video Trimmer Controls & Split Clip
+        document.getElementById("vtStartSlider").addEventListener("input", (e) => {
+          const item = getSelectedSlide();
+          if (!item || item.kind !== "video") return;
+          item.trimStart = Math.max(0, Math.min(Number(e.target.value), item.trimEnd - 0.5));
+          const idx = state.slides.indexOf(item);
+          if (idx >= 0 && !state.playing) state.elapsedSec = getSlideStartOffset(idx);
+          syncSelectedSlidePanel();
+          renderTimeline();
+          updateTimeUI();
+          drawFrameAt(state.elapsedSec);
+        });
+        document.getElementById("vtEndSlider").addEventListener("input", (e) => {
+          const item = getSelectedSlide();
+          if (!item || item.kind !== "video") return;
+          item.trimEnd = Math.min(item.totalDur, Math.max(Number(e.target.value), item.trimStart + 0.5));
+          syncSelectedSlidePanel();
+          renderTimeline();
+          updateTimeUI();
+          drawFrameAt(state.elapsedSec);
+        });
+
+        function applyManualVtInputs() {
+          const item = getSelectedSlide();
+          if (!item || item.kind !== "video") return;
+          const errEl = document.getElementById("vtErrorMsg");
+          const s = parseMMSS(document.getElementById("vtStartInput").value);
+          const e = parseMMSS(document.getElementById("vtEndInput").value);
+          if (Number.isNaN(s) || Number.isNaN(e)) {
+            errEl.textContent = "Please use MM:SS format (e.g., 00:02 and 00:10).";
+            return;
+          }
+          if (s < 0 || e > item.totalDur + 0.5) {
+            errEl.textContent = `Must be between 00:00 and ${formatMMSS(item.totalDur)}.`;
+            syncSelectedSlidePanel();
+            return;
+          }
+          if (s >= e - 0.4) {
+            errEl.textContent = "Start Time must be before End Time (at least 0.5s clip).";
+            syncSelectedSlidePanel();
+            return;
+          }
+          item.trimStart = s;
+          item.trimEnd = Math.min(e, item.totalDur);
+          syncSelectedSlidePanel();
+          renderTimeline();
+          updateTimeUI();
+          drawFrameAt(state.elapsedSec);
+        }
+        document.getElementById("vtStartInput").addEventListener("change", applyManualVtInputs);
+        document.getElementById("vtEndInput").addEventListener("change", applyManualVtInputs);
+        document.getElementById("resetVtBtn").addEventListener("click", () => {
+          const item = getSelectedSlide();
+          if (!item || item.kind !== "video") return;
+          item.trimStart = 0;
+          item.trimEnd = item.totalDur;
+          syncSelectedSlidePanel();
+          renderTimeline();
+          updateTimeUI();
+          drawFrameAt(state.elapsedSec);
+        });
+
+        document.getElementById("splitClipBtn").addEventListener("click", async () => {
+          const item = getSelectedSlide();
+          if (!item || item.kind !== "video") return;
+          const idx = state.slides.indexOf(item);
+          const startOff = getSlideStartOffset(idx);
+          const len = clipDur(item);
+          const localPlay = state.elapsedSec - startOff;
+          // If playhead isn't inside the clip, split cleanly down the middle!
+          const cutRel = localPlay > 0.45 && localPlay < len - 0.45 ? localPlay : len / 2;
+          const splitPoint = item.trimStart + cutRel;
+          const origEnd = item.trimEnd;
+
+          if (origEnd - splitPoint < 0.4 || splitPoint - item.trimStart < 0.4) {
+            document.getElementById("vtErrorMsg").textContent = "Clip is too short to split here.";
+            return;
+          }
+
+          stopPlayback();
+          item.trimEnd = splitPoint;
+          const secondPart = await loadVideoUrl(item.url, item.label + " (pt 2)", splitPoint, origEnd);
+          if (secondPart) {
+            state.slides.splice(idx + 1, 0, secondPart);
+            state.selectedSlideId = secondPart.id;
+            setStatus(`✂️ Split clip at ${formatMMSS(splitPoint)}! Delete or reorder either part in the timeline.`);
+          }
+          renderTimeline();
+          syncSelectedSlidePanel();
+          updateTimeUI();
+          drawFrameAt(state.elapsedSec);
+        });
+
+        // Selected Photo Individual Duration
+        document.querySelectorAll("[data-sdur]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = getSelectedSlide();
+            if (!item || item.kind !== "image") return;
+            item.duration = Number(btn.getAttribute("data-sdur"));
+            syncSelectedSlidePanel();
             renderTimeline();
             updateTimeUI();
-            drawFrameAt(0);
-          }
+          });
+        });
+
+        // Original Video Sound vs. Background Music Mixer Controls
+        document.querySelectorAll("[data-mix]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-mix]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.mixMode = btn.getAttribute("data-mix");
+            document.getElementById("mixerSlidersRow").hidden = state.mixMode !== "blend";
+            applyMixLevels();
+          });
+        });
+        document.getElementById("videoVolSlider").addEventListener("input", (e) => {
+          state.videoVol = Number(e.target.value) / 100;
+          document.getElementById("videoVolLabel").textContent = `${e.target.value}%`;
+          applyMixLevels();
+        });
+        document.getElementById("musicVolSlider").addEventListener("input", (e) => {
+          state.musicVol = Number(e.target.value) / 100;
+          document.getElementById("musicVolLabel").textContent = `${e.target.value}%`;
+          applyMixLevels();
         });
 
         document.querySelectorAll("[data-aspect]").forEach((btn) => {
@@ -1924,7 +2512,13 @@
             document.querySelectorAll("[data-dur]").forEach((b) => b.classList.remove("active"));
             btn.classList.add("active");
             state.durationSec = Number(btn.getAttribute("data-dur"));
+            // Apply default duration to all existing photo slides too
+            state.slides.forEach((s) => {
+              if (s.kind === "image") s.duration = state.durationSec;
+            });
             state.elapsedSec = 0;
+            renderTimeline();
+            syncSelectedSlidePanel();
             updateTimeUI();
             drawFrameAt(0);
           });
