@@ -274,17 +274,37 @@ body.intro-active > .mobile-fab {
 .welcome-split-text {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 14px;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
   width: 100%;
   max-width: 560px;
+}
+
+.welcome-founders-frame {
+  width: min(390px, 90%);
+  aspect-ratio: 460 / 370;
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 5px;
+  background: linear-gradient(135deg, #e2be6d, #8c6a24);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+  margin-bottom: 4px;
+}
+
+.welcome-founders-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 12px;
+  display: block;
 }
 
 .welcome-split-title {
   margin: 0;
   font-family: var(--font-serif-te);
-  font-size: clamp(2.3rem, 5.2vw, 4.4rem);
+  font-size: clamp(2rem, 4.2vw, 3.3rem);
   font-weight: 700;
   line-height: 1.32;
   color: #fff6e0;
@@ -343,6 +363,10 @@ body.intro-active > .mobile-fab {
     align-items: center;
     text-align: center;
     gap: 6px;
+  }
+  .welcome-founders-frame {
+    width: 170px;
+    margin-bottom: 2px;
   }
   .welcome-split-title {
     font-size: clamp(1.65rem, 7vw, 2.35rem);
@@ -902,8 +926,45 @@ body.intro-active > .celebration-banner {
   color: #fffaf2;
 }
 
+.hero-left-group {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.hero-founders-frame {
+  width: 158px;
+  aspect-ratio: 460 / 370;
+  flex-shrink: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 4px;
+  background: linear-gradient(135deg, #e5c374, #9c7524);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.hero-founders-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 10px;
+  display: block;
+}
+
 .hero-copy {
   max-width: 580px;
+}
+
+@media (max-width: 680px) {
+  .hero-left-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .hero-founders-frame {
+    width: 132px;
+  }
 }
 
 .hero-eyebrow {

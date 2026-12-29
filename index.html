@@ -34,21 +34,22 @@
         </div>
       </div>
 
-      <!-- Stage 2: Split full-screen — Left: చంద్రగిరి కుటుంబం text | Right: crisp uncropped video -->
+      <!-- Stage 2: Split full-screen — Left: family photo + చంద్రగిరి కుటుంబం | Right: chandragiri.mp4 -->
       <div class="welcome-video-stage" id="welcomeVideoStage" hidden>
         <div class="welcome-split">
           <div class="welcome-split-text">
-            <span class="welcome-title-rule" aria-hidden="true"></span>
+            <div class="welcome-founders-frame">
+              <img src="assets/family-founders.jpg" alt="Manikyam, Gowramma and Gunasundaramma" />
+            </div>
             <h2 class="welcome-split-title">చంద్రగిరి కుటుంబం</h2>
             <p class="welcome-split-sub">Chandragiri Family</p>
             <p class="welcome-split-tagline">మన జ్ఞాపకాలు • మన ప్రేమ • మన కుటుంబం</p>
-            <span class="welcome-title-rule" aria-hidden="true"></span>
           </div>
 
           <div class="welcome-split-video">
             <video
               id="welcomeVideo"
-              src="assets/welcome-video.mp4?v=2#t=0.001"
+              src="assets/welcome-video.mp4?v=3#t=0.001"
               playsinline
               webkit-playsinline
               preload="auto"
@@ -133,10 +134,15 @@
               />
               <div class="hero-overlay"></div>
               <div class="hero-content">
-                <div class="hero-copy">
-                  <span class="hero-eyebrow">Chandragiri Family Archive</span>
-                  <h1 class="hero-title" data-i18n="heroTitle">చంద్రగిరి కుటుంబం</h1>
-                  <p class="hero-tagline" data-i18n="heroSubtitle">మన జ్ఞాపకాలు • మన ప్రేమ • మన కుటుంబం</p>
+                <div class="hero-left-group">
+                  <div class="hero-founders-frame">
+                    <img src="assets/family-founders.jpg" alt="Chandragiri Family" />
+                  </div>
+                  <div class="hero-copy">
+                    <span class="hero-eyebrow">Chandragiri Family Archive</span>
+                    <h1 class="hero-title" data-i18n="heroTitle">చంద్రగిరి కుటుంబం</h1>
+                    <p class="hero-tagline" data-i18n="heroSubtitle">మన జ్ఞాపకాలు • మన ప్రేమ • మన కుటుంబం</p>
+                  </div>
                 </div>
                 <div class="hero-actions">
                   <button type="button" class="btn btn-gold" id="heroUploadBtn">
