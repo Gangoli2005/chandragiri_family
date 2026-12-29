@@ -2825,3 +2825,414 @@ body.intro-active > .celebration-banner {
   .hero-actions .btn { flex: 1; min-height: var(--tap); padding: 10px 12px; font-size: 0.84rem; }
   .album-action-tile { min-height: 170px; }
 }
+
+
+/* ==========================================================================
+   AUTOMATIC DATE-TRIGGERED HERO CELEBRATION MODE + VOICE WISHES + FESTIVE SKY
+   Enhances the existing hero banner without replacing it from scratch!
+   ========================================================================== */
+.hero.is-celebrating {
+  height: auto;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: stretch;
+  box-shadow: inset 0 0 0 2px rgba(243, 210, 139, 0.72), 0 18px 46px rgba(111, 29, 33, 0.22);
+}
+
+.hero.is-celebrating--birthday .hero-overlay {
+  background: linear-gradient(
+    115deg,
+    rgba(105, 16, 48, 0.9) 0%,
+    rgba(155, 28, 72, 0.74) 48%,
+    rgba(42, 18, 22, 0.56) 100%
+  );
+}
+
+.hero.is-celebrating--anniversary .hero-overlay {
+  background: linear-gradient(
+    115deg,
+    rgba(88, 19, 37, 0.9) 0%,
+    rgba(130, 32, 58, 0.72) 52%,
+    rgba(42, 20, 22, 0.52) 100%
+  );
+}
+
+.hero.is-celebrating--festival .hero-overlay,
+.hero.is-celebrating--ceremony .hero-overlay {
+  background: linear-gradient(
+    115deg,
+    rgba(110, 42, 8, 0.9) 0%,
+    rgba(166, 74, 14, 0.74) 50%,
+    rgba(38, 18, 12, 0.52) 100%
+  );
+}
+
+.hero-celebration-panel {
+  position: relative;
+  z-index: 3;
+  margin: 0 24px 20px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(255, 250, 240, 0.94);
+  border: 1.5px solid rgba(208, 168, 76, 0.85);
+  box-shadow: 0 14px 36px rgba(24, 10, 12, 0.28);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.hc-list {
+  flex: 1 1 360px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.hc-card {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hc-photo-frame {
+  width: 90px;
+  height: 90px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  padding: 4px;
+  background: linear-gradient(135deg, #f3d28b 0%, #c59b27 48%, #7a1c1c 100%);
+  box-shadow: 0 8px 20px rgba(111, 29, 33, 0.24);
+}
+
+.hc-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 12px;
+  border: 2px solid #fffdf9;
+  display: block;
+}
+
+.hc-copy {
+  min-width: 0;
+}
+
+.hc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f6ebea;
+  border: 1px solid rgba(197, 155, 39, 0.45);
+  color: var(--oxblood);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.hc-headline {
+  margin: 0;
+  font-family: var(--font-serif-en);
+  font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--oxblood);
+}
+
+.hc-message {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--ink-soft);
+}
+
+.hc-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hc-speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--oxblood) 0%, #9b2236 100%);
+  color: #fffaf2;
+  font-weight: 700;
+  font-size: 0.88rem;
+  box-shadow: 0 8px 20px rgba(111, 29, 33, 0.3);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hc-speak-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(111, 29, 33, 0.38);
+}
+
+.hc-speak-btn.is-speaking {
+  background: linear-gradient(135deg, #1f8a4c 0%, #15803d 100%);
+}
+
+.speak-wave {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.speak-wave span {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: #fff;
+  animation: speakBar 0.7s ease-in-out infinite alternate;
+}
+
+.speak-wave span:nth-child(2) {
+  animation-delay: 0.18s;
+  height: 12px;
+}
+
+.speak-wave span:nth-child(3) {
+  animation-delay: 0.34s;
+  height: 8px;
+}
+
+@keyframes speakBar {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1.15); }
+}
+
+.hc-next-preset-btn {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid #d3c6b2;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.hc-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hc-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #d3c6b2;
+  background: #fff;
+  color: var(--oxblood);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hc-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.hc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: #d3c6b2;
+}
+
+.hc-dot.is-active {
+  background: var(--oxblood);
+}
+
+/* On narrow mobile screens, turn multi-celebrant panel into a crisp mini-carousel */
+@media (max-width: 720px) {
+  .hero-celebration-panel {
+    margin: 0 12px 14px;
+    padding: 14px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-celebration-panel.is-multi .hc-card {
+    display: none;
+  }
+  .hero-celebration-panel.is-multi .hc-card.is-active {
+    display: flex;
+  }
+  .hc-photo-frame {
+    width: 74px;
+    height: 74px;
+  }
+  .hc-controls {
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 721px) {
+  .hc-nav {
+    display: none;
+  }
+}
+
+/* Lightweight Site-Wide Festive Confetti & Balloons */
+.festive-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -24px;
+  border-radius: 2px;
+  opacity: 0.85;
+  animation: confettiFall linear infinite;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 0.92;
+  }
+  85% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translateY(105vh) rotate(520deg);
+    opacity: 0;
+  }
+}
+
+.festive-balloon {
+  position: absolute;
+  bottom: -90px;
+  width: 38px;
+  height: 48px;
+  border-radius: 50% 50% 48% 48%;
+  opacity: 0.42;
+  box-shadow: inset -6px -8px 12px rgba(0, 0, 0, 0.14);
+  animation: balloonFloat ease-in-out infinite;
+}
+
+.festive-balloon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 36px;
+  background: rgba(120, 90, 50, 0.35);
+}
+
+@keyframes balloonFloat {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-55vh) translateX(18px);
+  }
+  88% {
+    opacity: 0.38;
+  }
+  100% {
+    transform: translateY(-118vh) translateX(-10px);
+    opacity: 0;
+  }
+}
+
+/* Subtle Celebratory Highlight on Matching Family Cards */
+.is-celebrating-card {
+  position: relative;
+  border-color: #c59b27 !important;
+  box-shadow: 0 0 0 2px rgba(197, 155, 39, 0.38), 0 18px 40px rgba(111, 29, 33, 0.16) !important;
+}
+
+.celebrating-card-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b91c1c, #d97706);
+  color: #fffdf7;
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(111, 29, 33, 0.32);
+}
+
+/* Subtle Bottom-Left "Preview Celebration" Test Button */
+.preview-celebration-btn {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 95;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 155, 39, 0.65);
+  background: rgba(255, 252, 245, 0.94);
+  color: var(--oxblood);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(39, 31, 26, 0.14);
+  backdrop-filter: blur(6px);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.preview-celebration-btn:hover {
+  transform: translateY(-1px);
+  background: #fff;
+}
+
+.preview-celebration-btn.is-on {
+  background: var(--oxblood);
+  color: #fffaf2;
+  border-color: var(--oxblood);
+}
+
+body.intro-active .preview-celebration-btn,
+body.intro-active .festive-sky {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .preview-celebration-btn {
+    left: 10px;
+    bottom: 14px;
+    padding: 7px 11px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-sky {
+    display: none !important;
+  }
+  .speak-wave span {
+    animation: none;
+  }
+}
