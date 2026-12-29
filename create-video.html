@@ -580,6 +580,161 @@
         justify-content: flex-end;
         gap: 8px;
       }
+
+      /* Interactive Audio Trimmer Panel */
+      .trim-panel {
+        margin-top: 14px;
+        padding: 16px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, #fcf8f0 0%, #f7efe0 100%);
+        border: 1.5px solid rgba(176, 136, 52, 0.55);
+        box-shadow: 0 4px 16px rgba(111, 29, 33, 0.06);
+      }
+      .trim-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .trim-head h4 {
+        margin: 0;
+        font-size: 0.94rem;
+        color: var(--oxblood);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .trim-duration-pill {
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: var(--oxblood);
+        color: #fffaf2;
+        font-size: 0.78rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .trim-slider-wrap {
+        position: relative;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        margin: 4px 0 6px;
+      }
+      .trim-track-bg {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 10px;
+        border-radius: 999px;
+        background: #e2d5be;
+      }
+      .trim-track-fill {
+        position: absolute;
+        height: 10px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #c59b27, #8b1e22);
+        pointer-events: none;
+      }
+      .trim-playhead {
+        position: absolute;
+        width: 4px;
+        height: 26px;
+        border-radius: 3px;
+        background: #1f8a4c;
+        transform: translateX(-50%);
+        pointer-events: none;
+        display: none;
+        box-shadow: 0 0 0 2px #fff;
+      }
+      .trim-playhead.show { display: block; }
+      .trim-range {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 44px;
+        margin: 0;
+        background: transparent;
+        appearance: none;
+        -webkit-appearance: none;
+        pointer-events: none;
+      }
+      .trim-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #fff;
+        border: 4px solid var(--oxblood);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+        pointer-events: auto;
+        cursor: grab;
+      }
+      .trim-range::-moz-range-thumb {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #fff;
+        border: 4px solid var(--oxblood);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+        pointer-events: auto;
+        cursor: grab;
+      }
+      .trim-range-end::-webkit-slider-thumb { border-color: #9c7519; }
+      .trim-range-end::-moz-range-thumb { border-color: #9c7519; }
+      .trim-ruler {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 12px;
+      }
+      .trim-inputs-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .trim-input-box label {
+        display: block;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .trim-input-box input {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        border: 1.5px solid #cdbca0;
+        background: #fff;
+        font-weight: 800;
+        font-size: 0.98rem;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .trim-input-box input:focus {
+        outline: none;
+        border-color: var(--oxblood);
+      }
+      .trim-error {
+        min-height: 18px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: #b91c1c;
+        margin-bottom: 8px;
+      }
+      .trim-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .trim-actions .btn { flex: 1 1 150px; }
     </style>
   </head>
   <body>
@@ -755,6 +910,48 @@
               </div>
               <div id="uploadedAudioInfo" style="margin-top: 12px; font-size: 0.86rem; color: var(--oxblood); font-weight: 600;"></div>
             </div>
+
+            <!-- Interactive Audio Trimmer Panel (shown automatically for selected song!) -->
+            <div class="trim-panel" id="trimPanel" hidden aria-label="Trim Audio Clip">
+              <div class="trim-head">
+                <h4>✂️ Trim Audio Clip <span id="trimSongTag" style="font-weight:600;color:var(--muted);font-size:0.78rem;"></span></h4>
+                <span class="trim-duration-pill" id="trimDurationBadge">Selected: 0s</span>
+              </div>
+
+              <div class="trim-slider-wrap">
+                <div class="trim-track-bg"></div>
+                <div class="trim-track-fill" id="trimTrackFill"></div>
+                <div class="trim-playhead" id="trimPlayhead"></div>
+                <input type="range" class="trim-range trim-range-start" id="trimStartSlider" min="0" max="100" step="0.5" value="0" aria-label="Clip start time" />
+                <input type="range" class="trim-range trim-range-end" id="trimEndSlider" min="0" max="100" step="0.5" value="100" aria-label="Clip end time" />
+              </div>
+              <div class="trim-ruler">
+                <span>00:00</span>
+                <span id="trimRangeSummary">00:00 – 00:00</span>
+                <span id="trimTotalLabel">00:00</span>
+              </div>
+
+              <div class="trim-inputs-row">
+                <div class="trim-input-box">
+                  <label for="trimStartInput">Start Time (MM:SS)</label>
+                  <input type="text" id="trimStartInput" value="00:00" placeholder="01:35" inputmode="numeric" />
+                </div>
+                <div class="trim-input-box">
+                  <label for="trimEndInput">End Time (MM:SS)</label>
+                  <input type="text" id="trimEndInput" value="00:15" placeholder="02:00" inputmode="numeric" />
+                </div>
+              </div>
+
+              <div class="trim-error" id="trimErrorMsg" role="alert"></div>
+
+              <div class="trim-actions">
+                <button type="button" class="btn btn-primary" id="previewClipBtn">▶ Preview Selected Clip</button>
+                <button type="button" class="btn btn-sm" id="resetTrimBtn">↺ Full Song</button>
+              </div>
+              <p style="margin:8px 0 0;font-size:0.74rem;color:var(--muted);">
+                Tip: If your photo slideshow is longer than the clip, this segment loops smoothly with a gentle 1-second fade-out at the end!
+              </p>
+            </div>
           </section>
         </div>
       </div>
@@ -890,9 +1087,17 @@
           elapsedSec: 0,
           lastFrameTs: 0,
           rafId: null,
-          // Audio
+          // Audio & Interactive Trimmer
           musicSource: { kind: "preset", preset: PRESET_TRACKS[0], label: PRESET_TRACKS[0].title },
           uploadedBuffer: null,
+          activeBuffer: null, // Unified AudioBuffer for ALL sources (preset / upload / iTunes)!
+          presetBufferCache: {},
+          audioTotalDur: 0,
+          trimStart: 0,
+          trimEnd: 0,
+          isPreviewingClip: false,
+          clipRafId: null,
+          clipStartCtxTime: 0,
           audioCtx: null,
           masterGain: null,
           mediaDest: null,
@@ -1100,8 +1305,27 @@
         }
 
         /* =====================================================================
-           5. Audio Engine (Web Audio API — connects to Speakers AND MediaRecorder!)
+           5. Unified Audio Engine + Interactive Audio Trimmer
+              Supports Preset (OfflineAudioContext), Device Upload, and iTunes!
            ===================================================================== */
+        function formatMMSS(sec) {
+          const s = Math.max(0, Math.round(sec));
+          const m = Math.floor(s / 60);
+          return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+        }
+
+        function parseMMSS(raw) {
+          const txt = String(raw || "").trim();
+          if (!txt) return NaN;
+          if (/^\d{1,2}:\d{1,2}(\.\d+)?$/.test(txt)) {
+            const [m, s] = txt.split(":").map(Number);
+            if (s >= 60) return NaN;
+            return m * 60 + s;
+          }
+          if (/^\d+(\.\d+)?$/.test(txt)) return Number(txt);
+          return NaN;
+        }
+
         function ensureAudio() {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!state.audioCtx) {
@@ -1118,7 +1342,112 @@
           return state.audioCtx;
         }
 
+        function renderToneOffline(octx, dest, type, freq, start, dur, peak) {
+          const env = octx.createGain();
+          const filter = octx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = type === "sawtooth" ? 1350 : 2800;
+          env.gain.setValueAtTime(0.0001, start);
+          env.gain.linearRampToValueAtTime(peak, start + 0.025);
+          env.gain.exponentialRampToValueAtTime(0.0001, start + Math.max(0.14, dur * 1.12));
+          const osc = octx.createOscillator();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          osc.connect(filter);
+          filter.connect(env);
+          env.connect(dest);
+          osc.start(start);
+          osc.stop(start + dur * 1.18);
+        }
+
+        async function renderPresetToBuffer(track) {
+          if (state.presetBufferCache[track.id]) return state.presetBufferCache[track.id];
+          const b = track.beatSec;
+          const totalBeats = track.melody.reduce((sum, [, bt]) => sum + bt, 0);
+          const totalSec = Math.max(2, totalBeats * b + 0.45);
+          const sr = 44100;
+          const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+          const octx = new OAC(2, Math.ceil(totalSec * sr), sr);
+
+          let cur = 0;
+          track.melody.forEach(([n, beats]) => {
+            const hz = NOTE[n];
+            if (hz) {
+              renderToneOffline(octx, octx.destination, track.voice, hz, cur * b, beats * b, track.voice === "sawtooth" ? 0.16 : 0.3);
+              if (track.voice !== "sine") {
+                renderToneOffline(octx, octx.destination, "sine", hz * 2, cur * b, beats * b, 0.06);
+              }
+            }
+            cur += beats;
+          });
+          (track.drone || []).forEach((dNote) => {
+            const hz = NOTE[dNote];
+            if (hz) renderToneOffline(octx, octx.destination, "sine", hz, 0, totalBeats * b, 0.065);
+          });
+          if (track.pulse) {
+            for (let k = 0; k < Math.floor(cur); k++) {
+              renderToneOffline(octx, octx.destination, "sine", k % 2 === 0 ? 110 : 148, k * b, 0.12, k % 2 === 0 ? 0.22 : 0.1);
+            }
+          }
+
+          const rendered = await octx.startRendering();
+          state.presetBufferCache[track.id] = rendered;
+          return rendered;
+        }
+
+        function setTrimUIError(msg) {
+          document.getElementById("trimErrorMsg").textContent = msg || "";
+        }
+
+        function syncTrimVisuals() {
+          const tot = Math.max(1, state.audioTotalDur);
+          const s = Math.max(0, Math.min(state.trimStart, tot - 1));
+          const e = Math.max(s + 1, Math.min(state.trimEnd, tot));
+          state.trimStart = s;
+          state.trimEnd = e;
+          const clipLen = Math.max(1, e - s);
+
+          const startSl = document.getElementById("trimStartSlider");
+          const endSl = document.getElementById("trimEndSlider");
+          startSl.max = String(tot);
+          endSl.max = String(tot);
+          startSl.value = String(s);
+          endSl.value = String(e);
+
+          const leftPct = (s / tot) * 100;
+          const widthPct = ((e - s) / tot) * 100;
+          const fill = document.getElementById("trimTrackFill");
+          fill.style.left = `${leftPct.toFixed(2)}%`;
+          fill.style.width = `${widthPct.toFixed(2)}%`;
+
+          document.getElementById("trimStartInput").value = formatMMSS(s);
+          document.getElementById("trimEndInput").value = formatMMSS(e);
+          document.getElementById("trimTotalLabel").textContent = formatMMSS(tot);
+          document.getElementById("trimRangeSummary").textContent = `${formatMMSS(s)} – ${formatMMSS(e)}`;
+          document.getElementById("trimDurationBadge").textContent =
+            `Selected Clip: ${Math.round(clipLen)}s (${formatMMSS(clipLen)})`;
+        }
+
+        function openTrimPanelForBuffer(buffer, label) {
+          state.activeBuffer = buffer;
+          state.audioTotalDur = buffer ? buffer.duration : 0;
+          state.trimStart = 0;
+          state.trimEnd = state.audioTotalDur;
+          document.getElementById("trimSongTag").textContent = label ? `— ${label.slice(0, 26)}` : "";
+          document.getElementById("trimPanel").hidden = !(state.audioTotalDur > 1);
+          setTrimUIError("");
+          syncTrimVisuals();
+        }
+
         function stopAudioEngine() {
+          if (state.clipRafId) {
+            cancelAnimationFrame(state.clipRafId);
+            state.clipRafId = null;
+          }
+          state.isPreviewingClip = false;
+          document.getElementById("trimPlayhead").classList.remove("show");
+          document.getElementById("previewClipBtn").textContent = "▶ Preview Selected Clip";
+
           if (state.presetLoopTimer) {
             clearTimeout(state.presetLoopTimer);
             state.presetLoopTimer = null;
@@ -1137,111 +1466,126 @@
             state.previewBtnRef = null;
           }
           document.getElementById("stopAudioTestBtn").hidden = true;
+          if (state.audioCtx && state.masterGain) {
+            try {
+              state.masterGain.gain.cancelScheduledValues(state.audioCtx.currentTime);
+              state.masterGain.gain.setValueAtTime(0.72, state.audioCtx.currentTime);
+            } catch {}
+          }
         }
 
-        function playTone(ctx, type, freq, start, dur, peak) {
-          const env = ctx.createGain();
-          const filter = ctx.createBiquadFilter();
-          filter.type = "lowpass";
-          filter.frequency.value = type === "sawtooth" ? 1350 : 2800;
+        function playBufferSegment(buf, startSec, endSec, offsetInClip = 0, videoTotalSec = 0) {
+          const ctx = ensureAudio();
+          const clipStart = Math.max(0, Math.min(startSec, buf.duration - 0.5));
+          const clipEnd = Math.max(clipStart + 0.5, Math.min(endSec, buf.duration));
+          const clipLen = clipEnd - clipStart;
+          const off = offsetInClip % clipLen;
 
-          env.gain.setValueAtTime(0.0001, start);
-          env.gain.linearRampToValueAtTime(peak, start + 0.025);
-          env.gain.exponentialRampToValueAtTime(0.0001, start + Math.max(0.14, dur * 1.12));
+          const node = ctx.createBufferSource();
+          node.buffer = buf;
+          node.loop = true;
+          node.loopStart = clipStart;
+          node.loopEnd = clipEnd;
+          node.connect(state.masterGain);
 
-          const osc = ctx.createOscillator();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, start);
-          osc.connect(filter);
-          filter.connect(env);
-          env.connect(state.masterGain);
-          osc.start(start);
-          osc.stop(start + dur * 1.18);
-        }
-
-        function schedulePresetPass(track) {
-          const ctx = state.audioCtx;
-          if (!ctx) return;
-          const b = track.beatSec;
-          const t0 = ctx.currentTime + 0.04;
-          let cur = 0;
-
-          track.melody.forEach(([n, beats]) => {
-            const hz = NOTE[n];
-            if (hz) {
-              playTone(ctx, track.voice, hz, t0 + cur * b, beats * b, track.voice === "sawtooth" ? 0.14 : 0.28);
-              if (track.voice !== "sine") {
-                playTone(ctx, "sine", hz * 2, t0 + cur * b, beats * b, 0.05);
-              }
-            }
-            cur += beats;
-          });
-
-          // Warm tanpura/pad drone
-          const totalS = cur * b;
-          (track.drone || []).forEach((dNote) => {
-            const hz = NOTE[dNote];
-            if (hz) playTone(ctx, "sine", hz, t0, totalS, 0.06);
-          });
-
-          // Soft rhythmic pulse for festive/birthday tracks
-          if (track.pulse) {
-            for (let k = 0; k < Math.floor(cur); k++) {
-              const dt = t0 + k * b;
-              playTone(ctx, "sine", k % 2 === 0 ? 110 : 148, dt, 0.12, k % 2 === 0 ? 0.22 : 0.1);
-            }
+          // Reset volume and schedule gentle 1-second fade-out at the very end of the video!
+          const now = ctx.currentTime;
+          state.masterGain.gain.cancelScheduledValues(now);
+          state.masterGain.gain.setValueAtTime(0.72, now);
+          if (videoTotalSec > 0) {
+            const fadeLen = Math.min(1.0, videoTotalSec * 0.25);
+            const fadeStart = now + Math.max(0.05, videoTotalSec - fadeLen);
+            state.masterGain.gain.setValueAtTime(0.72, fadeStart);
+            state.masterGain.gain.linearRampToValueAtTime(0.0001, now + videoTotalSec);
           }
 
-          state.presetLoopTimer = setTimeout(() => {
-            if (state.playing || state.recording || !document.getElementById("stopAudioTestBtn").hidden) {
-              schedulePresetPass(track);
-            }
-          }, (totalS + 0.2) * 1000);
+          node.start(now, clipStart + off);
+          state.activeSourceNode = node;
+          state.clipStartCtxTime = now - off;
         }
 
-        async function startSelectedMusic(startOffsetSec = 0) {
+        async function startSelectedMusic(startOffsetSec = 0, videoTotalSec = 0) {
           stopAudioEngine();
-          const ctx = ensureAudio();
+          ensureAudio();
           const src = state.musicSource;
 
+          // Ensure activeBuffer is populated
           if (src.kind === "preset" && src.preset) {
-            schedulePresetPass(src.preset);
+            if (!state.activeBuffer) {
+              state.activeBuffer = await renderPresetToBuffer(src.preset);
+              openTrimPanelForBuffer(state.activeBuffer, src.preset.title);
+            }
+          } else if (src.kind === "upload" && state.uploadedBuffer) {
+            state.activeBuffer = state.uploadedBuffer;
+          }
+
+          if (state.activeBuffer) {
+            playBufferSegment(state.activeBuffer, state.trimStart, state.trimEnd, startOffsetSec, videoTotalSec);
             return;
           }
-          if (src.kind === "upload" && state.uploadedBuffer) {
-            const node = ctx.createBufferSource();
-            node.buffer = state.uploadedBuffer;
-            node.loop = true;
-            node.connect(state.masterGain);
-            const off = startOffsetSec % Math.max(0.1, state.uploadedBuffer.duration);
-            node.start(0, off);
-            state.activeSourceNode = node;
-            return;
-          }
+
+          // Fallback for CORS-restricted external iTunes preview URLs
           if (src.kind === "itunes" && src.previewUrl) {
-            // Decode preview through AudioContext when CORS allows so MediaRecorder captures audio!
-            try {
-              const resp = await fetch(src.previewUrl, { mode: "cors" });
-              const arr = await resp.arrayBuffer();
-              const buf = await ctx.decodeAudioData(arr);
-              const node = ctx.createBufferSource();
-              node.buffer = buf;
-              node.loop = true;
-              node.connect(state.masterGain);
-              node.start(0, startOffsetSec % Math.max(0.1, buf.duration));
-              state.activeSourceNode = node;
-            } catch {
-              // Fallback to standard <audio> element playback for preview
-              const el = new Audio(src.previewUrl);
-              el.loop = true;
-              el.crossOrigin = "anonymous";
-              el.play().catch(() => {});
-              state.previewAudioEl = el;
-              if (state.recording) {
-                setStatus("Note: This preview track restricts browser recording — video will save, or choose a Built-in track / Upload MP3 for guaranteed audio.");
+            const el = new Audio(src.previewUrl);
+            el.crossOrigin = "anonymous";
+            el.currentTime = state.trimStart || 0;
+            el.ontimeupdate = () => {
+              if (state.trimEnd > state.trimStart && el.currentTime >= state.trimEnd) {
+                el.currentTime = state.trimStart;
               }
+            };
+            el.play().catch(() => {});
+            state.previewAudioEl = el;
+            if (state.recording) {
+              setStatus("Note: This preview track restricts browser recording — video will save, or choose a Built-in track / Upload MP3 for guaranteed audio.");
             }
           }
+        }
+
+        function toggleClipPreview() {
+          if (state.isPreviewingClip) {
+            stopAudioEngine();
+            return;
+          }
+          if (state.playing) stopPlayback();
+          if (!state.activeBuffer) {
+            if (state.musicSource.kind === "itunes" && state.musicSource.previewUrl) {
+              stopAudioEngine();
+              const el = new Audio(state.musicSource.previewUrl);
+              el.currentTime = state.trimStart;
+              el.ontimeupdate = () => {
+                const ph = document.getElementById("trimPlayhead");
+                ph.classList.add("show");
+                ph.style.left = `${(Math.min(el.currentTime, state.audioTotalDur) / Math.max(1, state.audioTotalDur)) * 100}%`;
+                if (el.currentTime >= state.trimEnd) {
+                  el.currentTime = state.trimStart;
+                }
+              };
+              el.play().catch(() => {});
+              state.previewAudioEl = el;
+              state.isPreviewingClip = true;
+              document.getElementById("previewClipBtn").textContent = "⏹ Stop Clip";
+            }
+            return;
+          }
+
+          stopAudioEngine();
+          playBufferSegment(state.activeBuffer, state.trimStart, state.trimEnd, 0, 0);
+          state.isPreviewingClip = true;
+          document.getElementById("previewClipBtn").textContent = "⏹ Stop Clip";
+          const ph = document.getElementById("trimPlayhead");
+          ph.classList.add("show");
+
+          const clipLen = Math.max(0.5, state.trimEnd - state.trimStart);
+          const tot = Math.max(1, state.audioTotalDur);
+          const animateHead = () => {
+            if (!state.isPreviewingClip || !state.audioCtx) return;
+            const elapsed = state.audioCtx.currentTime - state.clipStartCtxTime;
+            const posInTrack = state.trimStart + (elapsed % clipLen);
+            ph.style.left = `${Math.min(100, (posInTrack / tot) * 100).toFixed(2)}%`;
+            state.clipRafId = requestAnimationFrame(animateHead);
+          };
+          state.clipRafId = requestAnimationFrame(animateHead);
         }
 
         /* =====================================================================
@@ -1278,7 +1622,8 @@
           state.playing = true;
           state.lastFrameTs = performance.now();
           document.getElementById("playPreviewBtn").textContent = "⏸ Pause Preview";
-          await startSelectedMusic(state.elapsedSec);
+          const remaining = Math.max(0.5, totalDurationSec() - state.elapsedSec);
+          await startSelectedMusic(state.elapsedSec, remaining);
 
           const tick = (now) => {
             if (!state.playing) return;
@@ -1318,7 +1663,7 @@
           document.getElementById("playPreviewBtn").disabled = true;
 
           const ctxAudio = ensureAudio();
-          await startSelectedMusic(0);
+          await startSelectedMusic(0, totalDurationSec());
 
           const canvasStream = canvas.captureStream(30);
           const tracks = [...canvasStream.getVideoTracks()];
@@ -1390,11 +1735,40 @@
         /* =====================================================================
            7. Music Library Rendering + Live iTunes Telugu Song Search
            ===================================================================== */
-        function selectSong(sourceObj) {
+        async function selectSong(sourceObj) {
           stopAudioEngine();
           state.musicSource = sourceObj;
           document.getElementById("selectedSongLabel").textContent = sourceObj.label;
           renderPresetList();
+
+          if (sourceObj.kind === "preset" && sourceObj.preset) {
+            const buf = await renderPresetToBuffer(sourceObj.preset);
+            openTrimPanelForBuffer(buf, sourceObj.preset.title);
+          } else if (sourceObj.kind === "upload" && state.uploadedBuffer) {
+            openTrimPanelForBuffer(state.uploadedBuffer, sourceObj.label);
+          } else if (sourceObj.kind === "itunes" && sourceObj.previewUrl) {
+            setStatus(`Loading "${sourceObj.label}" to enable audio trimming...`);
+            try {
+              const ctxA = ensureAudio();
+              const resp = await fetch(sourceObj.previewUrl, { mode: "cors" });
+              const arr = await resp.arrayBuffer();
+              const buf = await ctxA.decodeAudioData(arr);
+              openTrimPanelForBuffer(buf, sourceObj.label);
+              setStatus(`🎵 Ready to trim "${sourceObj.label}" (${formatMMSS(buf.duration)})!`);
+            } catch {
+              // Fallback: still detect duration via HTMLAudioElement metadata so trimmer opens!
+              state.activeBuffer = null;
+              const probe = new Audio(sourceObj.previewUrl);
+              probe.onloadedmetadata = () => {
+                state.audioTotalDur = probe.duration || 30;
+                state.trimStart = 0;
+                state.trimEnd = state.audioTotalDur;
+                document.getElementById("trimSongTag").textContent = `— ${sourceObj.label.slice(0, 26)}`;
+                document.getElementById("trimPanel").hidden = false;
+                syncTrimVisuals();
+              };
+            }
+          }
         }
 
         function renderPresetList() {
@@ -1592,16 +1966,20 @@
         });
 
         // Preset songs clicks
-        document.getElementById("presetSongsList").addEventListener("click", (e) => {
+        document.getElementById("presetSongsList").addEventListener("click", async (e) => {
           const prev = e.target.closest("[data-prev-preset]");
           const use = e.target.closest("[data-use-preset]");
           if (prev) {
             const tr = PRESET_TRACKS.find((t) => t.id === prev.getAttribute("data-prev-preset"));
             if (!tr) return;
+            if (state.previewBtnRef === prev) {
+              stopAudioEngine();
+              return;
+            }
             stopAudioEngine();
-            ensureAudio();
+            const buf = await renderPresetToBuffer(tr);
+            playBufferSegment(buf, 0, buf.duration, 0, 0);
             document.getElementById("stopAudioTestBtn").hidden = false;
-            schedulePresetPass(tr);
             prev.textContent = "🔊 Playing";
             state.previewBtnRef = prev;
           } else if (use) {
@@ -1714,9 +2092,58 @@
           drawFrameAt(state.elapsedSec);
         });
 
-        // Boot with 3 lovely default slides so Play Preview works immediately!
+        // Interactive Audio Trimmer Controls & Validation
+        document.getElementById("trimStartSlider").addEventListener("input", (e) => {
+          const v = Number(e.target.value);
+          state.trimStart = Math.max(0, Math.min(v, state.trimEnd - 1));
+          setTrimUIError("");
+          syncTrimVisuals();
+        });
+        document.getElementById("trimEndSlider").addEventListener("input", (e) => {
+          const v = Number(e.target.value);
+          state.trimEnd = Math.min(state.audioTotalDur, Math.max(v, state.trimStart + 1));
+          setTrimUIError("");
+          syncTrimVisuals();
+        });
+
+        function applyManualTrimInputs() {
+          const tot = state.audioTotalDur;
+          const s = parseMMSS(document.getElementById("trimStartInput").value);
+          const e = parseMMSS(document.getElementById("trimEndInput").value);
+          if (Number.isNaN(s) || Number.isNaN(e)) {
+            setTrimUIError("Please use MM:SS format (for example, 01:35 and 02:00).");
+            return;
+          }
+          if (s < 0 || e > tot + 0.5) {
+            setTrimUIError(`Times must be between 00:00 and ${formatMMSS(tot)}.`);
+            syncTrimVisuals();
+            return;
+          }
+          if (s >= e - 0.5) {
+            setTrimUIError("Start Time must be earlier than End Time (at least 1 second clip).");
+            syncTrimVisuals();
+            return;
+          }
+          state.trimStart = s;
+          state.trimEnd = Math.min(e, tot);
+          setTrimUIError("");
+          syncTrimVisuals();
+        }
+        document.getElementById("trimStartInput").addEventListener("change", applyManualTrimInputs);
+        document.getElementById("trimEndInput").addEventListener("change", applyManualTrimInputs);
+        document.getElementById("previewClipBtn").addEventListener("click", toggleClipPreview);
+        document.getElementById("resetTrimBtn").addEventListener("click", () => {
+          state.trimStart = 0;
+          state.trimEnd = state.audioTotalDur;
+          setTrimUIError("");
+          syncTrimVisuals();
+        });
+
+        // Boot with 3 lovely default slides + ready-to-trim default Birthday track!
         (async () => {
           renderPresetList();
+          const buf = await renderPresetToBuffer(PRESET_TRACKS[0]);
+          openTrimPanelForBuffer(buf, PRESET_TRACKS[0].title);
           const defaults = [
             ["assets/family-founders.jpg", "Chandragiri Founders"],
             ["assets/cover-all-together.jpg", "All Together"],
