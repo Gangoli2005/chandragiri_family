@@ -104,21 +104,68 @@ const BIRTHDAY_CARDS = [
   },
 ];
 
+const ANNIVERSARY_CARDS = [
+  {
+    id: "anniv-1-burgundy-peony",
+    label: "1. Burgundy & Blush Peony",
+    floralFile: "anniv-floral-1.png",
+    bg: "#FFFFFF",
+    scriptColor: "#1A1412",
+    nameColor: "#6B1B2E",
+    accent: "#9E2A47",
+    teColor: "#5C1B2A",
+  },
+  {
+    id: "anniv-2-red-rose-gold",
+    label: "2. Red Rose & Gold Eucalyptus",
+    floralFile: "anniv-floral-2.png",
+    bg: "#FFFDF8",
+    scriptColor: "#7F121D",
+    nameColor: "#9A6F18",
+    accent: "#B91C1C",
+    teColor: "#6E131B",
+  },
+  {
+    id: "anniv-3-blush-cream-rose",
+    label: "3. Blush Pink & Cream Rose",
+    floralFile: "anniv-floral-3.png",
+    bg: "#FFFCFA",
+    scriptColor: "#8C1D40",
+    nameColor: "#9B4D5A",
+    accent: "#BE4C6E",
+    teColor: "#7A2842",
+  },
+  {
+    id: "anniv-4-royal-lavender",
+    label: "4. Royal Lavender & Plum",
+    floralFile: "anniv-floral-4.png",
+    bg: "#FCFAFF",
+    scriptColor: "#4C1D95",
+    nameColor: "#6D28D9",
+    accent: "#7C3AED",
+    teColor: "#4C1D95",
+  },
+  {
+    id: "anniv-5-champagne-jasmine",
+    label: "5. Champagne Gold & Jasmine",
+    floralFile: "anniv-floral-5.png",
+    bg: "#FFFDF5",
+    scriptColor: "#78350F",
+    nameColor: "#B45309",
+    accent: "#C2761D",
+    teColor: "#78350F",
+  },
+];
+
 const THEME_SETS = {
   birthday: BIRTHDAY_CARDS,
+  occasion: ANNIVERSARY_CARDS,
   festival: [
     { id: "card-1-turmeric-kumkum", label: "1. Turmeric & Kumkum", g1: "#FFF9E6", g2: "#FFE082", g3: "#FFAB40", border: "#9E1B1B", inner: "#D4A017", textMain: "#7B1113", textSub: "#9A3412", brand: "#8A4B08", badgeBg: "#B91C1C", badgeText: "#FFFFFF", decor: "festive" },
     { id: "card-2-saffron-marigold", label: "2. Saffron Marigold", g1: "#B45309", g2: "#D97706", g3: "#8B1E22", border: "#FDE68A", inner: "#F59E0B", textMain: "#FFFFFF", textSub: "#FEF3C7", brand: "#FDE68A", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", decor: "sparkles" },
     { id: "card-3-mango-green", label: "3. Mango Leaf Green", g1: "#F4FCE3", g2: "#D8F5A2", g3: "#94D82D", border: "#2B5B1B", inner: "#B8860B", textMain: "#1E4612", textSub: "#365314", brand: "#7A1C1C", badgeBg: "#2F6F1F", badgeText: "#FFFFFF", decor: "festive" },
     { id: "card-4-silk-crimson", label: "4. Silk Crimson & Gold", g1: "#881337", g2: "#B91C1C", g3: "#7C2D12", border: "#FCD34D", inner: "#FDE68A", textMain: "#FFFBEB", textSub: "#FDE68A", brand: "#FCD34D", badgeBg: "rgba(252,211,77,0.24)", badgeText: "#FFFBEB", decor: "sparkles" },
     { id: "card-5-sandalwood-gold", label: "5. Sandalwood & Brass", g1: "#FFFDF7", g2: "#F8E8C6", g3: "#EBC886", border: "#7A1C1C", inner: "#A9843C", textMain: "#6F1D21", textSub: "#78350F", brand: "#9C791B", badgeBg: "#7A1C1C", badgeText: "#FFFFFF", decor: "festive" },
-  ],
-  occasion: [
-    { id: "card-1-blush-rose", label: "1. Blush Rose & Gold", g1: "#FFF5F5", g2: "#FED7E2", g3: "#FBB6CE", border: "#9D174D", inner: "#C59B27", textMain: "#701A3E", textSub: "#9D174D", brand: "#A16207", badgeBg: "#BE185D", badgeText: "#FFFFFF", decor: "hearts" },
-    { id: "card-2-ivory-champagne", label: "2. Ivory Champagne", g1: "#FFFCF5", g2: "#F7EBCE", g3: "#EAD098", border: "#8B1E22", inner: "#A9843C", textMain: "#6B1A1F", textSub: "#78350F", brand: "#9C791B", badgeBg: "#8B1E22", badgeText: "#FFFFFF", decor: "hearts" },
-    { id: "card-3-lotus-maroon", label: "3. Lotus Maroon Silk", g1: "#7F1D1D", g2: "#9F1239", g3: "#581C3E", border: "#F3D28B", inner: "#FDE68A", textMain: "#FFF8EA", textSub: "#FDE68A", brand: "#F3D28B", badgeBg: "rgba(255,255,255,0.2)", badgeText: "#FFFFFF", decor: "sparkles" },
-    { id: "card-4-romantic-lavender", label: "4. Romantic Lavender", g1: "#FAF5FF", g2: "#E9D5FF", g3: "#D8B4FE", border: "#6B21A8", inner: "#C59B27", textMain: "#581C87", textSub: "#7E22CE", brand: "#92400E", badgeBg: "#7E22CE", badgeText: "#FFFFFF", decor: "hearts" },
-    { id: "card-5-peach-rose", label: "5. Peach Rose Wedding", g1: "#FFF7ED", g2: "#FFEDD5", g3: "#FDBA74", border: "#9A3412", inner: "#C59B27", textMain: "#7C2D12", textSub: "#9A3412", brand: "#92400E", badgeBg: "#C2410C", badgeText: "#FFFFFF", decor: "hearts" },
   ],
   welcome: [
     { id: "card-1-warm-ivory", label: "1. Warm Ivory & Gold", g1: "#FFFDF7", g2: "#F8EED8", g3: "#EED4A0", border: "#7A1C1C", inner: "#C59B27", textMain: "#6F1D21", textSub: "#78350F", brand: "#9C791B", badgeBg: "#7A1C1C", badgeText: "#FFFFFF", decor: "festive" },
@@ -528,6 +575,124 @@ function buildOccasionCardHtml({ card, tag, wishTe, wishEn }) {
 </html>`;
 }
 
+function buildAnniversaryCardHtml({ card, rootDir, nameEn, wishTe }) {
+  const maskPath = path.join(rootDir, "assets", "cards", "anniv-brush-mask.png");
+  const floralPath = path.join(rootDir, "assets", "cards", card.floralFile);
+  const photoPath = path.join(rootDir, "assets", "family-founders.jpg");
+
+  const maskUrl = fs.existsSync(maskPath)
+    ? `data:image/png;base64,${fs.readFileSync(maskPath).toString("base64")}`
+    : "";
+  const floralUrl = fs.existsSync(floralPath)
+    ? `data:image/png;base64,${fs.readFileSync(floralPath).toString("base64")}`
+    : "";
+  const photoUrl = fs.existsSync(photoPath)
+    ? `data:image/jpeg;base64,${fs.readFileSync(photoPath).toString("base64")}`
+    : "";
+
+  const coupleName = String(nameEn || "Happy Couple")
+    .replace(/\s*Wedding Anniversary\s*$/i, "")
+    .trim();
+  const shortTeWish = String(wishTe || "").split("\n")[0].trim();
+
+  return `<!doctype html>
+<html lang="te">
+<head>
+<meta charset="UTF-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Noto+Sans+Telugu:wght@600;700&family=Noto+Serif+Telugu:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1080px; overflow: hidden;
+    background: ${card.bg};
+  }
+  .card {
+    position: relative; width: 1080px; height: 1080px;
+    background: ${card.bg};
+    overflow: hidden;
+  }
+  .brush-photo-wrap {
+    position: absolute; left: 42px; right: 42px; top: 14px; height: 686px;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-mask-image: url("${maskUrl}");
+    -webkit-mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-image: url("${maskUrl}");
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    mask-position: center;
+  }
+  .brush-photo-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center 0%;
+  }
+  .garland {
+    position: absolute; left: 50%; top: 348px; transform: translateX(-50%);
+    width: 980px; height: auto; max-height: 410px;
+    object-fit: contain;
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 14px rgba(45, 25, 20, 0.14));
+  }
+  .text-zone {
+    position: absolute; left: 0; right: 0; bottom: 26px;
+    z-index: 4;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .happy-line {
+    font-family: "Kaushan Script", cursive;
+    font-size: 76px; line-height: 0.96;
+    color: ${card.scriptColor};
+    margin-bottom: 2px;
+  }
+  .anniv-line {
+    font-family: "Kaushan Script", cursive;
+    font-size: 118px; line-height: 0.98;
+    color: ${card.scriptColor};
+    margin-bottom: 10px;
+  }
+  .couple-line {
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic; font-size: 30px; font-weight: 600;
+    color: ${card.nameColor};
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+  }
+  .te-line {
+    font-family: "Noto Serif Telugu", "Noto Sans Telugu", serif;
+    font-size: 24px; font-weight: 700;
+    color: ${card.teColor};
+    margin-bottom: 4px;
+  }
+  .sig {
+    font-family: "Noto Serif Telugu", Georgia, serif;
+    font-size: 18px; font-weight: 700;
+    color: #9A7A3B;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brush-photo-wrap">
+      ${photoUrl ? `<img src="${photoUrl}" alt="" />` : ""}
+    </div>
+    ${floralUrl ? `<img class="garland" src="${floralUrl}" alt="" />` : ""}
+    <div class="text-zone">
+      <div class="happy-line">Happy</div>
+      <div class="anniv-line">Anniversary</div>
+      <div class="couple-line">${escapeHtml(coupleName)}</div>
+      ${shortTeWish ? `<div class="te-line">${escapeHtml(shortTeWish)}</div>` : ""}
+      <div class="sig">— చంద్రగిరి కుటుంబం —</div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
 function renderFiveCards({ rootDir, outDir, kind, tag, wishTe, wishEn, nameEn, nameTe }) {
   fs.mkdirSync(outDir, { recursive: true });
   const cards = THEME_SETS[kind] || THEME_SETS.welcome;
@@ -545,6 +710,8 @@ function renderFiveCards({ rootDir, outDir, kind, tag, wishTe, wishEn, nameEn, n
     const html =
       kind === "birthday"
         ? buildBirthdayCardHtml({ card, rootDir, nameEn: nameEn || wishEn, nameTe, wishTe })
+        : kind === "occasion"
+        ? buildAnniversaryCardHtml({ card, rootDir, nameEn: nameEn || wishEn, wishTe })
         : buildOccasionCardHtml({ card, tag, wishTe, wishEn });
     fs.writeFileSync(htmlPath, html, "utf8");
     execFileSync(
@@ -563,4 +730,4 @@ function renderFiveCards({ rootDir, outDir, kind, tag, wishTe, wishEn, nameEn, n
   return results;
 }
 
-module.exports = { renderFiveCards, THEME_SETS, BIRTHDAY_CARDS };
+module.exports = { renderFiveCards, THEME_SETS, BIRTHDAY_CARDS, ANNIVERSARY_CARDS };

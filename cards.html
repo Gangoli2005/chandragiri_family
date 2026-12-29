@@ -293,12 +293,13 @@
     <main>
       <div class="intro">
         <h2>5 లగ్జరీ గ్రీటింగ్ కార్డులు</h2>
-        <p>పుట్టినరోజు కోసం రియల్ కేక్, బెలూన్స్, గోల్డ్ రిబ్బన్ నేమ్‌ప్లేట్ కార్డులు — లేదా పండుగలు &amp; పెళ్లిరోజుల కోసం 5 మోడ్రన్ ఫుల్-ఫోటో కార్డులు! పేరు మార్చి వెంటనే PNG డౌన్‌లోడ్ చేసుకోండి.</p>
+        <p>పుట్టినరోజు కోసం రియల్ కేక్ &amp; రిబ్బన్ కార్డులు, పెళ్లిరోజు కోసం ఫ్లోరల్ బ్రష్-స్ప్లాష్ కార్డులు, పండుగల కోసం 5 ఫుల్-ఫోటో కార్డులు! పేరు/ఫోటో మార్చి వెంటనే PNG డౌన్‌లోడ్ చేసుకోండి.</p>
       </div>
 
       <div class="mode-tabs" role="tablist">
-        <button type="button" class="mode-tab active" id="modeBirthdayBtn" data-mode="birthday-cake">🎂 Luxury Cake Birthday Cards</button>
-        <button type="button" class="mode-tab" id="modePhotoBtn" data-mode="full-photo">📸 Full-Bleed Photo Cards</button>
+        <button type="button" class="mode-tab active" id="modeBirthdayBtn" data-mode="birthday-cake">🎂 Luxury Cake Birthday</button>
+        <button type="button" class="mode-tab" id="modeAnnivBtn" data-mode="anniversary-floral">💍 Floral Anniversary</button>
+        <button type="button" class="mode-tab" id="modePhotoBtn" data-mode="full-photo">📸 Full-Bleed Photo</button>
       </div>
 
       <div class="controls">
@@ -307,8 +308,8 @@
           <select id="eventSelect"></select>
         </div>
         <div class="field" id="nameFieldWrap">
-          <label for="birthdayNameInput">పేరు (Name on Ribbon Plaque)</label>
-          <input id="birthdayNameInput" type="text" placeholder="e.g. Gangoli or గంగోళి" value="Gangoli" />
+          <label for="birthdayNameInput" id="nameFieldLabel">పేరు (Name on Ribbon Plaque)</label>
+          <input id="birthdayNameInput" type="text" placeholder="e.g. Gangoli or Radha &amp; Balaji" value="Gangoli" />
         </div>
         <div class="field" id="themeFieldWrap">
           <label for="themeSelect">సందర్భ రంగు (Accent Mood)</label>
@@ -475,7 +476,61 @@
         },
       ];
 
-      // Full-bleed Photo Card styles (for festivals, anniversaries, welcome, remembrance)
+      // 5 Luxury Botanical Brush-Splash Wedding Anniversary Themes (matching user's reference!)
+      const ANNIV_STYLES = [
+        {
+          id: "anniv-burgundy-peony",
+          title: "1. Burgundy & Blush Peony",
+          sub: "Classic wine peony & brush splash",
+          bg: "#FFFFFF",
+          floral: "assets/cards/anniv-floral-1.png",
+          scriptColor: "#1A1412",
+          nameColor: "#6B1B2E",
+          teColor: "#5C1B2A",
+        },
+        {
+          id: "anniv-red-rose-gold",
+          title: "2. Red Rose & Gold Eucalyptus",
+          sub: "Romantic crimson & gold leaves",
+          bg: "#FFFDF8",
+          floral: "assets/cards/anniv-floral-2.png",
+          scriptColor: "#7F121D",
+          nameColor: "#9A6F18",
+          teColor: "#6E131B",
+        },
+        {
+          id: "anniv-blush-cream-rose",
+          title: "3. Blush Pink & Cream Rose",
+          sub: "Soft garden roses & baby's breath",
+          bg: "#FFFCFA",
+          floral: "assets/cards/anniv-floral-3.png",
+          scriptColor: "#8C1D40",
+          nameColor: "#9B4D5A",
+          teColor: "#7A2842",
+        },
+        {
+          id: "anniv-royal-lavender",
+          title: "4. Royal Lavender & Plum",
+          sub: "Lilac roses & deep plum peonies",
+          bg: "#FCFAFF",
+          floral: "assets/cards/anniv-floral-4.png",
+          scriptColor: "#4C1D95",
+          nameColor: "#6D28D9",
+          teColor: "#4C1D95",
+        },
+        {
+          id: "anniv-champagne-jasmine",
+          title: "5. Champagne Gold & Jasmine",
+          sub: "Golden saffron roses & ivory",
+          bg: "#FFFDF5",
+          floral: "assets/cards/anniv-floral-5.png",
+          scriptColor: "#78350F",
+          nameColor: "#B45309",
+          teColor: "#78350F",
+        },
+      ];
+
+      // Full-bleed Photo Card styles (for festivals, welcome, remembrance)
       const ACCENTS = {
         birthday: { primary: "#E11D74", secondary: "#F59E0B", gradRgb: "190, 24, 93", darkRgb: "24, 8, 18" },
         festival: { primary: "#EA580C", secondary: "#FBBF24", gradRgb: "180, 62, 10", darkRgb: "28, 14, 6" },
@@ -536,7 +591,7 @@
         }
         return {
           tag: "HAPPY ANNIVERSARY • పెళ్లి రోజు",
-          name: ev.nameEn || ev.nameTe,
+          name: String(ev.nameEn || ev.nameTe || "Happy Couple").replace(/\s*Wedding Anniversary\s*$/i, "").trim(),
           te: ev.wishTe || `${ev.nameTe} శుభాకాంక్షలు!`,
           en: ev.wishEn || `Happy Anniversary, ${ev.nameEn}!`,
         };
@@ -559,6 +614,8 @@
       let photoFocusY = 0.12;
       let familyPhotosCache = null;
       const cakeBgCache = {};
+      const annivFloralCache = {};
+      let annivMaskImg = null;
 
       function preloadCakeBgs() {
         CAKE_STYLES.forEach((s) => {
@@ -568,6 +625,24 @@
             if (activeMode === "birthday-cake") drawCakeCard(s);
           };
           img.src = s.bg;
+        });
+      }
+
+      function preloadAnnivAssets() {
+        const m = new Image();
+        m.onload = () => {
+          annivMaskImg = m;
+          if (activeMode === "anniversary-floral") ANNIV_STYLES.forEach(drawAnniversaryCard);
+        };
+        m.src = "assets/cards/anniv-brush-mask.png";
+
+        ANNIV_STYLES.forEach((s) => {
+          const img = new Image();
+          img.onload = () => {
+            annivFloralCache[s.id] = img;
+            if (activeMode === "anniversary-floral") drawAnniversaryCard(s);
+          };
+          img.src = s.floral;
         });
       }
 
@@ -1152,9 +1227,95 @@
         }
       }
 
+      function drawAnniversaryCard(style) {
+        const canvas = document.getElementById("cv-" + style.id);
+        if (!canvas) return;
+        const W = 1080;
+        const H = 1080;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        // 1. Pure crisp minimalist studio canvas
+        ctx.fillStyle = style.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Organic watercolor brush-splash photo mask (drawn via offscreen canvas)
+        const mx = 42, my = 14, mw = W - 84, mh = 686;
+        const off = document.createElement("canvas");
+        off.width = mw;
+        off.height = mh;
+        const octx = off.getContext("2d");
+
+        if (selectedPhotoImg && selectedPhotoImg.naturalWidth) {
+          drawCover(octx, selectedPhotoImg, 0, 0, mw, mh, Math.min(0.18, photoFocusY));
+        } else {
+          const g = octx.createLinearGradient(0, 0, mw, mh);
+          g.addColorStop(0, "#E7D6C8");
+          g.addColorStop(1, "#C9A58C");
+          octx.fillStyle = g;
+          octx.fillRect(0, 0, mw, mh);
+        }
+
+        if (annivMaskImg && annivMaskImg.naturalWidth) {
+          octx.globalCompositeOperation = "destination-in";
+          octx.drawImage(annivMaskImg, 0, 0, mw, mh);
+          octx.globalCompositeOperation = "source-over";
+        }
+        ctx.drawImage(off, mx, my);
+
+        // 3. Lush transparent watercolor floral garland hugging bottom curve of the photo
+        const fl = annivFloralCache[style.id];
+        if (fl && fl.naturalWidth) {
+          const targetW = 980;
+          const ratio = fl.naturalHeight / fl.naturalWidth;
+          const targetH = Math.min(420, targetW * ratio);
+          const drawW = targetH / ratio;
+          ctx.save();
+          ctx.shadowColor = "rgba(45, 25, 20, 0.14)";
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 6;
+          ctx.drawImage(fl, (W - drawW) / 2, 348, drawW, targetH);
+          ctx.restore();
+        }
+
+        // 4. Bold romantic brush calligraphy "Happy Anniversary" + couple name + Telugu wish
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = style.scriptColor;
+        ctx.font = '400 76px "Kaushan Script", cursive';
+        ctx.fillText("Happy", W / 2, 774);
+
+        ctx.font = '400 118px "Kaushan Script", cursive';
+        ctx.fillText("Anniversary", W / 2, 868, W - 96);
+
+        const couple = (document.getElementById("birthdayNameInput").value || "").trim();
+        if (couple) {
+          const isTelugu = /[\u0C00-\u0C7F]/.test(couple);
+          ctx.fillStyle = style.nameColor;
+          ctx.font = isTelugu
+            ? '700 28px "Noto Serif Telugu", "Noto Sans Telugu", serif'
+            : 'italic 600 32px "Playfair Display", Georgia, serif';
+          ctx.fillText(couple, W / 2, 954, W - 120);
+        }
+
+        const teLine = (document.getElementById("wishTeInput").value || "").trim();
+        if (teLine) {
+          ctx.fillStyle = style.teColor;
+          ctx.font = '700 24px "Noto Serif Telugu", "Noto Sans Telugu", serif';
+          ctx.fillText(teLine.slice(0, 44), W / 2, 1002, W - 120);
+        }
+
+        ctx.fillStyle = "#9A7A3B";
+        ctx.font = '700 19px "Noto Serif Telugu", Georgia, serif';
+        ctx.fillText("— చంద్రగిరి కుటుంబం —", W / 2, 1044);
+      }
+
       function renderAll() {
         if (activeMode === "birthday-cake") {
           CAKE_STYLES.forEach(drawCakeCard);
+        } else if (activeMode === "anniversary-floral") {
+          ANNIV_STYLES.forEach(drawAnniversaryCard);
         } else {
           PHOTO_STYLES.forEach(drawPhotoCard);
         }
@@ -1162,15 +1323,23 @@
 
       function syncModeUI() {
         document.getElementById("modeBirthdayBtn").classList.toggle("active", activeMode === "birthday-cake");
+        document.getElementById("modeAnnivBtn").classList.toggle("active", activeMode === "anniversary-floral");
         document.getElementById("modePhotoBtn").classList.toggle("active", activeMode === "full-photo");
-        document.getElementById("nameFieldWrap").style.display = activeMode === "birthday-cake" ? "" : "none";
+        document.getElementById("nameFieldWrap").style.display = activeMode === "full-photo" ? "none" : "";
+        document.getElementById("nameFieldLabel").textContent =
+          activeMode === "anniversary-floral" ? "జంట పేరు (Couple Name)" : "పేరు (Name on Ribbon Plaque)";
         document.getElementById("cakePhotoToggleWrap").style.display = activeMode === "birthday-cake" ? "" : "none";
         document.getElementById("themeFieldWrap").style.display = activeMode === "full-photo" ? "" : "none";
       }
 
       function renderGrid() {
         syncModeUI();
-        const list = activeMode === "birthday-cake" ? CAKE_STYLES : PHOTO_STYLES;
+        const list =
+          activeMode === "birthday-cake"
+            ? CAKE_STYLES
+            : activeMode === "anniversary-floral"
+            ? ANNIV_STYLES
+            : PHOTO_STYLES;
         document.getElementById("cardsGrid").innerHTML = list
           .map(
             (s) => `
@@ -1283,6 +1452,10 @@
         activeMode = "birthday-cake";
         renderGrid();
       });
+      document.getElementById("modeAnnivBtn").addEventListener("click", () => {
+        activeMode = "anniversary-floral";
+        renderGrid();
+      });
       document.getElementById("modePhotoBtn").addEventListener("click", () => {
         activeMode = "full-photo";
         renderGrid();
@@ -1335,6 +1508,12 @@
       document.getElementById("wishEnInput").addEventListener("input", renderAll);
       document.getElementById("themeSelect").addEventListener("change", renderAll);
 
+      function modeForKind(kind) {
+        if (kind === "birthday") return "birthday-cake";
+        if (kind === "occasion") return "anniversary-floral";
+        return "full-photo";
+      }
+
       eventSelect.addEventListener("change", () => {
         const ev = allEvents[Number(eventSelect.value)];
         if (!ev) return;
@@ -1344,7 +1523,7 @@
         document.getElementById("birthdayNameInput").value = w.name;
         document.getElementById("wishTeInput").value = w.te;
         document.getElementById("wishEnInput").value = w.en;
-        activeMode = ev.kind === "birthday" ? "birthday-cake" : "full-photo";
+        activeMode = modeForKind(ev.kind);
         renderGrid();
       });
 
@@ -1391,10 +1570,11 @@
         document.getElementById("birthdayNameInput").value = w.name;
         document.getElementById("wishTeInput").value = w.te;
         document.getElementById("wishEnInput").value = w.en;
-        activeMode = startEv.kind === "birthday" ? "birthday-cake" : "full-photo";
+        activeMode = modeForKind(startEv.kind);
       }
 
       preloadCakeBgs();
+      preloadAnnivAssets();
       renderGrid();
       loadImageForCanvas("assets/family-founders.jpg", "Chandragiri Family", false);
       if (document.fonts && document.fonts.ready) {

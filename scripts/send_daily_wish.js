@@ -137,13 +137,19 @@ async function main() {
       : "occasion";
 
   const birthdayEntries = formatted.filter((f) => f.kind === "birthday").map((f) => f.entry);
+  const annivEntries = formatted.filter((f) => f.kind === "occasion").map((f) => f.entry);
+  const cleanCouple = (s) => String(s || "").replace(/\s*Wedding Anniversary\s*$/i, "").replace(/\s*పెళ్లి రోజు\s*$/i, "").trim();
   const displayName =
     birthdayEntries.length > 0
       ? birthdayEntries.map((e) => e.nameEn).join(" & ")
+      : annivEntries.length > 0
+      ? annivEntries.map((e) => cleanCouple(e.nameEn)).join(" & ")
       : formatted[0].entry.nameEn || "Chandragiri Family";
   const displayNameTe =
     birthdayEntries.length > 0
       ? birthdayEntries.map((e) => e.nameTe).join(" & ")
+      : annivEntries.length > 0
+      ? annivEntries.map((e) => cleanCouple(e.nameTe)).join(" & ")
       : formatted[0].entry.nameTe || "చంద్రగిరి కుటుంబం";
 
   const renderedCards = renderFiveCards({
