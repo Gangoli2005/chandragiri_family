@@ -14,7 +14,7 @@ const OUT_DIR = path.join(__dirname, "..", ".rendered_cards");
 const TO_EMAIL = process.env.TO_EMAIL || "gangoli200511@gmail.com";
 const GMAIL_USER = process.env.GMAIL_USER || "gangoli200511@gmail.com";
 const GMAIL_APP_PASSWORD = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
-const SITE_URL = process.env.SITE_URL || "https://chandragirifamily-lrc8.vercel.app/";
+const SITE_URL = process.env.SITE_URL || "https://chandragirifamily.vercel.app/";
 const FORCE_DATE = process.env.TEST_DATE || "";
 
 // Load js/celebrations.js safely
