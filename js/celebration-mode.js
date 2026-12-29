@@ -331,8 +331,6 @@
       if (e.target && e.target.closest && (e.target.closest("#heroSpeakBtn") || e.target.closest("#previewCelebrationBtn"))) {
         return;
       }
-      // Wait if the welcome video overlay is still covering the screen
-      if (document.body.classList.contains("intro-active")) return;
       if (activeEvents.length && !hasAutoSpokenThisSession) {
         speakCelebrationWishes(activeEvents, false);
         document.removeEventListener("click", handler);
@@ -636,21 +634,10 @@
       obs.observe(grid, { childList: true });
     }
 
-    // Attempt auto-speak once welcome intro clears (and immediately if no intro)
+    // Start spoken celebration wishes IMMEDIATELY on page open!
+    // (If browser blocks unmuted autoplay, first tap/click anywhere triggers it right away.)
     if (todayEvents.length) {
-      const tryAutoSpeak = () => {
-        if (!document.body.classList.contains("intro-active")) {
-          speakCelebrationWishes(todayEvents, false);
-          return true;
-        }
-        return false;
-      };
-      if (!tryAutoSpeak()) {
-        const bodyObs = new MutationObserver(() => {
-          if (tryAutoSpeak()) bodyObs.disconnect();
-        });
-        bodyObs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-      }
+      speakCelebrationWishes(todayEvents, false);
     }
   }
 

@@ -3091,11 +3091,11 @@ body.intro-active > .celebration-banner {
   }
 }
 
-/* Lightweight Site-Wide Festive Confetti & Balloons */
+/* Lightweight Site-Wide Festive Confetti & Balloons (starts IMMEDIATELY on open, above intro!) */
 .festive-sky {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 260;
   pointer-events: none;
   overflow: hidden;
 }
@@ -3213,8 +3213,7 @@ body.intro-active > .celebration-banner {
   border-color: var(--oxblood);
 }
 
-body.intro-active .preview-celebration-btn,
-body.intro-active .festive-sky {
+body.intro-active .preview-celebration-btn {
   visibility: hidden;
   pointer-events: none;
 }
