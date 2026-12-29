@@ -3,35 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Celebration Cards — చంద్రగిరి కుటుంబం</title>
+    <title>Modern Celebration Cards — చంద్రగిరి కుటుంబం</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Telugu:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Telugu:wght@500;600;700;800&family=Noto+Serif+Telugu:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
         --paper: #f7f3ec;
-        --card: #fffdf9;
-        --ink: #271f1a;
-        --muted: #6e5d52;
+        --card: #ffffff;
+        --ink: #1f1a17;
+        --muted: #6e6056;
         --oxblood: #6f1d21;
-        --gold: #a9843c;
-        --line: #e4dbcd;
+        --gold: #b08834;
+        --line: #e5dcd0;
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        font-family: "Noto Sans Telugu", "Plus Jakarta Sans", sans-serif;
+        font-family: "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif;
         background: var(--paper);
         color: var(--ink);
-        line-height: 1.6;
+        line-height: 1.55;
       }
       header {
         background: var(--card);
         border-bottom: 1px solid var(--line);
-        padding: 16px 24px;
+        padding: 14px 24px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -41,7 +41,7 @@
       header h1 {
         margin: 0;
         font-family: "Noto Serif Telugu", Georgia, serif;
-        font-size: 1.25rem;
+        font-size: 1.2rem;
         color: var(--oxblood);
       }
       .btn {
@@ -55,7 +55,7 @@
         background: var(--card);
         color: var(--ink);
         font-weight: 600;
-        font-size: 0.86rem;
+        font-size: 0.85rem;
         cursor: pointer;
         text-decoration: none;
         transition: transform 0.15s, background 0.15s;
@@ -64,33 +64,25 @@
       .btn:hover { transform: translateY(-1px); }
       .btn-primary { background: var(--oxblood); color: #fffaf2; border-color: var(--oxblood); }
       .btn-wa { background: #1f8a4c; color: #fff; border-color: #1f8a4c; }
-      .btn-gold { background: var(--gold); color: #1f1712; border-color: var(--gold); }
-      main {
-        max-width: 1220px;
-        margin: 0 auto;
-        padding: 28px 20px 60px;
-      }
-      .intro {
-        text-align: center;
-        max-width: 720px;
-        margin: 0 auto 24px;
-      }
+      .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+      main { max-width: 1240px; margin: 0 auto; padding: 26px 20px 60px; }
+      .intro { text-align: center; max-width: 680px; margin: 0 auto 22px; }
       .intro h2 {
         margin: 0 0 6px;
         font-family: "Noto Serif Telugu", Georgia, serif;
-        font-size: clamp(1.5rem, 3vw, 2rem);
-        color: var(--ink);
+        font-size: clamp(1.45rem, 3vw, 1.95rem);
       }
-      .intro p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+      .intro p { margin: 0; color: var(--muted); font-size: 0.92rem; }
       .controls {
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 16px;
+        border-radius: 18px;
         padding: 18px 20px;
-        margin-bottom: 28px;
+        margin-bottom: 26px;
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
         gap: 14px;
+        box-shadow: 0 6px 20px rgba(31, 26, 23, 0.04);
       }
       .controls-photo-row {
         grid-column: 1 / -1;
@@ -108,39 +100,39 @@
         padding: 4px 12px 4px 4px;
         border-radius: 999px;
         background: #f5eedf;
-        border: 1px solid rgba(169, 132, 60, 0.55);
-        font-size: 0.82rem;
+        border: 1px solid rgba(176, 136, 52, 0.5);
+        font-size: 0.8rem;
         font-weight: 600;
         color: var(--oxblood);
       }
       .selected-photo-chip img {
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
         border-radius: 50%;
         object-fit: cover;
         object-position: center top;
       }
       .field { display: flex; flex-direction: column; gap: 4px; }
-      .field label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+      .field label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
       .field input, .field select {
         padding: 9px 12px;
-        border: 1px solid #d3c6b2;
+        border: 1px solid #d5cab9;
         border-radius: 10px;
         background: #fff;
         font: inherit;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
       }
       .cards-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
         gap: 24px;
       }
       .card-box {
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 18px;
+        border-radius: 20px;
         padding: 12px;
-        box-shadow: 0 8px 24px rgba(39, 31, 26, 0.06);
+        box-shadow: 0 10px 28px rgba(31, 26, 23, 0.07);
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -148,7 +140,7 @@
       .card-box canvas {
         width: 100%;
         height: auto;
-        border-radius: 10px;
+        border-radius: 14px;
         display: block;
       }
       .card-label {
@@ -158,24 +150,23 @@
         padding: 2px 4px;
       }
       .card-label strong {
-        font-family: "Noto Serif Telugu", Georgia, serif;
+        font-size: 0.94rem;
         color: var(--oxblood);
-        font-size: 0.98rem;
       }
       .card-label span {
-        font-size: 0.76rem;
+        font-size: 0.74rem;
         color: var(--muted);
         font-weight: 600;
       }
-      .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .card-actions { display: flex; gap: 8px; }
       .card-actions .btn { flex: 1; font-size: 0.82rem; padding: 9px 12px; }
 
-      /* Family Album Photo Picker Modal */
+      /* Family Album Picker Modal */
       .picker-backdrop {
         position: fixed;
         inset: 0;
         z-index: 100;
-        background: rgba(24, 14, 12, 0.65);
+        background: rgba(18, 12, 10, 0.68);
         backdrop-filter: blur(4px);
         display: flex;
         align-items: center;
@@ -189,7 +180,7 @@
         max-height: 86vh;
         background: var(--paper);
         border: 1px solid var(--line);
-        border-radius: 18px;
+        border-radius: 20px;
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -202,19 +193,18 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
       }
       .picker-head h3 {
         margin: 0;
         font-family: "Noto Serif Telugu", Georgia, serif;
-        font-size: 1.15rem;
+        font-size: 1.12rem;
         color: var(--oxblood);
       }
-      .picker-toolbar { padding: 12px 20px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+      .picker-toolbar { padding: 12px 20px 0; }
       .picker-toolbar select {
         padding: 8px 12px;
         border-radius: 10px;
-        border: 1px solid #d3c6b2;
+        border: 1px solid #d5cab9;
         background: #fff;
         font: inherit;
         font-size: 0.88rem;
@@ -245,7 +235,7 @@
       }
       .picker-item span {
         display: block;
-        padding: 5px 8px;
+        padding: 6px 8px;
         font-size: 0.74rem;
         color: var(--ink);
         white-space: nowrap;
@@ -256,7 +246,7 @@
   </head>
   <body>
     <header>
-      <h1>చంద్రగిరి కుటుంబం — Celebration Cards</h1>
+      <h1>చంద్రగిరి కుటుంబం — Trending Full-Photo Cards</h1>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <a class="btn" href="index.html">← ఆల్బమ్‌కు తిరిగి వెళ్ళండి</a>
         <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbE6ZuN2kNFpnUvOzC21" target="_blank" rel="noopener">📲 WhatsApp ఛానెల్</a>
@@ -265,49 +255,49 @@
 
     <main>
       <div class="intro">
-        <h2>5 ప్రత్యేక శుభాకాంక్ష కార్డులు</h2>
-        <p>పుట్టినరోజు, పండుగ, పెళ్లి రోజు, స్వాగతం లేదా సంస్మరణ — ప్రతి సందర్భానికి తగినట్లుగా రంగులు &amp; డిజైన్లు ఆటోమేటిక్‌గా మారతాయి!</p>
+        <h2>5 మోడ్రన్ ఫుల్-ఫోటో కార్డులు</h2>
+        <p>సర్కిల్స్ లేవు, పాత డిజైన్ లేదు — పూర్తి కార్డు అంతా ఫోటోతో, ట్రెండింగ్ మోడ్రన్ టైపోగ్రఫీతో! మీకు నచ్చిన స్టైల్ PNG డౌన్‌లోడ్ చేసుకోండి.</p>
       </div>
 
       <div class="controls">
         <div class="field">
-          <label for="eventSelect">తేదీ / సందర్భం ఎంచుకోండి (Calendar)</label>
+          <label for="eventSelect">తేదీ / సందర్భం (Calendar)</label>
           <select id="eventSelect"></select>
         </div>
         <div class="field">
-          <label for="themeSelect">కార్డు థీమ్ (Card Theme)</label>
+          <label for="themeSelect">సందర్భ రంగు (Accent Mood)</label>
           <select id="themeSelect">
             <option value="auto">ఆటోమేటిక్ (Match Event)</option>
-            <option value="birthday">🎂 పుట్టినరోజు (Bright Festive Birthday)</option>
-            <option value="festival">🪔 పండుగ (Saffron &amp; Marigold)</option>
-            <option value="occasion">💍 పెళ్లి రోజు (Blush Rose &amp; Gold)</option>
-            <option value="welcome">🙏 స్వాగతం (Warm Royal Ivory)</option>
-            <option value="remembrance">🕯️ సంస్మరణ (Serene Tribute)</option>
+            <option value="birthday">🎂 Birthday (Vibrant Rose / Gold)</option>
+            <option value="festival">🪔 Festival (Warm Saffron / Gold)</option>
+            <option value="occasion">💍 Wedding Anniversary (Blush / Champagne)</option>
+            <option value="welcome">🙏 Welcome (Heritage Maroon / Gold)</option>
+            <option value="remembrance">🕯️ Remembrance (Serene Slate)</option>
           </select>
         </div>
         <div class="field">
-          <label for="wishTeInput">తెలుగు శుభాకాంక్ష (Telugu Wish)</label>
+          <label for="wishTeInput">తెలుగు శుభాకాంక్ష (Telugu Text)</label>
           <input id="wishTeInput" type="text" value="చంద్రగిరి కుటుంబానికి హృదయపూర్వక స్వాగతం!" />
         </div>
         <div class="field">
-          <label for="wishEnInput">English Wish</label>
+          <label for="wishEnInput">English Text</label>
           <input id="wishEnInput" type="text" value="Welcome to Chandragiri Family!" />
         </div>
 
         <div class="controls-photo-row">
-          <strong style="font-size: 0.85rem; color: var(--oxblood);">📸 కార్డులో ఫోటో (Optional):</strong>
+          <strong style="font-size: 0.84rem; color: var(--oxblood);">📸 ఫుల్ ఫోటో:</strong>
           <button type="button" class="btn btn-primary" id="openFamilyPickerBtn">కుటుంబ ఆల్బమ్ నుండి ఎంచుకోండి</button>
           <input type="file" id="uploadCardPhotoInput" accept="image/*" hidden />
           <button type="button" class="btn btn-gold" id="uploadCardPhotoBtn">ఫోన్ / ల్యాప్‌టాప్ నుండి అప్‌లోడ్</button>
-          <select id="photoShapeSelect" style="padding: 8px 12px; border-radius: 999px; border: 1px solid #d3c6b2; background: #fff; font: inherit; font-size: 0.82rem;">
-            <option value="circle">వృత్తాకారం (Circle)</option>
-            <option value="rounded">ఫ్రేమ్ (Rounded Portrait)</option>
+          <select id="photoPosSelect" title="Photo vertical focus" style="padding: 8px 12px; border-radius: 999px; border: 1px solid #d5cab9; background: #fff; font: inherit; font-size: 0.82rem;">
+            <option value="0.12">ఫోటో పైకి (Top / Faces)</option>
+            <option value="0.35">మధ్యలో (Center)</option>
+            <option value="0.6">కిందికి (Lower)</option>
           </select>
-          <span class="selected-photo-chip" id="selectedPhotoChip" hidden>
-            <img id="selectedPhotoThumb" alt="" />
-            <span id="selectedPhotoName">Photo</span>
+          <span class="selected-photo-chip" id="selectedPhotoChip">
+            <img id="selectedPhotoThumb" src="assets/family-founders.jpg" alt="" />
+            <span id="selectedPhotoName">Chandragiri Family</span>
           </span>
-          <button type="button" class="btn" id="clearCardPhotoBtn" hidden>✕ ఫోటో తీసేయండి</button>
         </div>
       </div>
 
@@ -325,7 +315,7 @@
           <select id="pickerFamilyFilter"></select>
         </div>
         <div class="picker-body">
-          <p id="pickerStatus" style="margin: 0 0 12px; font-size: 0.86rem; color: var(--muted);">Loading family photos...</p>
+          <p id="pickerStatus" style="margin: 0 0 12px; font-size: 0.85rem; color: var(--muted);">Loading family photos...</p>
           <div class="picker-grid" id="pickerGrid"></div>
         </div>
       </div>
@@ -336,269 +326,22 @@
     <script src="js/celebrations.js"></script>
     <script src="js/cloud-config.js"></script>
     <script>
-      // Distinct, joyful occasion-matched 5-card themes!
-      const THEME_SETS = {
-        birthday: [
-          {
-            id: "card-1",
-            titleTe: "1. గులాబీ & బంగారు వేడుక",
-            titleEn: "Rose Pink Confetti",
-            g1: "#FFF2F6", g2: "#FFD1DF", g3: "#F9A8C4",
-            border: "#C2185B", borderInner: "#D4A017",
-            textMain: "#7A0D3A", textSub: "#9E2A5B", brand: "#B45309",
-            badgeBg: "#C2185B", badgeText: "#FFFFFF",
-            decor: "confetti", shadow: false,
-          },
-          {
-            id: "card-2",
-            titleTe: "2. సూర్యకాంతి బంగారు వేడుక",
-            titleEn: "Sunshine Marigold",
-            g1: "#FFFBEF", g2: "#FFE7A0", g3: "#FFC95C",
-            border: "#B45309", borderInner: "#DC2626",
-            textMain: "#78240A", textSub: "#9A3412", brand: "#92400E",
-            badgeBg: "#D97706", badgeText: "#FFFFFF",
-            decor: "confetti", shadow: false,
-          },
-          {
-            id: "card-3",
-            titleTe: "3. రాయల్ మెజెంటా & మెరుపులు",
-            titleEn: "Festive Magenta Glow",
-            g1: "#9D174D", g2: "#C0267D", g3: "#7E22CE",
-            border: "#FCD34D", borderInner: "#FDE68A",
-            textMain: "#FFFFFF", textSub: "#FEF08A", brand: "#FDE68A",
-            badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF",
-            decor: "confetti-light", shadow: true,
-          },
-          {
-            id: "card-4",
-            titleTe: "4. పీచ్ & పసిడి పుష్పాలు",
-            titleEn: "Peach Blossom Gold",
-            g1: "#FFF7F0", g2: "#FFD9BE", g3: "#F9B491",
-            border: "#B91C1C", borderInner: "#C59B27",
-            textMain: "#7F1D1D", textSub: "#9A3412", brand: "#A16207",
-            badgeBg: "#EA580C", badgeText: "#FFFFFF",
-            decor: "balloons", shadow: false,
-          },
-          {
-            id: "card-5",
-            titleTe: "5. ఆనంద నీలం & స్వర్ణం",
-            titleEn: "Celebration Teal & Gold",
-            g1: "#ECFDF5", g2: "#A7F3D0", g3: "#5EEAD4",
-            border: "#0F766E", borderInner: "#C59B27",
-            textMain: "#064E3B", textSub: "#0F766E", brand: "#92400E",
-            badgeBg: "#0D9488", badgeText: "#FFFFFF",
-            decor: "balloons", shadow: false,
-          },
-        ],
-        festival: [
-          {
-            id: "card-1",
-            titleTe: "1. సంక్రాంతి పసుపు & కుంకుమ",
-            titleEn: "Turmeric & Kumkum",
-            g1: "#FFF9E6", g2: "#FFE082", g3: "#FFAB40",
-            border: "#9E1B1B", borderInner: "#D4A017",
-            textMain: "#7B1113", textSub: "#9A3412", brand: "#8A4B08",
-            badgeBg: "#B91C1C", badgeText: "#FFFFFF",
-            decor: "festive", shadow: false,
-          },
-          {
-            id: "card-2",
-            titleTe: "2. బంతిపూల కాషాయ వేడుక",
-            titleEn: "Saffron Marigold",
-            g1: "#B45309", g2: "#D97706", g3: "#8B1E22",
-            border: "#FDE68A", borderInner: "#F59E0B",
-            textMain: "#FFFFFF", textSub: "#FEF3C7", brand: "#FDE68A",
-            badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF",
-            decor: "sparkles", shadow: true,
-          },
-          {
-            id: "card-3",
-            titleTe: "3. మామిడి తోరణం పచ్చదనం",
-            titleEn: "Mango Leaf Green",
-            g1: "#F4FCE3", g2: "#D8F5A2", g3: "#94D82D",
-            border: "#2B5B1B", borderInner: "#B8860B",
-            textMain: "#1E4612", textSub: "#365314", brand: "#7A1C1C",
-            badgeBg: "#2F6F1F", badgeText: "#FFFFFF",
-            decor: "festive", shadow: false,
-          },
-          {
-            id: "card-4",
-            titleTe: "4. పట్టు ఎరుపు & పసిడి",
-            titleEn: "Silk Crimson & Gold",
-            g1: "#881337", g2: "#B91C1C", g3: "#7C2D12",
-            border: "#FCD34D", borderInner: "#FDE68A",
-            textMain: "#FFFBEB", textSub: "#FDE68A", brand: "#FCD34D",
-            badgeBg: "rgba(252,211,77,0.24)", badgeText: "#FFFBEB",
-            decor: "sparkles", shadow: true,
-          },
-          {
-            id: "card-5",
-            titleTe: "5. పవిత్ర గంధం & బంగారం",
-            titleEn: "Sandalwood & Brass",
-            g1: "#FFFDF7", g2: "#F8E8C6", g3: "#EBC886",
-            border: "#7A1C1C", borderInner: "#A9843C",
-            textMain: "#6F1D21", textSub: "#78350F", brand: "#9C791B",
-            badgeBg: "#7A1C1C", badgeText: "#FFFFFF",
-            decor: "festive", shadow: false,
-          },
-        ],
-        occasion: [
-          {
-            id: "card-1",
-            titleTe: "1. గులాబీ & షాంపైన్ ప్రేమ",
-            titleEn: "Blush Rose & Gold",
-            g1: "#FFF5F5", g2: "#FED7E2", g3: "#FBB6CE",
-            border: "#9D174D", borderInner: "#C59B27",
-            textMain: "#701A3E", textSub: "#9D174D", brand: "#A16207",
-            badgeBg: "#BE185D", badgeText: "#FFFFFF",
-            decor: "hearts", shadow: false,
-          },
-          {
-            id: "card-2",
-            titleTe: "2. క్రీమ్ & రాయల్ గోల్డ్",
-            titleEn: "Ivory Champagne",
-            g1: "#FFFCF5", g2: "#F7EBCE", g3: "#EAD098",
-            border: "#8B1E22", borderInner: "#A9843C",
-            textMain: "#6B1A1F", textSub: "#78350F", brand: "#9C791B",
-            badgeBg: "#8B1E22", badgeText: "#FFFFFF",
-            decor: "hearts", shadow: false,
-          },
-          {
-            id: "card-3",
-            titleTe: "3. పద్మ దీపం (మరూన్ సిల్క్)",
-            titleEn: "Lotus Maroon Silk",
-            g1: "#7F1D1D", g2: "#9F1239", g3: "#581C3E",
-            border: "#F3D28B", borderInner: "#FDE68A",
-            textMain: "#FFF8EA", textSub: "#FDE68A", brand: "#F3D28B",
-            badgeBg: "rgba(255,255,255,0.2)", badgeText: "#FFFFFF",
-            decor: "sparkles", shadow: true,
-          },
-          {
-            id: "card-4",
-            titleTe: "4. లావెండర్ & స్వర్ణం",
-            titleEn: "Romantic Lavender",
-            g1: "#FAF5FF", g2: "#E9D5FF", g3: "#D8B4FE",
-            border: "#6B21A8", borderInner: "#C59B27",
-            textMain: "#581C87", textSub: "#7E22CE", brand: "#92400E",
-            badgeBg: "#7E22CE", badgeText: "#FFFFFF",
-            decor: "hearts", shadow: false,
-          },
-          {
-            id: "card-5",
-            titleTe: "5. పీచ్ & గులాబీ పుష్పాలు",
-            titleEn: "Peach Rose Wedding",
-            g1: "#FFF7ED", g2: "#FFEDD5", g3: "#FDBA74",
-            border: "#9A3412", borderInner: "#C59B27",
-            textMain: "#7C2D12", textSub: "#9A3412", brand: "#92400E",
-            badgeBg: "#C2410C", badgeText: "#FFFFFF",
-            decor: "hearts", shadow: false,
-          },
-        ],
-        welcome: [
-          {
-            id: "card-1",
-            titleTe: "1. స్వాగత పసిడి & గంధం",
-            titleEn: "Warm Ivory & Gold",
-            g1: "#FFFDF7", g2: "#F8EED8", g3: "#EED4A0",
-            border: "#7A1C1C", borderInner: "#C59B27",
-            textMain: "#6F1D21", textSub: "#78350F", brand: "#9C791B",
-            badgeBg: "#7A1C1C", badgeText: "#FFFFFF",
-            decor: "festive", shadow: false,
-          },
-          {
-            id: "card-2",
-            titleTe: "2. మంగళ కాషాయ తోరణం",
-            titleEn: "Marigold Welcome",
-            g1: "#FFF8EB", g2: "#FDE2A7", g3: "#F8BC5B",
-            border: "#8B1E22", borderInner: "#B45309",
-            textMain: "#781D1A", textSub: "#92400E", brand: "#92400E",
-            badgeBg: "#B45309", badgeText: "#FFFFFF",
-            decor: "festive", shadow: false,
-          },
-          {
-            id: "card-3",
-            titleTe: "3. పద్మ పీఠం (సిల్క్ మరూన్)",
-            titleEn: "Royal Welcome Silk",
-            g1: "#7B1E26", g2: "#99242E", g3: "#5C1318",
-            border: "#F0CE7E", borderInner: "#FDE68A",
-            textMain: "#FFF8E8", textSub: "#FDE68A", brand: "#F0CE7E",
-            badgeBg: "rgba(255,255,255,0.2)", badgeText: "#FFFFFF",
-            decor: "sparkles", shadow: true,
-          },
-          {
-            id: "card-4",
-            titleTe: "4. గులాబీ ఆనంద స్వాగతం",
-            titleEn: "Warm Rose Welcome",
-            g1: "#FFF1F2", g2: "#FFE4E6", g3: "#FECDD3",
-            border: "#9F1239", borderInner: "#C59B27",
-            textMain: "#881337", textSub: "#9F1239", brand: "#A16207",
-            badgeBg: "#BE123C", badgeText: "#FFFFFF",
-            decor: "sparkles-dark", shadow: false,
-          },
-          {
-            id: "card-5",
-            titleTe: "5. పచ్చని తోరణం",
-            titleEn: "Auspicious Emerald",
-            g1: "#F0FDF4", g2: "#DCFCE7", g3: "#BBF7D0",
-            border: "#166534", borderInner: "#C59B27",
-            textMain: "#14532D", textSub: "#166534", brand: "#92400E",
-            badgeBg: "#15803D", badgeText: "#FFFFFF",
-            decor: "festive", shadow: false,
-          },
-        ],
-        remembrance: [
-          {
-            id: "card-1",
-            titleTe: "1. శాంతి నీలం నివాళి",
-            titleEn: "Serene Indigo Tribute",
-            g1: "#1E293B", g2: "#0F172A", g3: "#1E1B4B",
-            border: "#D4B46A", borderInner: "#94A3B8",
-            textMain: "#F8FAFC", textSub: "#E5C983", brand: "#CBD5E1",
-            badgeBg: "rgba(212,180,106,0.22)", badgeText: "#F8FAFC",
-            decor: "none", shadow: true,
-          },
-          {
-            id: "card-2",
-            titleTe: "2. మల్లెపూల శ్వేత శాంతి",
-            titleEn: "Peaceful Ivory",
-            g1: "#F8FAFC", g2: "#E2E8F0", g3: "#CBD5E1",
-            border: "#475569", borderInner: "#A9843C",
-            textMain: "#1E293B", textSub: "#475569", brand: "#64748B",
-            badgeBg: "#334155", badgeText: "#FFFFFF",
-            decor: "none", shadow: false,
-          },
-          {
-            id: "card-3",
-            titleTe: "3. బూడిద & బంగారు స్మృతి",
-            titleEn: "Slate & Gold",
-            g1: "#27272A", g2: "#18181B", g3: "#3F3F46",
-            border: "#D4B46A", borderInner: "#A1A1AA",
-            textMain: "#FAFAFA", textSub: "#E5C983", brand: "#D4D4D8",
-            badgeBg: "rgba(255,255,255,0.16)", badgeText: "#FAFAFA",
-            decor: "none", shadow: true,
-          },
-          {
-            id: "card-4",
-            titleTe: "4. వెచ్చని చందన స్మృతి",
-            titleEn: "Soft Parchment",
-            g1: "#FBF8F3", g2: "#EFE8DC", g3: "#E1D5C1",
-            border: "#78716C", borderInner: "#A9843C",
-            textMain: "#292524", textSub: "#57534E", brand: "#78716C",
-            badgeBg: "#57534E", badgeText: "#FFFFFF",
-            decor: "none", shadow: false,
-          },
-          {
-            id: "card-5",
-            titleTe: "5. నక్షత్ర దీప నివాళి",
-            titleEn: "Quiet Evening Gold",
-            g1: "#1C1917", g2: "#292524", g3: "#44403C",
-            border: "#D6B56E", borderInner: "#A8A29E",
-            textMain: "#FAFAF9", textSub: "#E7C986", brand: "#D6D3D1",
-            badgeBg: "rgba(214,181,110,0.22)", badgeText: "#FAFAF9",
-            decor: "none", shadow: true,
-          },
-        ],
+      // Accent palettes per occasion (modern & vibrant!)
+      const ACCENTS = {
+        birthday: { primary: "#E11D74", secondary: "#F59E0B", soft: "#FFF1F6", gradRgb: "190, 24, 93", darkRgb: "24, 8, 18" },
+        festival: { primary: "#EA580C", secondary: "#FBBF24", soft: "#FFFBEB", gradRgb: "180, 62, 10", darkRgb: "28, 14, 6" },
+        occasion: { primary: "#BE185D", secondary: "#EAB308", soft: "#FFF7F9", gradRgb: "136, 19, 55", darkRgb: "24, 10, 16" },
+        welcome: { primary: "#7A1C1C", secondary: "#D4A017", soft: "#FAF6EE", gradRgb: "111, 29, 33", darkRgb: "20, 10, 9" },
+        remembrance: { primary: "#334155", secondary: "#C5A45C", soft: "#F8FAFC", gradRgb: "30, 41, 59", darkRgb: "15, 23, 42" },
       };
+
+      const STYLES = [
+        { id: "editorial", title: "1. Cinematic Fade", sub: "Clean full-bleed editorial" },
+        { id: "glass", title: "2. Glassmorphism Card", sub: "Trending frosted bottom panel" },
+        { id: "magazine", title: "3. Luxury Magazine Strip", sub: "Crisp white studio caption" },
+        { id: "duotone", title: "4. Festive Color Gradient", sub: "Vibrant modern bottom wash" },
+        { id: "minimal-gold", title: "5. Minimal Gold Signature", sub: "Sleek framed cinema look" },
+      ];
 
       const cal = window.CF_CELEBRATIONS;
       const waUrl = cal.whatsappChannelUrl || "https://whatsapp.com/channel/0029VbE6ZuN2kNFpnUvOzC21";
@@ -613,34 +356,34 @@
       function eventWishes(ev) {
         if (ev.kind === "birthday") {
           return {
-            tag: "🎂 పుట్టినరోజు శుభాకాంక్షలు",
+            tag: "HAPPY BIRTHDAY • పుట్టినరోజు",
             te: ev.wishTe || `${ev.nameTe} గారికి పుట్టినరోజు శుభాకాంక్షలు!`,
             en: ev.wishEn || `Happy Birthday, ${ev.nameEn}!`,
           };
         }
         if (ev.kind === "festival") {
           return {
-            tag: "🪔 పండుగ శుభాకాంక్షలు",
+            tag: "FESTIVE WISHES • పండుగ",
             te: ev.wishTe || `అందరికీ ${ev.nameTe} శుభాకాంక్షలు!`,
             en: ev.wishEn || `Happy ${ev.nameEn}!`,
           };
         }
         if (ev.kind === "remembrance") {
           return {
-            tag: "🕯️ సంస్మరణ • IN LOVING MEMORY",
+            tag: "IN LOVING MEMORY • సంస్మరణ",
             te: ev.wishTe || ev.nameTe,
             en: ev.wishEn || ev.nameEn,
           };
         }
         if (ev.kind === "welcome") {
           return {
-            tag: "🙏 స్వాగతం • WELCOME",
+            tag: "WELCOME • స్వాగతం",
             te: ev.wishTe || ev.nameTe,
             en: ev.wishEn || ev.nameEn,
           };
         }
         return {
-          tag: "💍 పెళ్లి రోజు శుభాకాంక్షలు",
+          tag: "HAPPY ANNIVERSARY • పెళ్లి రోజు",
           te: ev.wishTe || `${ev.nameTe} శుభాకాంక్షలు!`,
           en: ev.wishEn || `Happy Anniversary, ${ev.nameEn}!`,
         };
@@ -656,15 +399,39 @@
         .join("");
 
       let activeKind = "welcome";
-      let activeTag = "🙏 స్వాగతం • WELCOME";
+      let activeTag = "WELCOME • స్వాగతం";
       let selectedPhotoImg = null;
-      let photoShape = "circle";
+      let photoFocusY = 0.12;
       let familyPhotosCache = null;
 
-      function currentCards() {
-        const override = document.getElementById("themeSelect").value;
-        const key = override === "auto" ? activeKind : override;
-        return THEME_SETS[key] || THEME_SETS.welcome;
+      function currentAccent() {
+        const ov = document.getElementById("themeSelect").value;
+        return ACCENTS[ov === "auto" ? activeKind : ov] || ACCENTS.birthday;
+      }
+
+      function drawCover(ctx, img, x, y, w, h, biasY = 0.12) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const scale = Math.max(w / iw, h / ih);
+        const sw = w / scale;
+        const sh = h / scale;
+        const sx = (iw - sw) / 2;
+        const sy = Math.max(0, Math.min(ih - sh, (ih - sh) * biasY));
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
       }
 
       function wrapLines(ctx, text, maxW) {
@@ -684,326 +451,233 @@
         return lines;
       }
 
-      function drawCoverImage(ctx, img, x, y, w, h) {
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
-        const scale = Math.max(w / iw, h / ih);
-        const sw = w / scale;
-        const sh = h / scale;
-        const sx = (iw - sw) / 2;
-        const sy = Math.max(0, (ih - sh) * 0.2);
-        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
-      }
-
-      function drawRoundedRect(ctx, x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-      }
-
-      // Joyful procedural decorations (zero somber look!)
-      function drawDecor(ctx, W, H, decor) {
-        if (!decor || decor === "none") return;
-        ctx.save();
-        // Deterministic pseudo-random so cards look crisp and steady
-        let seed = 42;
-        const rand = () => {
-          seed = (seed * 1664525 + 1013904223) % 4294967296;
-          return seed / 4294967296;
-        };
-
-        if (decor === "confetti" || decor === "confetti-light") {
-          const colors =
-            decor === "confetti-light"
-              ? ["#FDE68A", "#FBCFE8", "#FFFFFF", "#6EE7B7", "#FCD34D"]
-              : ["#EC4899", "#F59E0B", "#10B981", "#EF4444", "#8B5CF6", "#FBBF24"];
-          // Confetti ribbons & dots along the outer frame (keeping center clean!)
-          for (let i = 0; i < 62; i += 1) {
-            const x = rand() * W;
-            const y = rand() * H;
-            // Skip center area so photo & text stay clean
-            if (x > 210 && x < W - 210 && y > 210 && y < H - 210) continue;
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(rand() * Math.PI);
-            ctx.fillStyle = colors[i % colors.length];
-            ctx.globalAlpha = decor === "confetti-light" ? 0.72 : 0.78;
-            if (i % 3 === 0) {
-              ctx.beginPath();
-              ctx.arc(0, 0, 7 + rand() * 8, 0, Math.PI * 2);
-              ctx.fill();
-            } else {
-              ctx.fillRect(-14, -5, 28, 10);
-            }
-            ctx.restore();
-          }
-          // Joyful top bunting pennants
-          const bColors = ["#EC4899", "#F59E0B", "#F43F5E", "#EAB308", "#A855F7"];
-          const count = 10;
-          const step = (W - 120) / count;
-          for (let i = 0; i < count; i += 1) {
-            const bx = 60 + i * step;
-            ctx.fillStyle = bColors[i % bColors.length];
-            ctx.globalAlpha = 0.85;
-            ctx.beginPath();
-            ctx.moveTo(bx, 50);
-            ctx.lineTo(bx + step - 8, 50);
-            ctx.lineTo(bx + (step - 8) / 2, 106);
-            ctx.closePath();
-            ctx.fill();
-          }
-        } else if (decor === "balloons") {
-          const drawBalloon = (x, y, r, color) => {
-            ctx.save();
-            ctx.strokeStyle = "rgba(120, 70, 40, 0.35)";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(x, y + r * 1.15);
-            ctx.quadraticCurveTo(x + 10, y + r * 1.7, x - 4, y + r * 2.3);
-            ctx.stroke();
-
-            ctx.fillStyle = color;
-            ctx.globalAlpha = 0.88;
-            ctx.beginPath();
-            ctx.ellipse(x, y, r * 0.9, r * 1.12, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "rgba(255,255,255,0.45)";
-            ctx.beginPath();
-            ctx.ellipse(x - r * 0.32, y - r * 0.38, r * 0.2, r * 0.34, -0.4, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          };
-          drawBalloon(128, 220, 48, "#F43F5E");
-          drawBalloon(188, 175, 42, "#F59E0B");
-          drawBalloon(112, 305, 36, "#EC4899");
-          drawBalloon(W - 128, 220, 48, "#F59E0B");
-          drawBalloon(W - 188, 175, 42, "#8B5CF6");
-          drawBalloon(W - 112, 305, 36, "#10B981");
-        } else if (decor === "festive") {
-          // Cheerful marigold scallop garland across top
-          const colors = ["#F97316", "#FBBF24", "#EA580C", "#F59E0B"];
-          for (let x = 78; x <= W - 78; x += 48) {
-            ctx.fillStyle = colors[Math.round(x / 48) % colors.length];
-            ctx.beginPath();
-            ctx.arc(x, 62 + Math.sin(x * 0.015) * 14, 16, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#15803D";
-            ctx.beginPath();
-            ctx.moveTo(x - 10, 48);
-            ctx.lineTo(x + 10, 48);
-            ctx.lineTo(x, 76);
-            ctx.closePath();
-            ctx.fill();
-          }
-          // Glowing corner sparkle stars
-          ctx.fillStyle = "#D97706";
-          ctx.font = "38px serif";
-          ctx.textAlign = "center";
-          ctx.fillText("✦", 98, H - 98);
-          ctx.fillText("✦", W - 98, H - 98);
-        } else if (decor === "hearts") {
-          ctx.fillStyle = "#EC4899";
-          ctx.globalAlpha = 0.25;
-          ctx.font = "44px serif";
-          ctx.textAlign = "center";
-          [
-            [118, 148], [186, 108], [W - 118, 148], [W - 186, 108],
-            [116, H - 130], [W - 116, H - 130],
-          ].forEach(([hx, hy]) => ctx.fillText("♥", hx, hy));
-        } else if (decor === "sparkles" || decor === "sparkles-dark") {
-          ctx.fillStyle = decor === "sparkles" ? "#FDE68A" : "#D4A017";
-          ctx.textAlign = "center";
-          for (let i = 0; i < 24; i += 1) {
-            const sx = 65 + rand() * (W - 130);
-            const sy = 65 + rand() * (H - 130);
-            if (sx > 210 && sx < W - 210 && sy > 210 && sy < H - 210) continue;
-            ctx.globalAlpha = 0.5 + rand() * 0.45;
-            ctx.font = `${22 + Math.round(rand() * 24)}px serif`;
-            ctx.fillText("✦", sx, sy);
-          }
-        }
-        ctx.restore();
-      }
-
-      function drawCard(card) {
-        const canvas = document.getElementById("cv-" + card.id);
+      function drawCard(style) {
+        const canvas = document.getElementById("cv-" + style.id);
         if (!canvas) return;
         const W = 1080;
         const H = 1080;
         canvas.width = W;
         canvas.height = H;
         const ctx = canvas.getContext("2d");
-
-        // Bright cheerful gradient background
-        const grad = ctx.createLinearGradient(0, 0, W, H);
-        grad.addColorStop(0, card.g1);
-        grad.addColorStop(0.55, card.g2);
-        grad.addColorStop(1, card.g3);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-
-        // Soft glowing center halo
-        const glow = ctx.createRadialGradient(W / 2, H * 0.42, 40, W / 2, H * 0.42, 520);
-        glow.addColorStop(0, "rgba(255, 255, 255, 0.28)");
-        glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, W, H);
-
-        drawDecor(ctx, W, H, card.decor);
-
-        // Double celebratory border
-        ctx.strokeStyle = card.border;
-        ctx.lineWidth = 6;
-        drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 28);
-        ctx.stroke();
-
-        ctx.strokeStyle = card.borderInner;
-        ctx.lineWidth = 2;
-        drawRoundedRect(ctx, 44, 44, W - 88, H - 88, 20);
-        ctx.stroke();
-
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        const hasPhoto = Boolean(selectedPhotoImg && selectedPhotoImg.naturalWidth);
-
-        // Header brand
-        ctx.font = '700 28px "Cormorant Garamond", Georgia, serif';
-        ctx.fillStyle = card.brand;
-        ctx.fillText("CHANDRAGIRI FAMILY", W / 2, hasPhoto ? 132 : 176);
-
-        // Joyful occasion pill badge
-        ctx.font = '700 26px "Noto Sans Telugu", "Plus Jakarta Sans", sans-serif';
-        const pillW = Math.min(720, ctx.measureText(activeTag).width + 64);
-        const pillY = hasPhoto ? 158 : 206;
-        drawRoundedRect(ctx, W / 2 - pillW / 2, pillY, pillW, 56, 28);
-        ctx.fillStyle = card.badgeBg;
-        ctx.fill();
-        ctx.fillStyle = card.badgeText;
-        ctx.fillText(activeTag, W / 2, pillY + 29);
-
-        if (hasPhoto) {
-          ctx.save();
-          ctx.shadowColor = "rgba(0,0,0,0.28)";
-          ctx.shadowBlur = 22;
-          if (photoShape === "circle") {
-            const cx = W / 2;
-            const cy = 418;
-            const r = 178;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r + 12, 0, Math.PI * 2);
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fill();
-            ctx.lineWidth = 6;
-            ctx.strokeStyle = card.borderInner;
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.clip();
-            drawCoverImage(ctx, selectedPhotoImg, cx - r, cy - r, r * 2, r * 2);
-          } else {
-            const fw = 440;
-            const fh = 340;
-            const fx = (W - fw) / 2;
-            const fy = 240;
-            drawRoundedRect(ctx, fx - 12, fy - 12, fw + 24, fh + 24, 28);
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fill();
-            ctx.lineWidth = 5;
-            ctx.strokeStyle = card.borderInner;
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-            drawRoundedRect(ctx, fx, fy, fw, fh, 18);
-            ctx.clip();
-            drawCoverImage(ctx, selectedPhotoImg, fx, fy, fw, fh);
-          }
-          ctx.restore();
-        }
-
+        const acc = currentAccent();
         const teText = document.getElementById("wishTeInput").value.trim();
         const enText = document.getElementById("wishEnInput").value.trim();
 
-        ctx.save();
-        if (card.shadow) {
+        // Always fill card fully with photo!
+        const drawFullPhoto = (x, y, w, h) => {
+          if (selectedPhotoImg && selectedPhotoImg.naturalWidth) {
+            drawCover(ctx, selectedPhotoImg, x, y, w, h, photoFocusY);
+          } else {
+            const g = ctx.createLinearGradient(0, 0, W, H);
+            g.addColorStop(0, acc.primary);
+            g.addColorStop(1, acc.secondary);
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, w, h);
+          }
+        };
+
+        if (style.id === "editorial") {
+          drawFullPhoto(0, 0, W, H);
+          // Smooth bottom-only gradient so faces at top/center are 100% bright & untouched!
+          const grad = ctx.createLinearGradient(0, H * 0.44, 0, H);
+          grad.addColorStop(0, "rgba(0,0,0,0)");
+          grad.addColorStop(0.55, `rgba(${acc.darkRgb}, 0.56)`);
+          grad.addColorStop(1, `rgba(${acc.darkRgb}, 0.9)`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Top subtle brand tag
+          const tg = ctx.createLinearGradient(0, 0, 0, 140);
+          tg.addColorStop(0, "rgba(0,0,0,0.42)");
+          tg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = tg;
+          ctx.fillRect(0, 0, W, 140);
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.fillText("CHANDRAGIRI FAMILY", W / 2, 56);
+
+          // Bottom editorial pill + crisp modern wishes
+          ctx.font = '700 22px "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif';
+          const pw = Math.min(720, ctx.measureText(activeTag).width + 48);
+          roundRect(ctx, W / 2 - pw / 2, H - 306, pw, 46, 23);
+          ctx.fillStyle = acc.primary;
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(activeTag, W / 2, H - 282);
+
+          ctx.font = '700 50px "Noto Serif Telugu", "Noto Sans Telugu", serif';
+          ctx.fillStyle = "#FFFFFF";
           ctx.shadowColor = "rgba(0,0,0,0.45)";
-          ctx.shadowBlur = 12;
+          ctx.shadowBlur = 14;
+          const teLines = wrapLines(ctx, teText, W - 130).slice(0, 2);
+          let y = H - 208;
+          teLines.forEach((l) => { ctx.fillText(l, W / 2, y); y += 64; });
+
+          ctx.shadowBlur = 0;
+          ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = "#FDE68A";
+          ctx.fillText(enText.slice(0, 56), W / 2, H - 72);
+        } else if (style.id === "glass") {
+          drawFullPhoto(0, 0, W, H);
+
+          // Trendy frosted glass panel floating cleanly along bottom edge (photo 100% visible!)
+          const px = 48;
+          const py = H - 288;
+          const pw = W - 96;
+          const ph = 240;
+          ctx.save();
+          roundRect(ctx, px, py, pw, ph, 28);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = '800 20px "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif';
+          ctx.fillStyle = acc.primary;
+          ctx.fillText(activeTag, W / 2, py + 44);
+
+          ctx.font = '700 44px "Noto Serif Telugu", "Noto Sans Telugu", serif';
+          ctx.fillStyle = "#1F1A17";
+          const teLines = wrapLines(ctx, teText, pw - 80).slice(0, 2);
+          let y = py + (teLines.length > 1 ? 98 : 114);
+          teLines.forEach((l) => { ctx.fillText(l, W / 2, y); y += 56; });
+
+          ctx.font = '700 25px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = "#5C4B41";
+          ctx.fillText(enText.slice(0, 54), W / 2, py + 198);
+        } else if (style.id === "magazine") {
+          // Crisp full-bleed photo across top 75%, ultra-clean modern studio caption strip at bottom 25%
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, W, H);
+          drawFullPhoto(0, 0, W, 804);
+
+          // Sleek colored accent bar right below photo
+          ctx.fillStyle = acc.primary;
+          ctx.fillRect(0, 804, W, 8);
+
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.font = '800 21px "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif';
+          ctx.fillStyle = acc.primary;
+          ctx.fillText(activeTag, 62, 862);
+
+          ctx.font = '700 44px "Noto Serif Telugu", "Noto Sans Telugu", serif';
+          ctx.fillStyle = "#1F1A17";
+          const teLines = wrapLines(ctx, teText, W - 124).slice(0, 1);
+          ctx.fillText(teLines[0] || teText, 62, 932);
+
+          ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = "#5C4B41";
+          ctx.fillText(enText.slice(0, 48), 62, 996);
+
+          ctx.textAlign = "right";
+          ctx.font = '700 21px "Cormorant Garamond", Georgia, serif';
+          ctx.fillStyle = acc.secondary;
+          ctx.fillText("CHANDRAGIRI FAMILY", W - 62, 862);
+        } else if (style.id === "duotone") {
+          drawFullPhoto(0, 0, W, H);
+          // Vibrant trending occasion color wash at bottom
+          const grad = ctx.createLinearGradient(0, H * 0.42, 0, H);
+          grad.addColorStop(0, `rgba(${acc.gradRgb}, 0)`);
+          grad.addColorStop(0.5, `rgba(${acc.gradRgb}, 0.62)`);
+          grad.addColorStop(1, `rgba(${acc.gradRgb}, 0.96)`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(255,255,255,0.9)";
+          ctx.font = '800 22px "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif';
+          ctx.fillText(activeTag, 64, H - 258);
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = '700 50px "Noto Serif Telugu", "Noto Sans Telugu", serif';
+          const teLines = wrapLines(ctx, teText, W - 128).slice(0, 2);
+          let y = H - 196;
+          teLines.forEach((l) => { ctx.fillText(l, 64, y); y += 64; });
+
+          ctx.fillStyle = "#FEF08A";
+          ctx.font = '700 27px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(enText.slice(0, 50), 64, H - 68);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.font = '600 22px "Noto Serif Telugu", Georgia, serif';
+          ctx.fillText("చంద్రగిరి కుటుంబం", W - 64, H - 68);
+        } else if (style.id === "minimal-gold") {
+          drawFullPhoto(0, 0, W, H);
+          const grad = ctx.createLinearGradient(0, H * 0.5, 0, H);
+          grad.addColorStop(0, "rgba(0,0,0,0)");
+          grad.addColorStop(1, "rgba(18, 12, 10, 0.88)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Ultra-sleek thin inner frame line (never blocks faces!)
+          ctx.strokeStyle = "rgba(243, 210, 139, 0.78)";
+          ctx.lineWidth = 2.5;
+          roundRect(ctx, 28, 28, W - 56, H - 56, 18);
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#F3D28B";
+          ctx.font = '700 22px "Cormorant Garamond", Georgia, serif';
+          ctx.fillText(activeTag, W / 2, H - 246);
+
+          ctx.strokeStyle = "rgba(243, 210, 139, 0.7)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - 90, H - 216);
+          ctx.lineTo(W / 2 + 90, H - 216);
+          ctx.stroke();
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = '700 48px "Noto Serif Telugu", "Noto Sans Telugu", serif';
+          const teLines = wrapLines(ctx, teText, W - 150).slice(0, 2);
+          let y = H - 166;
+          teLines.forEach((l) => { ctx.fillText(l, W / 2, y); y += 60; });
+
+          ctx.fillStyle = "#F3D28B";
+          ctx.font = '600 25px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(enText.slice(0, 52), W / 2, H - 62);
         }
-        ctx.fillStyle = card.textMain;
-        const teSize = hasPhoto ? 52 : 66;
-        const lh = hasPhoto ? 74 : 96;
-        ctx.font = `700 ${teSize}px "Noto Serif Telugu", "Noto Sans Telugu", serif`;
-        const teLines = wrapLines(ctx, teText, W - 160);
-        let y = (hasPhoto ? 692 : 515) - ((teLines.length - 1) * lh) / 2;
-        teLines.forEach((line) => {
-          ctx.fillText(line, W / 2, y);
-          y += lh;
-        });
-
-        ctx.fillStyle = card.textSub;
-        ctx.font = `700 ${hasPhoto ? 31 : 36}px "Plus Jakarta Sans", sans-serif`;
-        const enLines = wrapLines(ctx, enText, W - 180);
-        let ey = Math.max(y + (hasPhoto ? 24 : 40), hasPhoto ? 825 : 735);
-        enLines.forEach((line) => {
-          ctx.fillText(line, W / 2, ey);
-          ey += hasPhoto ? 44 : 50;
-        });
-        ctx.restore();
-
-        ctx.font = '700 26px "Noto Serif Telugu", Georgia, serif';
-        ctx.fillStyle = card.brand;
-        ctx.fillText("— చంద్రగిరి కుటుంబం —", W / 2, H - 82);
-      }
-
-      function renderCardsGrid() {
-        const cards = currentCards();
-        const grid = document.getElementById("cardsGrid");
-        grid.innerHTML = cards
-          .map(
-            (c) => `
-              <div class="card-box">
-                <canvas id="cv-${c.id}" width="1080" height="1080"></canvas>
-                <div class="card-label">
-                  <strong>${c.titleTe}</strong>
-                  <span>${c.titleEn}</span>
-                </div>
-                <div class="card-actions">
-                  <button type="button" class="btn btn-primary" data-dl="${c.id}">⬇ Download PNG</button>
-                  <button type="button" class="btn btn-wa" data-wa="${c.id}">📲 Post to Channel</button>
-                </div>
-              </div>
-            `
-          )
-          .join("");
-        cards.forEach(drawCard);
       }
 
       function renderAll() {
-        currentCards().forEach(drawCard);
+        STYLES.forEach(drawCard);
+      }
+
+      function renderGrid() {
+        const grid = document.getElementById("cardsGrid");
+        grid.innerHTML = STYLES.map(
+          (s) => `
+            <div class="card-box">
+              <canvas id="cv-${s.id}" width="1080" height="1080"></canvas>
+              <div class="card-label">
+                <strong>${s.title}</strong>
+                <span>${s.sub}</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-primary" data-dl="${s.id}">⬇ Download PNG</button>
+                <button type="button" class="btn btn-wa" data-wa="${s.id}">📲 Post to Channel</button>
+              </div>
+            </div>
+          `
+        ).join("");
+        renderAll();
       }
 
       function applySelectedPhoto(imgEl, label, previewUrl) {
         selectedPhotoImg = imgEl;
-        document.getElementById("selectedPhotoChip").hidden = false;
-        document.getElementById("clearCardPhotoBtn").hidden = false;
         document.getElementById("selectedPhotoThumb").src = previewUrl;
         document.getElementById("selectedPhotoName").textContent = label || "Selected Photo";
-        renderAll();
-      }
-
-      function clearSelectedPhoto() {
-        selectedPhotoImg = null;
-        document.getElementById("selectedPhotoChip").hidden = true;
-        document.getElementById("clearCardPhotoBtn").hidden = true;
-        document.getElementById("uploadCardPhotoInput").value = "";
         renderAll();
       }
 
@@ -1067,7 +741,7 @@
           status.textContent = "ఈ కుటుంబంలో ఇంకా ఫోటోలు లేవు. (No photos in this section yet.)";
           return;
         }
-        status.textContent = `${list.length} photo(s) available — tap one to place it on all 5 cards:`;
+        status.textContent = `${list.length} photo(s) — tap one to fill all 5 trending cards:`;
         grid.innerHTML = list
           .map((p) => {
             const label = (p.caption || p.file_name || "Family Photo").replace(/"/g, "&quot;");
@@ -1084,9 +758,7 @@
       const pickerFilter = document.getElementById("pickerFamilyFilter");
       pickerFilter.innerHTML =
         `<option value="all">అన్ని కుటుంబాలు (All Families)</option>` +
-        familySections
-          .map((f) => `<option value="${f.id}">${f.titleTe} (${f.titleEn})</option>`)
-          .join("");
+        familySections.map((f) => `<option value="${f.id}">${f.titleTe} (${f.titleEn})</option>`).join("");
       pickerFilter.addEventListener("change", renderPickerGrid);
 
       document.getElementById("openFamilyPickerBtn").addEventListener("click", async () => {
@@ -1120,14 +792,13 @@
         if (!file) return;
         loadImageForCanvas(URL.createObjectURL(file), file.name);
       });
-      document.getElementById("photoShapeSelect").addEventListener("change", (e) => {
-        photoShape = e.target.value;
+      document.getElementById("photoPosSelect").addEventListener("change", (e) => {
+        photoFocusY = Number(e.target.value);
         renderAll();
       });
-      document.getElementById("clearCardPhotoBtn").addEventListener("click", clearSelectedPhoto);
       document.getElementById("wishTeInput").addEventListener("input", renderAll);
       document.getElementById("wishEnInput").addEventListener("input", renderAll);
-      document.getElementById("themeSelect").addEventListener("change", renderCardsGrid);
+      document.getElementById("themeSelect").addEventListener("change", renderAll);
 
       eventSelect.addEventListener("change", () => {
         const ev = allEvents[Number(eventSelect.value)];
@@ -1137,7 +808,7 @@
         activeTag = w.tag;
         document.getElementById("wishTeInput").value = w.te;
         document.getElementById("wishEnInput").value = w.en;
-        renderCardsGrid();
+        renderAll();
       });
 
       document.getElementById("cardsGrid").addEventListener("click", async (e) => {
@@ -1150,7 +821,7 @@
             link.href = canvas.toDataURL("image/png");
             link.click();
           } catch {
-            alert("Could not export PNG for this image URL. Try uploading the photo directly from your phone/computer.");
+            alert("Could not export PNG for this photo. Try uploading it directly from your device.");
           }
           return;
         }
@@ -1177,11 +848,12 @@
         document.getElementById("wishTeInput").value = w.te;
         document.getElementById("wishEnInput").value = w.en;
       }
-      renderCardsGrid();
+
+      renderGrid();
+      // Pre-load the family founders photo so all 5 cards instantly look full-bleed & trending!
+      loadImageForCanvas("assets/family-founders.jpg", "Chandragiri Family");
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(renderAll);
-      } else {
-        setTimeout(renderAll, 400);
       }
     </script>
   </body>
