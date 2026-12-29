@@ -3235,3 +3235,27 @@ body.intro-active .preview-celebration-btn {
     animation: none;
   }
 }
+
+.hc-music-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(197, 155, 39, 0.72);
+  background: #fffdf7;
+  color: var(--oxblood);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.hc-music-btn:hover {
+  transform: translateY(-1px);
+  background: #f8f0dc;
+}
+
+.hc-music-btn.is-muted {
+  opacity: 0.82;
+}

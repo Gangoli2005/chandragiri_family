@@ -17,6 +17,43 @@
   let hasAutoSpokenThisSession = false;
   let isSpeaking = false;
 
+  // Background Instrumental "Happy Birthday" Music-Box Synth (Web Audio API — no MP3 needed!)
+  const MUSIC_VOL = 0.27; // Soft background volume (~27%)
+  const DUCK_VOL = 0.09; // Gently fades down while voice greeting speaks
+  let audioCtx = null;
+  let masterGain = null;
+  let musicLoopTimer = null;
+  let isMusicPlaying = false;
+  let musicPausedByUser = false;
+
+  // Classic "Happy Birthday to You" melody in F major (note Hz, duration in beats)
+  const NOTE_HZ = {
+    D3: 146.83, E3: 164.81, F3: 174.61, A3: 220.0, Bb3: 233.08,
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, Bb4: 466.16,
+    C5: 523.25,
+  };
+  const BIRTHDAY_MELODY = [
+    // "Happy Birthday to you"
+    ["C4", 0.72], ["C4", 0.28], ["D4", 1.0], ["C4", 1.0], ["F4", 1.0], ["E4", 2.0],
+    // "Happy Birthday to you"
+    ["C4", 0.72], ["C4", 0.28], ["D4", 1.0], ["C4", 1.0], ["G4", 1.0], ["F4", 2.0],
+    // "Happy Birthday dear [Name]"
+    ["C4", 0.72], ["C4", 0.28], ["C5", 1.0], ["A4", 1.0], ["F4", 1.0], ["E4", 1.0], ["D4", 2.0],
+    // "Happy Birthday to you"
+    ["Bb4", 0.72], ["Bb4", 0.28], ["A4", 1.0], ["F4", 1.0], ["G4", 1.0], ["F4", 2.8],
+  ];
+  const BIRTHDAY_CHORDS = [
+    { atBeat: 1.0, notes: ["F3", "A3", "C4"], dur: 2.8 },
+    { atBeat: 4.0, notes: ["E3", "Bb3", "C4"], dur: 2.8 },
+    { atBeat: 7.0, notes: ["E3", "Bb3", "C4"], dur: 2.8 },
+    { atBeat: 10.0, notes: ["F3", "A3", "C4"], dur: 2.8 },
+    { atBeat: 13.0, notes: ["F3", "A3", "C4"], dur: 2.8 },
+    { atBeat: 16.0, notes: ["D3", "F3", "Bb3"], dur: 2.8 },
+    { atBeat: 19.0, notes: ["F3", "A3", "C4"], dur: 1.9 },
+    { atBeat: 21.0, notes: ["E3", "Bb3", "C4"], dur: 1.0 },
+    { atBeat: 22.0, notes: ["F3", "A3", "C4"], dur: 2.9 },
+  ];
+
   const PREVIEW_PRESETS = [
     {
       label: "Birthday",
@@ -248,14 +285,159 @@
     return voices[0];
   }
 
+  /* ---------------- Soft Music-Box Instrumental Melody (Web Audio API) ---------------- */
+  function ensureAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioCtx) {
+      audioCtx = new AudioCtx();
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 2600;
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = isSpeaking ? DUCK_VOL : MUSIC_VOL;
+      filter.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+      audioCtx._cfBus = filter;
+    }
+    return audioCtx;
+  }
+
+  function setMusicDucking(ducked) {
+    if (!audioCtx || !masterGain) return;
+    try {
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.linearRampToValueAtTime(ducked ? DUCK_VOL : MUSIC_VOL, now + 0.35);
+    } catch {
+      // ignore
+    }
+  }
+
+  function playMusicBoxNote(ctx, freq, startTime, durationSec, velocity) {
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(velocity, startTime + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.max(0.18, durationSec * 1.15));
+
+    // Warm piano/music-box body (triangle wave)
+    const osc1 = ctx.createOscillator();
+    osc1.type = "triangle";
+    osc1.frequency.setValueAtTime(freq, startTime);
+    osc1.connect(env);
+
+    // Subtle bell shimmer overtone (quiet sine octave)
+    const osc2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(freq * 2, startTime);
+    g2.gain.value = 0.18;
+    osc2.connect(g2);
+    g2.connect(env);
+
+    env.connect(ctx._cfBus);
+    osc1.start(startTime);
+    osc2.start(startTime);
+    osc1.stop(startTime + durationSec * 1.25);
+    osc2.stop(startTime + durationSec * 1.25);
+  }
+
+  function scheduleMelodyPass() {
+    if (!isMusicPlaying || !audioCtx || audioCtx.state !== "running") return;
+    const beatSec = 0.56; // Gentle, warm waltz tempo (~107 BPM)
+    const t0 = audioCtx.currentTime + 0.06;
+
+    // Schedule melody notes
+    let beatCursor = 0;
+    BIRTHDAY_MELODY.forEach(([note, beats]) => {
+      const freq = NOTE_HZ[note];
+      if (freq) {
+        playMusicBoxNote(audioCtx, freq, t0 + beatCursor * beatSec, beats * beatSec, 0.34);
+      }
+      beatCursor += beats;
+    });
+
+    // Schedule soft warm accompaniment chords
+    BIRTHDAY_CHORDS.forEach((chord) => {
+      chord.notes.forEach((n) => {
+        const freq = NOTE_HZ[n];
+        if (freq) {
+          playMusicBoxNote(audioCtx, freq, t0 + chord.atBeat * beatSec, chord.dur * beatSec, 0.11);
+        }
+      });
+    });
+
+    // Loop softly after a brief gentle pause
+    const totalMs = (beatCursor + 1.2) * beatSec * 1000;
+    if (musicLoopTimer) clearTimeout(musicLoopTimer);
+    musicLoopTimer = setTimeout(() => {
+      if (isMusicPlaying && !musicPausedByUser && activeEvents.length) {
+        scheduleMelodyPass();
+      }
+    }, totalMs);
+  }
+
+  function startBackgroundMusic(userInitiated = false) {
+    if (!activeEvents.length) return;
+    if (musicPausedByUser && !userInitiated) return;
+    if (userInitiated) musicPausedByUser = false;
+
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    const begin = () => {
+      if (isMusicPlaying) {
+        setMusicDucking(isSpeaking);
+        updateSpeakButtons();
+        return;
+      }
+      isMusicPlaying = true;
+      setMusicDucking(isSpeaking);
+      scheduleMelodyPass();
+      updateSpeakButtons();
+    };
+
+    if (ctx.state === "suspended") {
+      ctx.resume().then(begin).catch(() => {
+        // Browser blocked autoplay until first interaction — handled cleanly!
+        isMusicPlaying = false;
+        updateSpeakButtons();
+      });
+    } else {
+      begin();
+    }
+  }
+
+  function stopBackgroundMusic(byUser = false) {
+    isMusicPlaying = false;
+    if (byUser) musicPausedByUser = true;
+    if (musicLoopTimer) {
+      clearTimeout(musicLoopTimer);
+      musicLoopTimer = null;
+    }
+    updateSpeakButtons();
+  }
+
   function updateSpeakButtons() {
     const btn = document.getElementById("heroSpeakBtn");
-    if (!btn) return;
-    btn.classList.toggle("is-speaking", isSpeaking);
-    btn.innerHTML = isSpeaking
-      ? `<span class="speak-wave" aria-hidden="true"><span></span><span></span><span></span></span> Stop Wishes`
-      : `🔊 Play Wishes`;
-    btn.setAttribute("aria-pressed", isSpeaking ? "true" : "false");
+    if (btn) {
+      const active = isSpeaking || isMusicPlaying;
+      btn.classList.toggle("is-speaking", active);
+      btn.innerHTML = active
+        ? `<span class="speak-wave" aria-hidden="true"><span></span><span></span><span></span></span> ${
+            isSpeaking ? "Stop Wishes &amp; Music" : "Replay Wishes"
+          }`
+        : `🔊 Play Wishes / Music`;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+
+    const musicBtn = document.getElementById("heroMusicBtn");
+    if (musicBtn) {
+      musicBtn.classList.toggle("is-muted", !isMusicPlaying);
+      musicBtn.innerHTML = isMusicPlaying ? `🎵 Pause Music` : `🎵 Play Music`;
+      musicBtn.setAttribute("aria-pressed", isMusicPlaying ? "true" : "false");
+    }
   }
 
   function stopSpeaking() {
@@ -267,15 +449,28 @@
       }
     }
     isSpeaking = false;
+    setMusicDucking(false);
     updateSpeakButtons();
   }
 
+  function stopAllAudio(byUser = false) {
+    stopSpeaking();
+    stopBackgroundMusic(byUser);
+  }
+
   function speakCelebrationWishes(events, force = false) {
-    if (!("speechSynthesis" in window) || !events || !events.length) return;
+    if (!events || !events.length) return;
+
+    // If user clicks Play Wishes while voice is speaking, stop both voice & music cleanly
     if (isSpeaking && force) {
-      stopSpeaking();
+      stopAllAudio(true);
       return;
     }
+
+    // Start soft instrumental birthday melody alongside the wishes!
+    startBackgroundMusic(force);
+
+    if (!("speechSynthesis" in window)) return;
 
     const sessionKey = `cf_voice_spoken_${getLocalMMDD()}`;
     if (!force) {
@@ -300,6 +495,7 @@
       utter.onstart = () => {
         isSpeaking = true;
         hasAutoSpokenThisSession = true;
+        setMusicDucking(true); // Fade music softly down while voice speaks!
         try {
           if (!previewMode) sessionStorage.setItem(sessionKey, "1");
         } catch {
@@ -309,16 +505,19 @@
       };
       utter.onend = () => {
         isSpeaking = false;
+        setMusicDucking(false); // Gently bring music back up to 27%!
         updateSpeakButtons();
       };
       utter.onerror = () => {
         isSpeaking = false;
+        setMusicDucking(false);
         updateSpeakButtons();
       };
 
       window.speechSynthesis.speak(utter);
     } catch {
       isSpeaking = false;
+      setMusicDucking(false);
       updateSpeakButtons();
     }
   }
@@ -327,12 +526,21 @@
     if (firstTapBound) return;
     firstTapBound = true;
     const handler = (e) => {
-      // Skip if user clicked the Play Wishes button itself (handled directly)
-      if (e.target && e.target.closest && (e.target.closest("#heroSpeakBtn") || e.target.closest("#previewCelebrationBtn"))) {
+      // Skip if user clicked the audio control buttons directly (handled by their own handlers)
+      if (
+        e.target &&
+        e.target.closest &&
+        (e.target.closest("#heroSpeakBtn") ||
+          e.target.closest("#heroMusicBtn") ||
+          e.target.closest("#previewCelebrationBtn"))
+      ) {
         return;
       }
-      if (activeEvents.length && !hasAutoSpokenThisSession) {
-        speakCelebrationWishes(activeEvents, false);
+      if (activeEvents.length) {
+        if (!musicPausedByUser) startBackgroundMusic(false);
+        if (!hasAutoSpokenThisSession) {
+          speakCelebrationWishes(activeEvents, false);
+        }
         document.removeEventListener("click", handler);
       }
     };
@@ -510,7 +718,8 @@
       <div class="hc-list">${cardsHtml}</div>
       <div class="hc-controls">
         ${navHtml}
-        <button type="button" class="hc-speak-btn" id="heroSpeakBtn" aria-pressed="false">🔊 Play Wishes</button>
+        <button type="button" class="hc-speak-btn" id="heroSpeakBtn" aria-pressed="false">🔊 Play Wishes / Music</button>
+        <button type="button" class="hc-music-btn" id="heroMusicBtn" aria-pressed="false">🎵 Play Music</button>
         ${
           previewMode
             ? `<button type="button" class="hc-next-preset-btn" id="hcNextPresetBtn">Next Sample →</button>`
@@ -524,6 +733,13 @@
 
     document.getElementById("heroSpeakBtn").addEventListener("click", () => {
       speakCelebrationWishes(activeEvents, true);
+    });
+    document.getElementById("heroMusicBtn").addEventListener("click", () => {
+      if (isMusicPlaying) {
+        stopBackgroundMusic(true);
+      } else {
+        startBackgroundMusic(true);
+      }
     });
 
     const prevBtn = document.getElementById("hcPrevBtn");
@@ -606,7 +822,7 @@
         // Trigger voice greeting immediately since clicking Preview is a user gesture!
         speakCelebrationWishes(preset.events, true);
       } else {
-        stopSpeaking();
+        stopAllAudio(false);
         renderHeroCelebration(findTodayEvents());
       }
       updatePreviewToggleButton();
@@ -651,7 +867,7 @@
       updatePreviewToggleButton();
     },
     speakNow: () => speakCelebrationWishes(activeEvents, true),
-    stop: stopSpeaking,
+    stop: () => stopAllAudio(true),
   };
 
   if (document.readyState === "loading") {
