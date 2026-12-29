@@ -439,6 +439,114 @@
     };
   }
 
+  /**
+   * Automatic browser-side HD photo enhancement for uploaded images:
+   *  - Upscales low-resolution photos cleanly (high-quality bicubic smoothing, up to 3840px 4K max edge)
+   *  - Applies a gentle clarity/sharpening pass (unsharp-mask style 3x3 convolution)
+   *  - Slightly balances brightness/contrast/vibrance so dull photos look crisp and bright
+   * Note: True generative AI detail-reconstruction requires a paid cloud upscaling API.
+   */
+  async function enhanceImageToHD(fileOrBlob, maxEdge = 3840, minTarget = 2048) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(fileOrBlob);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const origW = img.naturalWidth || img.width;
+          const origH = img.naturalHeight || img.height;
+          if (!origW || !origH) {
+            URL.revokeObjectURL(url);
+            return resolve(fileOrBlob);
+          }
+
+          const longEdge = Math.max(origW, origH);
+          // Skip heavy upscaling for huge already-4K photos (just keep crisp original!)
+          if (longEdge >= 3200) {
+            URL.revokeObjectURL(url);
+            return resolve(fileOrBlob);
+          }
+
+          // Upscale low-res photos cleanly (max 2.5x scale so we don't blow mobile RAM or soften too much)
+          const targetLong = Math.min(maxEdge, Math.max(longEdge, Math.min(minTarget, Math.round(longEdge * 2.5))));
+          const scale = targetLong / longEdge;
+          const w = Math.max(1, Math.round(origW * scale));
+          const h = Math.max(1, Math.round(origH * scale));
+
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+
+          // Gentle auto-clarity & vibrant natural balance
+          ctx.filter = "contrast(1.06) saturate(1.08) brightness(1.03)";
+          ctx.drawImage(img, 0, 0, w, h);
+          ctx.filter = "none";
+
+          // Gentle sharpening pass (only on reasonable pixel counts to stay fast on phones)
+          if (w * h <= 4500000) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const src = imgData.data;
+            const out = new Uint8ClampedArray(src.length);
+            const amount = 0.28; // subtle natural sharpness, avoids harsh halos
+            for (let y = 1; y < h - 1; y += 1) {
+              for (let x = 1; x < w - 1; x += 1) {
+                const i = (y * w + x) * 4;
+                const up = i - w * 4;
+                const dn = i + w * 4;
+                const lf = i - 4;
+                const rt = i + 4;
+                for (let c = 0; c < 3; c += 1) {
+                  const blur = (src[up + c] + src[dn + c] + src[lf + c] + src[rt + c]) * 0.25;
+                  const val = src[i + c] + (src[i + c] - blur) * amount;
+                  out[i + c] = val < 0 ? 0 : val > 255 ? 255 : val;
+                }
+                out[i + 3] = src[i + 3];
+              }
+            }
+            // Copy 1px border unchanged
+            for (let x = 0; x < w; x += 1) {
+              const t = x * 4;
+              const b = ((h - 1) * w + x) * 4;
+              for (let c = 0; c < 4; c += 1) {
+                out[t + c] = src[t + c];
+                out[b + c] = src[b + c];
+              }
+            }
+            for (let y = 0; y < h; y += 1) {
+              const l = y * w * 4;
+              const r = (y * w + (w - 1)) * 4;
+              for (let c = 0; c < 4; c += 1) {
+                out[l + c] = src[l + c];
+                out[r + c] = src[r + c];
+              }
+            }
+            imgData.data.set(out);
+            ctx.putImageData(imgData, 0, 0);
+          }
+
+          canvas.toBlob(
+            (enhanced) => {
+              URL.revokeObjectURL(url);
+              resolve(enhanced || fileOrBlob);
+            },
+            "image/jpeg",
+            0.94
+          );
+        } catch {
+          URL.revokeObjectURL(url);
+          resolve(fileOrBlob);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(fileOrBlob);
+      };
+      img.src = url;
+    });
+  }
+
   async function createImageThumbnail(fileOrBlob, maxDim = 640) {
     return new Promise((resolve) => {
       const url = URL.createObjectURL(fileOrBlob);
@@ -604,6 +712,7 @@
     getMeta,
     setMeta,
     getStorageStats,
+    enhanceImageToHD,
     createImageThumbnail,
     exportBackup,
     importBackup,

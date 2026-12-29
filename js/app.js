@@ -411,20 +411,20 @@
           : `${counts.photos} ఫోటోలు · ${counts.videos} వీడియోలు`;
       return `
         <article class="fam-featured-card">
-          <div class="fam-featured-media" data-open-family="${family.id}" role="button" tabindex="0" aria-label="${escapeHtml(family.titleEn)}">
-            <img src="${coverSrc}" alt="${escapeHtml(family.titleEn)}" loading="lazy" />
-            <div class="fam-media-sheen"></div>
-          </div>
           <div class="fam-featured-body">
-            <span class="fam-featured-eyebrow">✦ ${state.lang === "en" ? "Combined Family" : "మన అందరి ఆల్బమ్"} ✦</span>
+            <span class="fam-featured-eyebrow">✦ ${state.lang === "en" ? "Combined Family Album" : "మన అందరి ఆల్బమ్"} ✦</span>
             <h3 class="fam-featured-title" data-open-family="${family.id}">${escapeHtml(familyTitle(family))}</h3>
             <p class="fam-featured-sub">${escapeHtml(familySub(family))}</p>
+            <div class="fam-ornament-line" style="width: 120px; margin: 4px 0 12px;" aria-hidden="true"><span></span>◆<span></span></div>
             <p class="fam-featured-desc">${escapeHtml(familyDesc(family))}</p>
             <div class="fam-featured-meta">${metaText}</div>
             <div class="fam-featured-actions">
-              <button type="button" class="btn btn-gold" data-open-family="${family.id}">${escapeHtml(t("viewGallery"))} →</button>
-              <button type="button" class="btn btn-ghost-light" data-upload-family="${family.id}">+ ${escapeHtml(t("addHere"))}</button>
+              <button type="button" class="btn btn-primary" data-open-family="${family.id}">${escapeHtml(t("viewGallery"))} →</button>
+              <button type="button" class="btn btn-outline" data-upload-family="${family.id}">+ ${escapeHtml(t("addHere"))}</button>
             </div>
+          </div>
+          <div class="fam-featured-media" data-open-family="${family.id}" role="button" tabindex="0" aria-label="${escapeHtml(family.titleEn)}">
+            <img src="${coverSrc}" alt="${escapeHtml(family.titleEn)}" loading="lazy" />
           </div>
         </article>
       `;
@@ -737,18 +737,24 @@
     try {
       for (const pf of state.pendingFiles) {
         const type = pf.isVideo ? "video" : "image";
-        const thumbBlob = type === "image" ? await DB.createImageThumbnail(pf.file) : null;
+        // Automatically upscale & sharpen low-resolution photos to crisp HD before saving
+        const uploadBlob =
+          type === "image" && DB.enhanceImageToHD
+            ? await DB.enhanceImageToHD(pf.file)
+            : pf.file;
+        const mimeType = type === "image" && uploadBlob.type ? uploadBlob.type : pf.file.type;
+        const thumbBlob = type === "image" ? await DB.createImageThumbnail(uploadBlob) : null;
         await DB.addMedia({
           familyId,
           type,
-          mimeType: pf.file.type,
+          mimeType,
           fileName: pf.file.name,
           caption,
           uploader,
           eventTag,
           date,
           isAI: false,
-          blob: pf.file,
+          blob: uploadBlob,
           thumbBlob,
         });
       }
