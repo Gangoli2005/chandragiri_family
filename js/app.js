@@ -1009,9 +1009,11 @@
     });
   }
 
-  /* ---------------- Welcome Video Intro Gate ---------------- */
+  /* ---------------- 2-Stage Full-Screen Welcome Intro ---------------- */
   function initWelcomeIntro() {
     const overlay = $("welcomeIntro");
+    const titleStage = $("welcomeTitleStage");
+    const videoStage = $("welcomeVideoStage");
     const video = $("welcomeVideo");
     const playBtn = $("welcomePlayBtn");
     const muteBtn = $("welcomeMuteBtn");
@@ -1019,16 +1021,22 @@
     const errorEnterBtn = $("welcomeErrorEnterBtn");
     const replayBtn = $("replayWelcomeBtn");
 
-    if (!overlay || !video) {
+    if (!overlay || !video || !titleStage || !videoStage) {
       document.body.classList.remove("intro-active");
       return;
     }
 
     let revealed = false;
+    let stage2Started = false;
+    let titleTimer = null;
 
     function openMainWebsite() {
       if (revealed) return;
       revealed = true;
+      if (titleTimer) {
+        clearTimeout(titleTimer);
+        titleTimer = null;
+      }
       overlay.classList.add("is-leaving");
       document.body.classList.remove("intro-active");
       setTimeout(() => {
@@ -1058,25 +1066,75 @@
             if (playBtn) playBtn.hidden = true;
           })
           .catch(() => {
+            // Browser blocked autoplay with sound — show clean bottom Play pill (zero blur)
             if (playBtn) playBtn.hidden = false;
           });
       }
     }
 
+    // Transition from full-screen "చంద్రగిరి కుటుంబం" title -> entire-screen video
+    function showVideoStage() {
+      if (stage2Started || revealed) return;
+      stage2Started = true;
+      if (titleTimer) {
+        clearTimeout(titleTimer);
+        titleTimer = null;
+      }
+
+      videoStage.hidden = false;
+      requestAnimationFrame(() => {
+        videoStage.classList.add("is-visible");
+      });
+      titleStage.classList.add("is-fading");
+
+      try {
+        video.currentTime = 0;
+      } catch {
+        // ignore if not loaded yet
+      }
+      tryPlayWithSound();
+
+      setTimeout(() => {
+        titleStage.hidden = true;
+        titleStage.classList.remove("is-fading");
+      }, 720);
+    }
+
     function startIntro() {
       revealed = false;
+      stage2Started = false;
+      if (titleTimer) {
+        clearTimeout(titleTimer);
+        titleTimer = null;
+      }
+
       overlay.hidden = false;
       overlay.classList.remove("is-leaving");
       document.body.classList.add("intro-active");
+
+      // Show Stage 1 (entire-screen "చంద్రగిరి కుటుంబం") first
+      titleStage.hidden = false;
+      titleStage.classList.remove("is-fading");
+      videoStage.hidden = true;
+      videoStage.classList.remove("is-visible");
+
       if (progressFill) progressFill.style.width = "0%";
+      if (playBtn) playBtn.hidden = true;
       if (errorEnterBtn) errorEnterBtn.hidden = true;
+
       try {
+        video.pause();
         video.currentTime = 0;
       } catch {
         // ignore
       }
-      tryPlayWithSound();
+
+      // Hold the full-screen title splash, then glide into the full-screen video
+      titleTimer = setTimeout(showVideoStage, 2600);
     }
+
+    // Tapping the title screen advances immediately AND unlocks full Telugu audio autoplay
+    titleStage.addEventListener("click", showVideoStage);
 
     if (playBtn) {
       playBtn.addEventListener("click", () => {
@@ -1120,7 +1178,7 @@
     if (errorEnterBtn) errorEnterBtn.addEventListener("click", openMainWebsite);
     if (replayBtn) replayBtn.addEventListener("click", startIntro);
     video.addEventListener("click", () => {
-      if (video.paused && !revealed) tryPlayWithSound();
+      if (video.paused && !revealed && stage2Started) tryPlayWithSound();
     });
 
     startIntro();
