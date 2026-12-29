@@ -22,7 +22,7 @@ window.CF_CELEBRATIONS = {
     { month: 5, day: 19, nameTe: "కుమారి", nameEn: "Kumari" },
     { month: 5, day: 27, nameTe: "యువన్", nameEn: "Yuvan" },
     { month: 6, day: 14, nameTe: "వెంకటేష్", nameEn: "Venkatesh" },
-    { month: 7, day: 24, nameTe: "ధనుష్", nameEn: "Dhanush" },
+    { month: 6, day: 24, nameTe: "ధనుష్", nameEn: "Dhanush" },
     { month: 8, day: 13, nameTe: "పునీత్", nameEn: "Puneeth" },
     { month: 10, day: 20, nameTe: "జయశంకర్", nameEn: "Jayashankar" },
     { month: 10, day: 22, nameTe: "కౌశల్", nameEn: "Kowshal" },
