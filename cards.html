@@ -47,17 +47,19 @@
       .btn {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 7px;
-        padding: 9px 18px;
+        padding: 9px 16px;
         border-radius: 999px;
         border: 1px solid var(--line);
         background: var(--card);
         color: var(--ink);
         font-weight: 600;
-        font-size: 0.88rem;
+        font-size: 0.86rem;
         cursor: pointer;
         text-decoration: none;
         transition: transform 0.15s, background 0.15s;
+        white-space: nowrap;
       }
       .btn:hover { transform: translateY(-1px); }
       .btn-primary { background: var(--oxblood); color: #fffaf2; border-color: var(--oxblood); }
@@ -70,7 +72,7 @@
       }
       .intro {
         text-align: center;
-        max-width: 680px;
+        max-width: 700px;
         margin: 0 auto 24px;
       }
       .intro h2 {
@@ -84,11 +86,39 @@
         background: var(--card);
         border: 1px solid var(--line);
         border-radius: 16px;
-        padding: 16px 20px;
+        padding: 18px 20px;
         margin-bottom: 28px;
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 12px;
+        gap: 14px;
+      }
+      .controls-photo-row {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .selected-photo-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px 4px 4px;
+        border-radius: 999px;
+        background: #f5eedf;
+        border: 1px solid rgba(169, 132, 60, 0.55);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--oxblood);
+      }
+      .selected-photo-chip img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center top;
       }
       .field { display: flex; flex-direction: column; gap: 4px; }
       .field label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
@@ -143,7 +173,102 @@
         gap: 8px;
         flex-wrap: wrap;
       }
-      .card-actions .btn { flex: 1; justify-content: center; font-size: 0.82rem; padding: 9px 12px; }
+      .card-actions .btn { flex: 1; font-size: 0.82rem; padding: 9px 12px; }
+
+      /* Family Album Photo Picker Modal */
+      .picker-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(24, 14, 12, 0.68);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .picker-backdrop[hidden] { display: none !important; }
+      .picker-panel {
+        width: 100%;
+        max-width: 820px;
+        max-height: 86vh;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      }
+      .picker-head {
+        background: var(--card);
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .picker-head h3 {
+        margin: 0;
+        font-family: "Noto Serif Telugu", Georgia, serif;
+        font-size: 1.15rem;
+        color: var(--oxblood);
+      }
+      .picker-toolbar {
+        padding: 12px 20px 0;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .picker-toolbar select {
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid #d3c6b2;
+        background: #fff;
+        font: inherit;
+        font-size: 0.88rem;
+      }
+      .picker-body {
+        padding: 16px 20px 20px;
+        overflow-y: auto;
+        flex: 1;
+      }
+      .picker-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+      }
+      .picker-item {
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--card);
+        cursor: pointer;
+        padding: 0;
+        text-align: left;
+        transition: border-color 0.16s, transform 0.16s;
+      }
+      .picker-item:hover {
+        border-color: var(--gold);
+        transform: translateY(-2px);
+      }
+      .picker-item img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        object-position: center top;
+        display: block;
+      }
+      .picker-item span {
+        display: block;
+        padding: 5px 8px;
+        font-size: 0.74rem;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     </style>
   </head>
   <body>
@@ -158,7 +283,7 @@
     <main>
       <div class="intro">
         <h2>5 ప్రత్యేక శుభాకాంక్ష కార్డులు</h2>
-        <p>మీకు నచ్చిన కార్డును ఎంచుకుని PNG డౌన్‌లోడ్ చేసుకోండి, మరియు ఒకే క్లిక్‌లో WhatsApp ఛానెల్‌లో పోస్ట్ చేయండి!</p>
+        <p>కుటుంబ ఫోటోను ఎంచుకుని లేదా అప్‌లోడ్ చేసి, మీకు నచ్చిన కార్డును PNG డౌన్‌లోడ్ చేసుకోండి — ఒకే క్లిక్‌లో WhatsApp ఛానెల్‌లో పోస్ట్ చేయండి!</p>
       </div>
 
       <div class="controls">
@@ -174,12 +299,48 @@
           <label for="wishEnInput">English Wish</label>
           <input id="wishEnInput" type="text" value="Welcome to Chandragiri Family!" />
         </div>
+
+        <div class="controls-photo-row">
+          <strong style="font-size: 0.85rem; color: var(--oxblood);">📸 కార్డులో ఫోటో (Optional):</strong>
+          <button type="button" class="btn btn-primary" id="openFamilyPickerBtn">కుటుంబ ఆల్బమ్ నుండి ఎంచుకోండి</button>
+          <input type="file" id="uploadCardPhotoInput" accept="image/*" hidden />
+          <button type="button" class="btn btn-gold" id="uploadCardPhotoBtn">ఫోన్ / ల్యాప్‌టాప్ నుండి అప్‌లోడ్</button>
+          <select id="photoShapeSelect" style="padding: 8px 12px; border-radius: 999px; border: 1px solid #d3c6b2; background: #fff; font: inherit; font-size: 0.82rem;">
+            <option value="circle">వృత్తాకారం (Circle)</option>
+            <option value="rounded">ఫ్రేమ్ (Rounded Portrait)</option>
+          </select>
+          <span class="selected-photo-chip" id="selectedPhotoChip" hidden>
+            <img id="selectedPhotoThumb" alt="" />
+            <span id="selectedPhotoName">Photo</span>
+          </span>
+          <button type="button" class="btn" id="clearCardPhotoBtn" hidden>✕ ఫోటో తీసేయండి</button>
+        </div>
       </div>
 
       <div class="cards-grid" id="cardsGrid"></div>
     </main>
 
+    <!-- Family Album Photo Picker Modal -->
+    <div class="picker-backdrop" id="familyPickerModal" hidden role="dialog" aria-modal="true" aria-label="Choose photo from Chandragiri Family">
+      <div class="picker-panel">
+        <div class="picker-head">
+          <h3>కుటుంబ ఆల్బమ్ నుండి ఫోటో ఎంచుకోండి</h3>
+          <button type="button" class="btn" id="closeFamilyPickerBtn" style="padding: 6px 12px;">✕</button>
+        </div>
+        <div class="picker-toolbar">
+          <select id="pickerFamilyFilter"></select>
+        </div>
+        <div class="picker-body">
+          <p id="pickerStatus" style="margin: 0 0 12px; font-size: 0.86rem; color: var(--muted);">Loading family photos...</p>
+          <div class="picker-grid" id="pickerGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/data.js"></script>
     <script src="js/celebrations.js"></script>
+    <script src="js/cloud-config.js"></script>
     <script>
       const CARDS = [
         {
@@ -195,7 +356,7 @@
           titleTe: "2. పండుగ తోరణం కార్డు",
           titleEn: "Festive Courtyard",
           bg: "assets/cards/card-festival.jpg",
-          tint: "rgba(36, 16, 10, 0.58)",
+          tint: "rgba(34, 15, 10, 0.58)",
           border: "#f0c96f",
         },
         {
@@ -226,6 +387,7 @@
 
       const cal = window.CF_CELEBRATIONS;
       const waUrl = cal.whatsappChannelUrl || "https://whatsapp.com/channel/0029VbE6ZuN2kNFpnUvOzC21";
+      const familySections = (window.CF_DATA && window.CF_DATA.FAMILY_SECTIONS) || [];
 
       const allEvents = [];
       (cal.occasions || []).forEach((e) => allEvents.push({ kind: e.kind || "occasion", ...e }));
@@ -280,6 +442,9 @@
 
       const loadedImgs = {};
       let activeTag = "🙏 స్వాగతం • WELCOME";
+      let selectedPhotoImg = null;
+      let photoShape = "circle";
+      let familyPhotosCache = null;
 
       function wrapLines(ctx, text, maxW) {
         const words = String(text || "").split(/\s+/).filter(Boolean);
@@ -298,6 +463,31 @@
         return lines;
       }
 
+      function drawCoverImage(ctx, img, x, y, w, h) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const scale = Math.max(w / iw, h / ih);
+        const sw = w / scale;
+        const sh = h / scale;
+        const sx = (iw - sw) / 2;
+        const sy = Math.max(0, (ih - sh) * 0.2); // bias gently upward so faces/heads stay intact
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
       function drawCard(card) {
         const canvas = document.getElementById("cv-" + card.id);
         if (!canvas) return;
@@ -309,20 +499,16 @@
 
         const img = loadedImgs[card.id];
         if (img && img.naturalWidth) {
-          const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-          const sw = img.naturalWidth * scale;
-          const sh = img.naturalHeight * scale;
-          ctx.drawImage(img, (W - sw) / 2, (H - sh) / 2, sw, sh);
+          drawCoverImage(ctx, img, 0, 0, W, H);
         } else {
           ctx.fillStyle = "#3b1116";
           ctx.fillRect(0, 0, W, H);
         }
 
-        // Elegant warm overlay for crisp Telugu legibility
         ctx.fillStyle = card.tint;
         ctx.fillRect(0, 0, W, H);
 
-        // Double antique gold heirloom border
+        // Double antique gold border
         ctx.strokeStyle = card.border;
         ctx.lineWidth = 5;
         ctx.strokeRect(34, 34, W - 68, H - 68);
@@ -331,7 +517,6 @@
         ctx.strokeRect(50, 50, W - 100, H - 100);
         ctx.globalAlpha = 1;
 
-        // Corner diamond accents
         [
           [34, 34],
           [W - 34, 34],
@@ -349,58 +534,242 @@
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
-        // Family brand header
+        const hasPhoto = Boolean(selectedPhotoImg && selectedPhotoImg.naturalWidth);
+
         ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
         ctx.fillStyle = "#f2d692";
-        ctx.fillText("CHANDRAGIRI FAMILY", W / 2, 130);
+        ctx.fillText("CHANDRAGIRI FAMILY", W / 2, hasPhoto ? 96 : 130);
 
-        ctx.font = '600 26px "Noto Sans Telugu", "Plus Jakarta Sans", sans-serif';
+        ctx.font = '600 24px "Noto Sans Telugu", "Plus Jakarta Sans", sans-serif';
         ctx.fillStyle = "#fae8be";
-        ctx.fillText(activeTag, W / 2, 185);
+        ctx.fillText(activeTag, W / 2, hasPhoto ? 140 : 185);
 
-        // Ornamental divider
-        ctx.strokeStyle = card.border;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(W / 2 - 140, 226);
-        ctx.lineTo(W / 2 + 140, 226);
-        ctx.stroke();
+        if (hasPhoto) {
+          // Framed family portrait centerpiece
+          ctx.save();
+          ctx.shadowColor = "rgba(0,0,0,0.52)";
+          ctx.shadowBlur = 24;
+          if (photoShape === "circle") {
+            const cx = W / 2;
+            const cy = 376;
+            const r = 188;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + 9, 0, Math.PI * 2);
+            ctx.fillStyle = card.border;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.clip();
+            drawCoverImage(ctx, selectedPhotoImg, cx - r, cy - r, r * 2, r * 2);
+          } else {
+            const fw = 460;
+            const fh = 360;
+            const fx = (W - fw) / 2;
+            const fy = 192;
+            drawRoundedRect(ctx, fx - 8, fy - 8, fw + 16, fh + 16, 26);
+            ctx.fillStyle = card.border;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            drawRoundedRect(ctx, fx, fy, fw, fh, 20);
+            ctx.clip();
+            drawCoverImage(ctx, selectedPhotoImg, fx, fy, fw, fh);
+          }
+          ctx.restore();
+        } else {
+          ctx.strokeStyle = card.border;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - 140, 226);
+          ctx.lineTo(W / 2 + 140, 226);
+          ctx.stroke();
+        }
 
-        // Main Telugu wish
         const teText = document.getElementById("wishTeInput").value.trim();
         const enText = document.getElementById("wishEnInput").value.trim();
-        ctx.shadowColor = "rgba(0,0,0,0.65)";
+        ctx.shadowColor = "rgba(0,0,0,0.68)";
         ctx.shadowBlur = 16;
         ctx.fillStyle = "#fff8e8";
-        ctx.font = '700 66px "Noto Serif Telugu", "Noto Sans Telugu", serif';
-        const teLines = wrapLines(ctx, teText, W - 180);
-        const lh = 96;
-        let y = H * 0.49 - ((teLines.length - 1) * lh) / 2;
+
+        const teFontSize = hasPhoto ? 50 : 66;
+        const lh = hasPhoto ? 72 : 96;
+        ctx.font = `700 ${teFontSize}px "Noto Serif Telugu", "Noto Sans Telugu", serif`;
+        const teLines = wrapLines(ctx, teText, W - 170);
+        let y = (hasPhoto ? 660 : H * 0.49) - ((teLines.length - 1) * lh) / 2;
         teLines.forEach((line) => {
           ctx.fillText(line, W / 2, y);
           y += lh;
         });
 
-        // English subtitle
         ctx.shadowBlur = 10;
         ctx.fillStyle = "#f4d78f";
-        ctx.font = '600 34px "Plus Jakarta Sans", sans-serif';
-        const enLines = wrapLines(ctx, enText, W - 200);
-        let ey = Math.max(y + 44, H * 0.72);
+        ctx.font = `600 ${hasPhoto ? 30 : 34}px "Plus Jakarta Sans", sans-serif`;
+        const enLines = wrapLines(ctx, enText, W - 190);
+        let ey = Math.max(y + (hasPhoto ? 24 : 44), hasPhoto ? 790 : H * 0.72);
         enLines.forEach((line) => {
           ctx.fillText(line, W / 2, ey);
-          ey += 48;
+          ey += hasPhoto ? 42 : 48;
         });
 
         ctx.shadowBlur = 0;
-        ctx.font = '600 28px "Noto Serif Telugu", Georgia, serif';
-        ctx.fillStyle = "rgba(255, 245, 222, 0.9)";
-        ctx.fillText("— చంద్రగిరి కుటుంబం —", W / 2, H - 108);
+        ctx.font = '600 26px "Noto Serif Telugu", Georgia, serif';
+        ctx.fillStyle = "rgba(255, 245, 222, 0.92)";
+        ctx.fillText("— చంద్రగిరి కుటుంబం —", W / 2, H - 88);
       }
 
       function renderAll() {
         CARDS.forEach(drawCard);
       }
+
+      function applySelectedPhoto(imgEl, label, previewUrl) {
+        selectedPhotoImg = imgEl;
+        document.getElementById("selectedPhotoChip").hidden = false;
+        document.getElementById("clearCardPhotoBtn").hidden = false;
+        document.getElementById("selectedPhotoThumb").src = previewUrl;
+        document.getElementById("selectedPhotoName").textContent = label || "Selected Photo";
+        renderAll();
+      }
+
+      function clearSelectedPhoto() {
+        selectedPhotoImg = null;
+        document.getElementById("selectedPhotoChip").hidden = true;
+        document.getElementById("clearCardPhotoBtn").hidden = true;
+        document.getElementById("uploadCardPhotoInput").value = "";
+        renderAll();
+      }
+
+      // Load photo safely via CORS so Canvas PNG download always succeeds
+      async function loadImageForCanvas(url, label) {
+        try {
+          if (url.startsWith("data:") || url.startsWith("blob:") || url.startsWith("assets/")) {
+            const img = new Image();
+            img.onload = () => applySelectedPhoto(img, label, url);
+            img.src = url;
+            return;
+          }
+          const resp = await fetch(url, { mode: "cors" });
+          const blob = await resp.blob();
+          const objUrl = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => applySelectedPhoto(img, label, objUrl);
+          img.src = objUrl;
+        } catch {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => applySelectedPhoto(img, label, url);
+          img.src = url;
+        }
+      }
+
+      // Family Album Photo Picker (reads live Supabase photos + built-in founders photo)
+      async function fetchFamilyPhotos() {
+        const builtIn = [
+          {
+            id: "founders",
+            family_id: "all-together",
+            caption: "Manikyam, Gowramma & Gunasundaramma",
+            media_url: "assets/family-founders.jpg",
+            thumb_url: "assets/family-founders.jpg",
+          },
+        ];
+        const cfg = window.CF_CLOUD_CONFIG || {};
+        if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) {
+          return builtIn;
+        }
+        try {
+          const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+          const { data, error } = await sb
+            .from(cfg.tableName || "family_media")
+            .select("id,family_id,type,caption,media_url,thumb_url,file_name")
+            .eq("type", "image")
+            .order("created_at", { ascending: false });
+          if (error) throw error;
+          return builtIn.concat(data || []);
+        } catch (err) {
+          console.error("Could not load family photos:", err);
+          return builtIn;
+        }
+      }
+
+      function renderPickerGrid() {
+        const filter = document.getElementById("pickerFamilyFilter").value;
+        const grid = document.getElementById("pickerGrid");
+        const status = document.getElementById("pickerStatus");
+        const list = (familyPhotosCache || []).filter(
+          (p) => filter === "all" || p.family_id === filter
+        );
+        if (!list.length) {
+          grid.innerHTML = "";
+          status.textContent = "ఈ కుటుంబంలో ఇంకా ఫోటోలు లేవు. (No photos in this section yet.)";
+          return;
+        }
+        status.textContent = `${list.length} photo(s) available — tap one to place it on all 5 cards:`;
+        grid.innerHTML = list
+          .map((p) => {
+            const label = (p.caption || p.file_name || "Family Photo").replace(/"/g, "&quot;");
+            return `
+              <button type="button" class="picker-item" data-pick-url="${p.media_url}" data-pick-label="${label}">
+                <img src="${p.thumb_url || p.media_url}" alt="${label}" loading="lazy" />
+                <span>${label}</span>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      const pickerFilter = document.getElementById("pickerFamilyFilter");
+      pickerFilter.innerHTML =
+        `<option value="all">అన్ని కుటుంబాలు (All Families)</option>` +
+        familySections
+          .map((f) => `<option value="${f.id}">${f.titleTe} (${f.titleEn})</option>`)
+          .join("");
+
+      pickerFilter.addEventListener("change", renderPickerGrid);
+
+      document.getElementById("openFamilyPickerBtn").addEventListener("click", async () => {
+        document.getElementById("familyPickerModal").hidden = false;
+        if (!familyPhotosCache) {
+          document.getElementById("pickerStatus").textContent = "Loading family photos...";
+          familyPhotosCache = await fetchFamilyPhotos();
+        }
+        renderPickerGrid();
+      });
+
+      document.getElementById("closeFamilyPickerBtn").addEventListener("click", () => {
+        document.getElementById("familyPickerModal").hidden = true;
+      });
+
+      document.getElementById("familyPickerModal").addEventListener("click", (e) => {
+        if (e.target.id === "familyPickerModal") {
+          document.getElementById("familyPickerModal").hidden = true;
+          return;
+        }
+        const btn = e.target.closest("[data-pick-url]");
+        if (btn) {
+          const url = btn.getAttribute("data-pick-url");
+          const label = btn.getAttribute("data-pick-label");
+          document.getElementById("familyPickerModal").hidden = true;
+          loadImageForCanvas(url, label);
+        }
+      });
+
+      document.getElementById("uploadCardPhotoBtn").addEventListener("click", () => {
+        document.getElementById("uploadCardPhotoInput").click();
+      });
+
+      document.getElementById("uploadCardPhotoInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const objUrl = URL.createObjectURL(file);
+        loadImageForCanvas(objUrl, file.name);
+      });
+
+      document.getElementById("photoShapeSelect").addEventListener("change", (e) => {
+        photoShape = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("clearCardPhotoBtn").addEventListener("click", clearSelectedPhoto);
 
       const grid = document.getElementById("cardsGrid");
       grid.innerHTML = CARDS.map(
@@ -445,10 +814,14 @@
         if (dlBtn) {
           const id = dlBtn.getAttribute("data-dl");
           const canvas = document.getElementById("cv-" + id);
-          const link = document.createElement("a");
-          link.download = `chandragiri-${id}.png`;
-          link.href = canvas.toDataURL("image/png");
-          link.click();
+          try {
+            const link = document.createElement("a");
+            link.download = `chandragiri-${id}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+          } catch {
+            alert("Could not export PNG for this image URL. Try uploading the photo directly from your phone/computer.");
+          }
           return;
         }
         const waBtn = e.target.closest("[data-wa]");
@@ -463,7 +836,7 @@
         }
       });
 
-      // Default to today's event (Welcome Day Dec 29 if matching)
+      // Default to today's celebration date if matched
       const now = new Date();
       const idx = allEvents.findIndex(
         (ev) => ev.month === now.getMonth() + 1 && ev.day === now.getDate()
