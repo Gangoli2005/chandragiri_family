@@ -967,6 +967,75 @@
         border-right: 6px solid transparent;
         border-top: 8px solid #ff3b3b;
       }
+
+      /* Photo Crop & Adjust Modal */
+      .slide-crop-btn {
+        position: absolute;
+        bottom: 38px;
+        left: 5px;
+        padding: 3px 7px;
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 999px;
+        background: rgba(24, 14, 12, 0.8);
+        color: #ffe8a3;
+        font-size: 0.65rem;
+        font-weight: 800;
+        cursor: pointer;
+        z-index: 4;
+      }
+      .slide-crop-btn:hover { background: var(--oxblood); color: #fff; }
+      .crop-stage-wrap {
+        position: relative;
+        width: 100%;
+        min-height: 290px;
+        max-height: 52vh;
+        background: #140b0a;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 12px;
+        touch-action: none;
+        cursor: grab;
+      }
+      .crop-stage-wrap:active { cursor: grabbing; }
+      #cropPreviewCanvas {
+        max-width: 100%;
+        max-height: 46vh;
+        border-radius: 8px;
+        box-shadow: 0 0 0 2px #f4c542, 0 12px 30px rgba(0, 0, 0, 0.55);
+        display: block;
+      }
+      .crop-controls-grid {
+        margin-top: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .crop-zoom-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--oxblood);
+      }
+      .crop-zoom-row input[type="range"] {
+        flex: 1;
+        accent-color: var(--oxblood);
+        min-height: 36px;
+      }
+      .crop-btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .crop-btn-row .chip {
+        min-height: 42px;
+        padding: 8px 14px;
+        font-size: 0.82rem;
+      }
     </style>
   </head>
   <body>
@@ -996,8 +1065,9 @@
           <div class="panel-title">
             <h3>📺 Live Preview</h3>
             <div class="aspect-pills">
-              <button type="button" class="chip active" data-aspect="square">📱 1:1 WhatsApp</button>
-              <button type="button" class="chip" data-aspect="wide">📺 16:9 Wide</button>
+              <button type="button" class="chip active" data-aspect="square">📱 1:1</button>
+              <button type="button" class="chip" data-aspect="portrait">📲 9:16 Status</button>
+              <button type="button" class="chip" data-aspect="wide">📺 16:9</button>
             </div>
           </div>
 
@@ -1084,9 +1154,9 @@
               </p>
             </div>
 
-            <!-- Selected Photo Duration Control (opens when clicking a photo slide!) -->
+            <!-- Selected Photo Duration & Quick Crop/Blur Control -->
             <div class="trim-panel" id="photoDurPanel" hidden style="padding:12px 14px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
                 <strong style="font-size:0.84rem;color:var(--oxblood);">🖼️ Selected Photo Duration:</strong>
                 <div class="pill-row" id="selectedPhotoDurPills">
                   <button type="button" class="chip" data-sdur="2">2s</button>
@@ -1095,6 +1165,10 @@
                   <button type="button" class="chip" data-sdur="5">5s</button>
                   <button type="button" class="chip" data-sdur="7">7s</button>
                 </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn-gold btn-sm" id="openCropSelectedBtn">✂️ Crop / Adjust Photo</button>
+                <button type="button" class="chip" id="quickBlurFitBtn">🌫️ Fit with Blurred Background</button>
               </div>
             </div>
 
@@ -1270,6 +1344,48 @@
         </div>
       </div>
     </main>
+
+    <!-- Photo Crop & Adjust Modal -->
+    <div class="picker-backdrop" id="cropModal" hidden role="dialog" aria-modal="true" aria-label="Crop and adjust photo">
+      <div class="picker-panel" style="max-width:680px;">
+        <div class="picker-head">
+          <h3>✂️ Crop &amp; Adjust Photo</h3>
+          <button type="button" class="btn btn-sm" id="closeCropModalBtn">✕</button>
+        </div>
+        <div class="picker-body">
+          <p style="margin:0 0 8px;font-size:0.82rem;color:var(--muted);">
+            Drag the photo with your finger or mouse to center faces, pinch or slide to zoom, or enable Blurred Background so no edges are cut off!
+          </p>
+          <div class="crop-stage-wrap" id="cropStageWrap">
+            <canvas id="cropPreviewCanvas" width="480" height="480"></canvas>
+          </div>
+          <div class="crop-controls-grid">
+            <div class="crop-zoom-row">
+              <span>🔍 Zoom</span>
+              <input type="range" id="cropZoomSlider" min="1" max="3" step="0.02" value="1" />
+              <span id="cropZoomLabel" style="min-width:44px;text-align:right;">1.0×</span>
+            </div>
+            <div class="crop-btn-row">
+              <button type="button" class="chip" id="cropRotateBtn">⟳ Rotate 90°</button>
+              <button type="button" class="chip" id="cropFlipBtn">⇄ Flip</button>
+              <button type="button" class="chip" id="cropBlurFitBtn">🌫️ Fit with Blurred Background</button>
+              <button type="button" class="chip" id="cropFreeBtn">▭ Free Crop</button>
+            </div>
+            <div id="cropFreeRow" hidden style="display:flex;align-items:center;gap:10px;font-size:0.8rem;color:var(--muted);font-weight:700;">
+              <span>Free Width</span>
+              <input type="range" id="cropFreeScaleSlider" min="0.55" max="1.45" step="0.02" value="1" style="flex:1;accent-color:var(--gold);" />
+            </div>
+          </div>
+        </div>
+        <div class="picker-foot" style="justify-content:space-between;">
+          <button type="button" class="btn btn-sm" id="cropResetBtn">↺ Reset</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-sm" id="cropCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" id="cropSaveBtn">✓ Save Crop</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Family Album Photo Picker Modal -->
     <div class="picker-backdrop" id="albumPickerModal" hidden role="dialog" aria-modal="true" aria-label="Choose photos from Family Album">
@@ -1490,12 +1606,34 @@
           return "s_" + Math.random().toString(36).slice(2, 9);
         }
 
+        function defaultAdjust() {
+          return {
+            zoom: 1,
+            panX: 0,
+            panY: 0,
+            rotate: 0,
+            flipX: false,
+            blurFit: false,
+            freeCrop: false,
+            freeScaleX: 1,
+          };
+        }
+
         function loadImageUrl(url, label) {
           return new Promise((resolve) => {
             const img = new Image();
             if (/^https?:\/\//i.test(url)) img.crossOrigin = "anonymous";
             img.onload = () =>
-              resolve({ id: makeId(), kind: "image", img, url, thumbUrl: url, label, duration: state.durationSec });
+              resolve({
+                id: makeId(),
+                kind: "image",
+                img,
+                url,
+                thumbUrl: url,
+                label,
+                duration: state.durationSec,
+                adjust: defaultAdjust(),
+              });
             img.onerror = () => resolve(null);
             img.src = url;
           });
@@ -1641,6 +1779,9 @@
             document.querySelectorAll("[data-sdur]").forEach((b) => {
               b.classList.toggle("active", Number(b.getAttribute("data-sdur")) === Math.round(item.duration));
             });
+            const adj = item.adjust || defaultAdjust();
+            const qbf = document.getElementById("quickBlurFitBtn");
+            if (qbf) qbf.classList.toggle("active", Boolean(adj.blurFit));
           }
         }
 
@@ -1669,6 +1810,7 @@
                   <img src="${thumb}" alt="${s.label}" />
                   <span class="slide-num">${i + 1}</span>
                   ${badge}
+                  ${s.kind === "image" ? `<button type="button" class="slide-crop-btn" data-crop-slide="${s.id}" title="Crop or adjust photo">✂️ Crop</button>` : ""}
                   <div class="slide-ctrls">
                     <button type="button" data-mv-left="${i}" title="Move left" ${i === 0 ? "disabled" : ""}>←</button>
                     <button type="button" data-mv-right="${i}" title="Move right" ${i === state.slides.length - 1 ? "disabled" : ""}>→</button>
@@ -1705,11 +1847,90 @@
           }
         }
 
+        function drawPhotoWithAdjust(targetCtx, item, W, H, extraZoom = 1, offsetX = 0, alpha = 1, customAdj = null) {
+          const el = item.img;
+          if (!el || !el.naturalWidth || !el.naturalHeight) return;
+          const adj = customAdj || item.adjust || defaultAdjust();
+          const iw = el.naturalWidth;
+          const ih = el.naturalHeight;
+          const rot = ((adj.rotate || 0) % 360 + 360) % 360;
+          const swapped = rot === 90 || rot === 270;
+          const effW = swapped ? ih : iw;
+          const effH = swapped ? iw : ih;
+
+          targetCtx.save();
+          targetCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+          targetCtx.translate(offsetX, 0);
+
+          const drawTransformed = (dw, dh, panXPx, panYPx) => {
+            targetCtx.save();
+            targetCtx.translate(W / 2 + panXPx, H / 2 + panYPx);
+            if (rot) targetCtx.rotate((rot * Math.PI) / 180);
+            if (adj.flipX) targetCtx.scale(-1, 1);
+            if (adj.freeCrop && adj.freeScaleX && adj.freeScaleX !== 1) {
+              targetCtx.scale(adj.freeScaleX, 1);
+            }
+            const rawDrawW = swapped ? dh : dw;
+            const rawDrawH = swapped ? dw : dh;
+            targetCtx.drawImage(el, -rawDrawW / 2, -rawDrawH / 2, rawDrawW, rawDrawH);
+            targetCtx.restore();
+          };
+
+          if (adj.blurFit) {
+            // 1. Softly blurred zoomed-in copy filling entire frame cleanly (Instagram / YouTube style!)
+            targetCtx.save();
+            targetCtx.filter = "blur(26px) brightness(0.72)";
+            const bgScale = Math.max(W / effW, H / effH) * 1.15;
+            drawTransformed(effW * bgScale, effH * bgScale, 0, 0);
+            targetCtx.restore();
+
+            // 2. Full uncropped photo centered crisply on top (zoom & pan still work!)
+            const fitScale = Math.min(W / effW, H / effH) * (adj.zoom || 1) * extraZoom;
+            const fw = effW * fitScale;
+            const fh = effH * fitScale;
+            const panXPx = (adj.panX || 0) * W * 0.45;
+            const panYPx = (adj.panY || 0) * H * 0.45;
+            drawTransformed(fw, fh, panXPx, panYPx);
+          } else {
+            const covScale = Math.max(W / effW, H / effH) * (adj.zoom || 1) * extraZoom;
+            const dw = effW * covScale;
+            const dh = effH * covScale;
+            const maxPanX = Math.max(0, (dw - W) / 2);
+            const maxPanY = Math.max(0, (dh - H) / 2);
+            const panXPx = (adj.panX || 0) * maxPanX;
+            // Default slight top bias (-0.28 of slack) so faces never get cropped when panY === 0
+            const panYPx = adj.panY ? adj.panY * maxPanY : maxPanY * 0.25;
+            drawTransformed(dw, dh, panXPx, panYPx);
+          }
+
+          targetCtx.restore();
+        }
+
+        function bakePhotoThumbnail(item) {
+          if (!item || item.kind !== "image" || !item.img) return;
+          try {
+            const tc = document.createElement("canvas");
+            tc.width = 240;
+            tc.height = 180;
+            const tctx = tc.getContext("2d");
+            tctx.fillStyle = "#160d0b";
+            tctx.fillRect(0, 0, 240, 180);
+            drawPhotoWithAdjust(tctx, item, 240, 180, 1, 0, 1);
+            item.thumbUrl = tc.toDataURL("image/jpeg", 0.78);
+          } catch {
+            // fallback to original url
+          }
+        }
+
         function drawVisualTransformed(item, W, H, zoom = 1, offsetX = 0, alpha = 1) {
           if (!item) return;
-          const el = item.kind === "video" ? item.video : item.img;
-          const iw = item.kind === "video" ? el.videoWidth : el.naturalWidth;
-          const ih = item.kind === "video" ? el.videoHeight : el.naturalHeight;
+          if (item.kind === "image") {
+            drawPhotoWithAdjust(ctx, item, W, H, zoom, offsetX, alpha);
+            return;
+          }
+          const el = item.video;
+          const iw = el ? el.videoWidth : 0;
+          const ih = el ? el.videoHeight : 0;
           if (!el || !iw || !ih) return;
 
           ctx.save();
@@ -2569,6 +2790,12 @@
         dz.addEventListener("drop", (e) => addMediaFiles(e.dataTransfer.files));
 
         document.getElementById("timelineStrip").addEventListener("click", async (e) => {
+          const cropBtn = e.target.closest("[data-crop-slide]");
+          if (cropBtn) {
+            e.stopPropagation();
+            openCropModal(cropBtn.getAttribute("data-crop-slide"));
+            return;
+          }
           const l = e.target.closest("[data-mv-left]");
           const r = e.target.closest("[data-mv-right]");
           const dup = e.target.closest("[data-dup]");
@@ -2597,7 +2824,7 @@
             const copy =
               orig.kind === "video"
                 ? await loadVideoUrl(orig.url, orig.label + " (copy)", orig.trimStart, orig.trimEnd)
-                : { ...orig, id: makeId(), label: orig.label + " (copy)" };
+                : { ...orig, id: makeId(), label: orig.label + " (copy)", adjust: { ...(orig.adjust || defaultAdjust()) } };
             if (copy) {
               state.slides.splice(i + 1, 0, copy);
               state.selectedSlideId = copy.id;
@@ -2765,8 +2992,16 @@
             document.querySelectorAll("[data-aspect]").forEach((b) => b.classList.remove("active"));
             btn.classList.add("active");
             state.aspect = btn.getAttribute("data-aspect");
-            canvas.width = state.aspect === "wide" ? 1280 : 1080;
-            canvas.height = state.aspect === "wide" ? 720 : 1080;
+            if (state.aspect === "wide") {
+              canvas.width = 1280;
+              canvas.height = 720;
+            } else if (state.aspect === "portrait") {
+              canvas.width = 1080;
+              canvas.height = 1920;
+            } else {
+              canvas.width = 1080;
+              canvas.height = 1080;
+            }
             drawFrameAt(state.elapsedSec);
           });
         });
@@ -3129,6 +3364,203 @@
           setTrimUIError("");
           syncTrimVisuals();
         });
+
+        // =====================================================================
+        // Interactive Photo Crop, Zoom, Pan, Rotate, Flip & Blurred Background
+        // =====================================================================
+        let cropItem = null;
+        let cropDraft = null;
+        const cropCv = document.getElementById("cropPreviewCanvas");
+        const cropCtx = cropCv.getContext("2d");
+
+        function cropCanvasDims() {
+          if (state.aspect === "wide") return { w: 560, h: 315 };
+          if (state.aspect === "portrait") return { w: 288, h: 512 };
+          return { w: 420, h: 420 };
+        }
+
+        function renderCropPreview() {
+          if (!cropItem || !cropDraft) return;
+          const { w, h } = cropCanvasDims();
+          if (cropCv.width !== w || cropCv.height !== h) {
+            cropCv.width = w;
+            cropCv.height = h;
+          }
+          cropCtx.fillStyle = "#140b0a";
+          cropCtx.fillRect(0, 0, w, h);
+          drawPhotoWithAdjust(cropCtx, cropItem, w, h, 1, 0, 1, cropDraft);
+
+          // Crisp rule-of-thirds crop guide grid
+          cropCtx.save();
+          cropCtx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+          cropCtx.lineWidth = 1;
+          for (let k = 1; k <= 2; k++) {
+            cropCtx.beginPath();
+            cropCtx.moveTo((w * k) / 3, 0);
+            cropCtx.lineTo((w * k) / 3, h);
+            cropCtx.stroke();
+            cropCtx.beginPath();
+            cropCtx.moveTo(0, (h * k) / 3);
+            cropCtx.lineTo(w, (h * k) / 3);
+            cropCtx.stroke();
+          }
+          cropCtx.restore();
+
+          document.getElementById("cropZoomSlider").value = String(cropDraft.zoom);
+          document.getElementById("cropZoomLabel").textContent = `${Number(cropDraft.zoom).toFixed(1)}×`;
+          document.getElementById("cropFlipBtn").classList.toggle("active", Boolean(cropDraft.flipX));
+          document.getElementById("cropBlurFitBtn").classList.toggle("active", Boolean(cropDraft.blurFit));
+          document.getElementById("cropFreeBtn").classList.toggle("active", Boolean(cropDraft.freeCrop));
+          document.getElementById("cropFreeRow").hidden = !cropDraft.freeCrop;
+          document.getElementById("cropFreeScaleSlider").value = String(cropDraft.freeScaleX || 1);
+        }
+
+        function openCropModal(slideId) {
+          const item = state.slides.find((s) => s.id === slideId && s.kind === "image");
+          if (!item) return;
+          cropItem = item;
+          cropDraft = { ...defaultAdjust(), ...(item.adjust || {}) };
+          document.getElementById("cropModal").hidden = false;
+          renderCropPreview();
+        }
+
+        function closeCropModal() {
+          document.getElementById("cropModal").hidden = true;
+          cropItem = null;
+          cropDraft = null;
+        }
+
+        document.getElementById("openCropSelectedBtn").addEventListener("click", () => {
+          const item = getSelectedSlide();
+          if (item && item.kind === "image") openCropModal(item.id);
+        });
+        document.getElementById("quickBlurFitBtn").addEventListener("click", () => {
+          const item = getSelectedSlide();
+          if (!item || item.kind !== "image") return;
+          item.adjust = { ...defaultAdjust(), ...(item.adjust || {}), blurFit: !(item.adjust && item.adjust.blurFit) };
+          bakePhotoThumbnail(item);
+          syncSelectedSlidePanel();
+          renderTimeline();
+          drawFrameAt(state.elapsedSec);
+        });
+
+        document.getElementById("cropZoomSlider").addEventListener("input", (e) => {
+          if (!cropDraft) return;
+          cropDraft.zoom = Number(e.target.value);
+          renderCropPreview();
+        });
+        document.getElementById("cropRotateBtn").addEventListener("click", () => {
+          if (!cropDraft) return;
+          cropDraft.rotate = ((cropDraft.rotate || 0) + 90) % 360;
+          cropDraft.panX = 0;
+          cropDraft.panY = 0;
+          renderCropPreview();
+        });
+        document.getElementById("cropFlipBtn").addEventListener("click", () => {
+          if (!cropDraft) return;
+          cropDraft.flipX = !cropDraft.flipX;
+          renderCropPreview();
+        });
+        document.getElementById("cropBlurFitBtn").addEventListener("click", () => {
+          if (!cropDraft) return;
+          cropDraft.blurFit = !cropDraft.blurFit;
+          renderCropPreview();
+        });
+        document.getElementById("cropFreeBtn").addEventListener("click", () => {
+          if (!cropDraft) return;
+          cropDraft.freeCrop = !cropDraft.freeCrop;
+          renderCropPreview();
+        });
+        document.getElementById("cropFreeScaleSlider").addEventListener("input", (e) => {
+          if (!cropDraft) return;
+          cropDraft.freeScaleX = Number(e.target.value);
+          renderCropPreview();
+        });
+        document.getElementById("cropResetBtn").addEventListener("click", () => {
+          if (!cropDraft) return;
+          cropDraft = defaultAdjust();
+          renderCropPreview();
+        });
+        document.getElementById("closeCropModalBtn").addEventListener("click", closeCropModal);
+        document.getElementById("cropCancelBtn").addEventListener("click", closeCropModal);
+        document.getElementById("cropSaveBtn").addEventListener("click", () => {
+          if (!cropItem || !cropDraft) return;
+          cropItem.adjust = { ...cropDraft };
+          bakePhotoThumbnail(cropItem);
+          const idx = state.slides.indexOf(cropItem);
+          if (idx >= 0 && !state.playing) state.elapsedSec = getSlideStartOffset(idx);
+          closeCropModal();
+          renderTimeline();
+          syncSelectedSlidePanel();
+          drawFrameAt(state.elapsedSec);
+          setStatus("✅ Photo framing saved and applied to video preview!");
+        });
+
+        // Smooth Drag-to-Pan & Two-Finger Pinch-to-Zoom inside Crop Modal
+        (() => {
+          const stage = document.getElementById("cropStageWrap");
+          let dragging = false;
+          let lastX = 0, lastY = 0;
+          let pinchStartDist = 0, pinchStartZoom = 1;
+
+          function touchDist(ev) {
+            const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+            const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+            return Math.hypot(dx, dy);
+          }
+
+          stage.addEventListener("mousedown", (e) => {
+            if (!cropDraft) return;
+            dragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+          });
+          window.addEventListener("mousemove", (e) => {
+            if (!dragging || !cropDraft) return;
+            const rect = cropCv.getBoundingClientRect();
+            cropDraft.panX = Math.max(-1, Math.min(1, cropDraft.panX + ((e.clientX - lastX) / Math.max(1, rect.width)) * 2.2));
+            cropDraft.panY = Math.max(-1, Math.min(1, cropDraft.panY + ((e.clientY - lastY) / Math.max(1, rect.height)) * 2.2));
+            lastX = e.clientX;
+            lastY = e.clientY;
+            renderCropPreview();
+          });
+          window.addEventListener("mouseup", () => { dragging = false; });
+
+          stage.addEventListener("touchstart", (e) => {
+            if (!cropDraft) return;
+            if (e.touches.length === 2) {
+              pinchStartDist = touchDist(e);
+              pinchStartZoom = cropDraft.zoom;
+              dragging = false;
+            } else if (e.touches.length === 1) {
+              dragging = true;
+              lastX = e.touches[0].clientX;
+              lastY = e.touches[0].clientY;
+            }
+          }, { passive: false });
+          stage.addEventListener("touchmove", (e) => {
+            if (!cropDraft) return;
+            if (e.cancelable) e.preventDefault();
+            if (e.touches.length === 2 && pinchStartDist > 0) {
+              const ratio = touchDist(e) / pinchStartDist;
+              cropDraft.zoom = Math.max(1, Math.min(3, pinchStartZoom * ratio));
+              renderCropPreview();
+            } else if (dragging && e.touches.length === 1) {
+              const rect = cropCv.getBoundingClientRect();
+              const tx = e.touches[0].clientX;
+              const ty = e.touches[0].clientY;
+              cropDraft.panX = Math.max(-1, Math.min(1, cropDraft.panX + ((tx - lastX) / Math.max(1, rect.width)) * 2.2));
+              cropDraft.panY = Math.max(-1, Math.min(1, cropDraft.panY + ((ty - lastY) / Math.max(1, rect.height)) * 2.2));
+              lastX = tx;
+              lastY = ty;
+              renderCropPreview();
+            }
+          }, { passive: false });
+          stage.addEventListener("touchend", () => {
+            dragging = false;
+            pinchStartDist = 0;
+          });
+        })();
 
         // Boot with 3 lovely default slides + ready-to-trim default Birthday track!
         (async () => {
