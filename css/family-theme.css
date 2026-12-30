@@ -659,3 +659,139 @@
 }
 .cf-mc-btn--wish:hover { background: #9a3412; color: #fff; }
 
+/* ---------- Camera Upload Badge on Avatar Circles & Circle Cropper Modal ---------- */
+.cf-avatar-editable {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+.cf-cam-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: linear-gradient(135deg, var(--cf-maroon), var(--cf-gold));
+  color: #fff;
+  font-size: 0.78rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(30, 41, 59, 0.28);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease;
+}
+.cf-avatar-editable:hover .cf-cam-badge,
+.cf-cam-badge:hover { transform: scale(1.14); }
+.cf-hl-avatar-wrap { position: relative; display: inline-block; flex-shrink: 0; cursor: pointer; }
+.cf-hl-avatar-wrap .cf-cam-badge { width: 24px; height: 24px; font-size: 0.68rem; right: -2px; bottom: -2px; }
+
+.cf-photo-backup-bar {
+  margin-top: 22px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--cf-surface);
+  border: 1.5px dashed var(--cf-gold-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cf-photo-backup-bar strong { font-size: 0.86rem; color: var(--cf-maroon); }
+.cf-photo-backup-bar small { display: block; font-size: 0.75rem; color: var(--cf-muted); }
+
+.cf-crop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.cf-crop-backdrop[hidden] { display: none; }
+.cf-crop-panel {
+  width: 100%;
+  max-width: 400px;
+  background: #fffdf9;
+  border-radius: 24px;
+  padding: 22px;
+  text-align: center;
+  position: relative;
+  border: 2px solid var(--cf-gold-border);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.4);
+}
+.cf-crop-panel h3 { margin: 0 0 4px; color: var(--cf-maroon); font-size: 1.15rem; }
+.cf-crop-sub { margin: 0 0 14px; font-size: 0.82rem; color: var(--cf-muted); }
+.cf-crop-close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--cf-line);
+  background: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+.cf-crop-circle-wrap {
+  width: 240px;
+  height: 240px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid var(--cf-gold);
+  box-shadow: 0 10px 26px rgba(124, 45, 18, 0.22);
+  cursor: grab;
+  touch-action: none;
+}
+.cf-crop-circle-wrap:active { cursor: grabbing; }
+#cfCropCanvas { width: 100%; height: 100%; display: block; }
+.cf-crop-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--cf-maroon);
+  margin-bottom: 12px;
+}
+.cf-crop-slider-row input[type="range"] { flex: 1; accent-color: var(--cf-maroon); }
+.cf-crop-pick-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cf-gold-border);
+  background: var(--cf-gold-soft);
+  color: var(--cf-maroon);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cf-crop-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cf-crop-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cf-line);
+  background: #fff;
+  color: var(--cf-navy);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cf-crop-btn--save { background: #15803d; border-color: #15803d; color: #fff; }
+.cf-crop-btn--del { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+
+

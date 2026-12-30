@@ -132,19 +132,29 @@
       .replace(/"/g, "&quot;");
   }
 
+  function getMemberPhoto(m) {
+    if (window.CF_MEMBER_PHOTOS) {
+      return window.CF_MEMBER_PHOTOS.getPhoto(m.id, m.photo || "");
+    }
+    return m.photo || "";
+  }
+
   function renderRollCall(data) {
     const el = document.getElementById("familyRollCall");
     if (!el) return;
 
-    const chipHtml = (m) => `
+    const chipHtml = (m) => {
+      const pic = getMemberPhoto(m);
+      return `
       <button type="button" class="cf-member-chip" data-member-id="${escapeHtml(m.id)}">
         ${
-          m.photo
-            ? `<img src="${escapeHtml(m.photo)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
+          pic
+            ? `<img src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
             : `<span class="cf-chip-avatar">${escapeHtml(initials(m.nameEn))}</span>`
         }
         <span>${escapeHtml(m.nameTe)} <small style="color:#64748b;font-weight:500;">(${escapeHtml(m.nameEn)})</small></span>
       </button>`;
+    };
 
     el.innerHTML = `
       <div class="cf-rollcall-group">
@@ -163,6 +173,7 @@
   }
 
   function cardHtml(m) {
+    const pic = getMemberPhoto(m);
     const bannerCls = m.remembrance
       ? "cf-mc-banner cf-mc-banner--rem"
       : m.group === "elders"
@@ -175,11 +186,14 @@
       <article class="cf-member-card ${m.remembrance ? "is-remembrance" : ""}" data-member-id="${escapeHtml(m.id)}" tabindex="0" role="button">
         <div class="${bannerCls}"></div>
         <div class="cf-mc-avatar-wrap">
-          ${
-            m.photo
-              ? `<img class="cf-member-photo" src="${escapeHtml(m.photo)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
-              : `<div class="cf-member-initials">${escapeHtml(initials(m.nameEn))}</div>`
-          }
+          <span class="cf-avatar-editable" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
+            ${
+              pic
+                ? `<img class="cf-member-photo" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
+                : `<div class="cf-member-initials">${escapeHtml(initials(m.nameEn))}</div>`
+            }
+            <button type="button" class="cf-cam-badge" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" aria-label="Add or change photo for ${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
+          </span>
         </div>
         <div class="cf-mc-body">
           <h4>${escapeHtml(m.nameTe)}</h4>
@@ -208,49 +222,61 @@
       .slice(0, 4);
 
     const bdayHtml = upcomingBdays
-      .map(
-        (m) => `
+      .map((m) => {
+        const pic = getMemberPhoto(m);
+        return `
         <article class="cf-hl-card cf-hl-card--birthday" data-member-id="${escapeHtml(m.id)}">
-          ${
-            m.photo
-              ? `<img class="cf-hl-avatar" src="${escapeHtml(m.photo)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
-              : `<div class="cf-hl-avatar">${escapeHtml(initials(m.nameEn))}</div>`
-          }
+          <span class="cf-hl-avatar-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
+            ${
+              pic
+                ? `<img class="cf-hl-avatar" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
+                : `<div class="cf-hl-avatar">${escapeHtml(initials(m.nameEn))}</div>`
+            }
+            <button type="button" class="cf-cam-badge" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
+          </span>
           <div class="cf-hl-info">
             <h4>${escapeHtml(m.nameTe)}</h4>
             <span class="hl-en">${escapeHtml(m.nameEn)}</span>
             <span class="cf-hl-badge">${m.d === 0 ? "🎉 Today!" : `🎂 ${MONTHS[m.month - 1]} ${m.day} • In ${m.d}d`}</span>
           </div>
-        </article>`
-      )
+        </article>`;
+      })
       .join("");
 
     const eldersHtml = data.elders
-      .map(
-        (m) => `
+      .map((m) => {
+        const pic = getMemberPhoto(m);
+        return `
         <article class="cf-hl-card cf-hl-card--elder" data-member-id="${escapeHtml(m.id)}">
-          <img class="cf-hl-avatar" src="${escapeHtml(m.photo)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />
+          <span class="cf-hl-avatar-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
+            <img class="cf-hl-avatar" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />
+            <button type="button" class="cf-cam-badge" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
+          </span>
           <div class="cf-hl-info">
             <h4>${escapeHtml(m.nameTe)}</h4>
             <span class="hl-en">${escapeHtml(m.nameEn)}</span>
             <span class="cf-hl-badge">${m.remembrance ? "🕯️ In Loving Memory" : "🙏 Family Blessing"}</span>
           </div>
-        </article>`
-      )
+        </article>`;
+      })
       .join("");
 
     const couplesHtml = data.couples
-      .map(
-        (m) => `
+      .map((m) => {
+        const pic = getMemberPhoto(m);
+        return `
         <article class="cf-hl-card cf-hl-card--couple" data-member-id="${escapeHtml(m.id)}">
-          <img class="cf-hl-duo" src="${escapeHtml(m.photo)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />
+          <span class="cf-hl-avatar-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
+            <img class="cf-hl-duo" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />
+            <button type="button" class="cf-cam-badge" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
+          </span>
           <div class="cf-hl-info">
             <h4>${escapeHtml(m.nameTe)}</h4>
             <span class="hl-en">${escapeHtml(m.nameEn)}</span>
             <span class="cf-hl-badge">💍 ${escapeHtml(m.dateLabel)}</span>
           </div>
-        </article>`
-      )
+        </article>`;
+      })
       .join("");
 
     box.innerHTML = `
@@ -335,11 +361,14 @@
         : m.dateLabel;
 
       document.getElementById("memberModalBody").innerHTML = `
-        ${
-          m.photo
-            ? `<img class="cf-member-photo" style="width:98px;height:98px;margin:0 auto 10px;display:block;" src="${escapeHtml(m.photo)}" alt="${escapeHtml(m.nameEn)}" />`
-            : `<div class="cf-member-initials" style="width:98px;height:98px;margin:0 auto 10px;font-size:1.8rem;">${escapeHtml(initials(m.nameEn))}</div>`
-        }
+        <span class="cf-avatar-editable" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo" style="margin:0 auto 10px;">
+          ${
+            getMemberPhoto(m)
+              ? `<img class="cf-member-photo" style="width:98px;height:98px;display:block;" src="${escapeHtml(getMemberPhoto(m))}" alt="${escapeHtml(m.nameEn)}" />`
+              : `<div class="cf-member-initials" style="width:98px;height:98px;font-size:1.8rem;">${escapeHtml(initials(m.nameEn))}</div>`
+          }
+          <button type="button" class="cf-cam-badge" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
+        </span>
         <h3 style="margin:0;color:#1e293b;font-family:'Noto Sans Telugu','Poppins',sans-serif;">${escapeHtml(m.nameTe)}</h3>
         <p style="margin:2px 0 6px;color:#7c2d12;font-weight:700;">${escapeHtml(m.nameEn)}</p>
         <p style="margin:0;font-size:0.84rem;color:#64748b;">${escapeHtml(m.role)}</p>
@@ -364,6 +393,16 @@
     }
 
     document.addEventListener("click", (e) => {
+      const uploadTrigger = e.target.closest("[data-upload-member]");
+      if (uploadTrigger && window.CF_MEMBER_PHOTOS) {
+        e.stopPropagation();
+        e.preventDefault();
+        window.CF_MEMBER_PHOTOS.openPhotoUploader(
+          uploadTrigger.getAttribute("data-upload-member"),
+          uploadTrigger.getAttribute("data-upload-name")
+        );
+        return;
+      }
       const quickPhotos = e.target.closest("[data-quick-photos]");
       if (quickPhotos) {
         e.stopPropagation();
@@ -402,6 +441,45 @@
         if (nav) nav.classList.toggle("is-open");
       });
     });
+
+    // Add Owner Backup / Export Family Photos Helper at bottom of Family Section
+    if (!document.getElementById("cfPhotoBackupBar")) {
+      const bar = document.createElement("div");
+      bar.id = "cfPhotoBackupBar";
+      bar.className = "cf-photo-backup-bar";
+      bar.innerHTML = `
+        <div>
+          <strong>💾 Backup / Export Family Photos (Site Owner Helper)</strong>
+          <small>Download all uploaded portrait photos as JSON to keep a safe backup or paste into your repo permanently.</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold btn-sm" id="cfExportPhotosBtn">💾 Export Photos (.json)</button>
+          <input type="file" id="cfImportPhotosInput" accept="application/json,.json" hidden />
+          <button type="button" class="btn btn-outline btn-sm" id="cfImportPhotosBtn">📂 Import Backup</button>
+        </div>
+      `;
+      treeContainer.parentNode.appendChild(bar);
+      bar.querySelector("#cfExportPhotosBtn").addEventListener("click", () => {
+        if (window.CF_MEMBER_PHOTOS) window.CF_MEMBER_PHOTOS.exportJson();
+      });
+      bar.querySelector("#cfImportPhotosBtn").addEventListener("click", () => {
+        bar.querySelector("#cfImportPhotosInput").click();
+      });
+      bar.querySelector("#cfImportPhotosInput").addEventListener("change", (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (f && window.CF_MEMBER_PHOTOS) window.CF_MEMBER_PHOTOS.importJsonFile(f);
+      });
+    }
+
+    // Re-render ALL views immediately when ANY member uploads/changes/removes their photo!
+    if (window.CF_MEMBER_PHOTOS) {
+      window.CF_MEMBER_PHOTOS.onChange(() => {
+        renderHomeHighlights(data);
+        renderRollCall(data);
+        renderTree();
+      });
+    }
 
     renderTree();
   }
