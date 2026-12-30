@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="te">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Events, Birthdays &amp; Wishes — చంద్రగిరి కుటుంబం</title>
+    <meta name="theme-color" content="#7c2d12" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/family-theme.css" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--cf-bg);
+        color: var(--cf-navy);
+        font-family: var(--cf-font);
+        line-height: 1.65;
+      }
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px 18px 40px;
+      }
+      .ev-hero {
+        text-align: center;
+        padding: 30px 20px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #fff7e6 0%, #ffffff 55%, #fef2f2 100%);
+        border: 1px solid var(--cf-gold-border);
+        box-shadow: var(--cf-shadow);
+        margin-bottom: 22px;
+      }
+      .ev-hero h1 {
+        margin: 0 0 6px;
+        font-size: clamp(1.5rem, 3vw, 2.2rem);
+        color: var(--cf-maroon);
+      }
+      .ev-hero p { margin: 0; color: var(--cf-muted); font-size: 0.94rem; }
+      .ev-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+      .ev-card {
+        background: #fff;
+        border: 1.5px solid var(--cf-line);
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: var(--cf-shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .ev-card.is-today {
+        border-color: var(--cf-gold);
+        background: #fffbeb;
+      }
+      .ev-card.is-rem {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+      }
+      .ev-badge {
+        display: inline-flex;
+        align-self: flex-start;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--cf-gold-soft);
+        color: var(--cf-maroon);
+        font-size: 0.74rem;
+        font-weight: 700;
+      }
+      .ev-card h3 { margin: 2px 0 0; font-size: 1rem; color: var(--cf-navy); line-height: 1.4; }
+      .ev-card p { margin: 0; font-size: 0.84rem; color: var(--cf-muted); }
+      .ev-countdown { font-size: 0.78rem; font-weight: 700; color: var(--cf-gold); margin-top: auto; padding-top: 6px; }
+      .guestbook {
+        margin-top: 38px;
+        background: #fff;
+        border: 1.5px solid var(--cf-gold-border);
+        border-radius: 22px;
+        padding: 24px;
+        box-shadow: var(--cf-shadow);
+      }
+      .guestbook h2 { margin: 0 0 6px; color: var(--cf-maroon); }
+      .gb-form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 14px 0 18px;
+      }
+      .gb-form input, .gb-form textarea {
+        flex: 1 1 200px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1.5px solid var(--cf-line);
+        font: inherit;
+        font-size: 0.88rem;
+      }
+      .gb-btn {
+        padding: 10px 20px;
+        border-radius: 999px;
+        border: none;
+        background: var(--cf-maroon);
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .gb-list { display: grid; gap: 10px; }
+      .gb-item {
+        background: var(--cf-surface);
+        border-radius: 14px;
+        padding: 12px 16px;
+        border: 1px solid var(--cf-line);
+      }
+      .gb-item strong { color: var(--cf-maroon); }
+      .gb-item small { color: var(--cf-muted); margin-left: 8px; }
+    </style>
+  </head>
+  <body>
+    <header class="cf-nav-bar">
+      <div class="cf-nav-inner">
+        <a class="cf-brand" href="index.html">
+          <span class="cf-brand-icon">🪔</span>
+          <span><strong>చంద్రగిరి కుటుంబం</strong><small>Chandragiri Family</small></span>
+        </a>
+        <button type="button" class="cf-menu-toggle" data-cf-menu-toggle="evNavLinks" aria-label="Toggle menu">☰</button>
+        <nav class="cf-nav-links" id="evNavLinks">
+          <a class="cf-nav-link" href="index.html">🏠 Home</a>
+          <a class="cf-nav-link" href="index.html#familyTreeSection">👨‍👩‍👧‍👦 Family</a>
+          <a class="cf-nav-link" href="index.html#familiesSection">📸 Gallery</a>
+          <a class="cf-nav-link is-active" href="events.html">📅 Events &amp; Birthdays</a>
+          <a class="cf-nav-link" href="cards.html">🎉 Cards</a>
+          <a class="cf-nav-link" href="create-video.html">🎬 Video Maker</a>
+          <a class="cf-nav-link" href="sing.html">🎤 Singing Studio</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="ev-hero">
+        <h1>📅 Events, Birthdays &amp; Family Wishes</h1>
+        <p>పుట్టినరోజులు, పెళ్లి రోజులు, పండుగలు &amp; కుటుంబ శుభాకాంక్షలు — అన్నీ ఒకే చోట!</p>
+      </section>
+
+      <div class="cf-tree-controls">
+        <div class="cf-filter-pills" id="evFilters">
+          <button type="button" class="cf-fpill active" data-evf="all">All Dates</button>
+          <button type="button" class="cf-fpill" data-evf="birthday">🎂 Birthdays</button>
+          <button type="button" class="cf-fpill" data-evf="occasion">💍 Anniversaries</button>
+          <button type="button" class="cf-fpill" data-evf="festival">🪔 Festivals</button>
+          <button type="button" class="cf-fpill" data-evf="remembrance">🕯️ Remembrance</button>
+        </div>
+        <a class="gb-btn" href="cards.html" style="text-decoration:none;background:var(--cf-gold);">🎉 Create Greeting Card</a>
+      </div>
+
+      <div class="ev-grid" id="eventsGrid"></div>
+
+      <!-- Family Guestbook / Wishes -->
+      <section class="guestbook" id="wishes">
+        <h2>💌 Family Guestbook &amp; Wishes (కుటుంబ శుభాకాంక్షలు)</h2>
+        <p style="margin:0;color:var(--cf-muted);font-size:0.88rem;">Leave a warm birthday wish, blessing, or note for the Chandragiri Family!</p>
+        <form class="gb-form" id="guestbookForm">
+          <input type="text" id="gbName" placeholder="Your Name (మీ పేరు)" required />
+          <input type="text" id="gbMsg" placeholder="Write a warm wish or blessing..." required />
+          <button type="submit" class="gb-btn">Post Wish ✨</button>
+        </form>
+        <div class="gb-list" id="guestbookList"></div>
+      </section>
+    </main>
+
+    <footer class="cf-footer">
+      <h3>చంద్రగిరి కుటుంబం — Chandragiri Family</h3>
+      <p>Made with love for every generation of our family.</p>
+      <div class="cf-footer-links">
+        <a href="index.html">Home</a>
+        <a href="events.html">Events &amp; Birthdays</a>
+        <a href="cards.html">Greeting Cards</a>
+        <a href="create-video.html">Video Maker</a>
+        <a href="sing.html">Singing Studio</a>
+      </div>
+    </footer>
+
+    <script src="js/celebrations.js"></script>
+    <script>
+      (function () {
+        const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const cal = window.CF_CELEBRATIONS || {};
+        const items = [];
+        (cal.birthdays || []).forEach((e) => items.push({ kind: "birthday", emoji: "🎂", label: "Birthday", ...e }));
+        (cal.occasions || []).forEach((e) => items.push({ kind: e.kind === "welcome" ? "occasion" : "occasion", emoji: e.kind === "welcome" ? "🙏" : "💍", label: e.kind === "welcome" ? "Special Day" : "Anniversary", ...e }));
+        (cal.festivals || []).forEach((e) => items.push({ kind: "festival", emoji: "🪔", label: "Festival", ...e }));
+        (cal.remembrances || []).forEach((e) => items.push({ kind: "remembrance", emoji: "🕯️", label: "Remembrance", ...e }));
+
+        function daysLeft(m, d) {
+          const now = new Date();
+          const t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          let next = new Date(now.getFullYear(), m - 1, d);
+          if (next < t) next = new Date(now.getFullYear() + 1, m - 1, d);
+          return Math.round((next - t) / 86400000);
+        }
+
+        let filter = "all";
+        function render() {
+          const list = items
+            .filter((x) => filter === "all" || x.kind === filter)
+            .map((x) => ({ ...x, d: daysLeft(x.month, x.day) }))
+            .sort((a, b) => a.d - b.d);
+
+          document.getElementById("eventsGrid").innerHTML = list
+            .map(
+              (x) => `
+              <article class="ev-card ${x.d === 0 ? "is-today" : ""} ${x.kind === "remembrance" ? "is-rem" : ""}">
+                <span class="ev-badge">${x.emoji} ${x.label} • ${MONTHS[x.month - 1]} ${x.day}${x.year ? ", " + x.year : ""}</span>
+                <h3>${x.nameTe}</h3>
+                <p>${x.nameEn}</p>
+                <div class="ev-countdown">${x.d === 0 ? "🎉 Today!" : `In ${x.d} day(s)`}</div>
+              </article>`
+            )
+            .join("");
+        }
+
+        document.getElementById("evFilters").addEventListener("click", (e) => {
+          const b = e.target.closest("[data-evf]");
+          if (!b) return;
+          filter = b.getAttribute("data-evf");
+          document.querySelectorAll("#evFilters .cf-fpill").forEach((x) => x.classList.toggle("active", x === b));
+          render();
+        });
+
+        // Guestbook stored cleanly in localStorage
+        const KEY = "cf_family_guestbook_v1";
+        const loadWishes = () => {
+          try {
+            return JSON.parse(localStorage.getItem(KEY) || "[]");
+          } catch {
+            return [];
+          }
+        };
+        function renderWishes() {
+          const arr = loadWishes();
+          const el = document.getElementById("guestbookList");
+          if (!arr.length) {
+            el.innerHTML = `<div class="gb-item"><strong>Chandragiri Family</strong><small>Welcome</small><p style="margin:4px 0 0;">Be the first to leave a warm wish or blessing for our family! 🙏</p></div>`;
+            return;
+          }
+          el.innerHTML = arr
+            .map(
+              (w) => `<div class="gb-item"><strong>${w.name}</strong><small>${w.date}</small><p style="margin:4px 0 0;">${w.msg}</p></div>`
+            )
+            .join("");
+        }
+        document.getElementById("guestbookForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = document.getElementById("gbName").value.trim().replace(/</g, "&lt;");
+          const msg = document.getElementById("gbMsg").value.trim().replace(/</g, "&lt;");
+          if (!name || !msg) return;
+          const arr = loadWishes();
+          arr.unshift({ name, msg, date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) });
+          localStorage.setItem(KEY, JSON.stringify(arr.slice(0, 60)));
+          document.getElementById("gbMsg").value = "";
+          renderWishes();
+        });
+        document.querySelectorAll("[data-cf-menu-toggle]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nav = document.getElementById(btn.getAttribute("data-cf-menu-toggle"));
+            if (nav) nav.classList.toggle("is-open");
+          });
+        });
+
+        render();
+        renderWishes();
+      })();
+    </script>
+  </body>
+</html>

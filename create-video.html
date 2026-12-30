@@ -7,22 +7,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Kaushan+Script&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Noto+Serif+Telugu:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Kaushan+Script&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Noto+Serif+Telugu:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="css/family-theme.css" />
     <style>
       :root {
-        --paper: #f7f3ec;
-        --paper-warm: #efe8db;
-        --card: #fffdf9;
-        --ink: #241c17;
-        --muted: #6e5f54;
-        --oxblood: #6f1d21;
-        --oxblood-dark: #4f1216;
-        --gold: #b08834;
-        --gold-light: #e4c372;
-        --line: #e4dbcd;
-        --green: #1f8a4c;
+        --paper: #fffdf9;
+        --paper-warm: #faf4ea;
+        --card: #ffffff;
+        --ink: #1e293b;
+        --muted: #64748b;
+        --oxblood: #7c2d12;
+        --oxblood-dark: #5a1f0b;
+        --gold: #d97706;
+        --gold-light: #f59e0b;
+        --line: #eadfcf;
+        --green: #15803d;
         --radius: 18px;
       }
       * { box-sizing: border-box; }
@@ -1503,18 +1504,21 @@
     </style>
   </head>
   <body>
-    <header>
-      <div class="brand-wrap">
-        <div class="brand-badge" aria-hidden="true">🎬</div>
-        <div>
-          <h1>Family Video Maker</h1>
-          <small>చంద్రగిరి కుటుంబం — Photo &amp; Music Slideshow Studio</small>
-        </div>
-      </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <a class="btn btn-sm" href="cards.html">🎉 Greeting Cards</a>
-        <a class="btn btn-sm" href="sing.html">🎤 పాడండి (Sing)</a>
-        <a class="btn btn-sm" href="index.html">← ఆల్బమ్‌కు వెళ్ళండి</a>
+    <header class="cf-nav-bar">
+      <div class="cf-nav-inner">
+        <a class="cf-brand" href="index.html">
+          <span class="cf-brand-icon">🎬</span>
+          <span><strong>చంద్రగిరి కుటుంబం</strong><small>Family Video Maker</small></span>
+        </a>
+        <nav class="cf-nav-links">
+          <a class="cf-nav-link" href="index.html">🏠 Home</a>
+          <a class="cf-nav-link" href="index.html#familyTreeSection">👨‍👩‍👧‍👦 Family</a>
+          <a class="cf-nav-link" href="index.html#familiesSection">📸 Gallery</a>
+          <a class="cf-nav-link" href="events.html">📅 Events &amp; Birthdays</a>
+          <a class="cf-nav-link" href="cards.html">🎉 Cards</a>
+          <a class="cf-nav-link is-active" href="create-video.html">🎬 Video Maker</a>
+          <a class="cf-nav-link" href="sing.html">🎤 Singing Studio</a>
+        </nav>
       </div>
     </header>
 

@@ -7,18 +7,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Great+Vibes&family=Kaushan+Script&family=Noto+Sans+Telugu:wght@500;600;700;800&family=Noto+Serif+Telugu:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Great+Vibes&family=Kaushan+Script&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Noto+Serif+Telugu:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="css/family-theme.css" />
     <style>
       :root {
-        --paper: #f7f3ec;
+        --paper: #fffdf9;
         --card: #ffffff;
-        --ink: #1f1a17;
-        --muted: #6e6056;
-        --oxblood: #6f1d21;
-        --gold: #b08834;
-        --line: #e5dcd0;
+        --ink: #1e293b;
+        --muted: #64748b;
+        --oxblood: #7c2d12;
+        --gold: #d97706;
+        --line: #eadfcf;
       }
       * { box-sizing: border-box; }
       body {
@@ -359,13 +360,21 @@
     </style>
   </head>
   <body>
-    <header>
-      <h1>చంద్రగిరి కుటుంబం — Celebration Cards</h1>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <a class="btn" href="create-video.html">🎬 Video Maker</a>
-        <a class="btn" href="sing.html">🎤 పాడండి (Sing)</a>
-        <a class="btn" href="index.html">← ఆల్బమ్‌కు తిరిగి వెళ్ళండి</a>
-        <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbE6ZuN2kNFpnUvOzC21" target="_blank" rel="noopener">📲 WhatsApp ఛానెల్</a>
+    <header class="cf-nav-bar">
+      <div class="cf-nav-inner">
+        <a class="cf-brand" href="index.html">
+          <span class="cf-brand-icon">🎉</span>
+          <span><strong>చంద్రగిరి కుటుంబం</strong><small>Celebration Cards</small></span>
+        </a>
+        <nav class="cf-nav-links">
+          <a class="cf-nav-link" href="index.html">🏠 Home</a>
+          <a class="cf-nav-link" href="index.html#familyTreeSection">👨‍👩‍👧‍👦 Family</a>
+          <a class="cf-nav-link" href="index.html#familiesSection">📸 Gallery</a>
+          <a class="cf-nav-link" href="events.html">📅 Events &amp; Birthdays</a>
+          <a class="cf-nav-link is-active" href="cards.html">🎉 Cards</a>
+          <a class="cf-nav-link" href="create-video.html">🎬 Video Maker</a>
+          <a class="cf-nav-link" href="sing.html">🎤 Singing Studio</a>
+        </nav>
       </div>
     </header>
 

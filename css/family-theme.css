@@ -1,0 +1,496 @@
+/* ==========================================================================
+   Chandragiri Family Portal — Unified Warm Family Theme & Shared Navigation
+   Palette: Cream (#FFFDF9) • Royal Maroon (#7C2D12) • Slate Navy (#1E293B)
+            Marigold Gold (#D97706) • Soft Warm Cards (#FFFFFF)
+   Fonts:   Poppins + Noto Sans Telugu (generous line-height for diacritics)
+   ========================================================================== */
+:root {
+  --cf-bg: #fffdf9;
+  --cf-surface: #faf4ea;
+  --cf-card: #ffffff;
+  --cf-navy: #1e293b;
+  --cf-maroon: #7c2d12;
+  --cf-maroon-deep: #5a1f0b;
+  --cf-gold: #d97706;
+  --cf-gold-soft: #fef3c7;
+  --cf-gold-border: rgba(217, 119, 6, 0.34);
+  --cf-muted: #64748b;
+  --cf-line: #eadfcf;
+  --cf-shadow: 0 8px 26px rgba(30, 41, 59, 0.08);
+  --cf-shadow-hover: 0 16px 36px rgba(124, 45, 18, 0.14);
+  --cf-font: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
+}
+
+/* Unified Sticky Top Navigation Bar (used across ALL pages!) */
+.cf-nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(255, 253, 249, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--cf-line);
+  box-shadow: 0 2px 14px rgba(30, 41, 59, 0.05);
+}
+.cf-nav-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--cf-maroon);
+  flex-shrink: 0;
+}
+.cf-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cf-maroon), var(--cf-gold));
+  box-shadow: 0 4px 12px rgba(124, 45, 18, 0.25);
+}
+.cf-brand strong {
+  display: block;
+  font-family: "Noto Sans Telugu", "Poppins", sans-serif;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  color: var(--cf-maroon);
+}
+.cf-brand small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--cf-muted);
+  font-weight: 500;
+}
+.cf-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.cf-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-family: var(--cf-font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cf-navy);
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.cf-nav-link:hover {
+  background: var(--cf-gold-soft);
+  color: var(--cf-maroon);
+}
+.cf-nav-link.is-active {
+  background: var(--cf-maroon);
+  color: #fffdf9;
+  box-shadow: 0 4px 12px rgba(124, 45, 18, 0.24);
+}
+.cf-menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1.5px solid var(--cf-line);
+  background: #fff;
+  color: var(--cf-maroon);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .cf-menu-toggle { display: grid; place-items: center; }
+  .cf-nav-links {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 16px 16px;
+    background: #fffdf9;
+    border-bottom: 1px solid var(--cf-line);
+    box-shadow: 0 14px 30px rgba(30, 41, 59, 0.12);
+  }
+  .cf-nav-links.is-open { display: flex; }
+  .cf-nav-link { padding: 11px 14px; font-size: 0.92rem; }
+}
+
+/* ---------- Home Quick-Access 4 Feature Cards ---------- */
+.cf-quick-section {
+  padding: 28px 0 10px;
+}
+.cf-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 960px) {
+  .cf-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .cf-quick-grid { grid-template-columns: 1fr; }
+}
+.cf-quick-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 20px;
+  text-decoration: none;
+  color: #fff;
+  box-shadow: var(--cf-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  min-height: 148px;
+}
+.cf-quick-card:hover { transform: translateY(-4px); box-shadow: var(--cf-shadow-hover); }
+.cf-quick-card .qc-icon { font-size: 2rem; line-height: 1; }
+.cf-quick-card h3 { margin: 0; font-family: var(--cf-font); font-size: 1.04rem; font-weight: 700; line-height: 1.35; }
+.cf-quick-card p { margin: 0; font-size: 0.8rem; opacity: 0.92; line-height: 1.5; }
+.qc-family { background: linear-gradient(135deg, #7c2d12, #b45309); }
+.qc-gallery { background: linear-gradient(135deg, #1e3a5f, #2563eb); }
+.qc-video { background: linear-gradient(135deg, #065f46, #0d9488); }
+.qc-sing { background: linear-gradient(135deg, #831843, #db2777); }
+
+/* ---------- Our Family Roll Call Strip (Home Page) ---------- */
+.cf-rollcall-section {
+  padding: 24px 0 8px;
+}
+.cf-section-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.cf-section-head h2 {
+  margin: 0;
+  font-family: "Noto Sans Telugu", "Poppins", sans-serif;
+  font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+  color: var(--cf-maroon);
+  line-height: 1.45;
+}
+.cf-section-head p {
+  margin: 4px auto 0;
+  max-width: 660px;
+  font-size: 0.9rem;
+  color: var(--cf-muted);
+}
+.cf-rollcall-wrap {
+  background: var(--cf-card);
+  border: 1px solid var(--cf-gold-border);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: var(--cf-shadow);
+}
+.cf-rollcall-group {
+  margin-bottom: 14px;
+}
+.cf-rollcall-group:last-child { margin-bottom: 0; }
+.cf-rollcall-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cf-gold);
+  margin-bottom: 8px;
+}
+.cf-name-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cf-member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--cf-line);
+  background: var(--cf-surface);
+  color: var(--cf-navy);
+  font-family: var(--cf-font);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.cf-member-chip:hover {
+  border-color: var(--cf-gold);
+  background: var(--cf-gold-soft);
+  color: var(--cf-maroon);
+  transform: translateY(-1px);
+}
+.cf-member-chip img,
+.cf-chip-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cf-maroon), var(--cf-gold));
+  flex-shrink: 0;
+}
+
+/* ---------- Interactive Generational Family Tree & Directory ---------- */
+.cf-tree-section {
+  padding: 36px 0 28px;
+}
+.cf-tree-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  background: var(--cf-card);
+  border: 1px solid var(--cf-line);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(30, 41, 59, 0.05);
+}
+.cf-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cf-fpill {
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--cf-line);
+  background: var(--cf-surface);
+  color: var(--cf-navy);
+  font-family: var(--cf-font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cf-fpill.active {
+  background: var(--cf-maroon);
+  color: #fff;
+  border-color: var(--cf-maroon);
+}
+.cf-tree-search {
+  min-width: 220px;
+  flex: 0 1 280px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cf-line);
+  font-family: var(--cf-font);
+  font-size: 0.86rem;
+  outline: none;
+}
+.cf-tree-search:focus { border-color: var(--cf-gold); }
+
+.cf-gen-tier {
+  position: relative;
+  margin-bottom: 22px;
+}
+.cf-gen-tier-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--cf-gold-soft);
+  border: 1px solid var(--cf-gold-border);
+  color: var(--cf-maroon);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.cf-tree-connector {
+  width: 2px;
+  height: 22px;
+  background: linear-gradient(180deg, var(--cf-gold), rgba(217, 119, 6, 0.25));
+  margin: -10px auto 12px;
+}
+.cf-tree-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.cf-member-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 16px 14px;
+  border-radius: 18px;
+  background: var(--cf-card);
+  border: 1.5px solid var(--cf-gold-border);
+  box-shadow: var(--cf-shadow);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cf-member-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cf-gold);
+  box-shadow: var(--cf-shadow-hover);
+}
+.cf-member-card.is-remembrance {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+.cf-member-photo {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 3px solid var(--cf-gold-soft);
+  box-shadow: 0 4px 12px rgba(124, 45, 18, 0.14);
+}
+.cf-member-initials {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cf-maroon), var(--cf-gold));
+  border: 3px solid var(--cf-gold-soft);
+}
+.cf-member-card.is-remembrance .cf-member-initials {
+  background: linear-gradient(135deg, #334155, #64748b);
+}
+.cf-member-card h4 {
+  margin: 0;
+  font-family: "Noto Sans Telugu", "Poppins", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--cf-navy);
+  line-height: 1.4;
+}
+.cf-member-card .m-en {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cf-maroon);
+}
+.cf-member-card .m-role {
+  font-size: 0.74rem;
+  color: var(--cf-muted);
+}
+.cf-member-card .m-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--cf-surface);
+  color: var(--cf-maroon);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+/* ---------- Member Detail Modal ---------- */
+.cf-member-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.cf-member-modal[hidden] { display: none; }
+.cf-member-modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: #fffdf9;
+  border-radius: 22px;
+  padding: 24px;
+  border: 2px solid var(--cf-gold-border);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  text-align: center;
+  position: relative;
+}
+.cf-mm-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--cf-line);
+  background: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+.cf-mm-countdown {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--cf-gold-soft);
+  color: var(--cf-maroon);
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin: 10px 0 16px;
+}
+.cf-mm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- Unified Clean Footer ---------- */
+.cf-footer {
+  margin-top: 40px;
+  padding: 28px 18px;
+  background: #1e293b;
+  color: #f8fafc;
+  text-align: center;
+}
+.cf-footer h3 {
+  margin: 0 0 4px;
+  font-family: "Noto Sans Telugu", "Poppins", sans-serif;
+  color: #fde68a;
+  font-size: 1.25rem;
+}
+.cf-footer p {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+}
+.cf-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+.cf-footer-links a {
+  color: #fde68a;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.cf-footer-links a:hover { text-decoration: underline; }

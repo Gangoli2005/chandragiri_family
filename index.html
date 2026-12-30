@@ -36,11 +36,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Serif+Telugu:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Serif+Telugu:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="css/family-theme.css" />
   </head>
   <body class="intro-active">
     <!-- ================= 2-STAGE FULL-SCREEN WELCOME INTRO ================= -->
@@ -125,10 +126,13 @@
         </button>
 
         <nav class="nav-links" aria-label="Primary navigation">
-          <button type="button" class="nav-link is-active" id="navHomeBtn" data-i18n="navHome">హోమ్</button>
-          <button type="button" class="nav-link" id="navFamiliesBtn" data-i18n="navFamilies">కుటుంబాలు</button>
-          <a class="nav-link" href="create-video.html" id="navVideoMakerLink">🎬 వీడియో మేకర్</a>
-          <a class="nav-link" href="sing.html" id="navSingLink">🎤 పాడండి</a>
+          <button type="button" class="nav-link is-active" id="navHomeBtn" data-i18n="navHome">🏠 హోమ్</button>
+          <a class="nav-link" href="#familyTreeSection">👨‍👩‍👧‍👦 Family</a>
+          <button type="button" class="nav-link" id="navFamiliesBtn" data-i18n="navFamilies">📸 Gallery</button>
+          <a class="nav-link" href="events.html">📅 Events</a>
+          <a class="nav-link" href="cards.html">🎉 Cards</a>
+          <a class="nav-link" href="create-video.html" id="navVideoMakerLink">🎬 Video Maker</a>
+          <a class="nav-link" href="sing.html" id="navSingLink">🎤 Singing</a>
           <button type="button" class="nav-link" id="navShareBtn" data-i18n="navShare">షేర్ &amp; బ్యాకప్</button>
         </nav>
 
@@ -205,6 +209,68 @@
               <span data-i18n="viewAllMemories">అన్ని జ్ఞాపకాలు</span> →
             </button>
           </div>
+        </div>
+      </section>
+
+      <!-- Our Family Roll Call (All Preserved Family Members on First Page!) -->
+      <section class="cf-rollcall-section" aria-label="Our Loving Family Members">
+        <div class="container">
+          <div class="cf-section-head">
+            <h2>🙏 Our Loving Family Members (మన చంద్రగిరి కుటుంబ సభ్యులు)</h2>
+            <p>Tap any family member's name to see their birthday countdown, send wishes, or view photos together.</p>
+          </div>
+          <div class="cf-rollcall-wrap" id="familyRollCall"></div>
+        </div>
+      </section>
+
+      <!-- 4 Large Colorful Quick-Access Feature Cards -->
+      <section class="cf-quick-section" aria-label="Quick Access">
+        <div class="container">
+          <div class="cf-quick-grid">
+            <a class="cf-quick-card qc-family" href="#familyTreeSection">
+              <span class="qc-icon">👨‍👩‍👧‍👦</span>
+              <h3>Family Tree &amp; Members</h3>
+              <p>Browse Elders, Couples &amp; all Birthday Stars in one clean directory.</p>
+            </a>
+            <a class="cf-quick-card qc-gallery" href="#familiesSection">
+              <span class="qc-icon">📸</span>
+              <h3>Photo &amp; Video Gallery</h3>
+              <p>Shared family memories across all 7 Chandragiri branches.</p>
+            </a>
+            <a class="cf-quick-card qc-video" href="create-video.html">
+              <span class="qc-icon">🎬</span>
+              <h3>Family Video Maker</h3>
+              <p>Create HD slideshow videos with Telugu songs, lyrics &amp; 20 transitions.</p>
+            </a>
+            <a class="cf-quick-card qc-sing" href="sing.html">
+              <span class="qc-icon">🎤</span>
+              <h3>Family Singing Studio</h3>
+              <p>Simple 3-step Telugu karaoke studio — pick, sing, save &amp; share!</p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- New Interactive Generational Family Tree & Directory -->
+      <section class="cf-tree-section" id="familyTreeSection" aria-label="Family Tree and Directory">
+        <div class="container">
+          <div class="cf-section-head">
+            <h2>🌳 Chandragiri Family Tree &amp; Directory</h2>
+            <p>Elders &amp; Founders → 6 Family Branches → All 18 Birthday Stars (100% preserved names &amp; dates)</p>
+          </div>
+
+          <div class="cf-tree-controls">
+            <div class="cf-filter-pills">
+              <button type="button" class="cf-fpill active" data-tfilter="all">All Members</button>
+              <button type="button" class="cf-fpill" data-tfilter="elders">🙏 Elders</button>
+              <button type="button" class="cf-fpill" data-tfilter="couples">💍 Couples</button>
+              <button type="button" class="cf-fpill" data-tfilter="kids">🎂 Kids &amp; Birthdays</button>
+              <button type="button" class="cf-fpill" data-tfilter="upcoming">⏳ Upcoming Birthdays</button>
+            </div>
+            <input type="search" id="familyTreeSearch" class="cf-tree-search" placeholder="Search family member name..." aria-label="Search family members" />
+          </div>
+
+          <div id="familyTreeContainer"></div>
         </div>
       </section>
 
@@ -522,6 +588,14 @@
       </div>
     </div>
 
+    <!-- Member Detail Modal -->
+    <div class="cf-member-modal" id="memberDetailModal" hidden role="dialog" aria-modal="true" aria-label="Family Member Details">
+      <div class="cf-member-modal-card">
+        <button type="button" class="cf-mm-close" id="closeMemberModalBtn" aria-label="Close">✕</button>
+        <div id="memberModalBody"></div>
+      </div>
+    </div>
+
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
@@ -531,6 +605,7 @@
     <script src="js/cloud-config.js" defer></script>
     <script src="js/db.js" defer></script>
     <script src="js/app.js" defer></script>
+    <script src="js/family-tree.js" defer></script>
     <script src="js/celebration-mode.js" defer></script>
   </body>
 </html>
