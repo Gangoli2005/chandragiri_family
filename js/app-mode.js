@@ -1,0 +1,122 @@
+/**
+ * Chandragiri Family — Strict Installed Mobile App Mode Detector & Chrome
+ * Activates ONLY when:
+ *   1. Launched as installed PWA (`display-mode: standalone` or `navigator.standalone === true`), OR
+ *   2. URL contains `?mode=app`, OR
+ *   3. Already navigated inside an active app-mode session (`sessionStorage`).
+ *
+ * Normal website visitors in desktop or mobile browsers see ZERO changes!
+ */
+(function () {
+  "use strict";
+
+  const SESSION_KEY = "cf_app_mode";
+
+  function detectAppMode() {
+    try {
+      const urlHasApp = new URLSearchParams(location.search).get("mode") === "app";
+      const standalone =
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true;
+      if (urlHasApp || standalone) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        return true;
+      }
+      return sessionStorage.getItem(SESSION_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  const IS_APP = detectAppMode();
+  if (!IS_APP) return;
+
+  // Apply immediately on <html> so there's zero flash of the browser theme
+  document.documentElement.classList.add("is-installed-app");
+
+  function getPageInfo() {
+    const p = (location.pathname || "").toLowerCase();
+    if (p.endsWith("events.html")) return { key: "events", title: "Events & Celebrations", isSub: true };
+    if (p.endsWith("cards.html")) return { key: "cards", title: "Greeting Cards", isSub: true };
+    if (p.endsWith("create-video.html")) return { key: "video", title: "Video Maker", isSub: true };
+    if (p.endsWith("sing.html")) return { key: "sing", title: "Singing Studio", isSub: true };
+    if (location.hash === "#familyTreeSection") return { key: "family", title: "Chandragiri Family", isSub: false };
+    return { key: "home", title: "Chandragiri Family", isSub: false };
+  }
+
+  function mountAppChrome() {
+    document.body.classList.add("is-installed-app");
+    if (document.getElementById("cfAppTopBar")) return;
+
+    const info = getPageInfo();
+    const isHome = !/(events|cards|create-video|sing)\.html$/i.test(location.pathname || "");
+
+    // 1. Sleek 54px Deep Royal Emerald Native App Top Bar
+    const top = document.createElement("header");
+    top.id = "cfAppTopBar";
+    top.className = "cf-app-topbar";
+    top.innerHTML = `
+      <div class="cf-atb-left">
+        ${
+          info.isSub
+            ? `<button type="button" class="cf-atb-icon-btn" id="cfAppBackBtn" aria-label="Back">←</button>`
+            : `<img src="assets/icons/icon-192.png" alt="" class="cf-atb-logo" />`
+        }
+        <strong class="cf-atb-title">${info.title}</strong>
+      </div>
+      <div class="cf-atb-right">
+        <button type="button" class="cf-atb-icon-btn" data-cf-enable-push aria-label="Turn on family alerts" title="Family Alerts">🔔</button>
+      </div>
+    `;
+    document.body.prepend(top);
+
+    const backBtn = top.querySelector("#cfAppBackBtn");
+    if (backBtn) {
+      backBtn.addEventListener("click", () => {
+        if (history.length > 1) history.back();
+        else location.href = "index.html?mode=app";
+      });
+    }
+
+    // 2. Fixed 64px Bottom Native App Tab Bar (Home | Family | Events | Video | Singing)
+    const tabbar = document.createElement("nav");
+    tabbar.id = "cfAppTabBar";
+    tabbar.className = "cf-app-tabbar";
+    tabbar.setAttribute("aria-label", "App navigation");
+
+    const tabs = [
+      { key: "home", icon: "🏠", label: "Home", href: "index.html?mode=app" },
+      { key: "family", icon: "👨‍👩‍👧‍👦", label: "Family", href: isHome ? "#familyTreeSection" : "index.html?mode=app#familyTreeSection" },
+      { key: "events", icon: "🎉", label: "Events", href: "events.html?mode=app" },
+      { key: "video", icon: "🎬", label: "Video", href: "create-video.html?mode=app" },
+      { key: "sing", icon: "🎤", label: "Singing", href: "sing.html?mode=app" },
+    ];
+
+    tabbar.innerHTML = tabs
+      .map(
+        (t) => `
+      <a class="cf-atab-item ${info.key === t.key ? "is-active" : ""}" href="${t.href}" data-atab="${t.key}">
+        <span class="cf-atab-icon" aria-hidden="true">${t.icon}</span>
+        <span class="cf-atab-label">${t.label}</span>
+      </a>`
+      )
+      .join("");
+    document.body.appendChild(tabbar);
+
+    tabbar.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-atab]");
+      if (!a) return;
+      tabbar.querySelectorAll(".cf-atab-item").forEach((el) => el.classList.toggle("is-active", el === a));
+    });
+
+    // Update theme-color meta to match Royal Emerald inside the installed app!
+    let tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.setAttribute("content", "#0F4C5C");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountAppChrome);
+  } else {
+    mountAppChrome();
+  }
+})();

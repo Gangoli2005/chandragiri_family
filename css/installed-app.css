@@ -1,0 +1,413 @@
+/* ==========================================================================
+   Chandragiri Family — STRICT INSTALLED MOBILE APP THEME & LAYOUT
+   Palette: Royal Emerald (#0F4C5C) • Silk Sand (#FAF7F2) • Pure White (#FFFFFF)
+            Warm Border (#E6DEC8) • Marigold Gold (#D97706) • Warm Coral (#E05A47)
+            Deep Charcoal (#1E293B) • Warm Slate (#576574)
+
+   GUARANTEE: 100% of rules are strictly scoped inside `body.is-installed-app`
+   so regular website visitors in web browsers see ZERO visual changes!
+   ========================================================================== */
+
+/* Hide App Chrome outside installed app mode */
+.cf-app-topbar,
+.cf-app-tabbar {
+  display: none !important;
+}
+
+/* ==================== Global Installed App Tokens & Shell ==================== */
+body.is-installed-app {
+  --app-bg: #faf7f2;
+  --app-card: #ffffff;
+  --app-border: #e6dec8;
+  --app-emerald: #0f4c5c;
+  --app-emerald-dark: #0a3641;
+  --app-gold: #d97706;
+  --app-gold-soft: #fef3c7;
+  --app-coral: #e05a47;
+  --app-coral-soft: #fdebe8;
+  --app-text: #1e293b;
+  --app-muted: #576574;
+  --app-radius: 18px;
+
+  /* Override shared theme tokens cleanly inside app only */
+  --cf-bg: #faf7f2;
+  --cf-surface: #f4efe4;
+  --cf-card: #ffffff;
+  --cf-navy: #1e293b;
+  --cf-maroon: #0f4c5c;
+  --cf-gold: #d97706;
+  --cf-gold-soft: #fef3c7;
+  --cf-gold-border: #e6dec8;
+  --cf-muted: #576574;
+  --cf-line: #e6dec8;
+
+  background: var(--app-bg) !important;
+  color: var(--app-text) !important;
+  padding-top: 54px !important;
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  overflow-x: hidden !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hide regular browser navbars, old mobile chrome & footers in App Mode */
+body.is-installed-app header.site-header,
+body.is-installed-app header.cf-nav-bar,
+body.is-installed-app .cf-mobile-app-header,
+body.is-installed-app .cf-mobile-bottom-nav,
+body.is-installed-app .cf-install-banner,
+body.is-installed-app footer.cf-footer,
+body.is-installed-app .site-footer {
+  display: none !important;
+}
+
+/* Sleek 54px Deep Royal Emerald Native Top App Bar */
+body.is-installed-app .cf-app-topbar {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  padding: 0 12px;
+  z-index: 220;
+  background: var(--app-emerald);
+  color: #ffffff;
+  box-shadow: 0 3px 14px rgba(15, 76, 92, 0.28);
+}
+body.is-installed-app .cf-atb-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+body.is-installed-app .cf-atb-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(253, 230, 138, 0.7);
+  flex-shrink: 0;
+}
+body.is-installed-app .cf-atb-title {
+  font-family: "Poppins", "Noto Sans Telugu", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.is-installed-app .cf-atb-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+body.is-installed-app .cf-atb-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 1.08rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+body.is-installed-app .cf-atb-icon-btn:active {
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+/* Fixed 64px Bottom Native App Tab Bar */
+body.is-installed-app .cf-app-tabbar {
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 64px;
+  z-index: 220;
+  background: #ffffff;
+  border-top: 1.5px solid var(--app-border);
+  box-shadow: 0 -6px 24px rgba(15, 76, 92, 0.1);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+body.is-installed-app .cf-atab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 50px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--app-muted);
+  font-family: "Poppins", "Noto Sans Telugu", sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  position: relative;
+  transition: transform 0.12s ease, background 0.14s ease, color 0.14s ease;
+}
+body.is-installed-app .cf-atab-item:active {
+  transform: scale(0.92);
+}
+body.is-installed-app .cf-atab-icon {
+  font-size: 1.24rem;
+  line-height: 1;
+}
+body.is-installed-app .cf-atab-item.is-active {
+  color: var(--app-emerald);
+  background: rgba(15, 76, 92, 0.08);
+  font-weight: 700;
+}
+body.is-installed-app .cf-atab-item.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: var(--app-gold);
+}
+
+/* Primary Buttons across App Mode -> Deep Royal Emerald */
+body.is-installed-app .btn-primary,
+body.is-installed-app .ev-add-btn,
+body.is-installed-app .ev-btn--maroon,
+body.is-installed-app .gb-btn,
+body.is-installed-app .vs-btn-primary,
+body.is-installed-app .vs-ratio-btn.active {
+  background: var(--app-emerald) !important;
+  border-color: var(--app-emerald) !important;
+  color: #ffffff !important;
+}
+body.is-installed-app .preview-celebration-btn {
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  background: #ffffff !important;
+  border-color: var(--app-gold) !important;
+  color: var(--app-emerald) !important;
+}
+
+/* ==================== 1. App Home Page (index.html) ==================== */
+body.is-installed-app .hero-frame {
+  border-radius: 18px !important;
+  border: 1.5px solid var(--app-border) !important;
+}
+body.is-installed-app .hero.is-celebrating {
+  background: linear-gradient(125deg, var(--app-emerald), var(--app-coral)) !important;
+}
+body.is-installed-app .cf-quick-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+body.is-installed-app .cf-quick-card {
+  border-radius: 18px !important;
+  padding: 15px 13px !important;
+  min-height: 112px !important;
+  box-shadow: 0 6px 18px rgba(15, 76, 92, 0.14) !important;
+}
+body.is-installed-app .qc-family { background: linear-gradient(135deg, #0f4c5c, #1a6c82) !important; }
+body.is-installed-app .qc-gallery { background: linear-gradient(135deg, #d97706, #f59e0b) !important; }
+body.is-installed-app .qc-video { background: linear-gradient(135deg, #e05a47, #f27968) !important; }
+body.is-installed-app .qc-sing { background: linear-gradient(135deg, #1e293b, #334155) !important; }
+
+body.is-installed-app .cf-spot-card {
+  background: #ffffff !important;
+  border: 1.5px solid var(--app-border) !important;
+}
+body.is-installed-app .cf-spot-card--birthday {
+  border-left: 5px solid var(--app-coral) !important;
+}
+body.is-installed-app .cf-spot-card--elder {
+  border-left: 5px solid var(--app-gold) !important;
+}
+body.is-installed-app .cf-spot-card--couple {
+  border-left: 5px solid var(--app-emerald) !important;
+}
+body.is-installed-app .cf-spot-badge {
+  background: var(--app-gold-soft) !important;
+  color: var(--app-emerald) !important;
+}
+body.is-installed-app .cf-spot-link {
+  color: var(--app-emerald) !important;
+}
+
+/* App Family Tree — Marigold Gold connectors + crisp white card canvas */
+body.is-installed-app .cf-gt-scroll {
+  --cf-tree-line: #d97706 !important;
+  --cf-tree-halo: #e6f2f4 !important;
+  background: #ffffff !important;
+  border: 1.5px solid var(--app-border) !important;
+  border-radius: 20px !important;
+}
+body.is-installed-app .cf-gt-diagram-title { color: var(--app-emerald) !important; }
+body.is-installed-app .cf-gt-diagram-sub { color: var(--app-gold) !important; }
+body.is-installed-app .cf-gt-tool-btn.active {
+  background: var(--app-emerald) !important;
+  border-color: var(--app-emerald) !important;
+}
+body.is-installed-app .cf-gt-circle {
+  background: #e6f2f4 !important;
+  border-color: #d97706 !important;
+  color: var(--app-emerald) !important;
+}
+body.is-installed-app .cf-gt-cam { background: var(--app-emerald) !important; }
+body.is-installed-app .cf-gt-te { color: var(--app-text) !important; }
+body.is-installed-app .cf-gt-en { color: var(--app-emerald) !important; }
+body.is-installed-app .cf-fpill.active {
+  background: var(--app-emerald) !important;
+  border-color: var(--app-emerald) !important;
+  color: #fff !important;
+}
+body.is-installed-app .cf-mini-card {
+  background: #ffffff !important;
+  border-color: var(--app-border) !important;
+}
+body.is-installed-app .cf-mini-en { color: var(--app-emerald) !important; }
+body.is-installed-app .cf-mini-cam { background: var(--app-emerald) !important; }
+
+/* ==================== 2. App Events Page (events.html) ==================== */
+body.is-installed-app .ev-main {
+  padding: 12px 10px 24px !important;
+}
+body.is-installed-app .ev-top-title h1 {
+  color: var(--app-emerald) !important;
+  font-size: 1.28rem !important;
+}
+body.is-installed-app .ev-spotlight {
+  background: #ffffff !important;
+  border: 1.5px solid var(--app-gold) !important;
+  box-shadow: 0 8px 22px rgba(15, 76, 92, 0.08) !important;
+}
+body.is-installed-app .ev-pill-next {
+  background: var(--app-emerald) !important;
+  color: #fde68a !important;
+}
+body.is-installed-app .ev-pill-countdown {
+  background: var(--app-coral-soft) !important;
+  border-color: var(--app-coral) !important;
+  color: #b43c2c !important;
+}
+body.is-installed-app .ev-filter-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+body.is-installed-app .ev-pills {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  width: 100%;
+  padding-bottom: 6px;
+}
+body.is-installed-app .ev-fpill {
+  background: #ffffff !important;
+  border-color: var(--app-border) !important;
+  color: var(--app-text) !important;
+  flex-shrink: 0 !important;
+}
+body.is-installed-app .ev-fpill.active {
+  background: var(--app-emerald) !important;
+  border-color: var(--app-emerald) !important;
+  color: #ffffff !important;
+}
+body.is-installed-app .ev-group-title {
+  color: var(--app-emerald) !important;
+  border-bottom-color: var(--app-border) !important;
+}
+body.is-installed-app .ev-card {
+  background: #ffffff !important;
+  border: 1.5px solid var(--app-border) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 14px rgba(15, 76, 92, 0.06) !important;
+}
+body.is-installed-app .ev-card--birthday .ev-card-accent { background: var(--app-coral) !important; }
+body.is-installed-app .ev-card--anniversary .ev-card-accent { background: var(--app-emerald) !important; }
+body.is-installed-app .ev-card--festival .ev-card-accent { background: var(--app-gold) !important; }
+body.is-installed-app .ev-card--ceremony .ev-card-accent { background: linear-gradient(90deg, #0f4c5c, #d97706) !important; }
+body.is-installed-app .ev-cd-pill { color: var(--app-coral) !important; }
+
+/* ==================== 3. App Cards Page (cards.html) ==================== */
+body.is-installed-app .sp-fpill.active,
+body.is-installed-app .mode-tab.active {
+  background: var(--app-emerald) !important;
+  border-color: var(--app-emerald) !important;
+  color: #ffffff !important;
+}
+body.is-installed-app .sp-card {
+  grid-template-columns: 1fr !important;
+  background: #ffffff !important;
+  border: 1.5px solid var(--app-border) !important;
+  border-radius: 20px !important;
+}
+body.is-installed-app .sp-left {
+  min-height: 220px !important;
+  max-height: 260px !important;
+}
+body.is-installed-app .sp-right h3 { color: var(--app-text) !important; }
+body.is-installed-app .sp-te { color: var(--app-emerald) !important; }
+body.is-installed-app .sp-divider { background: var(--app-gold) !important; }
+body.is-installed-app .card-box {
+  background: #ffffff !important;
+  border: 1.5px solid var(--app-border) !important;
+}
+body.is-installed-app .card-label strong { color: var(--app-emerald) !important; }
+
+/* ==================== 4. App Video Maker Page (create-video.html) ==================== */
+body.is-installed-app .vs-preview-col {
+  top: 54px !important;
+}
+body.is-installed-app .vs-preview-card,
+body.is-installed-app .vs-card {
+  background: #ffffff !important;
+  border: 1.5px solid var(--app-border) !important;
+  border-radius: 18px !important;
+}
+body.is-installed-app .vs-header h1,
+body.is-installed-app .vs-step-title small { color: var(--app-emerald) !important; }
+body.is-installed-app .vs-step-num {
+  background: linear-gradient(135deg, var(--app-emerald), var(--app-gold)) !important;
+}
+body.is-installed-app .vs-play-btn {
+  background: linear-gradient(135deg, var(--app-emerald), #1a6c82) !important;
+}
+body.is-installed-app .vs-style-card.active {
+  border-color: var(--app-emerald) !important;
+  background: #eef6f8 !important;
+}
+body.is-installed-app .vs-save-btn {
+  background: var(--app-emerald) !important;
+  box-shadow: 0 8px 20px rgba(15, 76, 92, 0.25) !important;
+}
+
+/* ==================== 5. App Singing Studio Page (sing.html) ==================== */
+body.is-installed-app .studio-main {
+  padding: 12px 10px 24px !important;
+}
+body.is-installed-app .btn-sing {
+  background: linear-gradient(135deg, var(--app-emerald), #1a6c82) !important;
+  color: #ffffff !important;
+}
+body.is-installed-app .btn-rec {
+  background: var(--app-coral) !important;
+  border-color: var(--app-coral) !important;
+}
+body.is-installed-app .song-card,
+body.is-installed-app .stage-card,
+body.is-installed-app .mixer-card,
+body.is-installed-app .rec-card {
+  background: #ffffff !important;
+  border: 1.5px solid var(--app-border) !important;
+  border-radius: 18px !important;
+}
+body.is-installed-app .lyrics-box {
+  background: var(--app-emerald-dark) !important;
+  color: #ffffff !important;
+  border: 2px solid var(--app-gold) !important;
+}
