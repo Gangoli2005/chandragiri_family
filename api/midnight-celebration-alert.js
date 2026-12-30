@@ -14,6 +14,8 @@ const webpush = require("web-push");
 const {
   SITE_URL,
   getEventsForDateIST,
+  getPortraitMap,
+  lookupUploadedPortrait,
   getSubscriptions,
   saveSubscriptions,
   resolveFullUrl,
@@ -163,12 +165,15 @@ async function broadcastPush(events, isTest) {
 
   const primary = events[0];
   const more = events.length > 1 ? ` (+${events.length - 1} more today!)` : "";
+  const celebSlug = encodeURIComponent(String(primary.nameEn || "family").toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+  const celebUrl = `${SITE_URL}/cards.html?celebration=${celebSlug}&name=${encodeURIComponent(primary.nameEn || "")}&type=${encodeURIComponent(primary.type || "birthday")}&autoplay=true`;
   const payload = JSON.stringify({
     title: `${isTest ? "🧪 Test: " : ""}${primary.headlineEn}${more}`,
-    body: `${primary.headlineTe} — Tap to open the greeting card & voice wish!`,
-    icon: `${SITE_URL}/assets/icons/icon-192.png`,
+    body: `${primary.headlineTe} — Tap to view their photo & send wishes!`,
+    icon: primary.photoUrl || `${SITE_URL}/assets/icons/icon-192.png`,
     badge: `${SITE_URL}/assets/icons/icon-192.png`,
-    url: `${SITE_URL}/cards.html`,
+    image: primary.photoUrl || `${SITE_URL}/assets/family-founders.jpg`,
+    url: celebUrl,
     tag: `cf-midnight-${new Date().toISOString().slice(0, 10)}`,
   });
 
@@ -209,6 +214,13 @@ module.exports = async function handler(req, res) {
   const isTest = String((req.query && req.query.test) || "") === "1" || Boolean(req.body && req.body.test);
   const overrideDate = req.query && req.query.date ? String(req.query.date) : undefined;
   const { dateStr, mmdd, matches } = getEventsForDateIST(overrideDate);
+
+  // Enrich today's events with REAL uploaded member / couple portraits from Supabase!
+  const portraitMap = await getPortraitMap();
+  matches.forEach((ev) => {
+    const custom = lookupUploadedPortrait(portraitMap, ev.nameEn, ev.type, "");
+    if (custom) ev.photoUrl = resolveFullUrl(custom);
+  });
 
   let events = matches;
   if (!events.length && isTest) {

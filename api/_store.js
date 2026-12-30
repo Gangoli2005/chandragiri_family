@@ -207,10 +207,47 @@ async function saveSubscriptions(list) {
   return resp.ok;
 }
 
+async function getPortraitMap() {
+  try {
+    const { url, key } = getSupaConfig();
+    const resp = await fetch(`${url}/rest/v1/family_meta?key=eq.member_portraits_v1&select=value`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!resp.ok) return {};
+    const rows = await resp.json();
+    const val = rows && rows[0] && rows[0].value;
+    return val && typeof val === "object" ? val : {};
+  } catch {
+    return {};
+  }
+}
+
+function lookupUploadedPortrait(portraitMap, nameEn, type, exactId) {
+  if (!portraitMap || typeof portraitMap !== "object") return "";
+  if (exactId && portraitMap[exactId]) return portraitMap[exactId];
+  const lower = String(nameEn || "").toLowerCase().trim();
+  const keys = Object.keys(portraitMap).filter((k) => Boolean(portraitMap[k]));
+  if (type === "anniversary") {
+    const aliases = [
+      { m: ["radha", "balaji"], k: "couple-radha-balaji" },
+      { m: ["nandhini", "nandini", "anandh"], k: "couple-nandini-anandh" },
+      { m: ["kumari", "ashok"], k: "couple-kumari-ashok" },
+      { m: ["venkatesh", "venky", "kalavathi"], k: "couple-venky-kalavathi" },
+      { m: ["kalyani", "srinivas", "seenu"], k: "couple-kalyani-seenu" },
+    ];
+    const hit = aliases.find((a) => a.m.some((w) => lower.includes(w)));
+    if (hit && portraitMap[hit.k]) return portraitMap[hit.k];
+  }
+  const exact = keys.find((k) => k.toLowerCase().endsWith(`-${lower}`) || k.toLowerCase() === lower);
+  return (exact && portraitMap[exact]) || "";
+}
+
 module.exports = {
   SITE_URL,
   getISTDateParts,
   getEventsForDateIST,
+  getPortraitMap,
+  lookupUploadedPortrait,
   getSubscriptions,
   saveSubscriptions,
   resolveFullUrl,

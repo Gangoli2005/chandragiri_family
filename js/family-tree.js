@@ -624,6 +624,108 @@
       </div>`;
   }
 
+  function renderAppFamilyCards(treeData) {
+    let wrap = document.getElementById("cfAppFamilyCards");
+    const treeSection = document.getElementById("familyTreeSection");
+    if (!treeSection) return;
+    if (!wrap) {
+      wrap = document.createElement("section");
+      wrap.id = "cfAppFamilyCards";
+      wrap.className = "cf-app-fam-section";
+      wrap.setAttribute("aria-label", "Family Members by Generation");
+      treeSection.insertAdjacentElement("afterend", wrap);
+    }
+
+    const eldersHtml = treeData.elders
+      .map((m) => {
+        const pic = getMemberPhoto(m);
+        return `
+        <article class="cf-af-elder-card" data-member-id="${escapeHtml(m.id)}">
+          <span class="cf-mini-avatar-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}">
+            ${
+              pic
+                ? `<img class="cf-af-elder-pic" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
+                : `<span class="cf-af-elder-pic cf-gt-initials">${escapeHtml(initials(m.nameEn))}</span>`
+            }
+            <button type="button" class="cf-gt-cam" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}">📷</button>
+          </span>
+          <div class="cf-af-elder-info">
+            <span class="cf-af-badge">${m.remembrance ? "🕯️ In Loving Memory" : "🙏 Family Blessing"}</span>
+            <h4>${escapeHtml(m.nameTe)}</h4>
+            <p>${escapeHtml(m.nameEn)}</p>
+          </div>
+        </article>`;
+      })
+      .join("");
+
+    const couplesHtml = treeData.branches
+      .map((b) => {
+        const [p1, p2] = b.parents;
+        const pic1 = getMemberPhoto(p1);
+        const pic2 = getMemberPhoto(p2);
+        return `
+        <article class="cf-af-couple-card">
+          <div class="cf-af-duo-row">
+            <span class="cf-af-duo-person" data-member-id="${escapeHtml(p1.id)}">
+              ${pic1 ? `<img class="cf-af-duo-pic" src="${escapeHtml(pic1)}" alt="${escapeHtml(p1.nameEn)}" loading="lazy" />` : `<span class="cf-af-duo-pic cf-gt-initials">${escapeHtml(initials(p1.nameEn))}</span>`}
+              <small>${escapeHtml(p1.nameTe)}</small>
+            </span>
+            <span class="cf-af-heart" aria-hidden="true">❤️</span>
+            <span class="cf-af-duo-person" data-member-id="${escapeHtml(p2.id)}">
+              ${pic2 ? `<img class="cf-af-duo-pic" src="${escapeHtml(pic2)}" alt="${escapeHtml(p2.nameEn)}" loading="lazy" />` : `<span class="cf-af-duo-pic cf-gt-initials">${escapeHtml(initials(p2.nameEn))}</span>`}
+              <small>${escapeHtml(p2.nameTe)}</small>
+            </span>
+          </div>
+          <div class="cf-af-couple-title">${escapeHtml(p1.nameEn)} &amp; ${escapeHtml(p2.nameEn)}</div>
+          <div class="cf-af-kids-pills">
+            ${b.children
+              .map(
+                (c) => `<button type="button" class="cf-af-kid-pill" data-member-id="${escapeHtml(c.id)}">${escapeHtml(c.nameTe)} (${escapeHtml(c.nameEn)})</button>`
+              )
+              .join("")}
+          </div>
+        </article>`;
+      })
+      .join("");
+
+    const kidsHtml = treeData.branches
+      .flatMap((b) => b.children)
+      .map((c, i) => {
+        const pic = getMemberPhoto(c);
+        const accentCls = i % 2 === 0 ? "is-emerald" : "is-coral";
+        return `
+        <article class="cf-af-kid-tile">
+          <div class="cf-af-kid-photo-wrap" data-member-id="${escapeHtml(c.id)}">
+            ${pic ? `<img class="cf-af-kid-photo" src="${escapeHtml(pic)}" alt="${escapeHtml(c.nameEn)}" loading="lazy" />` : `<div class="cf-af-kid-photo cf-af-kid-initials">${escapeHtml(initials(c.nameEn))}</div>`}
+            <button type="button" class="cf-gt-cam" data-upload-member="${escapeHtml(c.id)}" data-upload-name="${escapeHtml(c.nameEn)}">📷</button>
+          </div>
+          <span class="cf-af-kid-tag ${accentCls}">${escapeHtml(c.dateLabel)}</span>
+          <h4>${escapeHtml(c.nameTe)}</h4>
+          <span class="cf-af-kid-en">${escapeHtml(c.nameEn)}</span>
+          <div class="cf-af-kid-btns">
+            <button type="button" class="cf-af-btn" data-member-id="${escapeHtml(c.id)}">View</button>
+            <button type="button" class="cf-af-btn cf-af-btn--wish" data-send-wish="${escapeHtml(c.id)}">Wish</button>
+          </div>
+        </article>`;
+      })
+      .join("");
+
+    wrap.innerHTML = `
+      <div class="cf-af-block">
+        <h3 class="cf-af-heading">🙏 Royal Elders &amp; Founders</h3>
+        <div class="cf-af-elders-list">${eldersHtml}</div>
+      </div>
+      <div class="cf-af-block">
+        <h3 class="cf-af-heading">💍 Our 6 Family Couples</h3>
+        <div class="cf-af-couples-list">${couplesHtml}</div>
+      </div>
+      <div class="cf-af-block">
+        <h3 class="cf-af-heading">🎂 Children &amp; Youth</h3>
+        <div class="cf-af-kids-grid">${kidsHtml}</div>
+      </div>
+    `;
+  }
+
   function initTree() {
     const treeData = buildGenealogyBranches();
     const data = {
@@ -636,6 +738,7 @@
 
     renderHomeHighlights(data);
     renderRollCall(data);
+    renderAppFamilyCards(treeData);
 
     const treeContainer = document.getElementById("familyTreeContainer");
     const searchInput = document.getElementById("familyTreeSearch");
@@ -915,6 +1018,7 @@
       window.CF_MEMBER_PHOTOS.onChange(() => {
         renderHomeHighlights(data);
         renderRollCall(data);
+        renderAppFamilyCards(treeData);
         renderTree();
       });
     }

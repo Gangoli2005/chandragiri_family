@@ -51,16 +51,17 @@
     const info = getPageInfo();
     const isHome = !/(events|cards|create-video|sing)\.html$/i.test(location.pathname || "");
 
-    // 1. Sleek 58px Deep Royal Emerald Native App Top Bar (with Telugu subtitle!)
+    // 1. Sleek 58px Deep Royal Emerald Native App Top Bar with ☰ Hamburger Drawer!
     const top = document.createElement("header");
     top.id = "cfAppTopBar";
     top.className = "cf-app-topbar";
     top.innerHTML = `
       <div class="cf-atb-left">
+        <button type="button" class="cf-atb-icon-btn" id="cfAppMenuBtn" aria-label="Open menu">☰</button>
         ${
           info.isSub
             ? `<button type="button" class="cf-atb-icon-btn" id="cfAppBackBtn" aria-label="Back">←</button>`
-            : `<img src="assets/icons/icon-192.png" alt="" class="cf-atb-logo" />`
+            : ``
         }
         <div class="cf-atb-text">
           <strong class="cf-atb-title">${info.title}</strong>
@@ -73,6 +74,47 @@
     `;
     document.body.prepend(top);
 
+    // Smooth Slide-Out Left App Navigation Drawer (No Singing page!)
+    const drawerWrap = document.createElement("div");
+    drawerWrap.id = "cfAppDrawerWrap";
+    drawerWrap.className = "cf-app-drawer-backdrop";
+    drawerWrap.hidden = true;
+    drawerWrap.innerHTML = `
+      <aside class="cf-app-drawer" aria-label="App menu">
+        <div class="cf-ad-head">
+          <img src="assets/icons/icon-192.png" alt="" class="cf-ad-logo" />
+          <div>
+            <strong>Chandragiri Family</strong>
+            <span>చంద్రగిరి కుటుంబం</span>
+          </div>
+          <button type="button" class="cf-ad-close" id="cfAppDrawerClose" aria-label="Close menu">✕</button>
+        </div>
+        <nav class="cf-ad-links">
+          <a class="cf-ad-link ${info.key === "home" ? "is-active" : ""}" href="index.html?mode=app">🏠 Home (Family Tree)</a>
+          <a class="cf-ad-link ${info.key === "family" ? "is-active" : ""}" href="${isHome ? "#cfAppFamilyCards" : "index.html?mode=app#cfAppFamilyCards"}">👨‍👩‍👧‍👦 Family Members</a>
+          <a class="cf-ad-link ${info.key === "events" ? "is-active" : ""}" href="events.html?mode=app">🎉 Events &amp; Celebrations</a>
+          <a class="cf-ad-link cf-ad-link--highlight ${info.key === "cards" ? "is-active" : ""}" href="cards.html?mode=app">💌 Greeting Cards &amp; Wishes</a>
+          <a class="cf-ad-link ${info.key === "video" ? "is-active" : ""}" href="create-video.html?mode=app">🎬 Family Video Maker</a>
+          <a class="cf-ad-link" href="${isHome ? "#familiesSection" : "index.html?mode=app#familiesSection"}">📸 Photo Gallery</a>
+        </nav>
+      </aside>
+    `;
+    document.body.appendChild(drawerWrap);
+
+    const openDrawer = () => {
+      drawerWrap.hidden = false;
+      requestAnimationFrame(() => drawerWrap.classList.add("is-open"));
+    };
+    const closeDrawer = () => {
+      drawerWrap.classList.remove("is-open");
+      setTimeout(() => { drawerWrap.hidden = true; }, 220);
+    };
+    top.querySelector("#cfAppMenuBtn").addEventListener("click", openDrawer);
+    drawerWrap.querySelector("#cfAppDrawerClose").addEventListener("click", closeDrawer);
+    drawerWrap.addEventListener("click", (e) => {
+      if (e.target === drawerWrap || e.target.closest("a.cf-ad-link")) closeDrawer();
+    });
+
     const backBtn = top.querySelector("#cfAppBackBtn");
     if (backBtn) {
       backBtn.addEventListener("click", () => {
@@ -81,7 +123,7 @@
       });
     }
 
-    // 2. Fixed 64px Bottom Native App Tab Bar (Home | Family | Events | Video | Singing)
+    // 2. Fixed 64px Bottom Native App Tab Bar (4 Balanced Tabs — NO Singing!)
     const tabbar = document.createElement("nav");
     tabbar.id = "cfAppTabBar";
     tabbar.className = "cf-app-tabbar";
@@ -89,10 +131,9 @@
 
     const tabs = [
       { key: "home", icon: "🏠", label: "Home", href: "index.html?mode=app" },
-      { key: "family", icon: "👨‍👩‍👧‍👦", label: "Family", href: isHome ? "#familyTreeSection" : "index.html?mode=app#familyTreeSection" },
+      { key: "family", icon: "👨‍👩‍👧‍👦", label: "Family", href: isHome ? "#cfAppFamilyCards" : "index.html?mode=app#cfAppFamilyCards" },
       { key: "events", icon: "🎉", label: "Events", href: "events.html?mode=app" },
       { key: "video", icon: "🎬", label: "Video", href: "create-video.html?mode=app" },
-      { key: "sing", icon: "🎤", label: "Singing", href: "sing.html?mode=app" },
     ];
 
     tabbar.innerHTML = tabs
