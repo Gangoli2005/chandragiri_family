@@ -494,3 +494,168 @@
   font-weight: 600;
 }
 .cf-footer-links a:hover { text-decoration: underline; }
+
+/* ---------- Home Highlight Photo Cards (Birthdays, Elders, Couples) ---------- */
+.cf-highlights-section {
+  padding: 20px 0 8px;
+}
+.cf-hl-block {
+  margin-bottom: 22px;
+}
+.cf-hl-title {
+  margin: 0 0 12px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--cf-maroon);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cf-hl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+.cf-hl-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--cf-shadow);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 2px solid var(--cf-line);
+}
+.cf-hl-card:hover { transform: translateY(-3px); box-shadow: var(--cf-shadow-hover); }
+.cf-hl-card--birthday {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, #fffbeb 0%, #ffffff 70%);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16), var(--cf-shadow);
+}
+.cf-hl-card--elder {
+  border-color: #d97706;
+  background: linear-gradient(135deg, #fff7e6 0%, #ffffff 72%);
+}
+.cf-hl-card--couple {
+  border-color: #fda4af;
+  background: linear-gradient(135deg, #fff1f2 0%, #ffffff 72%);
+}
+.cf-hl-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  flex-shrink: 0;
+  border: 3px solid #fde68a;
+  box-shadow: 0 6px 14px rgba(124, 45, 18, 0.18);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--cf-maroon), var(--cf-gold));
+}
+.cf-hl-duo {
+  width: 78px;
+  height: 62px;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center top;
+  flex-shrink: 0;
+  border: 2px solid #fda4af;
+  box-shadow: 0 6px 14px rgba(190, 24, 93, 0.16);
+}
+.cf-hl-info { min-width: 0; flex: 1; }
+.cf-hl-info h4 {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--cf-navy);
+  line-height: 1.35;
+}
+.cf-hl-info .hl-en { display: block; font-size: 0.78rem; color: var(--cf-maroon); font-weight: 600; }
+.cf-hl-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--cf-gold-soft);
+  color: var(--cf-maroon);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* ---------- Modern Visual Profile Cards (Top Gradient Banner + Overlapping Portrait) ---------- */
+.cf-member-card {
+  padding: 0 0 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--cf-line);
+}
+.cf-mc-banner {
+  width: 100%;
+  height: 62px;
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 55%, #b45309 100%);
+}
+.cf-mc-banner--elder {
+  background: linear-gradient(135deg, #7c2d12 0%, #b45309 60%, #f59e0b 100%);
+}
+.cf-mc-banner--couple {
+  background: linear-gradient(135deg, #9f1239 0%, #e11d48 55%, #fb7185 100%);
+}
+.cf-mc-banner--rem {
+  background: linear-gradient(135deg, #334155 0%, #64748b 100%);
+}
+.cf-mc-avatar-wrap {
+  margin-top: -42px;
+  margin-bottom: 6px;
+}
+.cf-mc-avatar-wrap .cf-member-photo,
+.cf-mc-avatar-wrap .cf-member-initials {
+  width: 84px;
+  height: 84px;
+  border: 4px solid #fff;
+  box-shadow: 0 8px 18px rgba(30, 41, 59, 0.16);
+}
+.cf-mc-body {
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+}
+.cf-mc-actions {
+  width: 100%;
+  padding: 10px 12px 0;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.cf-mc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cf-line);
+  background: var(--cf-surface);
+  color: var(--cf-navy);
+  font-family: var(--cf-font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cf-mc-btn:hover { background: var(--cf-gold-soft); border-color: var(--cf-gold); color: var(--cf-maroon); }
+.cf-mc-btn--wish {
+  background: var(--cf-maroon);
+  border-color: var(--cf-maroon);
+  color: #fff;
+}
+.cf-mc-btn--wish:hover { background: #9a3412; color: #fff; }
+

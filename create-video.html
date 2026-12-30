@@ -1501,6 +1501,41 @@
       }
       .t20-mini-btn:hover { background: var(--oxblood); color: #fff; border-color: var(--oxblood); }
       .t20-card.active .t20-mini-btn.use-btn { background: #16794a; color: #fff; border-color: #16794a; }
+      .sb-mood-bar {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .sb-mood-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 4px;
+        padding: 12px 10px;
+        border-radius: 16px;
+        border: 2px solid #eadfcf;
+        background: #fff;
+        color: #1e293b;
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(30,41,59,0.06);
+        transition: all 0.16s ease;
+      }
+      .sb-mood-btn .m-ico { font-size: 1.55rem; line-height: 1; }
+      .sb-mood-btn small { font-size: 0.68rem; font-weight: 500; color: #64748b; }
+      .sb-mood-btn:hover { transform: translateY(-2px); border-color: #d97706; background: #fffbeb; }
+      .sb-mood-btn.active { border-color: #7c2d12; background: #fef3c7; color: #7c2d12; }
+      .canvas-stage {
+        border: 6px solid #1e293b;
+        border-radius: 22px !important;
+        box-shadow: 0 18px 42px rgba(30, 41, 59, 0.25) !important;
+      }
+      .preview-panel { position: sticky; top: 76px; }
+      @media (max-width: 960px) { .preview-panel { position: static; } }
     </style>
   </head>
   <body>
@@ -1529,8 +1564,8 @@
       </section>
 
       <div class="hero-strip">
-        <h2>ఫోటోలతో అందమైన కుటుంబ వీడియో తయారు చేయండి</h2>
-        <p>మీ ఫోటోలు ఎంచుకోండి, తెలుగు పాట లేదా మీ ఫోన్‌లోని మ్యూజిక్ జత చేయండి — ఒకే క్లిక్‌తో వీడియో డౌన్‌లోడ్ చేసుకుని WhatsApp లో షేర్ చేయండి!</p>
+        <h2>🎬 Family Storybook Studio (ఫ్యామిలీ స్టోరీబుక్ స్టూడియో)</h2>
+        <p>Just 3 easy steps: <strong>1. Pick Photos</strong> → <strong>2. Tap a Video Mood</strong> → <strong>3. Add Telugu Music &amp; Download HD Video!</strong></p>
       </div>
 
       <div class="studio-grid">
@@ -1575,8 +1610,8 @@
           </div>
 
           <div class="preview-actions" style="margin-top:10px;">
-            <button type="button" class="btn btn-primary" id="playPreviewBtn">▶ Play Preview</button>
-            <button type="button" class="btn btn-green" id="downloadVideoBtn">⬇ Export HD Video</button>
+            <button type="button" class="btn btn-primary" id="playPreviewBtn">▶️ Play / Pause</button>
+            <button type="button" class="btn btn-green" id="downloadVideoBtn">⬇️ Download HD Video (1080p)</button>
           </div>
 
           <div class="now-playing-bar" id="musicReadyBar" style="background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;">
@@ -1590,8 +1625,42 @@
           <div class="status-pill" id="exportStatus" role="status" aria-live="polite"></div>
         </section>
 
-        <!-- RIGHT: Clean Tabbed Pro Studio Editor -->
+        <!-- RIGHT: Clean 3-Card Storybook Studio Editor -->
         <div class="editor-stack">
+          <!-- Card 2 Quick Visual Mood Picker (Simple 1-Tap Looks!) -->
+          <section class="panel" style="border:1.5px solid rgba(217,119,6,0.34);">
+            <div class="panel-title">
+              <h3>✨ Choose a Video Mood &amp; Motion (1-Tap Looks)</h3>
+            </div>
+            <div class="sb-mood-bar" id="storybookMoodBar">
+              <button type="button" class="sb-mood-btn" data-mood="birthday">
+                <span class="m-ico">🎂</span>
+                <span>Birthday Party</span>
+                <small>Zoom &amp; Confetti</small>
+              </button>
+              <button type="button" class="sb-mood-btn" data-mood="wedding">
+                <span class="m-ico">💍</span>
+                <span>Wedding / Couple</span>
+                <small>Golden Glow &amp; Petals</small>
+              </button>
+              <button type="button" class="sb-mood-btn" data-mood="festival">
+                <span class="m-ico">🪔</span>
+                <span>Festival / Tradition</span>
+                <small>Warm Sparkles</small>
+              </button>
+              <button type="button" class="sb-mood-btn active" data-mood="classic">
+                <span class="m-ico">🎞️</span>
+                <span>Classic Memories</span>
+                <small>Smooth Slides &amp; Fades</small>
+              </button>
+              <button type="button" class="sb-mood-btn" data-mood="automix">
+                <span class="m-ico">🎲</span>
+                <span>Auto-Mix Transitions</span>
+                <small>Different Move Each Photo</small>
+              </button>
+            </div>
+          </section>
+
           <div class="pro-tabs" id="proEditorTabs" role="tablist" aria-label="Video Editor Tools">
             <button type="button" class="pro-tab active" data-ptab="media">🎬 Media</button>
             <button type="button" class="pro-tab" data-ptab="filters">🎨 Filters</button>
@@ -5152,6 +5221,53 @@
             if (b2) b2.addEventListener("click", testHandler);
           };
           updateTestBtn();
+
+          // Storybook Studio 1-Tap Visual Mood Buttons
+          const moodBar = document.getElementById("storybookMoodBar");
+          if (moodBar) {
+            moodBar.addEventListener("click", (e) => {
+              const btn = e.target.closest("[data-mood]");
+              if (!btn) return;
+              const mood = btn.getAttribute("data-mood");
+              moodBar.querySelectorAll(".sb-mood-btn").forEach((b) => b.classList.toggle("active", b === btn));
+              const T20L = window.CF_TRANSITIONS_20;
+              if (mood === "birthday") {
+                state.globalFilter = "vibrant"; state.globalFilterIntensity = 90;
+                state.globalEffects = ["confetti"]; state.themeFrame = "festive-double";
+                state.transition20 = "zoom-in-dissolve";
+              } else if (mood === "wedding") {
+                state.globalFilter = "warm-golden"; state.globalFilterIntensity = 90;
+                state.globalEffects = ["petals"]; state.themeFrame = "ornate-gold";
+                state.transition20 = "film-burn";
+              } else if (mood === "festival") {
+                state.globalFilter = "dreamy"; state.globalFilterIntensity = 85;
+                state.globalEffects = ["sparkles"]; state.themeFrame = "temple-gold";
+                state.transition20 = "zoom-blur-out";
+              } else if (mood === "classic") {
+                state.globalFilter = "vintage"; state.globalFilterIntensity = 60;
+                state.globalEffects = []; state.themeFrame = "polaroid";
+                state.transition20 = "cross-dissolve";
+              } else if (mood === "automix" && T20L) {
+                state.slides.forEach((s, i) => {
+                  const r = T20L.ALL_ITEMS[Math.floor(Math.random() * T20L.ALL_ITEMS.length)].id;
+                  s.transition20 = r;
+                  if (i === 1) state.transition20 = r;
+                });
+                state.globalEffects = ["sparkles"];
+              }
+              state.slides.forEach((s) => {
+                if (mood !== "automix") s.transition20 = state.transition20;
+                s.filterId = state.globalFilter;
+                s.filterIntensity = state.globalFilterIntensity;
+              });
+              renderFiltersGrid();
+              renderEffectsGrid();
+              renderTransitions20();
+              drawFrameAt(state.elapsedSec);
+              setStatus(`✨ Applied "${btn.querySelector("span:nth-child(2)").textContent}" video mood!`);
+            });
+          }
+
           setInterval(() => updateMusicReadyBadge(), 1500);
 
           // Initial render
