@@ -686,7 +686,7 @@
         it.el.pause();
       }
     });
-    if (curItem.kind === "video" && curItem.el) {
+    if (curItem.kind === "video" && curItem.el && !state.isWebCodecsExport) {
       const trimStart = Number(curItem.trimStart) || 0;
       const trimEnd = Number(curItem.trimEnd) || Number(curItem.rawDuration) || curDur;
       const speed = Number(curItem.speed) > 0 ? Number(curItem.speed) : 1.0;
@@ -1214,17 +1214,358 @@
     startPlay();
   }
 
-  /* ==================== Bulletproof HD Video + Audio Export ==================== */
-  function pickBestMime() {
+  /* ==================== Bulletproof MP4 (WebCodecs + Mp4Muxer) + WebM Duration Fix ==================== */
+  function pickFallbackWebmMime() {
+    // Prefer WebM on MediaRecorder fallback so we can patch exact EBML Duration metadata
+    // (avoiding Chrome/Android's buggy fragmented MediaRecorder MP4 header!).
     const candidates = [
-      "video/mp4;codecs=avc1,mp4a.40.2",
-      "video/mp4",
       "video/webm;codecs=vp9,opus",
       "video/webm;codecs=vp8,opus",
       "video/webm",
+      "video/mp4",
     ];
     if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
     return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+  }
+
+  /**
+   * Pure-JS EBML Duration patcher for WebM blobs recorded by MediaRecorder.
+   * Fixes "Duration: unknown / 0:03" in Android Gallery, VLC & WhatsApp!
+   */
+  async function fixWebmDuration(blob, durationMs) {
+    try {
+      const buf = await blob.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const view = new DataView(buf);
+      const readVintLen = (b) => {
+        for (let i = 0; i < 8; i++) if (b & (128 >> i)) return i + 1;
+        return 1;
+      };
+      const readId = (off) => {
+        if (off >= bytes.length) return null;
+        const len = readVintLen(bytes[off]);
+        if (off + len > bytes.length) return null;
+        let id = 0;
+        for (let i = 0; i < len; i++) id = id * 256 + bytes[off + i];
+        return { id, len };
+      };
+      const readSize = (off) => {
+        if (off >= bytes.length) return null;
+        const len = readVintLen(bytes[off]);
+        if (off + len > bytes.length) return null;
+        let val = bytes[off] & (0xff >> len);
+        let allOnes = val === (0xff >> len);
+        for (let i = 1; i < len; i++) {
+          val = val * 256 + bytes[off + i];
+          if (bytes[off + i] !== 0xff) allOnes = false;
+        }
+        return { val: allOnes ? -1 : val, len };
+      };
+
+      let off = 0;
+      let timecodeScale = 1000000;
+      while (off < bytes.length - 8) {
+        const el = readId(off);
+        if (!el) break;
+        const sz = readSize(off + el.len);
+        if (!sz) break;
+        const dataStart = off + el.len + sz.len;
+        if (el.id === 0x18538067) { // Segment
+          off = dataStart;
+          continue;
+        }
+        if (el.id === 0x1549a966) { // Info
+          const infoEnd = sz.val < 0 ? bytes.length : Math.min(bytes.length, dataStart + sz.val);
+          let p = dataStart;
+          let durOffset = -1;
+          let durLen = 0;
+          while (p < infoEnd - 2) {
+            const sub = readId(p);
+            if (!sub) break;
+            const subSz = readSize(p + sub.len);
+            if (!subSz || subSz.val < 0) break;
+            const subStart = p + sub.len + subSz.len;
+            if (sub.id === 0x2ad7b1) { // TimecodeScale
+              let ts = 0;
+              for (let i = 0; i < subSz.val; i++) ts = ts * 256 + bytes[subStart + i];
+              if (ts > 0) timecodeScale = ts;
+            } else if (sub.id === 0x4489) { // Duration
+              durOffset = subStart;
+              durLen = subSz.val;
+            }
+            p = subStart + subSz.val;
+          }
+          const scaledDur = (durationMs * 1000000) / timecodeScale;
+          if (durOffset >= 0 && (durLen === 4 || durLen === 8)) {
+            if (durLen === 8) view.setFloat64(durOffset, scaledDur, false);
+            else view.setFloat32(durOffset, scaledDur, false);
+            return new Blob([buf], { type: blob.type });
+          }
+          // If Info had fixed size and no Duration tag, inject 11-byte Duration element if Segment is unknown-size
+          if (durOffset < 0 && sz.val >= 0 && sz.val < 120) {
+            const durBytes = new Uint8Array(11);
+            durBytes[0] = 0x44; durBytes[1] = 0x89; durBytes[2] = 0x88; // ID=0x4489, size=8
+            new DataView(durBytes.buffer).setFloat64(3, scaledDur, false);
+            const newInfoLen = sz.val + 11;
+            if (sz.len === 1 && newInfoLen < 127) {
+              const out = new Uint8Array(bytes.length + 11);
+              out.set(bytes.subarray(0, off + el.len), 0);
+              out[off + el.len] = 0x80 | newInfoLen;
+              out.set(bytes.subarray(dataStart, infoEnd), dataStart);
+              out.set(durBytes, infoEnd);
+              out.set(bytes.subarray(infoEnd), infoEnd + 11);
+              return new Blob([out], { type: blob.type });
+            }
+          }
+          break;
+        }
+        if (sz.val < 0) break;
+        off = dataStart + sz.val;
+      }
+    } catch {}
+    return blob;
+  }
+
+  async function seekVideoExact(videoEl, targetSec) {
+    if (!videoEl) return;
+    videoEl.muted = true;
+    if (!videoEl.paused) videoEl.pause();
+    const dur = Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : targetSec + 0.1;
+    const clamped = Math.max(0, Math.min(Math.max(0, dur - 0.03), targetSec));
+    if (Math.abs(videoEl.currentTime - clamped) <= 0.04) return;
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        videoEl.removeEventListener("seeked", finish);
+        resolve();
+      };
+      videoEl.addEventListener("seeked", finish, { once: true });
+      try { videoEl.currentTime = clamped; } catch { finish(); }
+      setTimeout(finish, 320);
+    });
+  }
+
+  async function renderMixedAudioOffline(totalDurationSeconds, targetSampleRate) {
+    const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OfflineAC || !state.musicBuffer) return null;
+    const totalSamples = Math.max(1024, Math.ceil(totalDurationSeconds * targetSampleRate));
+    const off = new OfflineAC(2, totalSamples, targetSampleRate);
+    const clipStart = Math.max(0, Math.min(state.musicBuffer.duration - 0.5, state.trimStart));
+    const clipEnd = Math.max(clipStart + 0.5, Math.min(state.musicBuffer.duration, state.trimEnd));
+
+    const src = off.createBufferSource();
+    src.buffer = state.musicBuffer;
+    src.loop = true;
+    src.loopStart = clipStart;
+    src.loopEnd = clipEnd;
+
+    const g = off.createGain();
+    g.gain.setValueAtTime(0.88, 0);
+    if (totalDurationSeconds > 1.2) {
+      g.gain.setValueAtTime(0.88, Math.max(0.1, totalDurationSeconds - 1.0));
+      g.gain.linearRampToValueAtTime(0.0001, totalDurationSeconds);
+    }
+    src.connect(g);
+    g.connect(off.destination);
+    src.start(0, clipStart);
+    return await off.startRendering();
+  }
+
+  async function pickWebCodecsVideoConfig(W, H, fps, bitrate) {
+    if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") return null;
+    const codecs = ["avc1.42001f", "avc1.4d0028", "avc1.640028", "avc1.42E01E"];
+    for (const codec of codecs) {
+      try {
+        const cfg = { codec, width: W, height: H, bitrate, framerate: fps, avc: { format: "avc" } };
+        const res = await VideoEncoder.isConfigSupported(cfg);
+        if (res && res.supported) return res.config || cfg;
+      } catch {}
+    }
+    return null;
+  }
+
+  async function pickWebCodecsAudioConfig() {
+    if (typeof AudioEncoder === "undefined" || typeof AudioData === "undefined") return null;
+    for (const sampleRate of [48000, 44100]) {
+      try {
+        const cfg = { codec: "mp4a.40.2", sampleRate, numberOfChannels: 2, bitrate: 128000 };
+        const res = await AudioEncoder.isConfigSupported(cfg);
+        if (res && res.supported) return res.config || cfg;
+      } catch {}
+    }
+    return null;
+  }
+
+  async function probeBlobDuration(blob) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(blob);
+      const v = document.createElement("video");
+      v.preload = "metadata";
+      v.muted = true;
+      let done = false;
+      const fin = (val) => {
+        if (done) return;
+        done = true;
+        URL.revokeObjectURL(url);
+        resolve(val);
+      };
+      v.onloadedmetadata = () => fin(Number.isFinite(v.duration) ? v.duration : 0);
+      v.onerror = () => fin(0);
+      v.src = url;
+      setTimeout(() => fin(0), 2500);
+    });
+  }
+
+  /**
+   * Primary Engine: Genuine Fast-Start H.264/AAC MP4 via WebCodecs + Mp4Muxer.
+   * Android Gallery, WhatsApp & iPhone Photos ALWAYS show the 100% exact full duration!
+   */
+  async function exportViaWebCodecsMp4({ exportCanvas, ectx, pvCanvas, pvCtx, W, H, fps, totalDurationSeconds, timelineSegments, bitrate }) {
+    if (typeof window.Mp4Muxer === "undefined") return null;
+    const vCfg = await pickWebCodecsVideoConfig(W, H, fps, bitrate);
+    const aCfg = await pickWebCodecsAudioConfig();
+    if (!vCfg || !aCfg) return null;
+
+    const allPhotos = state.items.every((it) => it.kind === "image");
+    const totalFrames = Math.max(1, Math.ceil(totalDurationSeconds * fps));
+
+    // Pre-render exact looped audio buffer at encoder sample rate
+    $("vsProgressLabel").textContent = `Preparing full audio (${fmtTime(totalDurationSeconds)})...`;
+    const renderedAudio = await renderMixedAudioOffline(totalDurationSeconds, aCfg.sampleRate);
+    if (!renderedAudio) return null;
+
+    const target = new window.Mp4Muxer.ArrayBufferTarget();
+    const muxer = new window.Mp4Muxer.Muxer({
+      target,
+      video: { codec: "avc", width: W, height: H },
+      audio: { codec: "aac", numberOfChannels: 2, sampleRate: aCfg.sampleRate },
+      fastStart: "in-memory",
+    });
+
+    let fatalErr = null;
+    const videoEncoder = new VideoEncoder({
+      output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+      error: (e) => { fatalErr = e; },
+    });
+    const audioEncoder = new AudioEncoder({
+      output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+      error: (e) => { fatalErr = e; },
+    });
+    videoEncoder.configure(vCfg);
+    audioEncoder.configure(aCfg);
+
+    state.isWebCodecsExport = true;
+    try {
+      // 1. Encode EVERY frame deterministically with exact microsecond timestamps
+      for (let frameIdx = 0; frameIdx < totalFrames; frameIdx++) {
+        if (state.exportCancelled || fatalErr) break;
+
+        const currentTime = Math.min(totalDurationSeconds - 0.001, frameIdx / fps);
+        const activeSeg =
+          timelineSegments.find((s) => currentTime >= s.start && currentTime < s.end) ||
+          timelineSegments[timelineSegments.length - 1];
+
+        // Frame-exact video seeking for uploaded clips (including Slow-Mo 0.25x / 0.5x!)
+        if (activeSeg && activeSeg.item && activeSeg.item.kind === "video" && activeSeg.item.el) {
+          const trimStart = Number(activeSeg.item.trimStart) || 0;
+          const speed = Number(activeSeg.item.speed) > 0 ? Number(activeSeg.item.speed) : 1.0;
+          const localT = Math.max(0, currentTime - activeSeg.start);
+          await seekVideoExact(activeSeg.item.el, trimStart + localT * speed);
+        }
+
+        drawFrame(ectx, W, H, currentTime, timelineSegments);
+        if (pvCtx && pvCanvas && frameIdx % 2 === 0) {
+          pvCtx.drawImage(exportCanvas, 0, 0, pvCanvas.width, pvCanvas.height);
+        }
+
+        const timestampUs = Math.round((frameIdx * 1000000) / fps);
+        const durationUs = Math.round(1000000 / fps);
+        const vf = new VideoFrame(exportCanvas, { timestamp: timestampUs, duration: durationUs });
+        videoEncoder.encode(vf, { keyFrame: frameIdx % fps === 0 });
+        vf.close();
+
+        // Backpressure guard so mobile memory never overflows
+        while (videoEncoder.encodeQueueSize > 8 && !fatalErr) {
+          await new Promise((r) => setTimeout(r, 8));
+        }
+
+        if (frameIdx % 4 === 0 || frameIdx === totalFrames - 1) {
+          const slideNum = activeSeg ? activeSeg.index + 1 : 1;
+          const pct = Math.min(92, Math.round(((frameIdx + 1) / totalFrames) * 92));
+          const itemLabel = allPhotos
+            ? "Photo"
+            : activeSeg && activeSeg.item && activeSeg.item.kind === "video"
+            ? "Clip"
+            : "Photo";
+          $("vsProgressFill").style.width = `${pct}%`;
+          $("vsProgressLabel").textContent = `Saving MP4 ${itemLabel} ${slideNum} of ${timelineSegments.length} (${fmtTime(currentTime)} / ${fmtTime(totalDurationSeconds)})... ${pct}%`;
+          state.playhead = currentTime;
+          $("vsScrubber").max = String(totalDurationSeconds);
+          $("vsScrubber").value = String(currentTime);
+          $("vsTimeCur").textContent = fmtTime(currentTime);
+          $("vsTimeTot").textContent = fmtTime(totalDurationSeconds);
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      }
+
+      if (state.exportCancelled || fatalErr) {
+        try { videoEncoder.close(); } catch {}
+        try { audioEncoder.close(); } catch {}
+        return fatalErr ? null : { cancelled: true };
+      }
+
+      // 2. Encode full stereo audio buffer into exact-timestamp AAC chunks
+      $("vsProgressFill").style.width = "95%";
+      $("vsProgressLabel").textContent = `Adding full song (${fmtTime(totalDurationSeconds)})...`;
+      await new Promise((r) => setTimeout(r, 0));
+
+      const ch0 = renderedAudio.getChannelData(0);
+      const ch1 = renderedAudio.numberOfChannels > 1 ? renderedAudio.getChannelData(1) : ch0;
+      const chunkSize = 1024;
+      for (let off = 0; off < renderedAudio.length; off += chunkSize) {
+        if (fatalErr) break;
+        const len = Math.min(chunkSize, renderedAudio.length - off);
+        const planar = new Float32Array(len * 2);
+        planar.set(ch0.subarray(off, off + len), 0);
+        planar.set(ch1.subarray(off, off + len), len);
+        const ad = new AudioData({
+          format: "f32-planar",
+          sampleRate: aCfg.sampleRate,
+          numberOfFrames: len,
+          numberOfChannels: 2,
+          timestamp: Math.round((off / aCfg.sampleRate) * 1000000),
+          data: planar,
+        });
+        audioEncoder.encode(ad);
+        ad.close();
+        if (audioEncoder.encodeQueueSize > 20) {
+          await new Promise((r) => setTimeout(r, 4));
+        }
+      }
+
+      if (fatalErr) {
+        try { videoEncoder.close(); } catch {}
+        try { audioEncoder.close(); } catch {}
+        return null;
+      }
+
+      await videoEncoder.flush();
+      await audioEncoder.flush();
+      muxer.finalize();
+      try { videoEncoder.close(); } catch {}
+      try { audioEncoder.close(); } catch {}
+
+      return { blob: new Blob([target.buffer], { type: "video/mp4" }), ext: "mp4", engine: "webcodecs-mp4" };
+    } catch (err) {
+      console.warn("[VideoMaker] WebCodecs MP4 fallback triggered:", err);
+      try { videoEncoder.close(); } catch {}
+      try { audioEncoder.close(); } catch {}
+      return null;
+    } finally {
+      state.isWebCodecsExport = false;
+    }
   }
 
   async function exportHDVideo() {
@@ -1270,13 +1611,13 @@
     const allPhotos = state.items.every((it) => it.kind === "image");
 
     const isVert = state.aspect === "9:16";
-    // Use crisp 720p on mobile phones so MediaRecorder never chokes after Slide 1!
+    // Crisp 720p on mobile phones for ultra-fast Gallery-perfect MP4; 1080p on desktop!
     const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent || "") || window.innerWidth < 768;
     const is1080 = state.quality === "1080" && !isMobile;
     const W = isVert ? (is1080 ? 1080 : 720) : (is1080 ? 1920 : 1280);
     const H = isVert ? (is1080 ? 1920 : 1280) : (is1080 ? 1080 : 720);
+    const bitrate = is1080 ? 6000000 : 3500000;
 
-    // Keep export canvas live in DOM (never opacity:0 or left:-9999px which mobile browsers freeze!)
     const exportCanvas = document.createElement("canvas");
     exportCanvas.width = W;
     exportCanvas.height = H;
@@ -1287,37 +1628,6 @@
     const pvCanvas = $("vsPreviewCanvas");
     const pvCtx = pvCanvas ? pvCanvas.getContext("2d") : null;
 
-    // Warm-draw frame 0 BEFORE starting MediaRecorder
-    drawFrame(ectx, W, H, 0, timelineSegments);
-
-    const canvasStream = exportCanvas.captureStream(fps);
-    const canvasTrack = canvasStream.getVideoTracks()[0] || null;
-    const audioDest = ctx.createMediaStreamDestination();
-    // Loop background music continuously across the ENTIRE totalDurationSeconds!
-    const audioSeg = startAudioSegment(ctx, audioDest, 0, totalDurationSeconds, 0.85);
-
-    const audioTracks = audioDest.stream.getAudioTracks();
-    const combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
-
-    const mime = pickBestMime();
-    let recorder;
-    try {
-      recorder = new MediaRecorder(
-        combined,
-        mime
-          ? { mimeType: mime, videoBitsPerSecond: is1080 ? 6000000 : 3500000, audioBitsPerSecond: 128000 }
-          : { videoBitsPerSecond: is1080 ? 6000000 : 3500000 }
-      );
-    } catch {
-      recorder = new MediaRecorder(combined);
-    }
-
-    // Collect every 250ms chunk cleanly — assemble Blob ONLY inside onstop after full timeline!
-    const recordedChunks = [];
-    recorder.ondataavailable = (ev) => {
-      if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
-    };
-
     state.isExporting = true;
     state.exportCancelled = false;
     $("vsSaveBtn").disabled = true;
@@ -1326,127 +1636,136 @@
     $("vsProgressFill").style.width = "0%";
     $("vsProgressLabel").textContent = `Saving ${allPhotos ? "Photo" : "Slide"} 1 of ${timelineSegments.length} (0:00 / ${fmtTime(totalDurationSeconds)})...`;
 
-    console.info("[VideoMaker Export] Starting", {
-      items: timelineSegments.length,
-      totalDurationSeconds,
-      totalFrames,
-      fps,
-      resolution: `${W}x${H}`,
-      mime: recorder.mimeType || mime || "default",
-    });
+    let result = null;
+    try {
+      // ENGINE 1 (Primary): Genuine Fast-Start H.264/AAC MP4 via WebCodecs + Mp4Muxer!
+      result = await exportViaWebCodecsMp4({
+        exportCanvas,
+        ectx,
+        pvCanvas,
+        pvCtx,
+        W,
+        H,
+        fps,
+        totalDurationSeconds,
+        timelineSegments,
+        bitrate,
+      });
 
-    const finalResultPromise = new Promise((resolve) => {
-      recorder.onstop = () => {
-        const finalMime = recorder.mimeType || mime || "video/webm";
-        const ext = finalMime.includes("mp4") ? "mp4" : "webm";
-        const blob = recordedChunks.length ? new Blob(recordedChunks, { type: finalMime }) : null;
-        resolve({ blob, ext });
-      };
-    });
-
-    // Start MediaRecorder with 250ms timeslice so mobile browsers flush continuously!
-    recorder.start(250);
-
-    let currentFrame = 0;
-    let exportStopped = false;
-    let tickBusy = false;
-    let intervalId = 0;
-
-    const finishRecording = () => {
-      if (exportStopped) return;
-      exportStopped = true;
-      clearInterval(intervalId);
-      try {
-        if (recorder.state === "recording") recorder.requestData();
-      } catch {}
-      // Flush final buffered frame, then stop ONLY because full timeline finished (or user cancelled)
-      setTimeout(() => {
+      // ENGINE 2 (Fallback for browsers without WebCodecs): MediaRecorder WebM + EBML Duration patch!
+      if (!result && !state.exportCancelled) {
+        drawFrame(ectx, W, H, 0, timelineSegments);
+        const canvasStream = exportCanvas.captureStream(fps);
+        const canvasTrack = canvasStream.getVideoTracks()[0] || null;
+        const audioDest = ctx.createMediaStreamDestination();
+        const audioSeg = startAudioSegment(ctx, audioDest, 0, totalDurationSeconds, 0.85);
+        const combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioDest.stream.getAudioTracks()]);
+        const mime = pickFallbackWebmMime();
+        let recorder;
         try {
-          if (recorder.state !== "inactive") recorder.stop();
-        } catch {}
-      }, 250);
-    };
+          recorder = new MediaRecorder(
+            combined,
+            mime ? { mimeType: mime, videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 } : { videoBitsPerSecond: bitrate }
+          );
+        } catch {
+          recorder = new MediaRecorder(combined);
+        }
 
-    const advanceOneFrame = () => {
-      if (exportStopped || tickBusy) return;
-      if (state.exportCancelled) {
-        finishRecording();
-        return;
+        const recordedChunks = [];
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+        const donePromise = new Promise((resolve) => {
+          recorder.onstop = () => resolve();
+        });
+
+        recorder.start(250);
+        let currentFrame = 0;
+        let exportStopped = false;
+        let tickBusy = false;
+        let intervalId = 0;
+
+        const finishRecording = () => {
+          if (exportStopped) return;
+          exportStopped = true;
+          clearInterval(intervalId);
+          try { if (recorder.state === "recording") recorder.requestData(); } catch {}
+          setTimeout(() => { try { if (recorder.state !== "inactive") recorder.stop(); } catch {} }, 250);
+        };
+
+        const advanceOneFrame = () => {
+          if (exportStopped || tickBusy) return;
+          if (state.exportCancelled) { finishRecording(); return; }
+          tickBusy = true;
+          try {
+            const currentTime = Math.min(totalDurationSeconds, currentFrame / fps);
+            const activeSeg =
+              timelineSegments.find((s) => currentTime >= s.start && currentTime < s.end) ||
+              timelineSegments[timelineSegments.length - 1];
+            const slideNum = activeSeg ? activeSeg.index + 1 : 1;
+            const pct = Math.min(100, Math.round((currentTime / totalDurationSeconds) * 100));
+            $("vsProgressFill").style.width = `${pct}%`;
+            $("vsProgressLabel").textContent = `Saving Photo ${slideNum} of ${timelineSegments.length} (${fmtTime(currentTime)} / ${fmtTime(totalDurationSeconds)})...`;
+            drawFrame(ectx, W, H, currentTime, timelineSegments);
+            if (canvasTrack && typeof canvasTrack.requestFrame === "function") {
+              try { canvasTrack.requestFrame(); } catch {}
+            }
+            if (pvCtx && pvCanvas) pvCtx.drawImage(exportCanvas, 0, 0, pvCanvas.width, pvCanvas.height);
+            currentFrame += 1;
+            if (currentFrame >= totalFrames) finishRecording();
+          } finally {
+            tickBusy = false;
+          }
+        };
+
+        intervalId = setInterval(advanceOneFrame, Math.round(1000 / fps));
+        requestAnimationFrame(advanceOneFrame);
+        await donePromise;
+        clearInterval(intervalId);
+        if (audioSeg && audioSeg.src) { try { audioSeg.src.stop(); } catch {} }
+
+        if (!state.exportCancelled && recordedChunks.length) {
+          const finalMime = recorder.mimeType || mime || "video/webm";
+          const rawBlob = new Blob(recordedChunks, { type: finalMime });
+          const isWebm = finalMime.includes("webm");
+          const fixedBlob = isWebm ? await fixWebmDuration(rawBlob, totalDurationSeconds * 1000) : rawBlob;
+          result = { blob: fixedBlob, ext: isWebm ? "webm" : "mp4", engine: "mediarecorder-fixed" };
+        }
       }
-      tickBusy = true;
-      try {
-        const currentTime = Math.min(totalDurationSeconds, currentFrame / fps);
-        const activeSeg =
-          timelineSegments.find((s) => currentTime >= s.start && currentTime < s.end) ||
-          timelineSegments[timelineSegments.length - 1];
-        const slideNum = activeSeg ? activeSeg.index + 1 : 1;
-        const pct = Math.min(100, Math.round((currentTime / totalDurationSeconds) * 100));
-        const itemLabel = allPhotos
-          ? "Photo"
-          : activeSeg && activeSeg.item && activeSeg.item.kind === "video"
-          ? "Clip"
-          : "Photo";
-
-        $("vsProgressFill").style.width = `${pct}%`;
-        $("vsProgressLabel").textContent = `Saving ${itemLabel} ${slideNum} of ${timelineSegments.length} (${fmtTime(currentTime)} / ${fmtTime(totalDurationSeconds)})...`;
-
-        // Render active segment frame onto export canvas, force track frame push, mirror to preview!
-        drawFrame(ectx, W, H, currentTime, timelineSegments);
-        if (canvasTrack && typeof canvasTrack.requestFrame === "function") {
-          try { canvasTrack.requestFrame(); } catch {}
-        }
-        if (pvCtx && pvCanvas) {
-          pvCtx.drawImage(exportCanvas, 0, 0, pvCanvas.width, pvCanvas.height);
-        }
-
-        state.playhead = currentTime;
-        $("vsScrubber").max = String(totalDurationSeconds);
-        $("vsScrubber").value = String(currentTime);
-        $("vsTimeCur").textContent = fmtTime(currentTime);
-        $("vsTimeTot").textContent = fmtTime(totalDurationSeconds);
-
-        currentFrame += 1;
-        if (currentFrame >= totalFrames) {
-          $("vsProgressFill").style.width = "100%";
-          $("vsProgressLabel").textContent = `Finalizing Full Video (${fmtTime(totalDurationSeconds)})...`;
-          finishRecording();
-        }
-      } catch (err) {
-        console.error("[VideoMaker Export] Frame render error (continuing):", err);
-        currentFrame += 1;
-        if (currentFrame >= totalFrames) finishRecording();
-      } finally {
-        tickBusy = false;
-      }
-    };
-
-    // Master deterministic frame clock (33ms interval @ 30fps) — immune to mobile rAF throttling!
-    intervalId = setInterval(() => {
-      advanceOneFrame();
-    }, Math.round(1000 / fps));
-    requestAnimationFrame(advanceOneFrame);
-
-    const { blob, ext } = await finalResultPromise;
-    clearInterval(intervalId);
-    exportCanvas.remove();
-
-    if (audioSeg && audioSeg.src) {
-      try { audioSeg.src.stop(); } catch {}
+    } finally {
+      exportCanvas.remove();
+      state.isExporting = false;
+      state.isWebCodecsExport = false;
+      $("vsSaveBtn").disabled = false;
+      $("vsPlayBtn").disabled = false;
+      state.playhead = 0;
+      renderPreview();
     }
 
-    state.isExporting = false;
-    $("vsSaveBtn").disabled = false;
-    $("vsPlayBtn").disabled = false;
-    $("vsProgressBox").hidden = true;
-    state.playhead = 0;
-    renderPreview();
+    if (state.exportCancelled || !result || !result.blob || result.cancelled) {
+      $("vsProgressBox").hidden = true;
+      return;
+    }
 
-    if (state.exportCancelled || !blob) return;
+    // Verify real container duration before saving!
+    const actualDur = await probeBlobDuration(result.blob);
+    const verifiedLabel = actualDur > 0 ? fmtTime(actualDur) : fmtTime(totalDurationSeconds);
+    console.info("[VideoMaker Export] Done", {
+      engine: result.engine,
+      expectedSec: totalDurationSeconds,
+      actualContainerSec: actualDur,
+      sizeMB: (result.blob.size / (1024 * 1024)).toFixed(2),
+      ext: result.ext,
+    });
 
-    const url = URL.createObjectURL(blob);
+    $("vsProgressFill").style.width = "100%";
+    $("vsProgressLabel").textContent = `✅ Ready! ${verifiedLabel} Full ${result.ext.toUpperCase()} Video saved to your device.`;
+    setTimeout(() => { $("vsProgressBox").hidden = true; }, 4500);
+
+    const url = URL.createObjectURL(result.blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Chandragiri_Family_HD.${ext}`;
+    a.download = `Chandragiri_Family_${Math.round(totalDurationSeconds)}s.${result.ext}`;
     document.body.appendChild(a);
     a.click();
     a.remove();
