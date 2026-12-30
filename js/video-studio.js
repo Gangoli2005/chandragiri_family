@@ -1,0 +1,1236 @@
+/**
+ * Chandragiri Family — Brand-New Simple Split Video Studio Engine
+ * - Clean HTML5 <canvas> preview & full HD export (1920×1080 / 1080×1920 / 1280×720)
+ * - Automatic blurred background fill for vertical phone photos (no black bars!)
+ * - 5 one-tap celebration styles (filter + particles + transitions + title styling)
+ * - 5 built-in OfflineAudioContext melodies + Device MP3 upload + Song Search
+ * - Guaranteed AudioBuffer -> MediaStreamAudioDestinationNode export (never silent!)
+ */
+(function () {
+  "use strict";
+
+  const STYLES = {
+    birthday: {
+      label: "Birthday Celebration",
+      filter: "saturate(1.22) contrast(1.06) brightness(1.04)",
+      particles: "confetti",
+      accent: "#e11d74",
+      gold: "#f59e0b",
+      titleBg: "rgba(124, 45, 18, 0.82)",
+      transitions: ["zoom", "pop", "fade", "slideRight"],
+    },
+    wedding: {
+      label: "Wedding & Couple",
+      filter: "sepia(0.18) saturate(1.24) brightness(1.04)",
+      particles: "petals",
+      accent: "#9f1239",
+      gold: "#eab308",
+      titleBg: "rgba(110, 26, 46, 0.82)",
+      transitions: ["fade", "fade", "zoomSlow", "slideUp"],
+    },
+    festival: {
+      label: "Festival & Traditional",
+      filter: "sepia(0.14) saturate(1.32) contrast(1.05) brightness(1.05)",
+      particles: "sparkles",
+      accent: "#c2410c",
+      gold: "#f59e0b",
+      titleBg: "rgba(124, 45, 18, 0.86)",
+      transitions: ["zoom", "fade", "slideLeft", "zoomSlow"],
+    },
+    memories: {
+      label: "Sweet Memories",
+      filter: "sepia(0.28) contrast(1.04) brightness(0.98)",
+      particles: "softGlow",
+      accent: "#7c2d12",
+      gold: "#d97706",
+      titleBg: "rgba(42, 28, 22, 0.82)",
+      transitions: ["fade", "zoomSlow"],
+    },
+    automix: {
+      label: "Dynamic Auto-Mix",
+      filter: "contrast(1.06) saturate(1.12)",
+      particles: "sparkles",
+      accent: "#1e293b",
+      gold: "#f59e0b",
+      titleBg: "rgba(30, 41, 59, 0.82)",
+      transitions: ["zoom", "slideRight", "fade", "slideLeft", "pop", "slideUp"],
+    },
+  };
+
+  const BUILTIN_TRACKS = [
+    { id: "birthday", name: "Birthday Celebration Tune", sub: "Warm music-box melody • Offline HD Ready", duration: 24 },
+    { id: "wedding", name: "Shubha Muhurtham (Wedding)", sub: "Auspicious Shehnai & temple bells • Offline HD Ready", duration: 24 },
+    { id: "festival", name: "Festive Temple Folk", sub: "Joyful marigold rhythm & dholak • Offline HD Ready", duration: 24 },
+    { id: "memories", name: "Sweet Family Melody", sub: "Gentle emotional piano chords • Offline HD Ready", duration: 24 },
+    { id: "carnatic", name: "Carnatic Celebration Flute", sub: "Mohanam raga festive theme • Offline HD Ready", duration: 24 },
+  ];
+
+  const NOTE_HZ = {
+    C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, B3: 246.94,
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, Bb4: 466.16, B4: 493.88,
+    C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99,
+  };
+
+  const MELODY_DEFS = {
+    birthday: {
+      voice: "triangle",
+      beat: 0.44,
+      drone: ["F3", "C4"],
+      notes: [
+        ["C4", 0.72], ["C4", 0.28], ["D4", 1], ["C4", 1], ["F4", 1], ["E4", 2],
+        ["C4", 0.72], ["C4", 0.28], ["D4", 1], ["C4", 1], ["G4", 1], ["F4", 2],
+        ["C4", 0.72], ["C4", 0.28], ["C5", 1], ["A4", 1], ["F4", 1], ["E4", 1], ["D4", 2],
+        ["Bb4", 0.72], ["Bb4", 0.28], ["A4", 1], ["F4", 1], ["G4", 1], ["F4", 2.5],
+      ],
+    },
+    wedding: {
+      voice: "sawtooth",
+      beat: 0.48,
+      drone: ["C3", "G3"],
+      notes: [
+        ["C4", 1], ["D4", 0.75], ["E4", 1.25], ["G4", 1.5], ["E4", 1], ["D4", 1],
+        ["C4", 1], ["E4", 0.75], ["G4", 1.25], ["A4", 1.5], ["G4", 1.5],
+        ["A4", 1], ["C5", 1], ["A4", 0.75], ["G4", 1.25], ["E4", 1.5], ["D4", 1], ["C4", 2],
+      ],
+    },
+    festival: {
+      voice: "triangle",
+      beat: 0.34,
+      drone: ["C3", "G3"],
+      pulse: true,
+      notes: [
+        ["G4", 0.5], ["A4", 0.5], ["C5", 1], ["A4", 0.5], ["G4", 0.5], ["E4", 1],
+        ["G4", 0.5], ["E4", 0.5], ["D4", 1], ["C4", 1], ["D4", 1],
+        ["E4", 0.5], ["G4", 0.5], ["A4", 1], ["C5", 1], ["D5", 1],
+        ["C5", 0.5], ["A4", 0.5], ["G4", 1], ["C5", 2],
+      ],
+    },
+    memories: {
+      voice: "sine",
+      beat: 0.62,
+      drone: ["C3", "E3", "G3"],
+      notes: [
+        ["E4", 1.5], ["G4", 1], ["A4", 1.5], ["G4", 1], ["E4", 1.5], ["D4", 1.5],
+        ["C4", 1.5], ["E4", 1], ["G4", 2.5],
+        ["A4", 1.2], ["C5", 1], ["B4", 1.4], ["G4", 2.4],
+      ],
+    },
+    carnatic: {
+      voice: "triangle",
+      beat: 0.42,
+      drone: ["C3", "G3"],
+      notes: [
+        ["C4", 1], ["D4", 1], ["E4", 1], ["G4", 1.5], ["A4", 1], ["C5", 2],
+        ["C5", 0.75], ["A4", 0.75], ["G4", 1.5], ["E4", 1], ["D4", 1], ["C4", 2],
+        ["D4", 0.75], ["E4", 0.75], ["G4", 1], ["A4", 1], ["C5", 1.5], ["D5", 1], ["C5", 2],
+      ],
+    },
+  };
+
+  // Pre-seed particle positions for crisp deterministic animations
+  const PARTICLES = Array.from({ length: 38 }, (_, i) => ({
+    x: (i * 29.7 + 7) % 100,
+    y: (i * 19.3 + 11) % 100,
+    sz: 6 + (i % 5) * 2.5,
+    spd: 0.65 + (i % 6) * 0.16,
+    phase: i * 1.13,
+    col: ["#f43f5e", "#f59e0b", "#3b82f6", "#10b981", "#fbbf24", "#ec4899"][i % 6],
+  }));
+
+  // Application State
+  const state = {
+    items: [], // { id, kind: 'image'|'video', src, el, duration, name, isDemo }
+    styleId: "birthday",
+    aspect: "16:9", // "16:9" | "9:16"
+    quality: "1080", // "1080" | "720"
+    titleText: "Chandragiri Family Memories",
+    showLyrics: false,
+    lyricsRaw: "",
+    // Audio state
+    audioCtx: null,
+    builtinCache: {},
+    musicBuffer: null,
+    musicName: "",
+    musicTrackId: "",
+    trimStart: 0,
+    trimEnd: 24,
+    // Playback
+    isPlaying: false,
+    playhead: 0,
+    rafId: 0,
+    lastTick: 0,
+    previewSource: null,
+    previewGain: null,
+    testSource: null,
+    isTestingAudio: false,
+    isExporting: false,
+    exportCancelled: false,
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    return `${m}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function totalDuration() {
+    if (!state.items.length) return 0;
+    return state.items.reduce((sum, it) => sum + Number(it.duration || 3), 0);
+  }
+
+  function ensureAudioCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!state.audioCtx) state.audioCtx = new AC();
+    return state.audioCtx;
+  }
+
+  /* ==================== OfflineAudioContext Built-In Melody Synth ==================== */
+  async function renderBuiltinBuffer(trackId) {
+    if (state.builtinCache[trackId]) return state.builtinCache[trackId];
+    const def = MELODY_DEFS[trackId] || MELODY_DEFS.birthday;
+    const sampleRate = 44100;
+    const durSec = 24;
+    const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OfflineAC) return null;
+
+    const ctx = new OfflineAC(2, sampleRate * durSec, sampleRate);
+    const master = ctx.createGain();
+    master.gain.value = 0.36;
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = "lowpass";
+    lpf.frequency.value = 2800;
+    lpf.connect(master);
+    master.connect(ctx.destination);
+
+    const playNote = (type, freq, t, d, vel) => {
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(vel, t + 0.028);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.16, d * 1.15));
+
+      const o1 = ctx.createOscillator();
+      o1.type = type;
+      o1.frequency.setValueAtTime(freq, t);
+      o1.connect(env);
+      if (type !== "sine") {
+        const o2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        o2.type = "sine";
+        o2.frequency.setValueAtTime(freq * 2, t);
+        g2.gain.value = 0.14;
+        o2.connect(g2);
+        g2.connect(env);
+        o2.start(t);
+        o2.stop(t + d * 1.2);
+      }
+      env.connect(lpf);
+      o1.start(t);
+      o1.stop(t + d * 1.2);
+    };
+
+    // Soft sustained drone pad across the full 24s loop
+    (def.drone || []).forEach((n) => {
+      const hz = NOTE_HZ[n];
+      if (!hz) return;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, 0);
+      g.gain.linearRampToValueAtTime(0.085, 0.8);
+      g.gain.setValueAtTime(0.085, durSec - 0.8);
+      g.gain.linearRampToValueAtTime(0.0001, durSec);
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = hz;
+      o.connect(g);
+      g.connect(lpf);
+      o.start(0);
+      o.stop(durSec);
+    });
+
+    let cur = 0;
+    while (cur * def.beat < durSec - 0.3) {
+      for (const [note, beats] of def.notes) {
+        const t = cur * def.beat;
+        if (t >= durSec - 0.15) break;
+        const d = Math.min(beats * def.beat, durSec - t);
+        const hz = NOTE_HZ[note];
+        if (hz) playNote(def.voice, hz, t, d, def.voice === "sawtooth" ? 0.16 : 0.36);
+        if (def.pulse && cur % 1 < 0.05) {
+          playNote("sine", Math.floor(cur) % 2 === 0 ? 110 : 146, t, 0.12, 0.2);
+        }
+        cur += beats;
+      }
+    }
+
+    const rendered = await ctx.startRendering();
+    state.builtinCache[trackId] = rendered;
+    return rendered;
+  }
+
+  function updateMusicUI() {
+    const badge = $("vsMusicBadge");
+    const badgeText = $("vsMusicBadgeText");
+    const trimBox = $("vsTrimBox");
+    if (state.musicBuffer) {
+      const segLen = Math.max(1, state.trimEnd - state.trimStart);
+      badge.classList.remove("is-none");
+      badgeText.textContent = `🎵 Music Ready: ${state.musicName} (${fmtTime(state.trimStart)} – ${fmtTime(state.trimEnd)})`;
+      trimBox.hidden = false;
+      const dur = state.musicBuffer.duration;
+      $("vsTrimStart").max = String(Math.max(1, Math.floor(dur)));
+      $("vsTrimEnd").max = String(Math.max(1, Math.floor(dur)));
+      $("vsTrimStart").value = String(Math.floor(state.trimStart));
+      $("vsTrimEnd").value = String(Math.floor(state.trimEnd));
+      $("vsTrimStartVal").textContent = fmtTime(state.trimStart);
+      $("vsTrimEndVal").textContent = fmtTime(state.trimEnd);
+      $("vsTrimDurVal").textContent = `Clip: ${Math.round(segLen)}s`;
+    } else {
+      badge.classList.add("is-none");
+      badgeText.textContent = "🎵 Select a melody or upload an MP3 song below";
+      trimBox.hidden = true;
+    }
+
+    document.querySelectorAll(".vs-track-btn").forEach((btn) => {
+      const active = btn.dataset.trackId === state.musicTrackId;
+      btn.classList.toggle("active", active);
+      const tag = btn.querySelector(".vs-track-tag");
+      if (tag) tag.textContent = active ? "✓ Selected" : "Use";
+    });
+  }
+
+  async function selectBuiltinTrack(trackId) {
+    const info = BUILTIN_TRACKS.find((t) => t.id === trackId) || BUILTIN_TRACKS[0];
+    stopTestAudio();
+    const buf = await renderBuiltinBuffer(info.id);
+    if (!buf) return;
+    state.musicBuffer = buf;
+    state.musicName = info.name;
+    state.musicTrackId = info.id;
+    state.trimStart = 0;
+    state.trimEnd = Math.min(buf.duration, 24);
+    updateMusicUI();
+  }
+
+  function stopTestAudio() {
+    if (state.testSource) {
+      try { state.testSource.stop(); } catch {}
+      state.testSource = null;
+    }
+    state.isTestingAudio = false;
+    const tb = $("vsTestMusicBtn");
+    if (tb) tb.textContent = "🔊 Test Music";
+  }
+
+  async function toggleTestAudio() {
+    if (state.isTestingAudio) {
+      stopTestAudio();
+      return;
+    }
+    if (!state.musicBuffer) {
+      await selectBuiltinTrack("birthday");
+    }
+    const ctx = ensureAudioCtx();
+    if (!ctx || !state.musicBuffer) return;
+    await ctx.resume();
+    stopPreviewAudio();
+    const src = ctx.createBufferSource();
+    src.buffer = state.musicBuffer;
+    const g = ctx.createGain();
+    g.gain.value = 0.72;
+    src.connect(g);
+    g.connect(ctx.destination);
+    const clipLen = Math.max(1, Math.min(10, state.trimEnd - state.trimStart));
+    src.start(0, state.trimStart, clipLen);
+    state.testSource = src;
+    state.isTestingAudio = true;
+    $("vsTestMusicBtn").textContent = "⏹️ Stop Test";
+    src.onended = () => {
+      if (state.testSource === src) stopTestAudio();
+    };
+  }
+
+  function startAudioSegment(ctx, destination, startOffsetSec, totalLenSec, volume = 0.75) {
+    if (!state.musicBuffer) return null;
+    const clipStart = Math.max(0, Math.min(state.musicBuffer.duration - 0.5, state.trimStart));
+    const clipEnd = Math.max(clipStart + 0.5, Math.min(state.musicBuffer.duration, state.trimEnd));
+    const clipDur = clipEnd - clipStart;
+    const offsetInClip = ((startOffsetSec % clipDur) + clipDur) % clipDur;
+
+    const src = ctx.createBufferSource();
+    src.buffer = state.musicBuffer;
+    src.loop = true;
+    src.loopStart = clipStart;
+    src.loopEnd = clipEnd;
+
+    const g = ctx.createGain();
+    const now = ctx.currentTime;
+    g.gain.setValueAtTime(volume, now);
+    if (totalLenSec > 1.2) {
+      g.gain.setValueAtTime(volume, now + Math.max(0.1, totalLenSec - 1.0));
+      g.gain.linearRampToValueAtTime(0.0001, now + totalLenSec);
+    }
+
+    src.connect(g);
+    g.connect(destination);
+    src.start(now, clipStart + offsetInClip);
+    return { src, gain: g };
+  }
+
+  function stopPreviewAudio() {
+    if (state.previewSource) {
+      try { state.previewSource.stop(); } catch {}
+      state.previewSource = null;
+      state.previewGain = null;
+    }
+  }
+
+  /* ==================== Lyrics Parsing ==================== */
+  function parseLyrics(totalSec) {
+    const raw = (state.lyricsRaw || "").trim();
+    if (!raw || !state.showLyrics) return [];
+    const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const hasTimestamps = lines.some((l) => /^\[\d{1,2}:\d{2}/.test(l));
+    if (hasTimestamps) {
+      return lines
+        .map((l) => {
+          const m = l.match(/^\[(\d{1,2}):(\d{2})(?:\.\d+)?\]\s*(.*)$/);
+          if (!m) return null;
+          return { time: Number(m[1]) * 60 + Number(m[2]), text: m[3] };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.time - b.time);
+    }
+    const perLine = Math.max(1.5, totalSec / Math.max(1, lines.length));
+    return lines.map((text, idx) => ({ time: idx * perLine, text }));
+  }
+
+  /* ==================== Canvas Rendering Engine ==================== */
+  function drawBlurredCover(ctx, el, iw, ih, W, H, zoom, panX, panY, alpha) {
+    if (!iw || !ih) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // 1. Softly blurred zoomed background fill (NEVER ugly black bars!)
+    const bgScale = Math.max(W / iw, H / ih) * 1.12;
+    const bw = iw * bgScale;
+    const bh = ih * bgScale;
+    ctx.save();
+    try { ctx.filter = "blur(26px) brightness(0.68)"; } catch {}
+    ctx.drawImage(el, (W - bw) / 2, (H - bh) / 2, bw, bh);
+    ctx.restore();
+
+    // 2. Crisp foreground photo/video fitting cleanly inside frame with gentle zoom/pan
+    const fitContain = (iw / ih) / (W / H) < 0.72 || (iw / ih) / (W / H) > 1.48;
+    const baseScale = fitContain ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih);
+    const s = baseScale * zoom;
+    const dw = iw * s;
+    const dh = ih * s;
+    const dx = (W - dw) / 2 + panX * W * 0.04;
+    const dy = (H - dh) / 2 + panY * H * 0.03;
+
+    const st = STYLES[state.styleId] || STYLES.birthday;
+    ctx.save();
+    try { ctx.filter = st.filter || "none"; } catch {}
+    if (fitContain) {
+      ctx.shadowColor = "rgba(0,0,0,0.4)";
+      ctx.shadowBlur = 24;
+    }
+    ctx.drawImage(el, dx, dy, dw, dh);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawItem(ctx, item, W, H, localProgress, transType, alpha, slideX, slideY) {
+    if (!item || !item.el) return;
+    const iw = item.kind === "video" ? item.el.videoWidth : item.el.naturalWidth;
+    const ih = item.kind === "video" ? item.el.videoHeight : item.el.naturalHeight;
+    if (!iw || !ih) return;
+
+    let zoom = 1.0 + localProgress * 0.09;
+    let panX = 0;
+    let panY = 0;
+    if (transType === "zoomSlow") {
+      zoom = 1.04 + localProgress * 0.1;
+      panX = (localProgress - 0.5) * 0.4;
+    } else if (transType === "pop") {
+      zoom = 1.0 + Math.sin(localProgress * Math.PI) * 0.06;
+    } else if (transType === "slideRight") {
+      panX = -0.35 + localProgress * 0.7;
+    } else if (transType === "slideLeft") {
+      panX = 0.35 - localProgress * 0.7;
+    }
+
+    ctx.save();
+    ctx.translate(slideX * W, slideY * H);
+    drawBlurredCover(ctx, item.el, iw, ih, W, H, zoom, panX, panY, alpha);
+    ctx.restore();
+  }
+
+  function drawParticles(ctx, W, H, t, kind) {
+    if (!kind) return;
+    ctx.save();
+    if (kind === "confetti") {
+      PARTICLES.forEach((p, i) => {
+        const px = ((p.x + Math.sin(t * 1.4 + p.phase) * 4) / 100) * W;
+        const py = (((p.y + t * 18 * p.spd) % 112) / 100) * H - 12;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(t * 2.2 + p.phase);
+        ctx.fillStyle = p.col;
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(-p.sz * 0.6, -p.sz * 0.35, p.sz * 1.2, p.sz * 0.7);
+        ctx.restore();
+        // occasional soft floating balloon dot
+        if (i < 6) {
+          const bx = ((i * 17 + 8) / 100) * W;
+          const by = H - (((t * 32 * p.spd + i * 120) % (H + 90)));
+          ctx.globalAlpha = 0.25;
+          ctx.fillStyle = p.col;
+          ctx.beginPath();
+          ctx.arc(bx, by, Math.min(W, H) * 0.032, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    } else if (kind === "petals") {
+      PARTICLES.slice(0, 26).forEach((p, i) => {
+        const px = ((p.x + Math.sin(t * 1.2 + p.phase) * 7) / 100) * W;
+        const py = (((p.y + t * 14 * p.spd) % 110) / 100) * H - 10;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(t * 1.4 + p.phase);
+        ctx.fillStyle = i % 2 === 0 ? "#fb7185" : "#f59e0b";
+        ctx.globalAlpha = 0.76;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.sz * 0.85, p.sz * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    } else if (kind === "sparkles" || kind === "softGlow") {
+      const count = kind === "softGlow" ? 18 : 28;
+      PARTICLES.slice(0, count).forEach((p) => {
+        const px = (p.x / 100) * W + Math.sin(t * 0.9 + p.phase) * 14;
+        const py = (p.y / 100) * H + Math.cos(t * 0.8 + p.phase) * 12;
+        const pulse = 0.35 + 0.55 * Math.abs(Math.sin(t * 2.1 + p.phase));
+        const r = Math.min(W, H) * (kind === "softGlow" ? 0.018 : 0.008) * pulse + 2;
+        ctx.globalAlpha = pulse * 0.75;
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+    ctx.restore();
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function drawFrame(ctx, W, H, t) {
+    ctx.fillStyle = "#18110e";
+    ctx.fillRect(0, 0, W, H);
+    if (!state.items.length) return;
+
+    const total = totalDuration();
+    const clampedT = Math.max(0, Math.min(total - 0.001, t));
+    let acc = 0;
+    let idx = 0;
+    let localT = 0;
+    for (let i = 0; i < state.items.length; i++) {
+      const d = Number(state.items[i].duration || 3);
+      if (clampedT < acc + d || i === state.items.length - 1) {
+        idx = i;
+        localT = clampedT - acc;
+        break;
+      }
+      acc += d;
+    }
+
+    const curItem = state.items[idx];
+    const curDur = Number(curItem.duration || 3);
+    const localP = Math.max(0, Math.min(1, localT / Math.max(0.1, curDur)));
+    const st = STYLES[state.styleId] || STYLES.birthday;
+    const transType = st.transitions[idx % st.transitions.length] || "fade";
+    const fadeWindow = Math.min(0.75, curDur * 0.3);
+
+    // Sync video element frame smoothly if active clip is a video
+    if (curItem.kind === "video" && curItem.el) {
+      curItem.el.muted = true;
+      if (Math.abs(curItem.el.currentTime - localT) > 0.35) {
+        try { curItem.el.currentTime = Math.min(curItem.el.duration || localT, localT); } catch {}
+      }
+      if ((state.isPlaying || state.isExporting) && curItem.el.paused) {
+        curItem.el.play().catch(() => {});
+      } else if (!state.isPlaying && !state.isExporting && !curItem.el.paused) {
+        curItem.el.pause();
+      }
+    }
+
+    // Cross-transition with previous clip during opening window
+    if (idx > 0 && localT < fadeWindow) {
+      const p = localT / fadeWindow;
+      const ease = p * p * (3 - 2 * p);
+      const prevItem = state.items[idx - 1];
+      if (transType === "slideRight") {
+        drawItem(ctx, prevItem, W, H, 1, "zoomSlow", 1, -ease, 0);
+        drawItem(ctx, curItem, W, H, localP, transType, 1, 1 - ease, 0);
+      } else if (transType === "slideLeft") {
+        drawItem(ctx, prevItem, W, H, 1, "zoomSlow", 1, ease, 0);
+        drawItem(ctx, curItem, W, H, localP, transType, 1, -(1 - ease), 0);
+      } else if (transType === "slideUp") {
+        drawItem(ctx, prevItem, W, H, 1, "zoomSlow", 1, 0, -ease);
+        drawItem(ctx, curItem, W, H, localP, transType, 1, 0, 1 - ease);
+      } else {
+        drawItem(ctx, prevItem, W, H, 1, "zoomSlow", 1 - ease, 0, 0);
+        drawItem(ctx, curItem, W, H, localP, transType, ease, 0, 0);
+      }
+    } else {
+      drawItem(ctx, curItem, W, H, localP, transType, 1, 0, 0);
+    }
+
+    // Animated Celebration Particles
+    drawParticles(ctx, W, H, clampedT, st.particles);
+
+    // Subtle warm frame border matching website theme
+    ctx.save();
+    ctx.strokeStyle = "rgba(245, 198, 92, 0.55)";
+    ctx.lineWidth = Math.max(4, Math.min(W, H) * 0.008);
+    ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, W - ctx.lineWidth, H - ctx.lineWidth);
+    ctx.restore();
+
+    // Opening Title Banner (first 3.6 seconds)
+    const title = (state.titleText || "").trim();
+    if (title && clampedT < 3.8) {
+      let a = 1;
+      if (clampedT < 0.45) a = clampedT / 0.45;
+      else if (clampedT > 3.1) a = Math.max(0, (3.8 - clampedT) / 0.7);
+      ctx.save();
+      ctx.globalAlpha = a;
+      const fontSize = Math.round(Math.min(W, H) * 0.068);
+      ctx.font = `700 ${fontSize}px "Noto Sans Telugu", "Poppins", sans-serif`;
+      const maxW = W * 0.84;
+      const tw = Math.min(maxW, ctx.measureText(title).width + fontSize * 1.4);
+      const th = fontSize * 1.85;
+      const tx = (W - tw) / 2;
+      const ty = H * 0.14;
+      ctx.fillStyle = st.titleBg;
+      roundRectPath(ctx, tx, ty, tw, th, th / 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(title, W / 2, ty + th / 2, maxW - 24);
+      ctx.restore();
+    }
+
+    // Optional Lyrics Pill at bottom
+    if (state.showLyrics) {
+      const cues = parseLyrics(total);
+      let activeCue = null;
+      for (let i = 0; i < cues.length; i++) {
+        if (clampedT >= cues[i].time) activeCue = cues[i];
+      }
+      if (activeCue && activeCue.text) {
+        ctx.save();
+        const fz = Math.round(Math.min(W, H) * 0.052);
+        ctx.font = `700 ${fz}px "Noto Sans Telugu", "Poppins", sans-serif`;
+        const maxW = W * 0.88;
+        const lw = Math.min(maxW, ctx.measureText(activeCue.text).width + fz * 1.4);
+        const lh = fz * 1.75;
+        const lx = (W - lw) / 2;
+        const ly = H - lh - Math.max(24, H * 0.055);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        roundRectPath(ctx, lx, ly, lw, lh, lh / 2);
+        ctx.fill();
+        ctx.fillStyle = "#fde68a";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(activeCue.text, W / 2, ly + lh / 2, maxW - 28);
+        ctx.restore();
+      }
+    }
+  }
+
+  function renderPreview() {
+    const cv = $("vsPreviewCanvas");
+    if (!cv) return;
+    const isVert = state.aspect === "9:16";
+    const W = isVert ? 540 : 960;
+    const H = isVert ? 960 : 540;
+    if (cv.width !== W || cv.height !== H) {
+      cv.width = W;
+      cv.height = H;
+    }
+    const ctx = cv.getContext("2d");
+    drawFrame(ctx, W, H, state.playhead);
+
+    const total = totalDuration();
+    $("vsEmptyOverlay").hidden = state.items.length > 0;
+    $("vsScrubber").max = String(Math.max(1, total));
+    $("vsScrubber").value = String(Math.min(total, state.playhead));
+    $("vsTimeCur").textContent = fmtTime(state.playhead);
+    $("vsTimeTot").textContent = fmtTime(total);
+    $("vsPlayBtn").textContent = state.isPlaying ? "⏸" : "▶️";
+  }
+
+  /* ==================== Playback Loop ==================== */
+  async function startPlay() {
+    if (!state.items.length || state.isExporting) return;
+    stopTestAudio();
+    const total = totalDuration();
+    if (state.playhead >= total - 0.15) state.playhead = 0;
+
+    if (!state.musicBuffer) {
+      await selectBuiltinTrack(state.styleId === "wedding" ? "wedding" : state.styleId === "festival" ? "festival" : state.styleId === "memories" ? "memories" : "birthday");
+    }
+    const ctx = ensureAudioCtx();
+    if (ctx && state.musicBuffer) {
+      await ctx.resume();
+      const seg = startAudioSegment(ctx, ctx.destination, state.playhead, total - state.playhead, 0.72);
+      if (seg) {
+        state.previewSource = seg.src;
+        state.previewGain = seg.gain;
+      }
+    }
+
+    state.isPlaying = true;
+    state.lastTick = performance.now();
+    renderPreview();
+
+    const tick = (now) => {
+      if (!state.isPlaying) return;
+      const dt = Math.min(0.1, (now - state.lastTick) / 1000);
+      state.lastTick = now;
+      state.playhead += dt;
+      const tot = totalDuration();
+      if (state.playhead >= tot) {
+        state.playhead = 0;
+        pausePlay();
+        return;
+      }
+      renderPreview();
+      state.rafId = requestAnimationFrame(tick);
+    };
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  function pausePlay() {
+    state.isPlaying = false;
+    cancelAnimationFrame(state.rafId);
+    stopPreviewAudio();
+    state.items.forEach((it) => {
+      if (it.kind === "video" && it.el && !it.el.paused) it.el.pause();
+    });
+    renderPreview();
+  }
+
+  /* ==================== Media Upload & Thumbnail Grid ==================== */
+  function renderMediaGrid() {
+    const grid = $("vsMediaGrid");
+    const clearBtn = $("vsClearMediaBtn");
+    clearBtn.hidden = state.items.length === 0;
+    if (!state.items.length) {
+      grid.innerHTML = "";
+      renderPreview();
+      return;
+    }
+
+    grid.innerHTML = state.items
+      .map(
+        (it, idx) => `
+      <div class="vs-thumb-card">
+        <div class="vs-thumb-visual">
+          ${it.kind === "video" ? `<video src="${it.src}" muted playsinline></video>` : `<img src="${it.src}" alt="" />`}
+          <span class="vs-thumb-badge">${it.kind === "video" ? "🎥 Clip" : `#${idx + 1}`}</span>
+          ${
+            it.kind === "image"
+              ? `<button type="button" class="vs-dur-pill" data-toggle-dur="${idx}" title="Tap to switch 3s / 5s">${it.duration}s</button>`
+              : `<span class="vs-dur-pill">${Math.round(it.duration)}s</span>`
+          }
+        </div>
+        <div class="vs-thumb-actions">
+          <button type="button" class="vs-mini-btn" data-move-left="${idx}" ${idx === 0 ? "disabled" : ""} aria-label="Move left">⬅️</button>
+          <button type="button" class="vs-mini-btn" data-move-right="${idx}" ${idx === state.items.length - 1 ? "disabled" : ""} aria-label="Move right">➡️</button>
+          <button type="button" class="vs-mini-btn vs-mini-btn--del" data-del-item="${idx}" aria-label="Remove">🗑️</button>
+        </div>
+      </div>`
+      )
+      .join("");
+    renderPreview();
+  }
+
+  async function addFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    pausePlay();
+
+    for (const file of files) {
+      const url = URL.createObjectURL(file);
+      if (file.type.startsWith("video/")) {
+        const vid = document.createElement("video");
+        vid.src = url;
+        vid.muted = true;
+        vid.playsInline = true;
+        await new Promise((res) => {
+          vid.onloadedmetadata = () => res();
+          vid.onerror = () => res();
+        });
+        const dur = Math.max(2, Math.min(25, vid.duration || 6));
+        state.items.push({ id: `v_${Date.now()}_${Math.random()}`, kind: "video", src: url, el: vid, duration: dur, name: file.name });
+      } else if (file.type.startsWith("image/")) {
+        const img = new Image();
+        img.src = url;
+        await new Promise((res) => {
+          img.onload = () => res();
+          img.onerror = () => res();
+        });
+        if (img.naturalWidth) {
+          state.items.push({ id: `i_${Date.now()}_${Math.random()}`, kind: "image", src: url, el: img, duration: 3, name: file.name });
+        }
+      }
+    }
+    renderMediaGrid();
+  }
+
+  /* ==================== 10-Sec Sample Demo ==================== */
+  async function loadSampleDemo() {
+    pausePlay();
+    const sampleUrls = [
+      "assets/hero-banner.jpg",
+      "assets/cover-all-together.jpg",
+      "assets/family-founders.jpg",
+      "assets/cover-radha-balaji.jpg",
+    ];
+    const loaded = [];
+    for (const url of sampleUrls) {
+      const img = new Image();
+      img.src = url;
+      await new Promise((res) => {
+        img.onload = () => res();
+        img.onerror = () => res();
+      });
+      if (img.naturalWidth) {
+        loaded.push({ id: `demo_${loaded.length}`, kind: "image", src: url, el: img, duration: 2.5, name: url, isDemo: true });
+      }
+    }
+    if (!loaded.length) return;
+    state.items = loaded;
+    state.playhead = 0;
+    state.styleId = "birthday";
+    state.titleText = "Chandragiri Family Memories";
+    $("vsTitleInput").value = state.titleText;
+    document.querySelectorAll(".vs-style-card").forEach((c) => c.classList.toggle("active", c.dataset.styleId === "birthday"));
+    await selectBuiltinTrack("birthday");
+    renderMediaGrid();
+    startPlay();
+  }
+
+  /* ==================== Bulletproof HD Video + Audio Export ==================== */
+  function pickBestMime() {
+    const candidates = [
+      "video/mp4;codecs=avc1,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+    ];
+    if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+    return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+  }
+
+  async function exportHDVideo() {
+    if (!state.items.length) {
+      alert("Please add at least 1 photo or video first (or tap Watch 10-Sec Sample Demo)!");
+      return;
+    }
+    if (state.isExporting) return;
+
+    pausePlay();
+    stopTestAudio();
+
+    if (!state.musicBuffer) {
+      await selectBuiltinTrack(state.styleId === "wedding" ? "wedding" : state.styleId === "festival" ? "festival" : "birthday");
+    }
+
+    const ctx = ensureAudioCtx();
+    if (!ctx) {
+      alert("Your browser does not support Web Audio export.");
+      return;
+    }
+    await ctx.resume();
+
+    const isVert = state.aspect === "9:16";
+    const is1080 = state.quality === "1080";
+    const W = isVert ? (is1080 ? 1080 : 720) : (is1080 ? 1920 : 1280);
+    const H = isVert ? (is1080 ? 1920 : 1280) : (is1080 ? 1080 : 720);
+    const total = totalDuration();
+
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = W;
+    exportCanvas.height = H;
+    const ectx = exportCanvas.getContext("2d");
+
+    const canvasStream = exportCanvas.captureStream(30);
+    const audioDest = ctx.createMediaStreamDestination();
+    const audioSeg = startAudioSegment(ctx, audioDest, 0, total, 0.85);
+
+    const audioTracks = audioDest.stream.getAudioTracks();
+    const combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
+
+    const mime = pickBestMime();
+    let recorder;
+    try {
+      recorder = new MediaRecorder(
+        combined,
+        mime
+          ? { mimeType: mime, videoBitsPerSecond: is1080 ? 7500000 : 4500000, audioBitsPerSecond: 128000 }
+          : { videoBitsPerSecond: is1080 ? 7500000 : 4500000 }
+      );
+    } catch {
+      recorder = new MediaRecorder(combined);
+    }
+
+    const chunks = [];
+    recorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+    };
+
+    state.isExporting = true;
+    state.exportCancelled = false;
+    $("vsSaveBtn").disabled = true;
+    $("vsPlayBtn").disabled = true;
+    $("vsProgressBox").hidden = false;
+    $("vsProgressFill").style.width = "0%";
+    $("vsProgressLabel").textContent = "Creating Your Family Video... 0%";
+
+    const donePromise = new Promise((resolve) => {
+      recorder.onstop = () => resolve();
+    });
+
+    recorder.start(250);
+    const startMs = performance.now();
+
+    const renderLoop = () => {
+      if (state.exportCancelled) {
+        try { recorder.stop(); } catch {}
+        return;
+      }
+      const elapsed = (performance.now() - startMs) / 1000;
+      const pct = Math.min(100, Math.round((elapsed / Math.max(0.5, total)) * 100));
+      $("vsProgressFill").style.width = `${pct}%`;
+      $("vsProgressLabel").textContent = `Creating Your Family Video... ${pct}%`;
+
+      drawFrame(ectx, W, H, Math.min(elapsed, total - 0.01));
+      // Mirror onto live preview so user sees progress directly!
+      state.playhead = Math.min(elapsed, total);
+      renderPreview();
+
+      if (elapsed < total) {
+        requestAnimationFrame(renderLoop);
+      } else {
+        setTimeout(() => {
+          try { recorder.stop(); } catch {}
+        }, 120);
+      }
+    };
+    requestAnimationFrame(renderLoop);
+
+    await donePromise;
+    if (audioSeg && audioSeg.src) {
+      try { audioSeg.src.stop(); } catch {}
+    }
+
+    state.isExporting = false;
+    $("vsSaveBtn").disabled = false;
+    $("vsPlayBtn").disabled = false;
+    $("vsProgressBox").hidden = true;
+    state.playhead = 0;
+    renderPreview();
+
+    if (state.exportCancelled || !chunks.length) return;
+
+    const finalMime = recorder.mimeType || mime || "video/webm";
+    const ext = finalMime.includes("mp4") ? "mp4" : "webm";
+    const blob = new Blob(chunks, { type: finalMime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Chandragiri_Family_HD.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  /* ==================== Live Song Search (iTunes IN -> AudioBuffer) ==================== */
+  async function searchSongs() {
+    const q = ($("vsSongSearchInput").value || "").trim();
+    const listEl = $("vsSearchResults");
+    if (!q) return;
+    listEl.innerHTML = `<p class="vs-hint">Searching Telugu songs for "${q}"...</p>`;
+    try {
+      const resp = await fetch(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(q + " telugu")}&country=IN&media=music&entity=song&limit=8`
+      );
+      const data = await resp.json();
+      const tracks = (data.results || []).filter((t) => t.previewUrl);
+      if (!tracks.length) {
+        listEl.innerHTML = `<p class="vs-hint">No previews found. Try uploading an MP3 from your device or picking a Built-In Melody!</p>`;
+        return;
+      }
+      listEl.innerHTML = tracks
+        .map(
+          (t, i) => `
+        <button type="button" class="vs-track-btn" data-search-idx="${i}">
+          <div class="vs-track-info">
+            <strong>${String(t.trackName || "").replace(/</g, "&lt;")}</strong>
+            <small>${String(t.artistName || "").replace(/</g, "&lt;")} • 30s Preview</small>
+          </div>
+          <span class="vs-track-tag">Use</span>
+        </button>`
+        )
+        .join("");
+      listEl._tracks = tracks;
+    } catch {
+      listEl.innerHTML = `<p class="vs-hint">Could not reach song search right now. Pick a Built-In Melody or upload your own MP3!</p>`;
+    }
+  }
+
+  /* ==================== Init Event Wiring ==================== */
+  function init() {
+    // Render built-in track list
+    $("vsBuiltinList").innerHTML = BUILTIN_TRACKS.map(
+      (t) => `
+      <button type="button" class="vs-track-btn" data-track-id="${t.id}">
+        <div class="vs-track-info">
+          <strong>${t.name}</strong>
+          <small>${t.sub}</small>
+        </div>
+        <span class="vs-track-tag">Use</span>
+      </button>`
+    ).join("");
+
+    // Aspect ratio toggle
+    document.querySelectorAll(".vs-ratio-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.aspect = btn.dataset.aspect;
+        document.querySelectorAll(".vs-ratio-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        $("vsScreenInner").classList.toggle("is-vertical", state.aspect === "9:16");
+        renderPreview();
+      });
+    });
+
+    // Quality toggle
+    document.querySelectorAll(".vs-q-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.quality = btn.dataset.q;
+        document.querySelectorAll(".vs-q-pill").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    // Play / Pause + Scrubber
+    $("vsPlayBtn").addEventListener("click", () => {
+      if (state.isPlaying) pausePlay();
+      else startPlay();
+    });
+    $("vsScrubber").addEventListener("input", (e) => {
+      state.playhead = Number(e.target.value);
+      if (state.isPlaying) {
+        pausePlay();
+        state.playhead = Number(e.target.value);
+      }
+      renderPreview();
+    });
+
+    // Sample Demo & Export
+    $("vsDemoBtn").addEventListener("click", loadSampleDemo);
+    $("vsSaveBtn").addEventListener("click", exportHDVideo);
+    $("vsCancelExportBtn").addEventListener("click", () => {
+      state.exportCancelled = true;
+    });
+
+    // Card 1: Upload + Drag-drop + Reorder/Remove
+    const dropzone = $("vsDropzone");
+    const fileInput = $("vsFileInput");
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      addFiles(e.target.files);
+      e.target.value = "";
+    });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("is-dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("is-dragover");
+      addFiles(e.dataTransfer.files);
+    });
+    $("vsClearMediaBtn").addEventListener("click", () => {
+      if (!confirm("Remove all added photos and videos?")) return;
+      pausePlay();
+      state.items = [];
+      state.playhead = 0;
+      renderMediaGrid();
+    });
+    $("vsMediaGrid").addEventListener("click", (e) => {
+      const ml = e.target.closest("[data-move-left]");
+      const mr = e.target.closest("[data-move-right]");
+      const del = e.target.closest("[data-del-item]");
+      const dur = e.target.closest("[data-toggle-dur]");
+      if (ml) {
+        const i = Number(ml.dataset.moveLeft);
+        if (i > 0) [state.items[i - 1], state.items[i]] = [state.items[i], state.items[i - 1]];
+        renderMediaGrid();
+      } else if (mr) {
+        const i = Number(mr.dataset.moveRight);
+        if (i < state.items.length - 1) [state.items[i], state.items[i + 1]] = [state.items[i + 1], state.items[i]];
+        renderMediaGrid();
+      } else if (del) {
+        const i = Number(del.dataset.delItem);
+        state.items.splice(i, 1);
+        state.playhead = Math.min(state.playhead, totalDuration());
+        renderMediaGrid();
+      } else if (dur) {
+        const i = Number(dur.dataset.toggleDur);
+        const it = state.items[i];
+        if (it && it.kind === "image") {
+          it.duration = it.duration === 3 ? 5 : 3;
+          renderMediaGrid();
+        }
+      }
+    });
+
+    // Card 2: Celebration Styles + Title
+    document.querySelectorAll(".vs-style-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        state.styleId = card.dataset.styleId;
+        document.querySelectorAll(".vs-style-card").forEach((c) => c.classList.toggle("active", c === card));
+        renderPreview();
+      });
+    });
+    $("vsTitleInput").addEventListener("input", (e) => {
+      state.titleText = e.target.value;
+      renderPreview();
+    });
+
+    // Card 3: Music Tabs
+    document.querySelectorAll(".vs-mtab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.mtab;
+        document.querySelectorAll(".vs-mtab").forEach((t) => t.classList.toggle("active", t === tab));
+        document.querySelectorAll(".vs-music-pane").forEach((p) => {
+          p.hidden = p.dataset.mpane !== target;
+        });
+      });
+    });
+
+    $("vsBuiltinList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-track-id]");
+      if (btn) selectBuiltinTrack(btn.dataset.trackId);
+    });
+
+    $("vsTestMusicBtn").addEventListener("click", toggleTestAudio);
+
+    // Upload MP3 from device -> decode to guaranteed AudioBuffer
+    $("vsUploadMp3Btn").addEventListener("click", () => $("vsMp3Input").click());
+    $("vsMp3Input").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        const ctx = ensureAudioCtx();
+        const arr = await file.arrayBuffer();
+        const buf = await ctx.decodeAudioData(arr);
+        stopTestAudio();
+        state.musicBuffer = buf;
+        state.musicName = file.name.replace(/\.[^.]+$/, "");
+        state.musicTrackId = "";
+        state.trimStart = 0;
+        state.trimEnd = Math.min(buf.duration, 45);
+        updateMusicUI();
+      } catch {
+        alert("Could not decode this audio file. Please try an MP3, WAV, or M4A file.");
+      }
+    });
+
+    // Online Song Search -> Blob -> AudioBuffer
+    $("vsSongSearchBtn").addEventListener("click", searchSongs);
+    $("vsSongSearchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchSongs();
+    });
+    $("vsSearchResults").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-search-idx]");
+      if (!btn) return;
+      const track = ($("vsSearchResults")._tracks || [])[Number(btn.dataset.searchIdx)];
+      if (!track || !track.previewUrl) return;
+      btn.querySelector(".vs-track-tag").textContent = "Loading...";
+      try {
+        const resp = await fetch(track.previewUrl);
+        const arr = await resp.arrayBuffer();
+        const ctx = ensureAudioCtx();
+        const buf = await ctx.decodeAudioData(arr);
+        stopTestAudio();
+        state.musicBuffer = buf;
+        state.musicName = track.trackName;
+        state.musicTrackId = "";
+        state.trimStart = 0;
+        state.trimEnd = buf.duration;
+        updateMusicUI();
+        btn.querySelector(".vs-track-tag").textContent = "✓ Loaded";
+      } catch {
+        btn.querySelector(".vs-track-tag").textContent = "Blocked";
+        alert("This online song preview blocked download in the browser. Please use a Built-In Melody or upload your MP3 file so your HD video always has sound!");
+      }
+    });
+
+    // Trim sliders
+    $("vsTrimStart").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      state.trimStart = Math.min(v, state.trimEnd - 1);
+      updateMusicUI();
+    });
+    $("vsTrimEnd").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      state.trimEnd = Math.max(v, state.trimStart + 1);
+      updateMusicUI();
+    });
+
+    // Lyrics switch
+    $("vsLyricsToggle").addEventListener("change", (e) => {
+      state.showLyrics = e.target.checked;
+      $("vsLyricsBox").hidden = !state.showLyrics;
+      renderPreview();
+    });
+    $("vsLyricsInput").addEventListener("input", (e) => {
+      state.lyricsRaw = e.target.value;
+      renderPreview();
+    });
+
+    // Mobile menu toggle (shared navbar)
+    document.querySelectorAll("[data-cf-menu-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nav = document.getElementById(btn.getAttribute("data-cf-menu-toggle"));
+        if (nav) nav.classList.toggle("is-open");
+      });
+    });
+
+    // Pre-select default built-in celebration melody silently so export always has music ready!
+    selectBuiltinTrack("birthday");
+    renderMediaGrid();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
