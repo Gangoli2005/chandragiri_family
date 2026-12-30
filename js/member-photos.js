@@ -81,13 +81,67 @@ window.CF_MEMBER_PHOTOS = (function () {
     return map[memberId] || fallbackUrl || "";
   }
 
-  function getByNameHint(nameEn, fallbackUrl = "") {
+  const COUPLE_BRANCH_ALIASES = [
+    { match: ["radha", "balaji"], key: "couple-radha-balaji" },
+    { match: ["nandhini", "nandini", "anandh", "anand"], key: "couple-nandini-anandh" },
+    { match: ["kumari", "ashok"], key: "couple-kumari-ashok" },
+    { match: ["venkatesh", "venky", "kalavathi"], key: "couple-venky-kalavathi" },
+    { match: ["kalyani", "srinivas", "seenu"], key: "couple-kalyani-seenu" },
+    { match: ["kanaka", "subramanyam"], key: "couple-kanaka-subramanyam" },
+  ];
+
+  function resolveCoupleKey(nameEn) {
+    const lower = String(nameEn || "").toLowerCase().trim();
+    if (!lower) return "";
+    const hit = COUPLE_BRANCH_ALIASES.find((entry) => entry.match.some((m) => lower.includes(m)));
+    return hit ? hit.key : "";
+  }
+
+  function getAll() {
+    return Object.assign({}, loadMap());
+  }
+
+  function getByNameHint(nameEn, fallbackUrl = "", kind = "") {
     const map = loadMap();
     const lower = String(nameEn || "").toLowerCase().trim();
-    const key = Object.keys(map).find(
-      (k) => k.toLowerCase().endsWith(`-${lower}`) || k.toLowerCase().includes(lower)
-    );
-    return (key && map[key]) || fallbackUrl || "";
+    if (!lower) return fallbackUrl || "";
+
+    const keys = Object.keys(map).filter((k) => Boolean(map[k]));
+
+    // 1. Anniversaries / couples: match exact couple-<branchId> key first!
+    if (kind === "anniversary" || kind === "occasion" || kind === "couple" || lower.includes("&")) {
+      const coupleKey = resolveCoupleKey(lower);
+      if (coupleKey && map[coupleKey]) return map[coupleKey];
+      // Fallback: match individual partner's exact birthday key (never fuzzy substring like radha -> radhamma)
+      const parts = lower.split(/[&,\-/]+/).map((p) => p.trim()).filter(Boolean);
+      for (const p of parts) {
+        const exact = keys.find((k) => {
+          const kl = k.toLowerCase();
+          return kl.startsWith("bday-") && kl.endsWith(`-${p}`);
+        });
+        if (exact && map[exact]) return map[exact];
+      }
+      return fallbackUrl || "";
+    }
+
+    // 2. Exact birthday / member key match (e.g. bday-3-Gangoli or elder-gowramma)
+    const exactKey = keys.find((k) => {
+      const kl = k.toLowerCase();
+      return kl === lower || kl.endsWith(`-${lower}`);
+    });
+    if (exactKey && map[exactKey]) return map[exactKey];
+
+    // 3. Couple alias fallback if caller didn't pass kind
+    const coupleKey = resolveCoupleKey(lower);
+    if (coupleKey && map[coupleKey]) return map[coupleKey];
+
+    // 4. Safe partial match (only for meaningful tokens >= 3 chars, preferring longer keys)
+    if (lower.length >= 3) {
+      const partial = keys.find((k) => k.toLowerCase().includes(lower));
+      if (partial && map[partial]) return map[partial];
+    }
+
+    return fallbackUrl || "";
   }
 
   function hasCustomPhoto(memberId) {
@@ -563,8 +617,10 @@ window.CF_MEMBER_PHOTOS = (function () {
   }
 
   return {
+    getAll,
     getPhoto,
     getByNameHint,
+    resolveCoupleKey,
     hasCustomPhoto,
     savePhoto,
     removePhoto,

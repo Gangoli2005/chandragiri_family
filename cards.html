@@ -565,6 +565,7 @@
     <script src="js/celebrations.js"></script>
     <script src="js/events.js"></script>
     <script src="js/cloud-config.js"></script>
+    <script src="js/member-photos.js"></script>
     <script>
       // 5 Luxury Photorealistic Cake & Balloon Birthday Themes (matching user's reference card!)
       const CAKE_STYLES = [
@@ -1610,6 +1611,15 @@
         }
       }
 
+      function formatPortraitLabel(key) {
+        return String(key || "Portrait")
+          .replace(/^bday-\d+-/i, "")
+          .replace(/^couple-/i, "")
+          .replace(/^elder-/i, "")
+          .replace(/-/g, " ")
+          .replace(/\b\w/g, (ch) => ch.toUpperCase()) + " (Portrait)";
+      }
+
       async function fetchFamilyPhotos() {
         const builtIn = [
           {
@@ -1620,6 +1630,24 @@
             thumb_url: "assets/family-founders.jpg",
           },
         ];
+
+        // Include all uploaded member & couple portraits synced across devices!
+        if (window.CF_MEMBER_PHOTOS && window.CF_MEMBER_PHOTOS.getAll) {
+          const portraits = window.CF_MEMBER_PHOTOS.getAll();
+          Object.keys(portraits).forEach((k) => {
+            const url = portraits[k];
+            if (!url) return;
+            const famMatch = k.startsWith("couple-") ? k.replace("couple-", "") : "all-together";
+            builtIn.push({
+              id: `portrait-${k}`,
+              family_id: famMatch,
+              caption: formatPortraitLabel(k),
+              media_url: url,
+              thumb_url: url,
+            });
+          });
+        }
+
         const cfg = window.CF_CLOUD_CONFIG || {};
         if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) return builtIn;
         try {
@@ -1697,6 +1725,7 @@
         }
         const btn = e.target.closest("[data-pick-url]");
         if (btn) {
+          hasManualPhotoOverride = true;
           document.getElementById("familyPickerModal").hidden = true;
           loadImageForCanvas(btn.getAttribute("data-pick-url"), btn.getAttribute("data-pick-label"), true);
         }
@@ -1708,6 +1737,7 @@
       document.getElementById("uploadCardPhotoInput").addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        hasManualPhotoOverride = true;
         loadImageForCanvas(URL.createObjectURL(file), file.name, true);
       });
       document.getElementById("showCakePhotoToggle").addEventListener("change", renderAll);
@@ -1865,6 +1895,7 @@
           const croppedImg = new Image();
           croppedImg.onload = () => {
             photoFocusY = 0.5;
+            hasManualPhotoOverride = true;
             document.getElementById("showCakePhotoToggle").checked = true;
             applySelectedPhoto(croppedImg, `${selectedPhotoLabel} (Cropped)`, dataUrl, false);
             closeCropModal();
@@ -1885,6 +1916,60 @@
         return "full-photo";
       }
 
+      let hasManualPhotoOverride = false;
+      let lastAutoPhotoUrl = "";
+
+      function getSyncedPhotoForEvent(ev) {
+        const fallback = "assets/family-founders.jpg";
+        if (!ev) return { url: fallback, label: "Chandragiri Family", isMemberPortrait: false };
+        const cleanName = String(ev.nameEn || ev.nameTe || "").replace(/\s*Wedding Anniversary\s*$/i, "").trim();
+
+        const COUPLE_DEFAULTS = {
+          "Radha & Balaji": "assets/cover-radha-balaji.jpg",
+          "Nandhini & Anandh": "assets/cover-nandini-anandh.jpg",
+          "Kumari & Ashok": "assets/cover-kumari-ashok.jpg",
+          "Venkatesh & Kalavathi": "assets/cover-venky-kalavathi.jpg",
+          "Kalyani & Srinivas": "assets/cover-kalyani-seenu.jpg",
+        };
+        const COUPLE_IDS = {
+          "Radha & Balaji": "couple-radha-balaji",
+          "Nandhini & Anandh": "couple-nandini-anandh",
+          "Kumari & Ashok": "couple-kumari-ashok",
+          "Venkatesh & Kalavathi": "couple-venky-kalavathi",
+          "Kalyani & Srinivas": "couple-kalyani-seenu",
+        };
+
+        if (ev.kind === "festival") {
+          return { url: "assets/hero-banner.jpg", label: cleanName || "Festival", isMemberPortrait: false };
+        }
+        if (ev.kind === "welcome") {
+          return { url: "assets/cover-all-together.jpg", label: "Chandragiri Family", isMemberPortrait: false };
+        }
+        if (ev.kind === "occasion") {
+          const cid = COUPLE_IDS[cleanName] || "";
+          const cov = COUPLE_DEFAULTS[cleanName] || "assets/cover-all-together.jpg";
+          if (window.CF_MEMBER_PHOTOS) {
+            const p = (cid && window.CF_MEMBER_PHOTOS.getPhoto(cid, "")) || window.CF_MEMBER_PHOTOS.getByNameHint(cleanName, "", "anniversary");
+            if (p) return { url: p, label: cleanName, isMemberPortrait: true };
+          }
+          return { url: cov, label: cleanName, isMemberPortrait: Boolean(COUPLE_DEFAULTS[cleanName]) };
+        }
+        if (ev.kind === "birthday" && window.CF_MEMBER_PHOTOS) {
+          const bdayIdx = (cal.birthdays || []).findIndex((b) => b.nameEn === ev.nameEn && b.month === ev.month && b.day === ev.day);
+          const directId = bdayIdx >= 0 ? `bday-${bdayIdx}-${ev.nameEn}` : "";
+          const p = (directId && window.CF_MEMBER_PHOTOS.getPhoto(directId, "")) || window.CF_MEMBER_PHOTOS.getByNameHint(cleanName, "", "birthday");
+          if (p) return { url: p, label: cleanName, isMemberPortrait: true };
+        }
+        return { url: fallback, label: cleanName || "Chandragiri Family", isMemberPortrait: false };
+      }
+
+      function applyEventDefaultPhoto(ev, forceReload = false) {
+        const info = getSyncedPhotoForEvent(ev);
+        if (!forceReload && info.url === lastAutoPhotoUrl) return;
+        lastAutoPhotoUrl = info.url;
+        loadImageForCanvas(info.url, info.label, info.isMemberPortrait);
+      }
+
       eventSelect.addEventListener("change", () => {
         const ev = allEvents[Number(eventSelect.value)];
         if (!ev) return;
@@ -1895,7 +1980,9 @@
         document.getElementById("wishTeInput").value = w.te;
         document.getElementById("wishEnInput").value = w.en;
         activeMode = modeForKind(ev.kind);
+        hasManualPhotoOverride = false;
         renderGrid();
+        applyEventDefaultPhoto(ev, true);
       });
 
       document.getElementById("cardsGrid").addEventListener("click", async (e) => {
@@ -1947,12 +2034,27 @@
       preloadCakeBgs();
       preloadAnnivAssets();
       renderGrid();
-      loadImageForCanvas("assets/family-founders.jpg", "Chandragiri Family", false);
+      if (startEv) {
+        applyEventDefaultPhoto(startEv, true);
+      } else {
+        loadImageForCanvas("assets/family-founders.jpg", "Chandragiri Family", false);
+      }
+
+      if (window.CF_MEMBER_PHOTOS && window.CF_MEMBER_PHOTOS.onChange) {
+        window.CF_MEMBER_PHOTOS.onChange(() => {
+          // Clear album picker cache so newly synced portraits appear inside the modal too!
+          familyPhotosCache = null;
+          if (!hasManualPhotoOverride) {
+            const curEv = allEvents[Number(eventSelect.value)];
+            if (curEv) applyEventDefaultPhoto(curEv, false);
+          }
+        });
+      }
+
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(renderAll);
       }
     </script>
-    <script src="js/member-photos.js" defer></script>
     <script src="js/split-cards.js" defer></script>
     <script src="js/celebration-mode.js" defer></script>
   </body>

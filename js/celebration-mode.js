@@ -756,6 +756,20 @@
   }
 
   /* ---------------- Enhance Existing Hero Banner (Non-Destructive!) ---------------- */
+  function resolveEventPhoto(ev) {
+    const base = ev && ev.photoUrl ? ev.photoUrl : FALLBACK_PHOTO;
+    if (!window.CF_MEMBER_PHOTOS || !ev) return base;
+    const type = normalizeType(ev.eventType);
+    if (type === "birthday" || type === "anniversary") {
+      if (type === "anniversary" && ev.familyId && ev.familyId !== "all-together") {
+        const directCouple = window.CF_MEMBER_PHOTOS.getPhoto(`couple-${ev.familyId}`, "");
+        if (directCouple) return directCouple;
+      }
+      return window.CF_MEMBER_PHOTOS.getByNameHint(ev.name, base, type);
+    }
+    return base;
+  }
+
   function renderHeroCelebration(events) {
     const hero = document.querySelector(".hero");
     const existingPanel = document.getElementById("heroCelebrationOverlay");
@@ -786,7 +800,7 @@
     const cardsHtml = activeEvents
       .map((ev, idx) => {
         const type = normalizeType(ev.eventType);
-        const photo = ev.photoUrl || FALLBACK_PHOTO;
+        const photo = resolveEventPhoto(ev);
         return `
           <div class="hc-card ${idx === activeSlide ? "is-active" : ""}" data-hc-idx="${idx}">
             <div class="hc-photo-frame">
@@ -958,6 +972,15 @@
         if (activeEvents.length) applyFamilyCardHighlights(activeEvents);
       });
       obs.observe(grid, { childList: true });
+    }
+
+    // Re-render celebration banner photo when cloud portraits finish syncing!
+    if (window.CF_MEMBER_PHOTOS && window.CF_MEMBER_PHOTOS.onChange) {
+      window.CF_MEMBER_PHOTOS.onChange(() => {
+        if (activeEvents.length) {
+          renderHeroCelebration(previewMode ? PREVIEW_PRESETS[previewSetIndex].events : activeEvents);
+        }
+      });
     }
 
     // Start spoken celebration wishes IMMEDIATELY on page open!

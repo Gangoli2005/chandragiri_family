@@ -23,14 +23,26 @@
     const cal = window.CF_CELEBRATIONS || {};
     const list = [];
 
-    const lookupPhoto = (nameEn, fallback) => {
+    const lookupPhoto = (nameEn, fallback, kind, exactId) => {
       if (window.CF_MEMBER_PHOTOS) {
-        return window.CF_MEMBER_PHOTOS.getByNameHint(nameEn, fallback);
+        if (exactId) {
+          const direct = window.CF_MEMBER_PHOTOS.getPhoto(exactId, "");
+          if (direct) return direct;
+        }
+        return window.CF_MEMBER_PHOTOS.getByNameHint(nameEn, fallback, kind);
       }
       return fallback;
     };
 
-    (cal.birthdays || []).slice(0, 6).forEach((b) => {
+    const COUPLE_BRANCH_IDS = {
+      "Radha & Balaji": "couple-radha-balaji",
+      "Nandhini & Anandh": "couple-nandini-anandh",
+      "Kumari & Ashok": "couple-kumari-ashok",
+      "Venkatesh & Kalavathi": "couple-venky-kalavathi",
+      "Kalyani & Srinivas": "couple-kalyani-seenu",
+    };
+
+    (cal.birthdays || []).forEach((b, idx) => {
       list.push({
         type: "birthday",
         title: `Happy Birthday, ${b.nameEn}!`,
@@ -38,7 +50,7 @@
         name: b.nameEn,
         date: `${MONTHS[b.month - 1]} ${b.day}`,
         badge: "🎂 Birthday Celebration",
-        photo: lookupPhoto(b.nameEn, "assets/family-founders.jpg"),
+        photo: lookupPhoto(b.nameEn, "assets/family-founders.jpg", "birthday", `bday-${idx}-${b.nameEn}`),
         message: `Wishing dear ${b.nameEn} endless laughter, bright health, and wonderful memories all year long!`,
       });
     });
@@ -47,7 +59,6 @@
       .filter((o) => o.kind !== "welcome")
       .forEach((o) => {
         const cleanCouple = String(o.nameEn || "").replace(/\s*Wedding Anniversary\s*$/i, "").trim();
-        const firstWord = cleanCouple.split(/[\s&-]+/)[0] || cleanCouple;
         list.push({
           type: "anniversary",
           title: "Happy Wedding Anniversary",
@@ -55,7 +66,12 @@
           name: cleanCouple,
           date: `${MONTHS[o.month - 1]} ${o.day}`,
           badge: "💍 Years of Togetherness",
-          photo: lookupPhoto(firstWord, COUPLE_PHOTOS[cleanCouple] || "assets/cover-all-together.jpg"),
+          photo: lookupPhoto(
+            cleanCouple,
+            COUPLE_PHOTOS[cleanCouple] || "assets/cover-all-together.jpg",
+            "anniversary",
+            COUPLE_BRANCH_IDS[cleanCouple] || ""
+          ),
           message: o.wishEn || `Celebrating love, grace, and another golden year together for ${cleanCouple}!`,
         });
       });
@@ -218,7 +234,9 @@
     };
 
     const img = new Image();
-    img.crossOrigin = "anonymous";
+    if (!String(card.photo || "").startsWith("data:")) {
+      img.crossOrigin = "anonymous";
+    }
     img.onload = () => draw(img);
     img.onerror = () => draw(null);
     img.src = card.photo;
