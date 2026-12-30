@@ -279,18 +279,101 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
+
+      /* Automatic Celebration Banner + 4 Event-Matched Animations (matches main site!) */
+      .hero {
+        display: none; position: relative; max-width: 1220px; margin: 14px auto 0;
+        padding: 14px 18px; border-radius: 18px; overflow: hidden; flex-direction: column;
+        background: linear-gradient(115deg, rgba(110, 42, 8, 0.94), rgba(166, 74, 14, 0.88));
+        box-shadow: inset 0 0 0 2px rgba(243, 210, 139, 0.72), 0 12px 30px rgba(111, 29, 33, 0.2);
+      }
+      .hero.is-celebrating { display: flex; }
+      .hero.is-celebrating--birthday { background: linear-gradient(115deg, rgba(105, 16, 48, 0.94), rgba(155, 28, 72, 0.88)); }
+      .hero.is-celebrating--anniversary { background: linear-gradient(115deg, rgba(88, 19, 37, 0.94), rgba(130, 32, 58, 0.88)); }
+      .hero-celebration-panel {
+        position: relative; z-index: 3; padding: 12px 16px; border-radius: 14px;
+        background: rgba(255, 250, 240, 0.95); border: 1.5px solid rgba(208, 168, 76, 0.85);
+        display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      }
+      .hc-list { flex: 1 1 320px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .hc-card { flex: 1 1 260px; display: flex; align-items: center; gap: 12px; }
+      .hc-photo-frame { width: 72px; height: 72px; flex-shrink: 0; border-radius: 12px; padding: 3px; background: linear-gradient(135deg, #f3d28b, #c59b27, #7a1c1c); }
+      .hc-photo-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center top; border-radius: 9px; border: 2px solid #fff; display: block; }
+      .hc-pill { display: inline-flex; padding: 2px 9px; border-radius: 999px; background: #f6ebea; color: var(--oxblood); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; }
+      .hc-headline { margin: 0; font-family: "Cormorant Garamond", serif; font-size: 1.4rem; color: var(--oxblood); line-height: 1.15; }
+      .hc-message { margin: 2px 0 0; font-size: 0.82rem; color: #54463d; }
+      .hc-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .hc-speak-btn {
+        display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px; border: none;
+        background: linear-gradient(135deg, var(--oxblood), #9b2236); color: #fffaf2; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      }
+      .hc-speak-btn.is-speaking { background: linear-gradient(135deg, #1f8a4c, #15803d); }
+      .hc-music-btn {
+        padding: 7px 12px; border-radius: 999px; border: 1.5px solid rgba(197, 155, 39, 0.72);
+        background: #fffdf7; color: var(--oxblood); font-weight: 700; font-size: 0.78rem; cursor: pointer;
+      }
+      .hc-next-preset-btn { padding: 7px 12px; border-radius: 999px; border: 1px solid #d3c6b2; background: #fff; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+      .speak-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+      .speak-wave span { width: 3px; height: 6px; border-radius: 2px; background: #fff; animation: speakBar 0.7s ease-in-out infinite alternate; }
+      .speak-wave span:nth-child(2) { animation-delay: 0.18s; height: 11px; }
+      .speak-wave span:nth-child(3) { animation-delay: 0.34s; height: 8px; }
+      @keyframes speakBar { from { transform: scaleY(0.45); } to { transform: scaleY(1.15); } }
+      .hc-nav { display: inline-flex; align-items: center; gap: 6px; }
+      .hc-nav-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #d3c6b2; background: #fff; color: var(--oxblood); font-weight: 700; cursor: pointer; }
+      .hc-dots { display: inline-flex; gap: 4px; }
+      .hc-dot { width: 7px; height: 7px; border-radius: 50%; border: none; padding: 0; background: #d3c6b2; }
+      .hc-dot.is-active { background: var(--oxblood); }
+      @media (min-width: 721px) { .hc-nav { display: none; } }
+      .festive-sky { position: fixed; inset: 0; z-index: 260; pointer-events: none; overflow: hidden; }
+      .confetti-piece { position: absolute; top: -24px; border-radius: 2px; opacity: 0.88; animation: confettiFall linear infinite; }
+      @keyframes confettiFall {
+        0% { transform: translateY(-20px) rotate(0deg); opacity: 0.94; }
+        85% { opacity: 0.8; }
+        100% { transform: translateY(105vh) rotate(520deg); opacity: 0; }
+      }
+      .festive-balloon {
+        position: absolute; bottom: -90px; width: 38px; height: 48px;
+        border-radius: 50% 50% 48% 48%; opacity: 0.42;
+        box-shadow: inset -6px -8px 12px rgba(0,0,0,0.14);
+        animation: balloonFloat ease-in-out infinite;
+      }
+      .festive-balloon::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 36px; background: rgba(120,90,50,0.35); }
+      @keyframes balloonFloat {
+        0% { transform: translateY(0) translateX(0); opacity: 0; }
+        12% { opacity: 0.45; }
+        50% { transform: translateY(-55vh) translateX(18px); }
+        88% { opacity: 0.38; }
+        100% { transform: translateY(-118vh) translateX(-10px); opacity: 0; }
+      }
+      .preview-celebration-btn {
+        position: fixed; left: 16px; bottom: 16px; z-index: 95; padding: 8px 14px; border-radius: 999px;
+        border: 1px solid rgba(197,155,39,0.65); background: rgba(255,252,245,0.95); color: var(--oxblood);
+        font-size: 0.78rem; font-weight: 700; box-shadow: 0 8px 20px rgba(39,31,26,0.16); cursor: pointer;
+      }
+      .preview-celebration-btn.is-on { background: var(--oxblood); color: #fffaf2; border-color: var(--oxblood); }
+      .card-crop-stage {
+        width: 100%; min-height: 280px; background: #140b0a; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center; padding: 12px; touch-action: none; cursor: grab;
+      }
+      #cardCropCanvas { max-width: 100%; max-height: 44vh; border-radius: 8px; box-shadow: 0 0 0 2px #f4c542; display: block; }
     </style>
   </head>
   <body>
     <header>
       <h1>చంద్రగిరి కుటుంబం — Celebration Cards</h1>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a class="btn" href="create-video.html">🎬 Video Maker</a>
+        <a class="btn" href="sing.html">🎤 పాడండి (Sing)</a>
         <a class="btn" href="index.html">← ఆల్బమ్‌కు తిరిగి వెళ్ళండి</a>
         <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbE6ZuN2kNFpnUvOzC21" target="_blank" rel="noopener">📲 WhatsApp ఛానెల్</a>
       </div>
     </header>
 
     <main>
+      <div style="padding:0 20px;">
+        <div class="hero" id="cardsPageHero"></div>
+      </div>
+
       <div class="intro">
         <h2>5 లగ్జరీ గ్రీటింగ్ కార్డులు</h2>
         <p>పుట్టినరోజు కోసం రియల్ కేక్ &amp; రిబ్బన్ కార్డులు, పెళ్లిరోజు కోసం ఫ్లోరల్ బ్రష్-స్ప్లాష్ కార్డులు, పండుగల కోసం 5 ఫుల్-ఫోటో కార్డులు! పేరు/ఫోటో మార్చి వెంటనే PNG డౌన్‌లోడ్ చేసుకోండి.</p>
@@ -336,10 +419,15 @@
           <button type="button" class="btn btn-primary" id="openFamilyPickerBtn">కుటుంబ ఆల్బమ్ నుండి ఎంచుకోండి</button>
           <input type="file" id="uploadCardPhotoInput" accept="image/*" hidden />
           <button type="button" class="btn btn-gold" id="uploadCardPhotoBtn">ఫోన్ / ల్యాప్‌టాప్ నుండి అప్‌లోడ్</button>
+          <button type="button" class="btn" id="openCardCropBtn" style="border-color:var(--gold);color:var(--oxblood);">✂️ Crop Photo</button>
           <label class="photo-toggle-label" id="cakePhotoToggleWrap">
             <input type="checkbox" id="showCakePhotoToggle" />
             కేక్ కార్డుపై ఫోటో చూపించు (Show Photo)
           </label>
+          <select id="cakePhotoFitSelect" title="Birthday photo layout" style="padding: 8px 12px; border-radius: 999px; border: 1px solid #d5cab9; background: #fff; font: inherit; font-size: 0.82rem;">
+            <option value="corner">Corner Keepsake Photo</option>
+            <option value="full-fit">Fit Photo to Birthday Card (Full)</option>
+          </select>
           <select id="photoPosSelect" title="Photo vertical focus" style="padding: 8px 12px; border-radius: 999px; border: 1px solid #d5cab9; background: #fff; font: inherit; font-size: 0.82rem;">
             <option value="0.12">ఫోటో పైకి (Top / Faces)</option>
             <option value="0.35">మధ్యలో (Center)</option>
@@ -372,9 +460,41 @@
       </div>
     </div>
 
+    <!-- Photo Crop & Adjust Modal -->
+    <div class="picker-backdrop" id="cardCropModal" hidden role="dialog" aria-modal="true" aria-label="Crop and adjust photo">
+      <div class="picker-panel" style="max-width: 640px;">
+        <div class="picker-head">
+          <h3>✂️ ఫోటో క్రాప్ &amp; అడ్జస్ట్ (Crop / Adjust Photo)</h3>
+          <button type="button" class="btn" id="closeCardCropBtn" style="padding: 6px 12px;">✕</button>
+        </div>
+        <div class="picker-body" style="display:flex;flex-direction:column;gap:14px;">
+          <p style="margin:0;font-size:0.84rem;color:var(--muted);">Drag the photo to center faces, pinch or slide to zoom, then tap <strong>Save Crop</strong> to apply to all 5 cards.</p>
+          <div class="card-crop-stage">
+            <canvas id="cardCropCanvas" width="540" height="540"></canvas>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <label for="cardCropZoom" style="font-size:0.82rem;font-weight:700;color:var(--oxblood);min-width:96px;">Zoom: <span id="cardCropZoomVal">1.0×</span></label>
+            <input type="range" id="cardCropZoom" min="1" max="3" step="0.05" value="1" style="flex:1;accent-color:var(--oxblood);" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="cardCropRotateBtn">⟳ Rotate 90°</button>
+              <button type="button" class="btn" id="cardCropFlipBtn">⇄ Flip</button>
+              <button type="button" class="btn" id="cardCropResetBtn">↺ Reset</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="cancelCardCropBtn">Cancel</button>
+              <button type="button" class="btn btn-primary" id="saveCardCropBtn">✓ Save Crop</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/data.js"></script>
     <script src="js/celebrations.js"></script>
+    <script src="js/events.js"></script>
     <script src="js/cloud-config.js"></script>
     <script>
       // 5 Luxury Photorealistic Cake & Balloon Birthday Themes (matching user's reference card!)
@@ -611,7 +731,10 @@
       let activeKind = "birthday";
       let activeTag = "HAPPY BIRTHDAY • పుట్టినరోజు";
       let selectedPhotoImg = null;
+      let rawPhotoImg = null;
+      let selectedPhotoLabel = "Chandragiri Family";
       let photoFocusY = 0.12;
+      let cropState = { zoom: 1, panX: 0, panY: 0, rotate: 0, flipX: false };
       let familyPhotosCache = null;
       const cakeBgCache = {};
       const annivFloralCache = {};
@@ -889,26 +1012,41 @@
         ctx.fillStyle = glow;
         ctx.fillRect(W * 0.48, 0, W * 0.52, H);
 
-        // Optional personal photo inset (rounded framed square — NO circle!)
+        // Optional personal photo on Birthday card (Corner Keepsake OR Full Card Photo Fit!)
         const showPhoto = document.getElementById("showCakePhotoToggle").checked;
+        const fitMode = document.getElementById("cakePhotoFitSelect").value;
         if (showPhoto && selectedPhotoImg && selectedPhotoImg.naturalWidth) {
-          ctx.save();
-          ctx.translate(932, 138);
-          ctx.rotate(0.055);
-          ctx.shadowColor = "rgba(40,20,10,0.28)";
-          ctx.shadowBlur = 18;
-          ctx.shadowOffsetY = 6;
-          roundRect(ctx, -90, -100, 180, 200, 14);
-          ctx.fillStyle = "#FFFFFF";
-          ctx.fill();
-          ctx.strokeStyle = style.gold1;
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.shadowColor = "transparent";
-          roundRect(ctx, -80, -90, 160, 160, 8);
-          ctx.clip();
-          drawCover(ctx, selectedPhotoImg, -80, -90, 160, 160, photoFocusY);
-          ctx.restore();
+          if (fitMode === "full-fit") {
+            // Fit full cropped photo cleanly across the birthday card behind soft glow so cake text/plaque shine!
+            ctx.save();
+            drawCover(ctx, selectedPhotoImg, 0, 0, W, H, photoFocusY);
+            const fullVeil = ctx.createLinearGradient(0, 0, W, 0);
+            fullVeil.addColorStop(0, "rgba(255,250,242,0.03)");
+            fullVeil.addColorStop(0.42, "rgba(255,250,242,0.16)");
+            fullVeil.addColorStop(0.56, "rgba(255,250,242,0.78)");
+            fullVeil.addColorStop(1, "rgba(255,250,242,0.92)");
+            ctx.fillStyle = fullVeil;
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.translate(932, 138);
+            ctx.rotate(0.055);
+            ctx.shadowColor = "rgba(40,20,10,0.28)";
+            ctx.shadowBlur = 18;
+            ctx.shadowOffsetY = 6;
+            roundRect(ctx, -90, -100, 180, 200, 14);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+            ctx.strokeStyle = style.gold1;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.shadowColor = "transparent";
+            roundRect(ctx, -80, -90, 160, 160, 8);
+            ctx.clip();
+            drawCover(ctx, selectedPhotoImg, -80, -90, 160, 160, photoFocusY);
+            ctx.restore();
+          }
         }
 
         const cx = 804; // center of right typography zone (x: 540..1068)
@@ -1360,10 +1498,15 @@
         renderAll();
       }
 
-      function applySelectedPhoto(imgEl, label, previewUrl) {
+      function applySelectedPhoto(imgEl, label, previewUrl, isRaw = true) {
         selectedPhotoImg = imgEl;
+        if (isRaw) {
+          rawPhotoImg = imgEl;
+          cropState = { zoom: 1, panX: 0, panY: 0, rotate: 0, flipX: false };
+        }
+        selectedPhotoLabel = label || "Selected Photo";
         document.getElementById("selectedPhotoThumb").src = previewUrl;
-        document.getElementById("selectedPhotoName").textContent = label || "Selected Photo";
+        document.getElementById("selectedPhotoName").textContent = selectedPhotoLabel;
         renderAll();
       }
 
@@ -1499,9 +1642,168 @@
         loadImageForCanvas(URL.createObjectURL(file), file.name, true);
       });
       document.getElementById("showCakePhotoToggle").addEventListener("change", renderAll);
+      document.getElementById("cakePhotoFitSelect").addEventListener("change", () => {
+        if (document.getElementById("cakePhotoFitSelect").value === "full-fit") {
+          document.getElementById("showCakePhotoToggle").checked = true;
+        }
+        renderAll();
+      });
       document.getElementById("photoPosSelect").addEventListener("change", (e) => {
         photoFocusY = Number(e.target.value);
         renderAll();
+      });
+
+      /* ---------------- Interactive Photo Crop & Adjust Modal ---------------- */
+      const cardCropModal = document.getElementById("cardCropModal");
+      const cardCropCanvas = document.getElementById("cardCropCanvas");
+      const cardCropZoom = document.getElementById("cardCropZoom");
+      const cardCropZoomVal = document.getElementById("cardCropZoomVal");
+
+      function drawCropToContext(ctx, size, img, st) {
+        ctx.save();
+        ctx.fillStyle = "#18100d";
+        ctx.fillRect(0, 0, size, size);
+        if (!img || !img.naturalWidth) {
+          ctx.restore();
+          return;
+        }
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const rot90 = ((st.rotate % 360) + 360) % 360;
+        const swapped = rot90 === 90 || rot90 === 270;
+        const effW = swapped ? ih : iw;
+        const effH = swapped ? iw : ih;
+        const baseScale = Math.max(size / effW, size / effH);
+        const s = baseScale * st.zoom;
+
+        ctx.translate(size / 2 + st.panX * size, size / 2 + st.panY * size);
+        ctx.rotate((rot90 * Math.PI) / 180);
+        if (st.flipX) ctx.scale(-1, 1);
+        ctx.scale(s, s);
+        ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
+        ctx.restore();
+      }
+
+      function renderCropPreview() {
+        const ctx = cardCropCanvas.getContext("2d");
+        const size = cardCropCanvas.width;
+        drawCropToContext(ctx, size, rawPhotoImg || selectedPhotoImg, cropState);
+        // Subtle rule-of-thirds guides
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo((size * i) / 3, 0);
+          ctx.lineTo((size * i) / 3, size);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, (size * i) / 3);
+          ctx.lineTo(size, (size * i) / 3);
+          ctx.stroke();
+        }
+        ctx.restore();
+        cardCropZoom.value = String(cropState.zoom);
+        cardCropZoomVal.textContent = `${cropState.zoom.toFixed(1)}×`;
+      }
+
+      let cropDrag = null;
+      let cropPinchDist = null;
+      let cropPinchStartZoom = 1;
+
+      function startCropDrag(clientX, clientY) {
+        cropDrag = { x: clientX, y: clientY, panX: cropState.panX, panY: cropState.panY };
+      }
+      function moveCropDrag(clientX, clientY) {
+        if (!cropDrag) return;
+        const rect = cardCropCanvas.getBoundingClientRect();
+        const dx = (clientX - cropDrag.x) / Math.max(1, rect.width);
+        const dy = (clientY - cropDrag.y) / Math.max(1, rect.height);
+        cropState.panX = Math.max(-0.9, Math.min(0.9, cropDrag.panX + dx));
+        cropState.panY = Math.max(-0.9, Math.min(0.9, cropDrag.panY + dy));
+        renderCropPreview();
+      }
+      cardCropCanvas.addEventListener("mousedown", (e) => startCropDrag(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => moveCropDrag(e.clientX, e.clientY));
+      window.addEventListener("mouseup", () => { cropDrag = null; });
+      cardCropCanvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          cropDrag = null;
+          cropPinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          cropPinchStartZoom = cropState.zoom;
+        } else if (e.touches.length === 1) {
+          startCropDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      cardCropCanvas.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && cropPinchDist) {
+          e.preventDefault();
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          cropState.zoom = Math.max(1, Math.min(3, cropPinchStartZoom * (d / cropPinchDist)));
+          renderCropPreview();
+        } else if (e.touches.length === 1 && cropDrag) {
+          e.preventDefault();
+          moveCropDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      cardCropCanvas.addEventListener("touchend", () => { cropDrag = null; cropPinchDist = null; });
+
+      cardCropZoom.addEventListener("input", () => {
+        cropState.zoom = Number(cardCropZoom.value);
+        renderCropPreview();
+      });
+      document.getElementById("cardCropRotateBtn").addEventListener("click", () => {
+        cropState.rotate = (cropState.rotate + 90) % 360;
+        renderCropPreview();
+      });
+      document.getElementById("cardCropFlipBtn").addEventListener("click", () => {
+        cropState.flipX = !cropState.flipX;
+        renderCropPreview();
+      });
+      document.getElementById("cardCropResetBtn").addEventListener("click", () => {
+        cropState = { zoom: 1, panX: 0, panY: 0, rotate: 0, flipX: false };
+        renderCropPreview();
+      });
+      document.getElementById("openCardCropBtn").addEventListener("click", () => {
+        if (!(rawPhotoImg || selectedPhotoImg)) {
+          alert("Please choose or upload a photo first!");
+          return;
+        }
+        cardCropModal.hidden = false;
+        renderCropPreview();
+      });
+      const closeCropModal = () => { cardCropModal.hidden = true; };
+      document.getElementById("closeCardCropBtn").addEventListener("click", closeCropModal);
+      document.getElementById("cancelCardCropBtn").addEventListener("click", closeCropModal);
+      cardCropModal.addEventListener("click", (e) => {
+        if (e.target.id === "cardCropModal") closeCropModal();
+      });
+      document.getElementById("saveCardCropBtn").addEventListener("click", () => {
+        const srcImg = rawPhotoImg || selectedPhotoImg;
+        if (!srcImg) return;
+        try {
+          const out = document.createElement("canvas");
+          out.width = 1080;
+          out.height = 1080;
+          drawCropToContext(out.getContext("2d"), 1080, srcImg, cropState);
+          const dataUrl = out.toDataURL("image/jpeg", 0.94);
+          const croppedImg = new Image();
+          croppedImg.onload = () => {
+            photoFocusY = 0.5;
+            document.getElementById("showCakePhotoToggle").checked = true;
+            applySelectedPhoto(croppedImg, `${selectedPhotoLabel} (Cropped)`, dataUrl, false);
+            closeCropModal();
+          };
+          croppedImg.src = dataUrl;
+        } catch {
+          alert("Could not crop this remote photo due to browser security. Please upload the photo directly from your device to crop it.");
+        }
       });
       document.getElementById("birthdayNameInput").addEventListener("input", renderAll);
       document.getElementById("wishTeInput").addEventListener("input", renderAll);
@@ -1581,5 +1883,6 @@
         document.fonts.ready.then(renderAll);
       }
     </script>
+    <script src="js/celebration-mode.js" defer></script>
   </body>
 </html>

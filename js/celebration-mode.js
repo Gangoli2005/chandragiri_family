@@ -17,42 +17,67 @@
   let hasAutoSpokenThisSession = false;
   let isSpeaking = false;
 
-  // Background Instrumental "Happy Birthday" Music-Box Synth (Web Audio API — no MP3 needed!)
+  // Background Instrumental Synth — plays EXACTLY 10 seconds per event type, then stops!
   const MUSIC_VOL = 0.27; // Soft background volume (~27%)
   const DUCK_VOL = 0.09; // Gently fades down while voice greeting speaks
+  const MAX_MUSIC_SEC = 10.0; // Strictly stops after 10 seconds!
   let audioCtx = null;
   let masterGain = null;
-  let musicLoopTimer = null;
+  let musicStopTimer = null;
   let isMusicPlaying = false;
   let musicPausedByUser = false;
 
-  // Classic "Happy Birthday to You" melody in F major (note Hz, duration in beats)
   const NOTE_HZ = {
-    D3: 146.83, E3: 164.81, F3: 174.61, A3: 220.0, Bb3: 233.08,
-    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, Bb4: 466.16,
-    C5: 523.25,
+    C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, Bb3: 233.08, B3: 246.94,
+    C4: 261.63, Db4: 277.18, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, Ab4: 415.3, A4: 440.0, Bb4: 466.16, B4: 493.88,
+    C5: 523.25, D5: 587.33,
   };
-  const BIRTHDAY_MELODY = [
-    // "Happy Birthday to you"
-    ["C4", 0.72], ["C4", 0.28], ["D4", 1.0], ["C4", 1.0], ["F4", 1.0], ["E4", 2.0],
-    // "Happy Birthday to you"
-    ["C4", 0.72], ["C4", 0.28], ["D4", 1.0], ["C4", 1.0], ["G4", 1.0], ["F4", 2.0],
-    // "Happy Birthday dear [Name]"
-    ["C4", 0.72], ["C4", 0.28], ["C5", 1.0], ["A4", 1.0], ["F4", 1.0], ["E4", 1.0], ["D4", 2.0],
-    // "Happy Birthday to you"
-    ["Bb4", 0.72], ["Bb4", 0.28], ["A4", 1.0], ["F4", 1.0], ["G4", 1.0], ["F4", 2.8],
-  ];
-  const BIRTHDAY_CHORDS = [
-    { atBeat: 1.0, notes: ["F3", "A3", "C4"], dur: 2.8 },
-    { atBeat: 4.0, notes: ["E3", "Bb3", "C4"], dur: 2.8 },
-    { atBeat: 7.0, notes: ["E3", "Bb3", "C4"], dur: 2.8 },
-    { atBeat: 10.0, notes: ["F3", "A3", "C4"], dur: 2.8 },
-    { atBeat: 13.0, notes: ["F3", "A3", "C4"], dur: 2.8 },
-    { atBeat: 16.0, notes: ["D3", "F3", "Bb3"], dur: 2.8 },
-    { atBeat: 19.0, notes: ["F3", "A3", "C4"], dur: 1.9 },
-    { atBeat: 21.0, notes: ["E3", "Bb3", "C4"], dur: 1.0 },
-    { atBeat: 22.0, notes: ["F3", "A3", "C4"], dur: 2.9 },
-  ];
+
+  // 4 distinct 10-second celebration melodies (one unique tune per event type!)
+  const EVENT_MELODIES = {
+    birthday: {
+      voice: "triangle",
+      beatSec: 0.44,
+      notes: [
+        ["C4", 0.72], ["C4", 0.28], ["D4", 1], ["C4", 1], ["F4", 1], ["E4", 2],
+        ["C4", 0.72], ["C4", 0.28], ["D4", 1], ["C4", 1], ["G4", 1], ["F4", 2],
+        ["C4", 0.72], ["C4", 0.28], ["C5", 1], ["A4", 1], ["F4", 1], ["E4", 1], ["D4", 2],
+      ],
+      drone: ["F3", "C4"],
+    },
+    anniversary: {
+      voice: "sine",
+      beatSec: 0.58,
+      notes: [
+        ["E4", 1.2], ["G4", 0.8], ["A4", 1.6], ["G4", 0.8], ["E4", 1.2], ["D4", 1.6],
+        ["C4", 1.2], ["E4", 0.8], ["G4", 2.0],
+        ["A4", 1.2], ["C5", 0.8], ["B4", 1.4], ["G4", 2.2],
+      ],
+      drone: ["C3", "E3", "G3"],
+    },
+    festival: {
+      voice: "triangle",
+      beatSec: 0.36,
+      notes: [
+        ["G4", 0.5], ["A4", 0.5], ["C5", 1], ["A4", 0.5], ["G4", 0.5], ["E4", 1],
+        ["G4", 0.5], ["E4", 0.5], ["D4", 1], ["C4", 1], ["D4", 1],
+        ["E4", 0.5], ["G4", 0.5], ["A4", 1], ["C5", 1], ["D5", 1],
+        ["C5", 0.5], ["A4", 0.5], ["G4", 1], ["C5", 2],
+      ],
+      drone: ["C3", "G3"],
+      pulse: true,
+    },
+    ceremony: {
+      voice: "sawtooth",
+      beatSec: 0.44,
+      notes: [
+        ["C4", 0.75], ["Db4", 0.75], ["E4", 1.2], ["F4", 0.8], ["G4", 1.5],
+        ["Ab4", 0.75], ["G4", 0.75], ["F4", 0.75], ["E4", 1.5],
+        ["E4", 0.75], ["F4", 0.75], ["G4", 0.75], ["B4", 1.2], ["C5", 2.2],
+      ],
+      drone: ["C3", "G3"],
+    },
+  };
 
   const PREVIEW_PRESETS = [
     {
@@ -113,6 +138,19 @@
           date: "01-15",
           photoUrl: "assets/hero-banner.jpg",
           customMessage: "May this harvest festival fill every home with happiness, health, and prosperity!",
+          familyId: "all-together",
+        },
+      ],
+    },
+    {
+      label: "Ceremony",
+      events: [
+        {
+          name: "Chandragiri Family Special Day",
+          eventType: "ceremony",
+          date: "12-30",
+          photoUrl: FALLBACK_PHOTO,
+          customMessage: "Honoring our beloved family bond with blessings, gratitude, and warm togetherness!",
           familyId: "all-together",
         },
       ],
@@ -303,79 +341,107 @@
     return audioCtx;
   }
 
+  let musicStartAt = 0;
+
   function setMusicDucking(ducked) {
-    if (!audioCtx || !masterGain) return;
+    if (!audioCtx || !masterGain || !isMusicPlaying) return;
     try {
       const now = audioCtx.currentTime;
+      if (musicStartAt && now >= musicStartAt + MAX_MUSIC_SEC - 1.05) return;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setValueAtTime(masterGain.gain.value, now);
       masterGain.gain.linearRampToValueAtTime(ducked ? DUCK_VOL : MUSIC_VOL, now + 0.35);
+      if (musicStartAt) {
+        const hardEnd = musicStartAt + MAX_MUSIC_SEC;
+        masterGain.gain.setValueAtTime(ducked ? DUCK_VOL : MUSIC_VOL, Math.max(now + 0.36, hardEnd - 1.0));
+        masterGain.gain.linearRampToValueAtTime(0.0001, hardEnd);
+      }
     } catch {
       // ignore
     }
   }
 
-  function playMusicBoxNote(ctx, freq, startTime, durationSec, velocity) {
+  function playEventNote(ctx, type, freq, startTime, durationSec, velocity) {
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, startTime);
-    env.gain.linearRampToValueAtTime(velocity, startTime + 0.02);
-    env.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.max(0.18, durationSec * 1.15));
+    env.gain.linearRampToValueAtTime(velocity, startTime + 0.025);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.max(0.16, durationSec * 1.1));
 
-    // Warm piano/music-box body (triangle wave)
     const osc1 = ctx.createOscillator();
-    osc1.type = "triangle";
+    osc1.type = type || "triangle";
     osc1.frequency.setValueAtTime(freq, startTime);
     osc1.connect(env);
 
-    // Subtle bell shimmer overtone (quiet sine octave)
-    const osc2 = ctx.createOscillator();
-    const g2 = ctx.createGain();
-    osc2.type = "sine";
-    osc2.frequency.setValueAtTime(freq * 2, startTime);
-    g2.gain.value = 0.18;
-    osc2.connect(g2);
-    g2.connect(env);
+    if (type !== "sine") {
+      const osc2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(freq * 2, startTime);
+      g2.gain.value = 0.14;
+      osc2.connect(g2);
+      g2.connect(env);
+      osc2.start(startTime);
+      osc2.stop(startTime + durationSec * 1.18);
+    }
 
     env.connect(ctx._cfBus);
     osc1.start(startTime);
-    osc2.start(startTime);
-    osc1.stop(startTime + durationSec * 1.25);
-    osc2.stop(startTime + durationSec * 1.25);
+    osc1.stop(startTime + durationSec * 1.18);
   }
 
-  function scheduleMelodyPass() {
+  function playTenSecondMelody() {
     if (!isMusicPlaying || !audioCtx || audioCtx.state !== "running") return;
-    const beatSec = 0.56; // Gentle, warm waltz tempo (~107 BPM)
-    const t0 = audioCtx.currentTime + 0.06;
+    const primaryType = activeEvents.length ? normalizeType(activeEvents[0].eventType) : "birthday";
+    const song = EVENT_MELODIES[primaryType] || EVENT_MELODIES.birthday;
+    const b = song.beatSec;
+    const t0 = audioCtx.currentTime + 0.05;
+    musicStartAt = t0;
+    const hardEnd = t0 + MAX_MUSIC_SEC;
 
-    // Schedule melody notes
-    let beatCursor = 0;
-    BIRTHDAY_MELODY.forEach(([note, beats]) => {
-      const freq = NOTE_HZ[note];
-      if (freq) {
-        playMusicBoxNote(audioCtx, freq, t0 + beatCursor * beatSec, beats * beatSec, 0.34);
-      }
-      beatCursor += beats;
-    });
-
-    // Schedule soft warm accompaniment chords
-    BIRTHDAY_CHORDS.forEach((chord) => {
-      chord.notes.forEach((n) => {
-        const freq = NOTE_HZ[n];
-        if (freq) {
-          playMusicBoxNote(audioCtx, freq, t0 + chord.atBeat * beatSec, chord.dur * beatSec, 0.11);
+    // Schedule melody strictly capped at 10 seconds!
+    let cur = 0;
+    while (cur * b < MAX_MUSIC_SEC - 0.15) {
+      let progressed = false;
+      for (const [note, beats] of song.notes) {
+        const nt = t0 + cur * b;
+        if (nt >= hardEnd - 0.12) break;
+        const dur = Math.min(beats * b, hardEnd - nt);
+        const freq = NOTE_HZ[note];
+        if (freq && dur > 0.08) {
+          playEventNote(audioCtx, song.voice, freq, nt, dur, song.voice === "sawtooth" ? 0.15 : 0.34);
         }
-      });
+        if (song.pulse && cur % 1 < 0.05) {
+          playEventNote(audioCtx, "sine", Math.floor(cur) % 2 === 0 ? 112 : 148, nt, 0.12, 0.18);
+        }
+        cur += beats;
+        progressed = true;
+      }
+      if (!progressed) break;
+    }
+
+    // Soft warm accompaniment drone for the 10-second duration
+    (song.drone || []).forEach((dn) => {
+      const freq = NOTE_HZ[dn];
+      if (freq) playEventNote(audioCtx, "sine", freq, t0, MAX_MUSIC_SEC, 0.075);
     });
 
-    // Loop softly after a brief gentle pause
-    const totalMs = (beatCursor + 1.2) * beatSec * 1000;
-    if (musicLoopTimer) clearTimeout(musicLoopTimer);
-    musicLoopTimer = setTimeout(() => {
-      if (isMusicPlaying && !musicPausedByUser && activeEvents.length) {
-        scheduleMelodyPass();
-      }
-    }, totalMs);
+    // Smooth 1-second fade-out ending cleanly at 10.0s!
+    try {
+      const targetVol = isSpeaking ? DUCK_VOL : MUSIC_VOL;
+      masterGain.gain.cancelScheduledValues(t0);
+      masterGain.gain.setValueAtTime(targetVol, t0);
+      masterGain.gain.setValueAtTime(targetVol, hardEnd - 1.0);
+      masterGain.gain.linearRampToValueAtTime(0.0001, hardEnd);
+    } catch {
+      // ignore
+    }
+
+    // Hard stop after 10 seconds (NO endless looping!)
+    if (musicStopTimer) clearTimeout(musicStopTimer);
+    musicStopTimer = setTimeout(() => {
+      isMusicPlaying = false;
+      updateSpeakButtons();
+    }, MAX_MUSIC_SEC * 1000 + 120);
   }
 
   function startBackgroundMusic(userInitiated = false) {
@@ -387,20 +453,18 @@
     if (!ctx) return;
 
     const begin = () => {
-      if (isMusicPlaying) {
-        setMusicDucking(isSpeaking);
-        updateSpeakButtons();
-        return;
+      if (musicStopTimer) {
+        clearTimeout(musicStopTimer);
+        musicStopTimer = null;
       }
       isMusicPlaying = true;
       setMusicDucking(isSpeaking);
-      scheduleMelodyPass();
+      playTenSecondMelody();
       updateSpeakButtons();
     };
 
     if (ctx.state === "suspended") {
       ctx.resume().then(begin).catch(() => {
-        // Browser blocked autoplay until first interaction — handled cleanly!
         isMusicPlaying = false;
         updateSpeakButtons();
       });
@@ -412,9 +476,15 @@
   function stopBackgroundMusic(byUser = false) {
     isMusicPlaying = false;
     if (byUser) musicPausedByUser = true;
-    if (musicLoopTimer) {
-      clearTimeout(musicLoopTimer);
-      musicLoopTimer = null;
+    if (musicStopTimer) {
+      clearTimeout(musicStopTimer);
+      musicStopTimer = null;
+    }
+    if (audioCtx && masterGain) {
+      try {
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      } catch {}
     }
     updateSpeakButtons();
   }
@@ -547,7 +617,7 @@
     document.addEventListener("click", handler);
   }
 
-  /* ---------------- Site-Wide Lightweight Confetti & Floating Balloons ---------------- */
+  /* ---------------- 4 Distinct Event-Matched Celebration Animations ---------------- */
   function clearFestiveSky() {
     const existing = document.getElementById("festiveSky");
     if (existing) existing.remove();
@@ -561,49 +631,87 @@
 
     const sky = document.createElement("div");
     sky.id = "festiveSky";
-    sky.className = "festive-sky";
+    sky.className = `festive-sky festive-sky--${primaryType}`;
     sky.setAttribute("aria-hidden", "true");
 
-    const palettes = {
-      birthday: ["#E11D74", "#F59E0B", "#2563EB", "#10B981", "#D4A017", "#F43F5E"],
-      anniversary: ["#9E2A47", "#D4A017", "#F9A8D4", "#F5D08A", "#BE123C"],
-      ceremony: ["#D4A017", "#B45309", "#FDE68A", "#9E1B1B", "#FFF1C1"],
-      festival: ["#EA580C", "#FBBF24", "#DC2626", "#F59E0B", "#16A34A"],
-    };
-    const colors = palettes[primaryType] || palettes.birthday;
-
-    // 28 crisp falling confetti petals
-    for (let i = 0; i < 28; i++) {
-      const piece = document.createElement("span");
-      piece.className = "confetti-piece";
-      const left = Math.random() * 100;
-      const delay = Math.random() * 6;
-      const dur = 5.5 + Math.random() * 4.5;
-      const size = 7 + Math.random() * 7;
-      piece.style.cssText = `
-        left: ${left.toFixed(1)}%;
-        width: ${size.toFixed(1)}px;
-        height: ${(size * 1.45).toFixed(1)}px;
-        background: ${colors[i % colors.length]};
-        animation-duration: ${dur.toFixed(2)}s;
-        animation-delay: -${delay.toFixed(2)}s;
-      `;
-      sky.appendChild(piece);
-    }
-
-    // 6 translucent floating balloons along outer edges (gentle, never blocks text!)
-    const balloonSlots = [4, 12, 86, 93, 22, 76];
-    for (let i = 0; i < balloonSlots.length; i++) {
-      const b = document.createElement("span");
-      b.className = "festive-balloon";
-      const color = colors[i % colors.length];
-      b.style.cssText = `
-        left: ${balloonSlots[i]}%;
-        background: radial-gradient(circle at 34% 28%, rgba(255,255,255,0.65), ${color} 68%);
-        animation-duration: ${(12 + (i % 3) * 3.5).toFixed(1)}s;
-        animation-delay: -${(i * 2.4).toFixed(1)}s;
-      `;
-      sky.appendChild(b);
+    if (primaryType === "anniversary") {
+      // Romantic Anniversary: floating rose petals & golden hearts!
+      const hearts = ["❤️", "💖", "💗", "🌹", "💕"];
+      for (let i = 0; i < 20; i++) {
+        const el = document.createElement("span");
+        el.className = "confetti-piece";
+        el.textContent = hearts[i % hearts.length];
+        el.style.cssText = `
+          left: ${(Math.random() * 98).toFixed(1)}%;
+          font-size: ${(16 + (i % 4) * 5)}px;
+          background: transparent;
+          animation-duration: ${(6 + Math.random() * 4.5).toFixed(2)}s;
+          animation-delay: -${(Math.random() * 6).toFixed(2)}s;
+        `;
+        sky.appendChild(el);
+      }
+    } else if (primaryType === "festival") {
+      // Joyful Festival: marigold petals, diyas & glowing sparkles!
+      const icons = ["🪔", "🌼", "✨", "🌺", "⭐"];
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement("span");
+        el.className = "confetti-piece";
+        el.textContent = icons[i % icons.length];
+        el.style.cssText = `
+          left: ${(Math.random() * 98).toFixed(1)}%;
+          font-size: ${(16 + (i % 3) * 6)}px;
+          background: transparent;
+          animation-duration: ${(6 + Math.random() * 4).toFixed(2)}s;
+          animation-delay: -${(Math.random() * 5.5).toFixed(2)}s;
+        `;
+        sky.appendChild(el);
+      }
+    } else if (primaryType === "ceremony") {
+      // Auspicious Ceremony: shimmering golden stars & warm ivory petals!
+      const icons = ["✨", "🌟", "💐", "✨", "🤍"];
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement("span");
+        el.className = "confetti-piece";
+        el.textContent = icons[i % icons.length];
+        el.style.cssText = `
+          left: ${(Math.random() * 98).toFixed(1)}%;
+          font-size: ${(15 + (i % 3) * 5)}px;
+          background: transparent;
+          animation-duration: ${(6.5 + Math.random() * 4).toFixed(2)}s;
+          animation-delay: -${(Math.random() * 6).toFixed(2)}s;
+        `;
+        sky.appendChild(el);
+      }
+    } else {
+      // Birthday: colorful confetti & rising translucent balloons!
+      const colors = ["#E11D74", "#F59E0B", "#2563EB", "#10B981", "#D4A017", "#F43F5E"];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        const size = 7 + Math.random() * 7;
+        piece.style.cssText = `
+          left: ${(Math.random() * 100).toFixed(1)}%;
+          width: ${size.toFixed(1)}px;
+          height: ${(size * 1.45).toFixed(1)}px;
+          background: ${colors[i % colors.length]};
+          animation-duration: ${(5.5 + Math.random() * 4.5).toFixed(2)}s;
+          animation-delay: -${(Math.random() * 6).toFixed(2)}s;
+        `;
+        sky.appendChild(piece);
+      }
+      const balloonSlots = [4, 12, 86, 93, 22, 76];
+      for (let i = 0; i < balloonSlots.length; i++) {
+        const b = document.createElement("span");
+        b.className = "festive-balloon";
+        const color = colors[i % colors.length];
+        b.style.cssText = `
+          left: ${balloonSlots[i]}%;
+          background: radial-gradient(circle at 34% 28%, rgba(255,255,255,0.65), ${color} 68%);
+          animation-duration: ${(12 + (i % 3) * 3.5).toFixed(1)}s;
+          animation-delay: -${(i * 2.4).toFixed(1)}s;
+        `;
+        sky.appendChild(b);
+      }
     }
 
     document.body.appendChild(sky);
@@ -769,8 +877,10 @@
         previewSetIndex = (previewSetIndex + 1) % PREVIEW_PRESETS.length;
         activeSlide = 0;
         const preset = PREVIEW_PRESETS[previewSetIndex];
+        stopAllAudio(false);
         renderHeroCelebration(preset.events);
         updatePreviewToggleButton();
+        speakCelebrationWishes(preset.events, true);
       });
     }
 

@@ -11,6 +11,9 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: read
+
 jobs:
   send-wish:
     runs-on: ubuntu-latest
@@ -35,5 +38,5 @@ jobs:
           GMAIL_USER: "gangoli200511@gmail.com"
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           TEST_DATE: ${{ github.event.inputs.test_date || '' }}
-          SITE_URL: "https://gangoli2005.github.io/chandragiri_family/"
+          SITE_URL: "https://chandragirifamily.vercel.app/"
         run: node scripts/send_daily_wish.js

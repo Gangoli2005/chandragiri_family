@@ -1290,6 +1290,7 @@
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <a class="btn btn-sm" href="cards.html">🎉 Greeting Cards</a>
+        <a class="btn btn-sm" href="sing.html">🎤 పాడండి (Sing)</a>
         <a class="btn btn-sm" href="index.html">← ఆల్బమ్‌కు వెళ్ళండి</a>
       </div>
     </header>
@@ -1334,7 +1335,7 @@
           </div>
 
           <div class="now-playing-bar">
-            <span>🎵 Song: <strong id="selectedSongLabel">Birthday Beats (Built-in)</strong></span>
+            <span>🎵 Song: <strong id="selectedSongLabel">Mangala Nadaswaram / Shehnai</strong></span>
             <button type="button" class="btn btn-sm" id="stopAudioTestBtn" hidden>⏹ Stop</button>
           </div>
 
@@ -1526,6 +1527,10 @@
 
               <div class="voice-status-box" id="voiceStatusBox" role="status" aria-live="polite"></div>
 
+              <p style="margin:0 0 10px;font-size:0.75rem;color:var(--muted);">
+                💡 Online song search provides <strong>30s previews</strong>. Want a <strong>full 4–5 minute Telugu song</strong> on the trimmer? Use the <strong>Upload from Device</strong> tab to pick your MP3/M4A file!
+              </p>
+
               <div id="itunesResultsWrap" hidden>
                 <div class="section-mini-label" id="itunesStatusLabel">Search Results (30s Previews)</div>
                 <div class="song-list" id="itunesResultsList"></div>
@@ -1684,27 +1689,10 @@
 
         const PRESET_TRACKS = [
           {
-            id: "birthday-beats",
-            title: "Birthday Beats — Happy Birthday",
-            category: "Birthday • Warm music-box & soft groove",
-            keywords: "happy birthday janmadina puttinroju puttinaroju wish wishes cake celebration పుట్టినరోజు హ్యాపీ బర్త్డే జన్మదిన",
-            icon: "🎂",
-            beatSec: 0.48,
-            voice: "triangle",
-            melody: [
-              ["C4", 0.72], ["C4", 0.28], ["D4", 1], ["C4", 1], ["F4", 1], ["E4", 2],
-              ["C4", 0.72], ["C4", 0.28], ["D4", 1], ["C4", 1], ["G4", 1], ["F4", 2],
-              ["C4", 0.72], ["C4", 0.28], ["C5", 1], ["A4", 1], ["F4", 1], ["E4", 1], ["D4", 2],
-              ["Bb4", 0.72], ["Bb4", 0.28], ["A4", 1], ["F4", 1], ["G4", 1], ["F4", 2.6],
-            ],
-            drone: ["F3", "C4"],
-            pulse: true,
-          },
-          {
             id: "nadaswaram-wedding",
-            title: "Auspicious Shehnai / Nadaswaram",
-            category: "Wedding & Ceremony • Mayamalavagowla feel",
-            keywords: "wedding marriage anniversary shehnai nadaswaram mangala vadyam ceremony pelli subham పెళ్లి వివాహం కల్యాణం నాదస్వరం",
+            title: "Mangala Nadaswaram / Shehnai",
+            category: "Telugu Wedding & Ceremony • Mayamalavagowla (~30s)",
+            keywords: "wedding marriage anniversary shehnai nadaswaram mangala vadyam ceremony pelli subham telugu పెళ్లి వివాహం కల్యాణం నాదస్వరం తెలుగు",
             icon: "🎺",
             beatSec: 0.44,
             voice: "sawtooth",
@@ -1712,16 +1700,20 @@
               ["C4", 0.75], ["Db4", 0.75], ["E4", 1.2], ["F4", 0.8], ["G4", 1.5],
               ["Ab4", 0.75], ["G4", 0.75], ["F4", 0.75], ["E4", 1.5],
               ["E4", 0.75], ["F4", 0.75], ["G4", 0.75], ["B4", 1.2], ["C5", 1.8],
-              ["B4", 0.75], ["Ab4", 0.75], ["G4", 0.75], ["F4", 0.75], ["E4", 1], ["Db4", 0.8], ["C4", 2.2],
+              ["B4", 0.75], ["Ab4", 0.75], ["G4", 0.75], ["F4", 0.75], ["E4", 1], ["Db4", 0.8], ["C4", 2.0],
+              ["C4", 0.75], ["E4", 0.75], ["G4", 1.0], ["Ab4", 0.75], ["B4", 1.0], ["C5", 1.5],
+              ["C5", 0.75], ["B4", 0.75], ["Ab4", 0.75], ["G4", 1.0], ["F4", 0.75], ["E4", 1.0], ["C4", 2.2],
+              ["E4", 1.0], ["F4", 1.0], ["G4", 1.5], ["B4", 1.0], ["C5", 2.0],
+              ["B4", 0.8], ["G4", 0.8], ["E4", 1.0], ["Db4", 0.8], ["C4", 2.6],
             ],
             drone: ["C3", "G3"],
             pulse: false,
           },
           {
             id: "festive-folk",
-            title: "Festive Folk — Sankranti Rhythm",
-            category: "Festival • Joyful folk melody & dhol beat",
-            keywords: "festival sankranti ugadi dasara deepavali diwali bhogi folk dance dhol celebration పండుగ సంక్రాంతి ఉగాది దీపావళి దసరా",
+            title: "Sankranti Folk Rhythm",
+            category: "Telugu Festival • Joyful folk melody & dhol (~28s)",
+            keywords: "festival sankranti ugadi dasara deepavali diwali bhogi folk dance dhol celebration telugu పండుగ సంక్రాంతి ఉగాది దీపావళి దసరా తెలుగు",
             icon: "🪔",
             beatSec: 0.36,
             voice: "triangle",
@@ -1730,15 +1722,19 @@
               ["G4", 0.5], ["E4", 0.5], ["D4", 1], ["C4", 1], ["D4", 1],
               ["E4", 0.5], ["G4", 0.5], ["A4", 1], ["C5", 1], ["D5", 1],
               ["C5", 0.5], ["A4", 0.5], ["G4", 1], ["E4", 1], ["C4", 2],
+              ["G4", 0.5], ["G4", 0.5], ["A4", 0.5], ["C5", 1], ["D5", 0.5], ["C5", 1],
+              ["A4", 0.5], ["G4", 0.5], ["E4", 1], ["D4", 1], ["E4", 1],
+              ["G4", 0.5], ["A4", 0.5], ["C5", 1], ["D5", 1], ["E5", 1],
+              ["D5", 0.5], ["C5", 0.5], ["A4", 1], ["G4", 1], ["C4", 2.4],
             ],
             drone: ["C3", "G3"],
             pulse: true,
           },
           {
             id: "family-melody",
-            title: "Emotional Family Melody",
-            category: "Family Memories • Soft nostalgic piano",
-            keywords: "family emotional love memories piano amma nanna akka anna home kutumbam కుటుంబం అమ్మ నాన్న జ్ఞాపకాలు ప్రేమ",
+            title: "Telugu Family Memories Melody",
+            category: "Family & Love • Soft nostalgic piano (~32s)",
+            keywords: "family emotional love memories piano amma nanna akka anna home kutumbam telugu కుటుంబం అమ్మ నాన్న జ్ఞాపకాలు ప్రేమ తెలుగు",
             icon: "💖",
             beatSec: 0.62,
             voice: "sine",
@@ -1746,16 +1742,18 @@
               ["E4", 1.2], ["G4", 0.8], ["A4", 1.6], ["G4", 0.8], ["E4", 1.2], ["D4", 1.6],
               ["C4", 1.2], ["E4", 0.8], ["G4", 2.0],
               ["A4", 1.2], ["C5", 0.8], ["B4", 1.4], ["A4", 0.8], ["G4", 1.8],
-              ["E4", 1.2], ["D4", 1.2], ["C4", 2.6],
+              ["E4", 1.2], ["D4", 1.2], ["C4", 2.4],
+              ["G4", 1.0], ["A4", 1.0], ["C5", 1.6], ["B4", 0.8], ["A4", 1.2], ["G4", 1.6],
+              ["E4", 1.0], ["F4", 0.8], ["G4", 1.8], ["E4", 1.2], ["D4", 1.2], ["C4", 2.8],
             ],
             drone: ["C3", "E3", "G3"],
             pulse: false,
           },
           {
             id: "joyful-reunion",
-            title: "Joyful Reunion Groove",
-            category: "Anniversary & Party • Bright upbeat tune",
-            keywords: "reunion party happy dance anniversary celebrate together sandadi సంతోషం పార్టీ వేడుక",
+            title: "Telugu Celebration Groove",
+            category: "Anniversary & Family Party • Bright upbeat tune (~28s)",
+            keywords: "reunion party happy dance anniversary celebrate together sandadi telugu సంతోషం పార్టీ వేడుక తెలుగు",
             icon: "✨",
             beatSec: 0.4,
             voice: "triangle",
@@ -1764,9 +1762,29 @@
               ["A4", 1], ["G4", 0.5], ["E4", 0.5], ["D4", 1.5], ["E4", 0.5],
               ["F4", 0.5], ["A4", 0.5], ["C5", 1], ["D5", 1], ["C5", 0.5], ["A4", 0.5],
               ["G4", 1], ["E4", 0.5], ["D4", 0.5], ["C4", 2],
+              ["E4", 0.5], ["G4", 0.5], ["A4", 1], ["C5", 1], ["D5", 0.5], ["C5", 0.5],
+              ["B4", 1], ["A4", 0.5], ["G4", 0.5], ["E4", 1.5], ["D4", 0.5],
+              ["F4", 0.5], ["A4", 0.5], ["G4", 1], ["E4", 1], ["D4", 1], ["C4", 2.4],
             ],
             drone: ["C3", "G3"],
             pulse: true,
+          },
+          {
+            id: "temple-morning",
+            title: "Suprabhatam Flute Peace",
+            category: "Devotional & Pooja • Gentle Carnatic flute (~30s)",
+            keywords: "devotional god pooja temple flute peace morning bhakti suprabhatam telugu భక్తి పూజ దేవుడు తెలుగు",
+            icon: "🪷",
+            beatSec: 0.56,
+            voice: "sine",
+            melody: [
+              ["C4", 1], ["D4", 1], ["E4", 1.5], ["G4", 1.5], ["A4", 1], ["G4", 1.5],
+              ["E4", 1], ["D4", 1], ["C4", 2],
+              ["G4", 1], ["A4", 1], ["C5", 1.5], ["D5", 1.2], ["C5", 1.5], ["A4", 1], ["G4", 2],
+              ["A4", 1], ["G4", 1], ["E4", 1.5], ["G4", 1], ["E4", 1], ["D4", 1.2], ["C4", 2.6],
+            ],
+            drone: ["C3", "G3"],
+            pulse: false,
           },
         ];
 
@@ -3550,7 +3568,7 @@
         document.getElementById("songSearchForm").addEventListener("submit", (e) => {
           e.preventDefault();
           const q = document.getElementById("songSearchInput").value.trim();
-          searchTeluguSongs(q || "birthday");
+          searchTeluguSongs(q || "telugu celebration");
         });
 
         document.getElementById("itunesResultsList").addEventListener("click", (e) => {
@@ -3570,12 +3588,25 @@
             prev.textContent = "⏹ Stop";
             document.getElementById("stopAudioTestBtn").hidden = false;
           } else if (use) {
+            // Highlight chosen song button in GREEN clearly!
+            document.querySelectorAll("[data-use-itunes]").forEach((b) => {
+              b.classList.remove("btn-green");
+              b.classList.add("btn-primary");
+              b.textContent = "Use This Song";
+            });
+            document.querySelectorAll("#itunesResultsList .song-item").forEach((row) => row.classList.remove("selected"));
+            use.classList.remove("btn-primary");
+            use.classList.add("btn-green");
+            use.textContent = "✓ Selected";
+            const parentRow = use.closest(".song-item");
+            if (parentRow) parentRow.classList.add("selected");
+
             selectSong({
               kind: "itunes",
               previewUrl: use.getAttribute("data-use-itunes"),
               label: `${use.getAttribute("data-title")} (30s Preview)`,
             });
-            setStatus(`🎵 Selected "${use.getAttribute("data-title")}"! Tap Play Preview to hear it with your photos.`);
+            setStatus(`✅ Selected "${use.getAttribute("data-title")}"! Tap Play Preview or trim on the waveform.`);
           }
         });
 
