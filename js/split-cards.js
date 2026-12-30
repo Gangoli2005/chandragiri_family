@@ -273,6 +273,14 @@
       if (dl) downloadSplitCardPng(cards[Number(dl.getAttribute("data-sp-dl"))]);
     });
 
+    if (window.CF_MEMBER_PHOTOS && window.CF_MEMBER_PHOTOS.onChange) {
+      window.CF_MEMBER_PHOTOS.onChange(() => {
+        cards.length = 0;
+        buildCards().forEach((c) => cards.push(c));
+        render();
+      });
+    }
+
     render();
   }
 

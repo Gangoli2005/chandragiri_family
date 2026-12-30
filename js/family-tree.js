@@ -449,16 +449,20 @@
       bar.className = "cf-photo-backup-bar";
       bar.innerHTML = `
         <div>
-          <strong>💾 Backup / Export Family Photos (Site Owner Helper)</strong>
-          <small>Download all uploaded portrait photos as JSON to keep a safe backup or paste into your repo permanently.</small>
+          <strong>☁️ Cross-Device Family Portrait Sync &amp; Backup</strong>
+          <small id="cfPortraitSyncStatus">Checking cloud sync...</small>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="cfSyncNowBtn">☁️ Sync Now</button>
           <button type="button" class="btn btn-gold btn-sm" id="cfExportPhotosBtn">💾 Export Photos (.json)</button>
           <input type="file" id="cfImportPhotosInput" accept="application/json,.json" hidden />
           <button type="button" class="btn btn-outline btn-sm" id="cfImportPhotosBtn">📂 Import Backup</button>
         </div>
       `;
       treeContainer.parentNode.appendChild(bar);
+      bar.querySelector("#cfSyncNowBtn").addEventListener("click", () => {
+        if (window.CF_MEMBER_PHOTOS) window.CF_MEMBER_PHOTOS.syncWithCloud(false);
+      });
       bar.querySelector("#cfExportPhotosBtn").addEventListener("click", () => {
         if (window.CF_MEMBER_PHOTOS) window.CF_MEMBER_PHOTOS.exportJson();
       });
