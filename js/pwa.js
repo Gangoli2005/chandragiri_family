@@ -162,6 +162,49 @@ window.CF_PWA = (function () {
     return out;
   }
 
+  function updatePushBadges(isActive) {
+    document.querySelectorAll("[data-cf-enable-push]").forEach((b) => {
+      if (isActive) {
+        b.textContent = "🔔 Family Alerts Active";
+        b.style.background = "#ecfdf5";
+        b.style.borderColor = "#10b981";
+        b.style.color = "#065f46";
+        b.title = "You'll be notified whenever anyone posts or on celebration days!";
+      }
+    });
+    const statusPill = document.getElementById("cfPushStatusBadge");
+    if (statusPill) {
+      statusPill.hidden = !isActive;
+    }
+  }
+
+  async function checkExistingPushState() {
+    if (!("serviceWorker" in navigator) || !("Notification" in window) || Notification.permission !== "granted") {
+      return;
+    }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) updatePushBadges(true);
+    } catch {}
+  }
+
+  /**
+   * Non-blocking fire-and-forget broadcast trigger called whenever a family member
+   * uploads a photo, adds a birthday/event, posts a wish, or saves a singing recording!
+   */
+  function notifyFamily(payload) {
+    if (!payload || !payload.title) return;
+    try {
+      fetch("/api/notify-family", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {}
+  }
+
   async function subscribeToPush() {
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       alert("Push notifications are not supported in this browser. On iPhone, install the app to your Home Screen first (iOS 16.4+)!");
@@ -205,10 +248,8 @@ window.CF_PWA = (function () {
       const saved = await saveResp.json();
       if (!saveResp.ok || !saved.ok) throw new Error(saved.error || "Save failed");
 
-      document.querySelectorAll("[data-cf-enable-push]").forEach((b) => {
-        b.textContent = "🔔 12:00 AM Alerts ON";
-      });
-      alert(`✅ You're subscribed! (${saved.totalSubscribers} family device(s) will receive 12:00 AM celebration alerts!)`);
+      updatePushBadges(true);
+      alert(`✅ Family Alerts Active! You'll be notified whenever anyone posts! (${saved.totalSubscribers} device(s) subscribed)`);
       return true;
     } catch (err) {
       alert(`Could not enable push alerts: ${err.message}`);
@@ -245,6 +286,7 @@ window.CF_PWA = (function () {
     registerSW();
     mountMobileInstallBanner();
     updateInstallButtons();
+    checkExistingPushState();
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -290,6 +332,7 @@ window.CF_PWA = (function () {
     shareApp,
     subscribeToPush,
     testMidnightAlert,
+    notifyFamily,
     isStandalone,
   };
 })();

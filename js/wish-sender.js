@@ -205,6 +205,14 @@ window.CF_WISH_SENDER = (function () {
       const encoded = encodeURIComponent(text);
       const url = digits ? `https://wa.me/${digits}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
       window.open(url, "_blank", "noopener");
+      if (window.CF_PWA && window.CF_PWA.notifyFamily && currentOpts && currentOpts.name) {
+        window.CF_PWA.notifyFamily({
+          type: "wish",
+          title: "💌 New Family Wish Posted!",
+          message: `Someone sent warm celebration wishes to ${currentOpts.name}!`,
+          url: "/cards.html",
+        });
+      }
       showStatus(
         digits
           ? `Opening WhatsApp chat for ${formatDisplayPhone(digits)}...`

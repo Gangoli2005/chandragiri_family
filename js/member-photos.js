@@ -308,7 +308,7 @@ window.CF_MEMBER_PHOTOS = (function () {
       .subscribe();
   }
 
-  async function savePhoto(memberId, dataUrl) {
+  async function savePhoto(memberId, dataUrl, displayName) {
     // 1. Update UI & localStorage immediately (instant feedback!)
     const local = loadLocalOnly();
     local[memberId] = dataUrl;
@@ -337,6 +337,22 @@ window.CF_MEMBER_PHOTOS = (function () {
         saveLocalMap(local);
         syncStatusText = `✅ Saved to Cloud! Now visible on every phone & laptop (${Object.keys(latestRemote).length} total).`;
         notifyAll(memberId, pubUrl);
+        if (window.CF_PWA && window.CF_PWA.notifyFamily) {
+          const niceName = String(displayName || memberId)
+            .replace(/^bday-\d+-/i, "")
+            .replace(/^couple-/i, "")
+            .replace(/^person-/i, "")
+            .replace(/^elder-/i, "")
+            .replace(/-/g, " ");
+          window.CF_PWA.notifyFamily({
+            type: "photo",
+            authorName: niceName,
+            title: "📸 New Family Photo!",
+            message: `${niceName}'s photo was just updated on Chandragiri Family!`,
+            url: "/index.html#familyTreeSection",
+            imageUrl: pubUrl,
+          });
+        }
         return true;
       }
       throw new Error("DB upsert failed");
@@ -528,7 +544,7 @@ window.CF_MEMBER_PHOTOS = (function () {
       saveBtn.textContent = "⏳ Saving to Cloud...";
       try {
         const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
-        await savePhoto(activeMember.id, dataUrl);
+        await savePhoto(activeMember.id, dataUrl, activeMember.name);
         close();
       } finally {
         saveBtn.disabled = false;

@@ -5,7 +5,7 @@
  * - Cache-first for static assets & icons for instant native-app launch speed
  * - Never caches Supabase API calls, uploads, or external audio/video streams
  */
-const CACHE_NAME = "chandragiri-family-v2";
+const CACHE_NAME = "chandragiri-family-v3";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -136,24 +136,28 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-/* ---------------- Web Push Notifications (12:00 AM IST Alerts) ---------------- */
+/* ---------------- Rich Web Push Notifications (Midnight + Instant Family Posts) ---------------- */
 self.addEventListener("push", (event) => {
   let payload = {};
   try {
     payload = event.data ? event.data.json() : {};
   } catch {
-    payload = { title: "Chandragiri Family 🎉", body: event.data ? event.data.text() : "Today is a special family celebration!" };
+    payload = { title: "Chandragiri Family 🎉", body: event.data ? event.data.text() : "New update on Chandragiri Family!" };
   }
 
   const title = payload.title || "Chandragiri Family 🎉";
   const options = {
-    body: payload.body || "Tap to open the celebration card & voice wish!",
+    body: payload.body || "Tap to open the Chandragiri Family App!",
     icon: payload.icon || "/assets/icons/icon-192.png",
     badge: payload.badge || "/assets/icons/icon-192.png",
     tag: payload.tag || "cf-celebration",
-    vibrate: [180, 80, 180],
-    data: { url: payload.url || "/cards.html" },
+    vibrate: [200, 100, 200],
+    actions: [{ action: "view", title: "👀 View Now" }],
+    data: { url: payload.url || "/index.html" },
   };
+  if (payload.image) {
+    options.image = payload.image;
+  }
 
   event.waitUntil(self.registration.showNotification(title, options));
 });

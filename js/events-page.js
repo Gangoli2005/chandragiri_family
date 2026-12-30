@@ -471,6 +471,14 @@
       e.target.reset();
       modal.hidden = true;
       render();
+      if (window.CF_PWA && window.CF_PWA.notifyFamily) {
+        window.CF_PWA.notifyFamily({
+          type: kind === "birthday" ? "birthday" : "event",
+          title: kind === "birthday" ? "🎂 New Birthday Added!" : "🎉 New Family Event Added!",
+          message: `${nameEn} on ${MONTHS[mm - 1]} ${dd} — Tap to view & send wishes!`,
+          url: "/events.html",
+        });
+      }
     });
 
     // Guestbook (preserved cleanly!)
@@ -494,6 +502,15 @@
       saveJson(GB_KEY, arr.slice(0, 60));
       document.getElementById("gbMsg").value = "";
       renderWishes();
+      if (window.CF_PWA && window.CF_PWA.notifyFamily) {
+        window.CF_PWA.notifyFamily({
+          type: "wish",
+          authorName: name,
+          title: "💌 New Family Wish Posted!",
+          message: `${name} posted warm wishes in the Chandragiri Family Guestbook!`,
+          url: "/events.html#wishes",
+        });
+      }
     });
 
     // Mobile navbar toggle

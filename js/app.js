@@ -763,6 +763,18 @@
       await loadData();
       toast(t("uploadedToast"));
       openFamilyGallery(familyId);
+      if (window.CF_PWA && window.CF_PWA.notifyFamily) {
+        const who = (uploader || "").trim() || "A family member";
+        const latest = (state.mediaItems || []).find((m) => m.familyId === familyId);
+        window.CF_PWA.notifyFamily({
+          type: "photo",
+          authorName: who,
+          title: "📸 New Family Photo!",
+          message: `${who} uploaded a new memory to the Chandragiri Family Gallery!`,
+          url: "/index.html#familiesSection",
+          imageUrl: latest && latest.type === "image" ? (latest.remoteThumbUrl || latest.remoteUrl || "") : "",
+        });
+      }
     } catch (err) {
       console.error("Upload failed:", err);
       toast(

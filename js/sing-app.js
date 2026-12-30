@@ -1594,6 +1594,15 @@
         renderRecordingsGallery();
         showView("libraryView");
         setTimeout(() => $("recordingsAnchor").scrollIntoView({ behavior: "smooth" }), 120);
+        if (window.CF_PWA && window.CF_PWA.notifyFamily) {
+          window.CF_PWA.notifyFamily({
+            type: "recording",
+            authorName: singer,
+            title: "🎤 New Family Song Recorded!",
+            message: `${singer} just sang '${rec.songTitle}' — Tap to listen!`,
+            url: "/sing.html",
+          });
+        }
       }
     } catch {
       alert("Could not render or save mix. Try a slightly shorter take.");
