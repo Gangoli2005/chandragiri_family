@@ -139,158 +139,134 @@
     return m.photo || "";
   }
 
+  function shortRoleTag(m) {
+    if (m.remembrance) return "🕯️ Elder • Memory";
+    if (m.group === "elders") return "🙏 Elder";
+    if (m.group === "couples") return "💍 Couple";
+    return m.dateLabel || "🎂 Youth";
+  }
+
+  function compactCardHtml(m) {
+    const pic = getMemberPhoto(m);
+    const cls = m.remembrance
+      ? "cf-mini-card is-rem"
+      : m.group === "elders"
+      ? "cf-mini-card is-elder"
+      : m.group === "couples"
+      ? "cf-mini-card is-couple"
+      : "cf-mini-card";
+
+    return `
+      <article class="${cls}" data-member-id="${escapeHtml(m.id)}" tabindex="0" role="button">
+        <span class="cf-mini-avatar-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
+          ${
+            pic
+              ? `<img class="cf-mini-avatar" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
+              : `<span class="cf-mini-avatar cf-mini-initials">${escapeHtml(initials(m.nameEn))}</span>`
+          }
+          <button type="button" class="cf-mini-cam" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" aria-label="Upload photo for ${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
+        </span>
+        <div class="cf-mini-info">
+          <strong class="cf-mini-te">${escapeHtml(m.nameTe)}</strong>
+          <span class="cf-mini-en">${escapeHtml(m.nameEn)}</span>
+          <span class="cf-mini-tag">${escapeHtml(shortRoleTag(m))}</span>
+        </div>
+      </article>`;
+  }
+
   function renderRollCall(data) {
     const el = document.getElementById("familyRollCall");
     if (!el) return;
 
-    const chipHtml = (m) => {
-      const pic = getMemberPhoto(m);
-      return `
-      <button type="button" class="cf-member-chip" data-member-id="${escapeHtml(m.id)}">
-        ${
-          pic
-            ? `<img src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
-            : `<span class="cf-chip-avatar">${escapeHtml(initials(m.nameEn))}</span>`
-        }
-        <span>${escapeHtml(m.nameTe)} <small style="color:#64748b;font-weight:500;">(${escapeHtml(m.nameEn)})</small></span>
-      </button>`;
-    };
-
     el.innerHTML = `
       <div class="cf-rollcall-group">
-        <div class="cf-rollcall-label">🙏 Elders / Grandparents (${data.elders.length})</div>
-        <div class="cf-name-chips">${data.elders.map(chipHtml).join("")}</div>
+        <div class="cf-rollcall-label">🙏 Elders (${data.elders.length})</div>
+        <div class="cf-mini-grid">${data.elders.map(compactCardHtml).join("")}</div>
       </div>
       <div class="cf-rollcall-group">
-        <div class="cf-rollcall-label">💍 Family Branches / Couples (${data.couples.length})</div>
-        <div class="cf-name-chips">${data.couples.map(chipHtml).join("")}</div>
+        <div class="cf-rollcall-label">💍 Couples &amp; Branches (${data.couples.length})</div>
+        <div class="cf-mini-grid">${data.couples.map(compactCardHtml).join("")}</div>
       </div>
       <div class="cf-rollcall-group">
-        <div class="cf-rollcall-label">🎂 All Birthday Stars (${data.kids.length})</div>
-        <div class="cf-name-chips">${data.kids.map(chipHtml).join("")}</div>
+        <div class="cf-rollcall-label">🎂 All Family Members (${data.kids.length})</div>
+        <div class="cf-mini-grid">${data.kids.map(compactCardHtml).join("")}</div>
       </div>
     `;
   }
 
   function cardHtml(m) {
-    const pic = getMemberPhoto(m);
-    const bannerCls = m.remembrance
-      ? "cf-mc-banner cf-mc-banner--rem"
-      : m.group === "elders"
-      ? "cf-mc-banner cf-mc-banner--elder"
-      : m.group === "couples"
-      ? "cf-mc-banner cf-mc-banner--couple"
-      : "cf-mc-banner";
-
-    return `
-      <article class="cf-member-card ${m.remembrance ? "is-remembrance" : ""}" data-member-id="${escapeHtml(m.id)}" tabindex="0" role="button">
-        <div class="${bannerCls}"></div>
-        <div class="cf-mc-avatar-wrap">
-          <span class="cf-avatar-editable" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
-            ${
-              pic
-                ? `<img class="cf-member-photo" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
-                : `<div class="cf-member-initials">${escapeHtml(initials(m.nameEn))}</div>`
-            }
-            <button type="button" class="cf-cam-badge" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" aria-label="Add or change photo for ${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
-          </span>
-        </div>
-        <div class="cf-mc-body">
-          <h4>${escapeHtml(m.nameTe)}</h4>
-          <div class="m-en">${escapeHtml(m.nameEn)}</div>
-          <div class="m-role">${escapeHtml(m.role)}</div>
-          <span class="m-date">${escapeHtml(m.dateLabel)}</span>
-        </div>
-        <div class="cf-mc-actions">
-          <button type="button" class="cf-mc-btn" data-quick-photos="${escapeHtml(m.familyId || "all-together")}">📸 View Photos</button>
-          ${
-            m.remembrance
-              ? `<a class="cf-mc-btn" href="events.html">🕯️ Tribute</a>`
-              : `<button type="button" class="cf-mc-btn cf-mc-btn--wish" data-send-wish="${escapeHtml(m.id)}">💬 Send Wish</button>`
-          }
-        </div>
-      </article>`;
+    return compactCardHtml(m);
   }
 
   function renderHomeHighlights(data) {
     const box = document.getElementById("familyHighlightsStrip");
     if (!box) return;
 
-    const upcomingBdays = data.kids
+    const nextBday = data.kids
       .map((m) => ({ ...m, d: daysUntil(m.month, m.day) }))
-      .sort((a, b) => a.d - b.d)
-      .slice(0, 4);
+      .sort((a, b) => a.d - b.d)[0];
 
-    const bdayHtml = upcomingBdays
-      .map((m) => {
-        const pic = getMemberPhoto(m);
-        return `
-        <article class="cf-hl-card cf-hl-card--birthday" data-member-id="${escapeHtml(m.id)}">
-          <span class="cf-hl-avatar-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
+    const elderSpot = data.elders[0];
+
+    const nextCouple = data.couples
+      .filter((m) => m.month && m.day)
+      .map((m) => ({ ...m, d: daysUntil(m.month, m.day) }))
+      .sort((a, b) => a.d - b.d)[0] || data.couples[0];
+
+    const spotCard = (m, theme, badgeText, actionHtml) => {
+      if (!m) return "";
+      const pic = getMemberPhoto(m);
+      return `
+        <article class="cf-spot-card cf-spot-card--${theme}" data-member-id="${escapeHtml(m.id)}" tabindex="0" role="button">
+          <span class="cf-spot-avatar-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
             ${
               pic
-                ? `<img class="cf-hl-avatar" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
-                : `<div class="cf-hl-avatar">${escapeHtml(initials(m.nameEn))}</div>`
+                ? `<img class="cf-spot-avatar" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
+                : `<span class="cf-spot-avatar cf-spot-initials">${escapeHtml(initials(m.nameEn))}</span>`
             }
-            <button type="button" class="cf-cam-badge" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
+            <button type="button" class="cf-mini-cam cf-spot-cam" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
           </span>
-          <div class="cf-hl-info">
+          <div class="cf-spot-info">
+            <span class="cf-spot-badge">${escapeHtml(badgeText)}</span>
             <h4>${escapeHtml(m.nameTe)}</h4>
-            <span class="hl-en">${escapeHtml(m.nameEn)}</span>
-            <span class="cf-hl-badge">${m.d === 0 ? "🎉 Today!" : `🎂 ${MONTHS[m.month - 1]} ${m.day} • In ${m.d}d`}</span>
+            <span class="cf-spot-en">${escapeHtml(m.nameEn)}</span>
+            ${actionHtml}
           </div>
         </article>`;
-      })
-      .join("");
-
-    const eldersHtml = data.elders
-      .map((m) => {
-        const pic = getMemberPhoto(m);
-        return `
-        <article class="cf-hl-card cf-hl-card--elder" data-member-id="${escapeHtml(m.id)}">
-          <span class="cf-hl-avatar-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
-            <img class="cf-hl-avatar" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />
-            <button type="button" class="cf-cam-badge" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
-          </span>
-          <div class="cf-hl-info">
-            <h4>${escapeHtml(m.nameTe)}</h4>
-            <span class="hl-en">${escapeHtml(m.nameEn)}</span>
-            <span class="cf-hl-badge">${m.remembrance ? "🕯️ In Loving Memory" : "🙏 Family Blessing"}</span>
-          </div>
-        </article>`;
-      })
-      .join("");
-
-    const couplesHtml = data.couples
-      .map((m) => {
-        const pic = getMemberPhoto(m);
-        return `
-        <article class="cf-hl-card cf-hl-card--couple" data-member-id="${escapeHtml(m.id)}">
-          <span class="cf-hl-avatar-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
-            <img class="cf-hl-duo" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />
-            <button type="button" class="cf-cam-badge" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
-          </span>
-          <div class="cf-hl-info">
-            <h4>${escapeHtml(m.nameTe)}</h4>
-            <span class="hl-en">${escapeHtml(m.nameEn)}</span>
-            <span class="cf-hl-badge">💍 ${escapeHtml(m.dateLabel)}</span>
-          </div>
-        </article>`;
-      })
-      .join("");
+    };
 
     box.innerHTML = `
-      <div class="cf-hl-block">
-        <h3 class="cf-hl-title">🎂 Today's &amp; Upcoming Birthday Photo Cards</h3>
-        <div class="cf-hl-grid">${bdayHtml}</div>
-      </div>
-      <div class="cf-hl-block">
-        <h3 class="cf-hl-title">🙏 Our Respected Elders &amp; Founders</h3>
-        <div class="cf-hl-grid">${eldersHtml}</div>
-      </div>
-      <div class="cf-hl-block">
-        <h3 class="cf-hl-title">💍 Family Couples &amp; Branches</h3>
-        <div class="cf-hl-grid">${couplesHtml}</div>
+      <div class="cf-spot-row">
+        ${
+          nextBday
+            ? spotCard(
+                nextBday,
+                "birthday",
+                nextBday.d === 0 ? "🎂 Birthday Today!" : `🎂 Next Birthday • In ${nextBday.d}d`,
+                `<button type="button" class="cf-spot-link" data-send-wish="${escapeHtml(nextBday.id)}">💬 Send Wish →</button>`
+              )
+            : ""
+        }
+        ${
+          elderSpot
+            ? spotCard(
+                elderSpot,
+                "elder",
+                "🙏 Elders & Founders",
+                `<a class="cf-spot-link" href="#familyTreeSection" onclick="event.stopPropagation();">View Family →</a>`
+              )
+            : ""
+        }
+        ${
+          nextCouple
+            ? spotCard(
+                nextCouple,
+                "couple",
+                nextCouple.d === 0 ? "💍 Anniversary Today!" : `💍 ${nextCouple.dateLabel}`,
+                `<button type="button" class="cf-spot-link" data-send-wish="${escapeHtml(nextCouple.id)}">💬 Send Wish →</button>`
+              )
+            : ""
+        }
       </div>
     `;
   }
@@ -320,7 +296,7 @@
           .map((m) => ({ ...m, d: daysUntil(m.month, m.day) }))
           .sort((a, b) => a.d - b.d);
         treeContainer.innerHTML = up.length
-          ? `<div class="cf-tree-grid">${up.map(cardHtml).join("")}</div>`
+          ? `<div class="cf-mini-grid">${up.map(cardHtml).join("")}</div>`
           : `<p style="text-align:center;color:#64748b;">No matching upcoming birthdays or anniversaries.</p>`;
         return;
       }
@@ -335,15 +311,15 @@
 
       let html = "";
       if (eList.length) {
-        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">🙏 Generation 1 — Elders / Grandparents</span><div class="cf-tree-grid">${eList.map(cardHtml).join("")}</div></div>`;
+        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">🙏 Generation 1 — Elders / Grandparents</span><div class="cf-mini-grid">${eList.map(cardHtml).join("")}</div></div>`;
       }
       if (eList.length && cList.length) html += `<div class="cf-tree-connector" aria-hidden="true"></div>`;
       if (cList.length) {
-        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">💍 Generation 2 — Parents / Couples (6 Family Branches)</span><div class="cf-tree-grid">${cList.map(cardHtml).join("")}</div></div>`;
+        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">💍 Generation 2 — Parents / Couples (6 Family Branches)</span><div class="cf-mini-grid">${cList.map(cardHtml).join("")}</div></div>`;
       }
       if ((eList.length || cList.length) && kList.length) html += `<div class="cf-tree-connector" aria-hidden="true"></div>`;
       if (kList.length) {
-        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">🎂 Family Birthday Directory — All ${kList.length} Members</span><div class="cf-tree-grid">${kList.map(cardHtml).join("")}</div></div>`;
+        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">🎂 Family Birthday Directory — All ${kList.length} Members</span><div class="cf-mini-grid">${kList.map(cardHtml).join("")}</div></div>`;
       }
       treeContainer.innerHTML = html || `<p style="text-align:center;color:#64748b;">No family members found matching "${escapeHtml(q)}".</p>`;
     }
