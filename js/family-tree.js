@@ -672,7 +672,7 @@
         const controlsHtml = `
           <div class="cf-gt-toolbar">
             <button type="button" class="cf-gt-tool-btn ${fullTreeMode ? "active" : ""}" id="cfToggleFullTreeBtn">
-              ${fullTreeMode ? "📐 Balanced 3×2 Tree" : "🔍 View Full Tree"}
+              ${fullTreeMode ? "📐 Fit to Screen" : "🔍 View Full Tree"}
             </button>
             ${
               fullTreeMode
@@ -680,6 +680,7 @@
                     <button type="button" class="cf-gt-zoom-btn" id="cfZoomOutBtn" aria-label="Zoom out">−</button>
                     <span id="cfZoomLabel">${Math.round(treeZoom * 100)}%</span>
                     <button type="button" class="cf-gt-zoom-btn" id="cfZoomInBtn" aria-label="Zoom in">+</button>
+                    <button type="button" class="cf-gt-zoom-btn" id="cfZoomResetBtn" title="Fit to Screen" aria-label="Reset zoom">↺</button>
                   </div>`
                 : ""
             }
@@ -705,8 +706,10 @@
         }
         const zOut = document.getElementById("cfZoomOutBtn");
         const zIn = document.getElementById("cfZoomInBtn");
+        const zReset = document.getElementById("cfZoomResetBtn");
         if (zOut) zOut.addEventListener("click", () => { treeZoom = Math.max(0.45, Number((treeZoom - 0.12).toFixed(2))); renderTree(); });
         if (zIn) zIn.addEventListener("click", () => { treeZoom = Math.min(1.25, Number((treeZoom + 0.12).toFixed(2))); renderTree(); });
+        if (zReset) zReset.addEventListener("click", () => { fullTreeMode = false; treeZoom = 1; renderTree(); });
         return;
       }
 

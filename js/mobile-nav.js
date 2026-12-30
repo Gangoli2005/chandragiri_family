@@ -1,7 +1,9 @@
 /**
- * Chandragiri Family — Mobile-Only Bottom App Navigation Bar
- * Hidden completely on Laptop/Desktop (> 768px) via css/mobile-only.css!
- * Shown ONLY on mobile phones (<= 768px) for easy thumb-friendly 1-tap navigation.
+ * Chandragiri Family — Native Mobile App Chrome (Strictly Mobile-Only <= 768px!)
+ * - Compact 56px Top Mobile App Header ("Chandragiri Family" + "📲 Install App" + "⋯ More" drawer)
+ * - Fixed 64px Bottom Tab Bar with 5 exact crisp tabs:
+ *     1. 🏠 Home   2. 👨‍👩‍👧‍👦 Family   3. 🎉 Events   4. 🎬 Video   5. 🎤 Singing
+ * - Completely hidden (`display: none !important`) on Laptop / Desktop (>= 769px)!
  */
 (function () {
   "use strict";
@@ -9,10 +11,9 @@
   function getActiveKey() {
     const p = (location.pathname || "").toLowerCase();
     if (p.endsWith("events.html")) return "events";
-    if (p.endsWith("cards.html")) return "cards";
     if (p.endsWith("create-video.html")) return "video";
     if (p.endsWith("sing.html")) return "sing";
-    if (location.hash === "#familyTreeSection") return "tree";
+    if (location.hash === "#familyTreeSection") return "family";
     return "home";
   }
 
@@ -21,18 +22,71 @@
     const active = getActiveKey();
     const isHome = !/(events|cards|create-video|sing)\.html$/i.test(location.pathname || "");
 
+    // 1. Compact Mobile-Only Top App Bar (56px) + More Drawer
+    const topBar = document.createElement("div");
+    topBar.id = "cfMobileAppHeader";
+    topBar.className = "cf-mobile-app-header";
+    topBar.innerHTML = `
+      <a href="index.html" class="cf-mah-brand">
+        <img src="assets/icons/icon-192.png" alt="" class="cf-mah-icon" />
+        <span>Chandragiri Family</span>
+      </a>
+      <div class="cf-mah-actions">
+        <button type="button" class="cf-mah-install-btn" data-cf-install-app>📲 Install App</button>
+        <button type="button" class="cf-mah-more-btn" id="cfMobileMoreBtn" aria-label="More options">⋯</button>
+      </div>
+    `;
+    document.body.prepend(topBar);
+
+    const drawer = document.createElement("div");
+    drawer.id = "cfMobileMoreDrawer";
+    drawer.className = "cf-mobile-drawer-backdrop";
+    drawer.hidden = true;
+    drawer.innerHTML = `
+      <div class="cf-mobile-drawer">
+        <div class="cf-md-head">
+          <strong>చంద్రగిరి కుటుంబం</strong>
+          <button type="button" class="cf-md-close" id="cfMobileMoreClose" aria-label="Close">✕</button>
+        </div>
+        ${isHome ? `<button type="button" class="cf-md-link cf-md-link--upload" id="cfMdUploadBtn">➕ Upload Photo / Video</button>` : ""}
+        <a class="cf-md-link" href="cards.html">🎉 Greeting Cards &amp; Wishes</a>
+        <a class="cf-md-link" href="${isHome ? "#familiesSection" : "index.html#familiesSection"}">📸 Family Photo Gallery</a>
+        <a class="cf-md-link" href="${isHome ? "#familyTreeSection" : "index.html#familyTreeSection"}">🌳 Connected Family Tree</a>
+        <button type="button" class="cf-md-link" data-cf-share-app>📤 Share App to WhatsApp</button>
+        <button type="button" class="cf-md-link cf-md-link--accent" data-cf-install-app>📲 Install App on Home Screen</button>
+      </div>
+    `;
+    document.body.appendChild(drawer);
+
+    const closeDrawer = () => { drawer.hidden = true; };
+    topBar.querySelector("#cfMobileMoreBtn").addEventListener("click", () => { drawer.hidden = false; });
+    drawer.querySelector("#cfMobileMoreClose").addEventListener("click", closeDrawer);
+    const mdUpload = drawer.querySelector("#cfMdUploadBtn");
+    if (mdUpload) {
+      mdUpload.addEventListener("click", () => {
+        closeDrawer();
+        const orig = document.getElementById("headerUploadBtn");
+        if (orig) orig.click();
+      });
+    }
+    drawer.addEventListener("click", (e) => {
+      if (e.target === drawer || e.target.closest("a.cf-md-link") || e.target.closest("button.cf-md-link")) {
+        closeDrawer();
+      }
+    });
+
+    // 2. Fixed 64px Bottom Navigation Bar (5 exact tabs!)
     const nav = document.createElement("nav");
     nav.id = "cfMobileBottomNav";
     nav.className = "cf-mobile-bottom-nav";
-    nav.setAttribute("aria-label", "Mobile navigation");
+    nav.setAttribute("aria-label", "Mobile app navigation");
 
     const items = [
       { key: "home", icon: "🏠", label: "Home", href: "index.html" },
-      { key: "tree", icon: "🌳", label: "Tree", href: isHome ? "#familyTreeSection" : "index.html#familyTreeSection" },
-      { key: "events", icon: "📅", label: "Events", href: "events.html" },
-      { key: "cards", icon: "🎉", label: "Cards", href: "cards.html" },
+      { key: "family", icon: "👨‍👩‍👧‍👦", label: "Family", href: isHome ? "#familyTreeSection" : "index.html#familyTreeSection" },
+      { key: "events", icon: "🎉", label: "Events", href: "events.html" },
       { key: "video", icon: "🎬", label: "Video", href: "create-video.html" },
-      { key: "sing", icon: "🎤", label: "Sing", href: "sing.html" },
+      { key: "sing", icon: "🎤", label: "Singing", href: "sing.html" },
     ];
 
     nav.innerHTML = items

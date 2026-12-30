@@ -5,8 +5,97 @@
  */
 
 /* Hidden on Laptop / Desktop by default! */
-.cf-mobile-bottom-nav {
+.cf-mobile-bottom-nav,
+.cf-mobile-app-header,
+.cf-mobile-drawer-backdrop,
+.cf-install-banner {
   display: none !important;
+}
+
+/* PWA Install Guide Modal (accessible on any device if tapped) */
+.cf-pwa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.cf-pwa-modal-backdrop[hidden] { display: none !important; }
+.cf-pwa-modal {
+  width: 100%;
+  max-width: 380px;
+  background: #fffdf9;
+  border: 2px solid #e5c37e;
+  border-radius: 24px;
+  padding: 24px 20px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.38);
+  font-family: "Poppins", "Noto Sans Telugu", sans-serif;
+}
+.cf-pwa-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #eadfcf;
+  background: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cf-pwa-app-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(124, 45, 18, 0.25);
+  margin-bottom: 10px;
+}
+.cf-pwa-modal h3 { margin: 0 0 6px; color: #7c2d12; font-size: 1.15rem; }
+.cf-pwa-sub { margin: 0 0 14px; color: #64748b; font-size: 0.84rem; line-height: 1.45; }
+.cf-pwa-steps {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+.cf-pwa-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #faf4ea;
+  border: 1px solid #eadfcf;
+  font-size: 0.82rem;
+  color: #1e293b;
+}
+.cf-pwa-step span {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #7c2d12;
+  color: #fde68a;
+  font-weight: 700;
+  font-size: 0.76rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.cf-pwa-ok-btn {
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c2d12, #d97706);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
 }
 
 @media (max-width: 768px) {
@@ -16,46 +105,227 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Leave room for the thumb-friendly fixed bottom app bar */
+  /* Leave room for the 64px fixed bottom app tab bar */
   body {
-    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-top: 56px !important;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* Native-App Fixed Bottom Navigation Bar (Mobile ONLY) */
+  /* Replace top desktop navbars with one sleek 56px Native Mobile App Header */
+  header.cf-nav-bar,
+  header.site-header {
+    display: none !important;
+  }
+  .cf-mobile-app-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    padding: 0 12px;
+    z-index: 200;
+    background: rgba(255, 253, 249, 0.97);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1.5px solid #eadfcf;
+    box-shadow: 0 2px 12px rgba(30, 41, 59, 0.08);
+  }
+  .cf-mah-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #7c2d12;
+    font-family: "Poppins", "Noto Sans Telugu", sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    min-width: 0;
+  }
+  .cf-mah-brand span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cf-mah-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    flex-shrink: 0;
+  }
+  .cf-mah-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .cf-mah-install-btn {
+    min-height: 34px;
+    padding: 5px 11px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #7c2d12, #d97706);
+    color: #fff;
+    font-family: "Poppins", sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .cf-mah-install-btn[hidden] { display: none !important; }
+  .cf-mah-more-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid #eadfcf;
+    background: #faf4ea;
+    color: #7c2d12;
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+
+  /* More Drawer (Cards / Gallery / Upload / Share / Install) */
+  .cf-mobile-drawer-backdrop {
+    display: flex !important;
+    align-items: flex-end;
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+  }
+  .cf-mobile-drawer-backdrop[hidden] { display: none !important; }
+  .cf-mobile-drawer {
+    width: 100%;
+    background: #fffdf9;
+    border-radius: 24px 24px 0 0;
+    padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+    border-top: 2px solid #e5c37e;
+    display: grid;
+    gap: 8px;
+    box-shadow: 0 -14px 40px rgba(15, 23, 42, 0.25);
+  }
+  .cf-md-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    color: #7c2d12;
+    font-size: 1.02rem;
+  }
+  .cf-md-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #eadfcf;
+    background: #fff;
+    font-weight: 700;
+  }
+  .cf-md-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px solid #eadfcf;
+    background: #fff;
+    color: #1e293b;
+    font-family: "Poppins", "Noto Sans Telugu", sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: left;
+  }
+  .cf-md-link--upload { background: #7c2d12; color: #fff; border-color: #7c2d12; }
+  .cf-md-link--accent { background: #fef3c7; color: #7c2d12; border-color: #f59e0b; }
+
+  /* Subtle Dismissible Mobile Install Banner (just above bottom nav) */
+  .cf-install-banner {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    z-index: 185;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: #fffdf9;
+    border: 1.5px solid #f59e0b;
+    box-shadow: 0 10px 26px rgba(30, 41, 59, 0.22);
+  }
+  .cf-install-banner[hidden] { display: none !important; }
+  .cf-ib-icon { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; }
+  .cf-ib-copy { flex: 1; min-width: 0; }
+  .cf-ib-copy strong { display: block; font-size: 0.8rem; color: #7c2d12; line-height: 1.25; }
+  .cf-ib-copy span { display: block; font-size: 0.68rem; color: #64748b; line-height: 1.25; }
+  .cf-ib-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 999px;
+    background: #7c2d12;
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .cf-ib-close {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-weight: 700;
+    padding: 0;
+  }
+
+  /* Native-App Fixed 64px Bottom Navigation Bar — 5 Crisp Tabs! */
   .cf-mobile-bottom-nav {
     display: grid !important;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 190;
+    min-height: 64px;
+    z-index: 195;
     background: rgba(255, 253, 249, 0.98);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 1.5px solid #e5c37e;
     box-shadow: 0 -6px 22px rgba(30, 41, 59, 0.12);
-    padding: 5px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
   }
   .cf-mbn-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    min-height: 48px;
-    border-radius: 12px;
+    gap: 3px;
+    min-height: 50px;
+    border-radius: 14px;
     text-decoration: none;
     color: #475569;
     font-family: "Poppins", "Noto Sans Telugu", sans-serif;
-    font-size: 0.62rem;
+    font-size: 0.66rem;
     font-weight: 600;
     line-height: 1.15;
-    padding: 3px 2px;
-    transition: background 0.14s ease, color 0.14s ease;
+    padding: 4px 2px;
+    transition: transform 0.12s ease, background 0.14s ease, color 0.14s ease;
+  }
+  .cf-mbn-item:active {
+    transform: scale(0.92);
   }
   .cf-mbn-item .cf-mbn-icon {
-    font-size: 1.15rem;
+    font-size: 1.24rem;
     line-height: 1;
   }
   .cf-mbn-item.is-active {

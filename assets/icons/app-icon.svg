@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C2D12"/>
+      <stop offset="55%" stop-color="#9A3412"/>
+      <stop offset="100%" stop-color="#451A03"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded Festive Maroon App Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Double Gold Mandala / Frame Ring -->
+  <circle cx="256" cy="256" r="204" fill="none" stroke="url(#gold)" stroke-width="10" opacity="0.9"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#FDE68A" stroke-width="3" stroke-dasharray="10 10" opacity="0.65"/>
+  <!-- Sacred Festive Diya / Family Flame Emblem -->
+  <path d="M256 108 C294 166 322 204 322 246 C322 284 292 312 256 312 C220 312 190 284 190 246 C190 204 218 166 256 108 Z" fill="url(#gold)"/>
+  <path d="M256 172 C276 208 288 228 288 250 C288 270 274 284 256 284 C238 284 224 270 224 250 C224 228 236 208 256 172 Z" fill="#FFFDF9"/>
+  <!-- Diya Bowl -->
+  <path d="M148 318 Q256 382 364 318 Q340 374 256 378 Q172 374 148 318 Z" fill="url(#gold)"/>
+  <!-- Base Pedestal Line -->
+  <rect x="196" y="388" width="120" height="12" rx="6" fill="#FDE68A" opacity="0.9"/>
+  <!-- Clean Monogram -->
+  <text x="256" y="446" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="38" letter-spacing="4" fill="#FDE68A">CF FAMILY</text>
+</svg>
