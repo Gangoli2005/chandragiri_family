@@ -153,6 +153,94 @@ window.CF_PWA = (function () {
     });
   }
 
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = atob(base64);
+    const out = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; i++) out[i] = rawData.charCodeAt(i);
+    return out;
+  }
+
+  async function subscribeToPush() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      alert("Push notifications are not supported in this browser. On iPhone, install the app to your Home Screen first (iOS 16.4+)!");
+      return false;
+    }
+
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") {
+      alert("Please allow notifications in your browser settings to receive 12:00 AM birthday & festival alerts.");
+      return false;
+    }
+
+    try {
+      const cfgResp = await fetch("/api/push-config");
+      const cfg = await cfgResp.json();
+      if (!cfg || !cfg.publicKey) {
+        alert("Push keys aren't configured yet in Vercel. Please add VAPID_PUBLIC_KEY & VAPID_PRIVATE_KEY (see SETUP_NOTIFICATIONS.md).");
+        return false;
+      }
+
+      const reg = await navigator.serviceWorker.ready;
+      const sub =
+        (await reg.pushManager.getSubscription()) ||
+        (await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(cfg.publicKey),
+        }));
+
+      const saveResp = await fetch("/api/save-subscription", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subscription: sub.toJSON(),
+          label: /iphone|ipad/i.test(navigator.userAgent)
+            ? "iPhone / iPad"
+            : /android/i.test(navigator.userAgent)
+            ? "Android Phone"
+            : "Laptop / Desktop",
+        }),
+      });
+      const saved = await saveResp.json();
+      if (!saveResp.ok || !saved.ok) throw new Error(saved.error || "Save failed");
+
+      document.querySelectorAll("[data-cf-enable-push]").forEach((b) => {
+        b.textContent = "🔔 12:00 AM Alerts ON";
+      });
+      alert(`✅ You're subscribed! (${saved.totalSubscribers} family device(s) will receive 12:00 AM celebration alerts!)`);
+      return true;
+    } catch (err) {
+      alert(`Could not enable push alerts: ${err.message}`);
+      return false;
+    }
+  }
+
+  async function testMidnightAlert() {
+    const pin = prompt("Enter your Admin PIN (or CRON_SECRET) to send a test 12:00 AM email & push alert:");
+    if (pin === null) return;
+    try {
+      const resp = await fetch(`/api/midnight-celebration-alert?test=1&pin=${encodeURIComponent(pin.trim())}`, {
+        method: "POST",
+        headers: { "x-admin-pin": pin.trim() },
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        alert(`❌ ${data.error || "Unauthorized"}`);
+        return;
+      }
+      const emailMsg = data.email && data.email.sent
+        ? `Email sent via ${data.email.provider}`
+        : `Email not sent (${(data.email && (data.email.error || data.email.reason)) || "not configured"})`;
+      const pushMsg = data.push && !data.push.skipped
+        ? `Push sent: ${data.push.sent}/${data.push.total || 0}`
+        : `Push not sent (${(data.push && (data.push.error || data.push.reason)) || "not configured"})`;
+      alert(`🧪 Test Result (${data.dateIST}):\n• ${emailMsg}\n• ${pushMsg}`);
+    } catch (err) {
+      alert(`Test request failed: ${err.message}`);
+    }
+  }
+
   function init() {
     registerSW();
     mountMobileInstallBanner();
@@ -180,6 +268,14 @@ window.CF_PWA = (function () {
         e.preventDefault();
         shareApp();
       }
+      if (e.target.closest("[data-cf-enable-push]")) {
+        e.preventDefault();
+        subscribeToPush();
+      }
+      if (e.target.closest("[data-cf-test-midnight]")) {
+        e.preventDefault();
+        testMidnightAlert();
+      }
     });
   }
 
@@ -192,6 +288,8 @@ window.CF_PWA = (function () {
   return {
     triggerInstall,
     shareApp,
+    subscribeToPush,
+    testMidnightAlert,
     isStandalone,
   };
 })();

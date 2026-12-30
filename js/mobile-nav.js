@@ -52,6 +52,8 @@
         <a class="cf-md-link" href="cards.html">🎉 Greeting Cards &amp; Wishes</a>
         <a class="cf-md-link" href="${isHome ? "#familiesSection" : "index.html#familiesSection"}">📸 Family Photo Gallery</a>
         <a class="cf-md-link" href="${isHome ? "#familyTreeSection" : "index.html#familyTreeSection"}">🌳 Connected Family Tree</a>
+        <button type="button" class="cf-md-link" data-cf-enable-push>🔔 Get 12:00 AM Birthday &amp; Festival Alerts</button>
+        <button type="button" class="cf-md-link" data-cf-test-midnight>🧪 Test Midnight Email &amp; Push Alert</button>
         <button type="button" class="cf-md-link" data-cf-share-app>📤 Share App to WhatsApp</button>
         <button type="button" class="cf-md-link cf-md-link--accent" data-cf-install-app>📲 Install App on Home Screen</button>
       </div>

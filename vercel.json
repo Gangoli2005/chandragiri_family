@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/midnight-celebration-alert",
+      "schedule": "30 18 * * *"
+    }
+  ]
+}

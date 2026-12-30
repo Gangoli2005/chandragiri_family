@@ -5,7 +5,7 @@
  * - Cache-first for static assets & icons for instant native-app launch speed
  * - Never caches Supabase API calls, uploads, or external audio/video streams
  */
-const CACHE_NAME = "chandragiri-family-v1";
+const CACHE_NAME = "chandragiri-family-v2";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -84,6 +84,7 @@ self.addEventListener("fetch", (event) => {
   // Skip live cloud APIs, auth, external video/audio streams & analytics
   if (
     url.origin !== self.location.origin ||
+    url.pathname.startsWith("/api/") ||
     url.pathname.includes("/storage/") ||
     url.pathname.includes("/rest/")
   ) {
@@ -132,5 +133,43 @@ self.addEventListener("fetch", (event) => {
           return resp;
         })
     )
+  );
+});
+
+/* ---------------- Web Push Notifications (12:00 AM IST Alerts) ---------------- */
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { title: "Chandragiri Family 🎉", body: event.data ? event.data.text() : "Today is a special family celebration!" };
+  }
+
+  const title = payload.title || "Chandragiri Family 🎉";
+  const options = {
+    body: payload.body || "Tap to open the celebration card & voice wish!",
+    icon: payload.icon || "/assets/icons/icon-192.png",
+    badge: payload.badge || "/assets/icons/icon-192.png",
+    tag: payload.tag || "cf-celebration",
+    vibrate: [180, 80, 180],
+    data: { url: payload.url || "/cards.html" },
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "/cards.html";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if (client.url.includes(self.location.origin) && "focus" in client) {
+          if ("navigate" in client) client.navigate(targetUrl).catch(() => {});
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(targetUrl);
+    })
   );
 });

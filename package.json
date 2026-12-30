@@ -1,0 +1,10 @@
+{
+  "name": "chandragiri-family-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chandragiri Family PWA with automated 12:00 AM IST email greeting cards & Web Push notifications.",
+  "dependencies": {
+    "nodemailer": "^6.9.16",
+    "web-push": "^3.6.7"
+  }
+}
