@@ -8,16 +8,25 @@
 
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  function buildMembersList() {
-    const cal = window.CF_CELEBRATIONS || {};
-    const sections = (window.CF_DATA && window.CF_DATA.FAMILY_SECTIONS) || [];
-
+  function buildGenealogyBranches() {
     const elders = [
+      {
+        id: "elder-gunasundaramma",
+        group: "elders",
+        nameTe: "గుణసుందరమ్మ",
+        nameEn: "Gunasundaramma",
+        role: "Grandmother • Co-Founder",
+        photo: "assets/family-founders.jpg",
+        dateLabel: "Family Elder",
+        familyId: "all-together",
+        note: "Source of warmth, traditions, and endless blessings for every generation.",
+      },
       {
         id: "elder-manikyam",
         group: "elders",
-        nameTe: "మాణిక్యం బోయుడు",
-        nameEn: "Manikyam Boyudu",
+        isRootCenter: true,
+        nameTe: "మాణిక్యం బాయుడు",
+        nameEn: "Manikam Boyudu",
         role: "Grandfather • Family Founder",
         photo: "assets/family-founders.jpg",
         dateLabel: "In Memory: Oct 30",
@@ -36,74 +45,367 @@
         photo: "assets/family-founders.jpg",
         dateLabel: "Family Elder",
         familyId: "all-together",
-        note: "Source of warmth, traditions, and endless blessings for every generation.",
-      },
-      {
-        id: "elder-gunasundaramma",
-        group: "elders",
-        nameTe: "గుణసుందరమ్మ",
-        nameEn: "Gunasundaramma",
-        role: "Grandmother • Co-Founder",
-        photo: "assets/family-founders.jpg",
-        dateLabel: "Family Elder",
-        familyId: "all-together",
         note: "Guiding light whose love keeps our entire family united.",
       },
     ];
 
-    // Map all 6 family branches (Couples / Parents) with exact preserved anniversary dates!
-    const annivByBranch = {
-      "radha-balaji": { month: 3, day: 3, label: "Anniversary: Mar 3" },
-      "nandini-anandh": { month: 5, day: 31, label: "Anniversary: May 31" },
-      "kumari-ashok": { month: 7, day: 15, label: "Anniversary: Jul 15" },
-      "venky-kalavathi": { month: 10, day: 22, label: "Anniversary: Oct 22" },
-      "kalyani-seenu": { month: 11, day: 19, label: "Anniversary: Nov 19" },
-    };
+    const branches = [
+      {
+        id: "kalyani-seenu",
+        title: "Branch 1",
+        annivLabel: "Anniv: Nov 19",
+        annivMonth: 11,
+        annivDay: 19,
+        parents: [
+          {
+            id: "person-kalyani",
+            group: "couples",
+            familyId: "kalyani-seenu",
+            nameTe: "కళ్యాణి",
+            nameEn: "Kalyani",
+            role: "Branch 1 • Wife / Mother",
+            dateLabel: "Anniv: Nov 19",
+            month: 11,
+            day: 19,
+            note: "Loving heart of the Kalyani & Seenu family.",
+          },
+          {
+            id: "person-seenu",
+            group: "couples",
+            familyId: "kalyani-seenu",
+            nameTe: "శీను",
+            nameEn: "Seenu",
+            role: "Branch 1 • Husband / Father",
+            dateLabel: "Anniv: Nov 19",
+            month: 11,
+            day: 19,
+            note: "Warm pillar of the Kalyani & Seenu family.",
+          },
+        ],
+        children: [
+          {
+            id: "bday-12-Jayashankar",
+            group: "kids",
+            familyId: "kalyani-seenu",
+            nameTe: "జయశంకర్",
+            nameEn: "Jayashankar",
+            role: "Son • Kalyani & Seenu",
+            dateLabel: "🎂 Oct 20",
+            month: 10,
+            day: 20,
+            note: "Celebrating Jayashankar's birthday every year on Oct 20!",
+          },
+          {
+            id: "bday-16-Ramcharan",
+            group: "kids",
+            familyId: "kalyani-seenu",
+            nameTe: "రామ్చరణ్",
+            nameEn: "Ramcharan",
+            role: "Son • Kalyani & Seenu",
+            dateLabel: "🎂 Nov 14",
+            month: 11,
+            day: 14,
+            note: "Celebrating Ramcharan's birthday every year on Nov 14!",
+          },
+        ],
+      },
+      {
+        id: "radha-balaji",
+        title: "Branch 2",
+        annivLabel: "Anniv: Mar 3",
+        annivMonth: 3,
+        annivDay: 3,
+        parents: [
+          {
+            id: "bday-0-Radhamma",
+            group: "couples",
+            familyId: "radha-balaji",
+            nameTe: "రాధమ్మ",
+            nameEn: "Radhamma / Radha",
+            role: "Branch 2 • Wife / Mother",
+            dateLabel: "🎂 Jan 1 • Anniv Mar 3",
+            month: 1,
+            day: 1,
+            note: "Celebrating Radhamma's birthday on Jan 1 & anniversary on Mar 3!",
+          },
+          {
+            id: "bday-6-Balaji",
+            group: "couples",
+            familyId: "radha-balaji",
+            nameTe: "బాలాజీ",
+            nameEn: "Balaji",
+            role: "Branch 2 • Husband / Father",
+            dateLabel: "🎂 May 15 • Anniv Mar 3",
+            month: 5,
+            day: 15,
+            note: "Celebrating Balaji's birthday on May 15 & anniversary on Mar 3!",
+          },
+        ],
+        children: [
+          {
+            id: "bday-1-Divyasree",
+            group: "kids",
+            familyId: "radha-balaji",
+            nameTe: "దివ్యశ్రీ",
+            nameEn: "Divyasree",
+            role: "Daughter • Radha & Balaji",
+            dateLabel: "🎂 Jan 8",
+            month: 1,
+            day: 8,
+            note: "Celebrating Divyasree's birthday every year on Jan 8!",
+          },
+          {
+            id: "bday-3-Gangoli",
+            group: "kids",
+            familyId: "radha-balaji",
+            nameTe: "గంగోళి",
+            nameEn: "Gangoli",
+            role: "Son • Radha & Balaji",
+            dateLabel: "🎂 Jan 11",
+            month: 1,
+            day: 11,
+            note: "Celebrating Gangoli's birthday every year on Jan 11!",
+          },
+        ],
+      },
+      {
+        id: "kanaka-subramanyam",
+        title: "Branch 3",
+        annivLabel: "Family Branch",
+        parents: [
+          {
+            id: "person-kanaka",
+            group: "couples",
+            familyId: "kanaka-subramanyam",
+            nameTe: "కనక",
+            nameEn: "Kanaka",
+            role: "Branch 3 • Wife / Mother",
+            dateLabel: "Family Member",
+            note: "Grace and warmth of the Kanaka & Subramanyam family.",
+          },
+          {
+            id: "person-subramanyam",
+            group: "couples",
+            familyId: "kanaka-subramanyam",
+            nameTe: "సుబ్రహ్మణ్యం",
+            nameEn: "Subramanyam",
+            role: "Branch 3 • Husband / Father",
+            dateLabel: "Family Member",
+            note: "Strength and blessings of the Kanaka & Subramanyam family.",
+          },
+        ],
+        children: [
+          {
+            id: "bday-17-Yashwanth",
+            group: "kids",
+            familyId: "kanaka-subramanyam",
+            nameTe: "యశ్వంత్",
+            nameEn: "Yaswanth",
+            role: "Son • Kanaka & Subramanyam",
+            dateLabel: "🎂 Dec 23",
+            month: 12,
+            day: 23,
+            note: "Celebrating Yaswanth's birthday every year on Dec 23!",
+          },
+          {
+            id: "bday-4-Rakshitha",
+            group: "kids",
+            familyId: "kanaka-subramanyam",
+            nameTe: "రక్షిత",
+            nameEn: "Rakshitha",
+            role: "Daughter • Kanaka & Subramanyam",
+            dateLabel: "🎂 Jan 24",
+            month: 1,
+            day: 24,
+            note: "Celebrating Rakshitha's birthday every year on Jan 24!",
+          },
+        ],
+      },
+      {
+        id: "venky-kalavathi",
+        title: "Branch 4",
+        annivLabel: "Anniv: Oct 22",
+        annivMonth: 10,
+        annivDay: 22,
+        parents: [
+          {
+            id: "bday-9-Venkatesh",
+            group: "couples",
+            familyId: "venky-kalavathi",
+            nameTe: "వెంకటేష్",
+            nameEn: "Venkatesh",
+            role: "Branch 4 • Husband / Father",
+            dateLabel: "🎂 Jun 14 • Anniv Oct 22",
+            month: 6,
+            day: 14,
+            note: "Celebrating Venkatesh's birthday on Jun 14 & anniversary on Oct 22!",
+          },
+          {
+            id: "bday-14-Kalavathi",
+            group: "couples",
+            familyId: "venky-kalavathi",
+            nameTe: "కళావతి",
+            nameEn: "Kalavathi",
+            role: "Branch 4 • Wife / Mother",
+            dateLabel: "🎂 Oct 29 • Anniv Oct 22",
+            month: 10,
+            day: 29,
+            note: "Celebrating Kalavathi's birthday on Oct 29 & anniversary on Oct 22!",
+          },
+        ],
+        children: [
+          {
+            id: "bday-11-Puneeth",
+            group: "kids",
+            familyId: "venky-kalavathi",
+            nameTe: "పునీత్",
+            nameEn: "Puneeth",
+            role: "Son • Venkatesh & Kalavathi",
+            dateLabel: "🎂 Aug 13",
+            month: 8,
+            day: 13,
+            note: "Celebrating Puneeth's birthday every year on Aug 13!",
+          },
+          {
+            id: "bday-5-Mahi",
+            group: "kids",
+            familyId: "venky-kalavathi",
+            nameTe: "మహి",
+            nameEn: "Mahi",
+            role: "Child • Venkatesh & Kalavathi",
+            dateLabel: "🎂 Feb 6",
+            month: 2,
+            day: 6,
+            note: "Celebrating Mahi's birthday every year on Feb 6!",
+          },
+        ],
+      },
+      {
+        id: "nandini-anandh",
+        title: "Branch 5",
+        annivLabel: "Anniv: May 31",
+        annivMonth: 5,
+        annivDay: 31,
+        parents: [
+          {
+            id: "person-nandhini",
+            group: "couples",
+            familyId: "nandini-anandh",
+            nameTe: "నందిని",
+            nameEn: "Nandhini",
+            role: "Branch 5 • Wife / Mother",
+            dateLabel: "Anniv: May 31",
+            month: 5,
+            day: 31,
+            note: "Loving heart of the Nandhini & Anandh family.",
+          },
+          {
+            id: "person-anandh",
+            group: "couples",
+            familyId: "nandini-anandh",
+            nameTe: "ఆనంద్",
+            nameEn: "Anandh",
+            role: "Branch 5 • Husband / Father",
+            dateLabel: "Anniv: May 31",
+            month: 5,
+            day: 31,
+            note: "Joyful pillar of the Nandhini & Anandh family.",
+          },
+        ],
+        children: [
+          {
+            id: "bday-10-Dhanush",
+            group: "kids",
+            familyId: "nandini-anandh",
+            nameTe: "ధనుష్",
+            nameEn: "Dhanush",
+            role: "Son • Nandhini & Anandh",
+            dateLabel: "🎂 Jun 24",
+            month: 6,
+            day: 24,
+            note: "Celebrating Dhanush's birthday every year on Jun 24!",
+          },
+          {
+            id: "bday-2-Madhav",
+            group: "kids",
+            familyId: "nandini-anandh",
+            nameTe: "మాధవ్",
+            nameEn: "Madhav",
+            role: "Son • Nandhini & Anandh",
+            dateLabel: "🎂 Jan 9",
+            month: 1,
+            day: 9,
+            note: "Celebrating Madhav's birthday every year on Jan 9!",
+          },
+        ],
+      },
+      {
+        id: "kumari-ashok",
+        title: "Branch 6",
+        annivLabel: "Anniv: Jul 15",
+        annivMonth: 7,
+        annivDay: 15,
+        parents: [
+          {
+            id: "bday-7-Kumari",
+            group: "couples",
+            familyId: "kumari-ashok",
+            nameTe: "కుమారి",
+            nameEn: "Kumari",
+            role: "Branch 6 • Wife / Mother",
+            dateLabel: "🎂 May 19 • Anniv Jul 15",
+            month: 5,
+            day: 19,
+            note: "Celebrating Kumari's birthday on May 19 & anniversary on Jul 15!",
+          },
+          {
+            id: "bday-15-Ashok",
+            group: "couples",
+            familyId: "kumari-ashok",
+            nameTe: "అశోక్",
+            nameEn: "Ashok",
+            role: "Branch 6 • Husband / Father",
+            dateLabel: "🎂 Nov 14 • Anniv Jul 15",
+            month: 11,
+            day: 14,
+            note: "Celebrating Ashok's birthday on Nov 14 & anniversary on Jul 15!",
+          },
+        ],
+        children: [
+          {
+            id: "bday-8-Yuvan",
+            group: "kids",
+            familyId: "kumari-ashok",
+            nameTe: "యువన్",
+            nameEn: "Yuvan",
+            role: "Son • Kumari & Ashok",
+            dateLabel: "🎂 May 27",
+            month: 5,
+            day: 27,
+            note: "Celebrating Yuvan's birthday every year on May 27!",
+          },
+          {
+            id: "bday-13-Kowshal",
+            group: "kids",
+            familyId: "kumari-ashok",
+            nameTe: "కౌశల్",
+            nameEn: "Koushal",
+            role: "Son • Kumari & Ashok",
+            dateLabel: "🎂 Oct 22",
+            month: 10,
+            day: 22,
+            note: "Celebrating Koushal's birthday every year on Oct 22!",
+          },
+        ],
+      },
+    ];
 
-    const couples = sections
-      .filter((s) => !s.featured)
-      .map((s) => {
-        const ann = annivByBranch[s.id];
-        return {
-          id: `couple-${s.id}`,
-          group: "couples",
-          nameTe: s.shortTe || s.titleTe,
-          nameEn: s.shortEn || s.titleEn,
-          role: "Parents / Family Branch",
-          photo: s.defaultCover,
-          dateLabel: ann ? ann.label : "Family Branch",
-          month: ann ? ann.month : null,
-          day: ann ? ann.day : null,
-          familyId: s.id,
-          note: s.descEn || s.descTe || "",
-        };
-      });
+    const allIndividuals = [
+      ...elders,
+      ...branches.flatMap((b) => [...b.parents, ...b.children]),
+    ];
 
-    // Preserve ALL 18 exact birthday members directly from js/celebrations.js!
-    const familyMapGuess = {
-      Radhamma: "radha-balaji",
-      Balaji: "radha-balaji",
-      Kumari: "kumari-ashok",
-      Ashok: "kumari-ashok",
-      Venkatesh: "venky-kalavathi",
-      Kalavathi: "venky-kalavathi",
-    };
-
-    const kids = (cal.birthdays || []).map((b, i) => ({
-      id: `bday-${i}-${b.nameEn}`,
-      group: "kids",
-      nameTe: b.nameTe,
-      nameEn: b.nameEn,
-      role: familyMapGuess[b.nameEn] ? "Family Member" : "Family Member • Youth / Kids",
-      photo: "",
-      dateLabel: `🎂 ${MONTHS[b.month - 1]} ${b.day}`,
-      month: b.month,
-      day: b.day,
-      familyId: familyMapGuess[b.nameEn] || "all-together",
-      note: `Celebrating ${b.nameEn}'s birthday every year on ${MONTHS[b.month - 1]} ${b.day}!`,
-    }));
-
-    return { elders, couples, kids, all: [...elders, ...couples, ...kids] };
+    return { elders, branches, allIndividuals };
   }
 
   function daysUntil(month, day) {
@@ -206,7 +508,8 @@
       .map((m) => ({ ...m, d: daysUntil(m.month, m.day) }))
       .sort((a, b) => a.d - b.d)[0];
 
-    const elderSpot = data.elders[0];
+    // Also keep the spotlight Elder card highlighting Manikam Boyudu (index 1 in elders array)
+    const elderSpot = data.elders.find((e) => e.isRootCenter) || data.elders[0];
 
     const nextCouple = data.couples
       .filter((m) => m.month && m.day)
@@ -271,8 +574,69 @@
     `;
   }
 
+  function treeNodeHtml(m, sizeCls = "") {
+    const pic = getMemberPhoto(m);
+    const nodeCls = [
+      "cf-gt-node",
+      sizeCls,
+      m.remembrance ? "is-rem" : "",
+      m.group === "elders" ? "is-elder" : "",
+      m.group === "couples" ? "is-parent" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return `
+      <div class="${nodeCls}" data-member-id="${escapeHtml(m.id)}" tabindex="0" role="button" aria-label="${escapeHtml(m.nameEn)}">
+        <span class="cf-gt-circle-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" title="Add / Change Photo">
+          ${
+            pic
+              ? `<img class="cf-gt-circle" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
+              : `<span class="cf-gt-circle cf-gt-initials">${escapeHtml(initials(m.nameEn))}</span>`
+          }
+          <button type="button" class="cf-gt-cam" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}" aria-label="Add or change photo for ${escapeHtml(m.nameEn)}" title="Add / Change Photo">📷</button>
+        </span>
+        <strong class="cf-gt-te">${escapeHtml(m.nameTe)}</strong>
+        <span class="cf-gt-en">${escapeHtml(m.nameEn)}</span>
+      </div>`;
+  }
+
+  function branchTreeHtml(b) {
+    const [p1, p2] = b.parents;
+    const [c1, c2] = b.children;
+    return `
+      <div class="cf-gt-branch">
+        <div class="cf-gt-branch-stem" aria-hidden="true"></div>
+        <div class="cf-gt-branch-card">
+          <div class="cf-gt-branch-meta">${escapeHtml(b.title)}${b.annivLabel ? ` • ${escapeHtml(b.annivLabel)}` : ""}</div>
+          <div class="cf-gt-couple-row">
+            ${treeNodeHtml(p1, "is-couple-node")}
+            <div class="cf-gt-marriage-link" aria-hidden="true">
+              <span class="cf-gt-marriage-line"></span>
+              <span class="cf-gt-heart">❤️</span>
+              <span class="cf-gt-marriage-line"></span>
+            </div>
+            ${treeNodeHtml(p2, "is-couple-node")}
+          </div>
+          <div class="cf-gt-t-down" aria-hidden="true"></div>
+          <div class="cf-gt-children-row">
+            <div class="cf-gt-child-slot">${treeNodeHtml(c1, "is-child-node")}</div>
+            <div class="cf-gt-child-slot">${treeNodeHtml(c2, "is-child-node")}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
   function initTree() {
-    const data = buildMembersList();
+    const treeData = buildGenealogyBranches();
+    const data = {
+      elders: treeData.elders,
+      couples: treeData.branches.flatMap((b) => b.parents),
+      kids: treeData.branches.flatMap((b) => b.children),
+      all: treeData.allIndividuals,
+      branches: treeData.branches,
+    };
+
     renderHomeHighlights(data);
     renderRollCall(data);
 
@@ -282,6 +646,8 @@
     if (!treeContainer) return;
 
     let activeFilter = "all";
+    let fullTreeMode = false;
+    let treeZoom = 1;
 
     function renderTree() {
       const q = ((searchInput && searchInput.value) || "").trim().toLowerCase();
@@ -289,6 +655,62 @@
         if (!q) return true;
         return `${m.nameTe} ${m.nameEn} ${m.role} ${m.dateLabel}`.toLowerCase().includes(q);
       };
+
+      // Default "All" view with no search -> Classic Connected 3-Generation Genealogy Tree!
+      if (activeFilter === "all" && !q) {
+        const rootHtml = `
+          <div class="cf-gt-root-wrap">
+            <div class="cf-gt-tier-badge">🙏 Generation 1 — Elders / Grandparents</div>
+            <div class="cf-gt-elders-row">
+              ${treeNodeHtml(data.elders[0], "is-elder-node")}
+              <div class="cf-gt-elder-link" aria-hidden="true"></div>
+              ${treeNodeHtml(data.elders[1], "is-root-center")}
+              <div class="cf-gt-elder-link" aria-hidden="true"></div>
+              ${treeNodeHtml(data.elders[2], "is-elder-node")}
+            </div>
+            <div class="cf-gt-trunk" aria-hidden="true"></div>
+          </div>`;
+
+        const controlsHtml = `
+          <div class="cf-gt-toolbar">
+            <button type="button" class="cf-gt-tool-btn ${fullTreeMode ? "active" : ""}" id="cfToggleFullTreeBtn">
+              ${fullTreeMode ? "📐 Balanced 3×2 Tree" : "🔍 View Full Tree"}
+            </button>
+            ${
+              fullTreeMode
+                ? `<div class="cf-gt-zoom-group">
+                    <button type="button" class="cf-gt-zoom-btn" id="cfZoomOutBtn" aria-label="Zoom out">−</button>
+                    <span id="cfZoomLabel">${Math.round(treeZoom * 100)}%</span>
+                    <button type="button" class="cf-gt-zoom-btn" id="cfZoomInBtn" aria-label="Zoom in">+</button>
+                  </div>`
+                : ""
+            }
+          </div>`;
+
+        const branchesHtml = `
+          <div class="cf-gt-branches-wrap ${fullTreeMode ? "is-panoramic" : "is-grid"}">
+            <div class="cf-gt-branches-bar" aria-hidden="true"></div>
+            <div class="cf-gt-branches-inner" style="${fullTreeMode ? `transform:scale(${treeZoom});transform-origin:top center;` : ""}">
+              ${data.branches.map(branchTreeHtml).join("")}
+            </div>
+          </div>`;
+
+        treeContainer.innerHTML = controlsHtml + `<div class="cf-gt-scroll ${fullTreeMode ? "is-panoramic" : ""}">${rootHtml}${branchesHtml}</div>`;
+
+        const toggleBtn = document.getElementById("cfToggleFullTreeBtn");
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", () => {
+            fullTreeMode = !fullTreeMode;
+            treeZoom = fullTreeMode && window.innerWidth < 900 ? 0.68 : 1;
+            renderTree();
+          });
+        }
+        const zOut = document.getElementById("cfZoomOutBtn");
+        const zIn = document.getElementById("cfZoomInBtn");
+        if (zOut) zOut.addEventListener("click", () => { treeZoom = Math.max(0.45, Number((treeZoom - 0.12).toFixed(2))); renderTree(); });
+        if (zIn) zIn.addEventListener("click", () => { treeZoom = Math.min(1.25, Number((treeZoom + 0.12).toFixed(2))); renderTree(); });
+        return;
+      }
 
       if (activeFilter === "upcoming") {
         const up = data.all
@@ -311,15 +733,13 @@
 
       let html = "";
       if (eList.length) {
-        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">🙏 Generation 1 — Elders / Grandparents</span><div class="cf-mini-grid">${eList.map(cardHtml).join("")}</div></div>`;
+        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">🙏 Elders / Grandparents</span><div class="cf-mini-grid">${eList.map(cardHtml).join("")}</div></div>`;
       }
-      if (eList.length && cList.length) html += `<div class="cf-tree-connector" aria-hidden="true"></div>`;
       if (cList.length) {
-        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">💍 Generation 2 — Parents / Couples (6 Family Branches)</span><div class="cf-mini-grid">${cList.map(cardHtml).join("")}</div></div>`;
+        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">💍 Parents / Couples</span><div class="cf-mini-grid">${cList.map(cardHtml).join("")}</div></div>`;
       }
-      if ((eList.length || cList.length) && kList.length) html += `<div class="cf-tree-connector" aria-hidden="true"></div>`;
       if (kList.length) {
-        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">🎂 Family Birthday Directory — All ${kList.length} Members</span><div class="cf-mini-grid">${kList.map(cardHtml).join("")}</div></div>`;
+        html += `<div class="cf-gen-tier"><span class="cf-gen-tier-label">🎂 Children &amp; Youth (${kList.length})</span><div class="cf-mini-grid">${kList.map(cardHtml).join("")}</div></div>`;
       }
       treeContainer.innerHTML = html || `<p style="text-align:center;color:#64748b;">No family members found matching "${escapeHtml(q)}".</p>`;
     }
