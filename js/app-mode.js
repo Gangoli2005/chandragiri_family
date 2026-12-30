@@ -51,7 +51,7 @@
     const info = getPageInfo();
     const isHome = !/(events|cards|create-video|sing)\.html$/i.test(location.pathname || "");
 
-    // 1. Sleek 54px Deep Royal Emerald Native App Top Bar
+    // 1. Sleek 58px Deep Royal Emerald Native App Top Bar (with Telugu subtitle!)
     const top = document.createElement("header");
     top.id = "cfAppTopBar";
     top.className = "cf-app-topbar";
@@ -62,7 +62,10 @@
             ? `<button type="button" class="cf-atb-icon-btn" id="cfAppBackBtn" aria-label="Back">←</button>`
             : `<img src="assets/icons/icon-192.png" alt="" class="cf-atb-logo" />`
         }
-        <strong class="cf-atb-title">${info.title}</strong>
+        <div class="cf-atb-text">
+          <strong class="cf-atb-title">${info.title}</strong>
+          ${info.isSub ? "" : `<span class="cf-atb-sub">చంద్రగిరి కుటుంబం</span>`}
+        </div>
       </div>
       <div class="cf-atb-right">
         <button type="button" class="cf-atb-icon-btn" data-cf-enable-push aria-label="Turn on family alerts" title="Family Alerts">🔔</button>
