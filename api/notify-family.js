@@ -25,6 +25,7 @@ const DEFAULT_TITLES = {
   event: "🎉 New Family Event Added!",
   wish: "💌 New Family Wish Posted!",
   recording: "🎤 New Family Song Recorded!",
+  call: "📞 Chandragiri Family Video Call!",
 };
 
 const DEFAULT_URLS = {
@@ -33,6 +34,7 @@ const DEFAULT_URLS = {
   event: "/events.html",
   wish: "/events.html#wishes",
   recording: "/sing.html",
+  call: "/call.html?mode=app&join=1",
 };
 
 module.exports = async function handler(req, res) {

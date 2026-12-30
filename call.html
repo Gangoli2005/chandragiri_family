@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="te">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Family Video Call — చంద్రగిరి కుటుంబం</title>
+    <meta name="theme-color" content="#7c2d12" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Chandragiri" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/app-icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/family-theme.css" />
+    <link rel="stylesheet" href="css/mobile-only.css" />
+    <link rel="stylesheet" href="css/installed-app.css" />
+    <script src="js/app-mode.js"></script>
+    <style>
+      :root {
+        --vc-bg: #fffdf9;
+        --vc-card: #ffffff;
+        --vc-maroon: #7c2d12;
+        --vc-gold: #d97706;
+        --vc-emerald: #0f4c5c;
+        --vc-green: #15803d;
+        --vc-red: #b91c1c;
+        --vc-line: #eadfcf;
+        --vc-muted: #64748b;
+        --vc-navy: #1e293b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--vc-bg);
+        color: var(--vc-navy);
+        font-family: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
+        line-height: 1.55;
+      }
+      .vc-main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 18px 14px 86px;
+      }
+      .vc-lobby {
+        max-width: 560px;
+        margin: 12px auto 0;
+        background: var(--vc-card);
+        border: 1.5px solid #e5c37e;
+        border-radius: 24px;
+        padding: 24px 18px;
+        text-align: center;
+        box-shadow: 0 12px 30px rgba(30, 41, 59, 0.08);
+      }
+      .vc-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        margin: 0 auto 12px;
+        background: linear-gradient(135deg, #0f4c5c, #d97706);
+        display: grid;
+        place-items: center;
+        font-size: 2rem;
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(15, 76, 92, 0.25);
+      }
+      .vc-lobby h1 {
+        margin: 0 0 4px;
+        font-size: clamp(1.35rem, 3.8vw, 1.85rem);
+        color: var(--vc-maroon);
+        line-height: 1.25;
+      }
+      .vc-telugu-sub {
+        margin: 0 0 10px;
+        font-family: "Noto Sans Telugu", "Poppins", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--vc-emerald);
+      }
+      .vc-desc {
+        margin: 0 0 18px;
+        font-size: 0.9rem;
+        color: var(--vc-muted);
+      }
+      .vc-field {
+        text-align: left;
+        margin-bottom: 14px;
+      }
+      .vc-field label {
+        display: block;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--vc-navy);
+        margin-bottom: 5px;
+      }
+      .vc-input {
+        width: 100%;
+        min-height: 48px;
+        border-radius: 14px;
+        border: 1.5px solid var(--vc-line);
+        padding: 10px 14px;
+        font: inherit;
+        font-size: 1rem;
+        background: #fff;
+      }
+      .vc-input:focus { outline: none; border-color: var(--vc-gold); }
+      .vc-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .vc-btn {
+        width: 100%;
+        min-height: 54px;
+        border: none;
+        border-radius: 16px;
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.14s ease, opacity 0.14s ease;
+      }
+      .vc-btn:active { transform: scale(0.98); }
+      .vc-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+      .vc-btn--join {
+        background: linear-gradient(135deg, #15803d, #16a34a);
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(21, 128, 61, 0.28);
+      }
+      .vc-btn--ring {
+        background: linear-gradient(135deg, #0f4c5c, #1a6c82);
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(15, 76, 92, 0.24);
+      }
+      .vc-btn--wa {
+        background: #ecfdf5;
+        color: #166534;
+        border: 1.5px solid #86efac;
+        min-height: 48px;
+        font-size: 0.92rem;
+      }
+      .vc-btn--ext {
+        background: #fef3c7;
+        color: #7c2d12;
+        border: 1.5px solid #fcd34d;
+        min-height: 46px;
+        font-size: 0.88rem;
+      }
+      .vc-status {
+        margin: 12px 0 0;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #ecfdf5;
+        border: 1px solid #86efac;
+        color: #166534;
+        font-size: 0.84rem;
+        font-weight: 600;
+      }
+      .vc-status.is-err {
+        background: #fef2f2;
+        border-color: #fca5a5;
+        color: #b91c1c;
+      }
+      .vc-status[hidden] { display: none !important; }
+      .vc-tip {
+        margin: 14px 0 0;
+        font-size: 0.78rem;
+        color: var(--vc-muted);
+        line-height: 1.45;
+      }
+
+      /* Live Video Room Stage */
+      .vc-stage[hidden] { display: none !important; }
+      .vc-stage-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+        background: #fff;
+        border: 1.5px solid var(--vc-line);
+        border-radius: 16px;
+        padding: 10px 12px;
+      }
+      .vc-stage-bar strong { font-size: 0.95rem; color: var(--vc-emerald); }
+      .vc-stage-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+      .vc-chip-btn {
+        min-height: 40px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        border: none;
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .vc-chip-btn--ring { background: #0f4c5c; color: #fff; }
+      .vc-chip-btn--wa { background: #dcfce7; color: #166534; }
+      .vc-chip-btn--leave { background: #b91c1c; color: #fff; }
+      .vc-frame-wrap {
+        width: 100%;
+        height: min(74vh, 660px);
+        min-height: 440px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #0f172a;
+        border: 2px solid #e5c37e;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+      }
+      .vc-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+      body.is-installed-app .vc-lobby {
+        border-color: var(--app-border) !important;
+      }
+      body.is-installed-app .vc-lobby h1 {
+        color: var(--app-emerald) !important;
+      }
+      body.is-installed-app .vc-frame-wrap {
+        height: calc(100vh - 205px);
+        min-height: 380px;
+        border-color: var(--app-border);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="cf-nav-bar">
+      <div class="cf-nav-inner">
+        <a class="cf-brand" href="index.html">
+          <span class="cf-brand-icon">📹</span>
+          <span><strong>చంద్రగిరి కుటుంబం</strong><small>Family Video Call</small></span>
+        </a>
+        <button type="button" class="cf-menu-toggle" data-cf-menu-toggle="vcNavLinks" aria-label="Toggle menu">☰</button>
+        <nav class="cf-nav-links" id="vcNavLinks">
+          <a class="cf-nav-link" href="index.html">🏠 Home</a>
+          <a class="cf-nav-link" href="index.html#familyTreeSection">👨‍👩‍👧‍👦 Family</a>
+          <a class="cf-nav-link" href="events.html">📅 Events</a>
+          <a class="cf-nav-link" href="cards.html">🎉 Cards</a>
+          <a class="cf-nav-link" href="create-video.html">🎬 Video Maker</a>
+          <a class="cf-nav-link is-active" href="call.html">📹 Video Call</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="vc-main">
+      <!-- Lobby View -->
+      <section class="vc-lobby" id="vcLobby">
+        <div class="vc-icon" aria-hidden="true">📹</div>
+        <h1>Chandragiri Family Video Call</h1>
+        <p class="vc-telugu-sub">చంద్రగిరి కుటుంబం లైవ్ వీడియో కాల్</p>
+        <p class="vc-desc">Everyone in the family can talk face-to-face together — free, private &amp; easy for elders and kids!</p>
+
+        <div class="vc-field">
+          <label for="vcNameInput">Your Name (మీ పేరు)</label>
+          <input type="text" id="vcNameInput" class="vc-input" placeholder="e.g. Gangoli, Radhamma, Kalyani..." maxlength="40" />
+        </div>
+
+        <div class="vc-actions">
+          <button type="button" class="vc-btn vc-btn--join" id="vcJoinBtn">📹 Join Family Video Call</button>
+          <button type="button" class="vc-btn vc-btn--ring" id="vcRingBtn">🔔 Ring Everyone (Notify All App Users)</button>
+          <a class="vc-btn vc-btn--wa" id="vcWaShareBtn" target="_blank" rel="noopener">💬 Share Call Link on WhatsApp</a>
+          <a class="vc-btn vc-btn--ext" id="vcOpenExternalBtn" target="_blank" rel="noopener">↗ Open Full-Screen (If Camera Blocked)</a>
+        </div>
+
+        <p class="vc-status" id="vcStatus" hidden></p>
+        <p class="vc-tip">
+          💡 Tap <strong>🔔 Ring Everyone</strong> to send a lock-screen alert to every family member who installed the app. If your phone asks for Camera &amp; Mic permission, tap <strong>Allow</strong>.
+        </p>
+      </section>
+
+      <!-- Live Video Call Stage -->
+      <section class="vc-stage" id="vcStage" hidden>
+        <div class="vc-stage-bar">
+          <strong>🟢 Live: Chandragiri Family Call</strong>
+          <div class="vc-stage-btns">
+            <button type="button" class="vc-chip-btn vc-chip-btn--ring" id="vcStageRingBtn">🔔 Ring All</button>
+            <a class="vc-chip-btn vc-chip-btn--wa" id="vcStageWaBtn" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <button type="button" class="vc-chip-btn vc-chip-btn--leave" id="vcLeaveBtn">📵 Leave</button>
+          </div>
+        </div>
+        <div class="vc-frame-wrap" id="vcFrameWrap"></div>
+        <p class="vc-status" id="vcStageStatus" hidden></p>
+      </section>
+    </main>
+
+    <footer class="cf-footer">
+      <h3>చంద్రగిరి కుటుంబం — Chandragiri Family</h3>
+      <p>Together from anywhere in the world.</p>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+        // Unique private room name for Chandragiri Family (uses free Jitsi Meet)
+        const ROOM_NAME = "ChandragiriFamilyKutumbam2026";
+        const JITSI_BASE_URL = "https://meet.jit.si/" + ROOM_NAME;
+        const NAME_KEY = "cf_caller_name";
+
+        const $ = (id) => document.getElementById(id);
+        const nameInput = $("vcNameInput");
+        const joinBtn = $("vcJoinBtn");
+        const ringBtn = $("vcRingBtn");
+        const stageRingBtn = $("vcStageRingBtn");
+        const leaveBtn = $("vcLeaveBtn");
+        const lobby = $("vcLobby");
+        const stage = $("vcStage");
+        const frameWrap = $("vcFrameWrap");
+        const statusEl = $("vcStatus");
+        const stageStatusEl = $("vcStageStatus");
+
+        const savedName = localStorage.getItem(NAME_KEY) || "";
+        if (savedName) nameInput.value = savedName;
+
+        function getCallerName() {
+          const n = (nameInput.value || "").trim() || "Family Member";
+          try { localStorage.setItem(NAME_KEY, n); } catch {}
+          return n;
+        }
+
+        function setStatus(el, msg, isErr) {
+          el.textContent = msg;
+          el.classList.toggle("is-err", Boolean(isErr));
+          el.hidden = false;
+        }
+
+        function buildWaUrl() {
+          const joinLink = `${location.origin}/call.html?join=1`;
+          const who = (nameInput.value || "").trim() || "Chandragiri Family";
+          const txt = `📞 ${who} started a Chandragiri Family Video Call!\nTap here to join live face-to-face:\n${joinLink}`;
+          return `https://wa.me/?text=${encodeURIComponent(txt)}`;
+        }
+
+        function syncLinks() {
+          const wa = buildWaUrl();
+          $("vcWaShareBtn").href = wa;
+          $("vcStageWaBtn").href = wa;
+          const display = encodeURIComponent((nameInput.value || "").trim() || "Family Member");
+          $("vcOpenExternalBtn").href = `${JITSI_BASE_URL}#userInfo.displayName=%22${display}%22`;
+        }
+        nameInput.addEventListener("input", syncLinks);
+        syncLinks();
+
+        async function ringAllFamily(targetStatusEl, btn) {
+          const who = getCallerName();
+          if (btn) btn.disabled = true;
+          setStatus(targetStatusEl, "🔔 Ringing all Chandragiri Family App members...", false);
+          try {
+            const resp = await fetch("/api/notify-family", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                type: "call",
+                authorName: who,
+                title: `📞 ${who} is calling the family!`,
+                message: "Tap to join the Chandragiri Family live Video Call right now!",
+                url: "/call.html?mode=app&join=1",
+              }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (data && data.ok) {
+              setStatus(targetStatusEl, `✅ Alert sent to ${data.sent || "all"} family phone(s)! Now tap Join Video Call.`, false);
+            } else {
+              setStatus(targetStatusEl, "ℹ️ Push notification skipped — share the WhatsApp link below or tap Join!", true);
+            }
+          } catch {
+            setStatus(targetStatusEl, "⚠️ Could not reach alert server right now. Share the WhatsApp link below!", true);
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        }
+
+        function joinCall() {
+          const who = getCallerName();
+          const hash = [
+            `userInfo.displayName=${encodeURIComponent(JSON.stringify(who))}`,
+            "config.prejoinPageEnabled=false",
+            "config.startWithAudioMuted=false",
+            "config.startWithVideoMuted=false",
+            "config.disableDeepLinking=true",
+            "interfaceConfig.MOBILE_APP_PROMO=false",
+          ].join("&");
+
+          frameWrap.innerHTML = `<iframe src="${JITSI_BASE_URL}#${hash}" allow="camera; microphone; fullscreen; display-capture; autoplay; clipboard-write" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
+          lobby.hidden = true;
+          stage.hidden = false;
+          stageStatusEl.hidden = true;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function leaveCall() {
+          frameWrap.innerHTML = "";
+          stage.hidden = true;
+          lobby.hidden = false;
+        }
+
+        joinBtn.addEventListener("click", joinCall);
+        leaveBtn.addEventListener("click", leaveCall);
+        ringBtn.addEventListener("click", () => ringAllFamily(statusEl, ringBtn));
+        stageRingBtn.addEventListener("click", () => ringAllFamily(stageStatusEl, stageRingBtn));
+
+        // Mobile navbar toggle (website mode)
+        document.querySelectorAll("[data-cf-menu-toggle]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nav = document.getElementById(btn.getAttribute("data-cf-menu-toggle"));
+            if (nav) nav.classList.toggle("is-open");
+          });
+        });
+
+        // Auto-join straight into the call when tapped from a push notification (?join=1)
+        if (new URLSearchParams(location.search).get("join") === "1") {
+          joinCall();
+        }
+      })();
+    </script>
+    <script src="js/mobile-nav.js" defer></script>
+    <script src="js/pwa.js" defer></script>
+  </body>
+</html>

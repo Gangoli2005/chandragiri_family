@@ -39,6 +39,7 @@
     if (p.endsWith("events.html")) return { key: "events", title: "Events & Celebrations", isSub: true };
     if (p.endsWith("cards.html")) return { key: "cards", title: "Greeting Cards", isSub: true };
     if (p.endsWith("create-video.html")) return { key: "video", title: "Video Maker", isSub: true };
+    if (p.endsWith("call.html")) return { key: "call", title: "Family Video Call", isSub: true };
     if (p.endsWith("sing.html")) return { key: "sing", title: "Singing Studio", isSub: true };
     if (location.hash === "#familyTreeSection") return { key: "family", title: "Chandragiri Family", isSub: false };
     return { key: "home", title: "Chandragiri Family", isSub: false };
@@ -49,7 +50,7 @@
     if (document.getElementById("cfAppTopBar")) return;
 
     const info = getPageInfo();
-    const isHome = !/(events|cards|create-video|sing)\.html$/i.test(location.pathname || "");
+    const isHome = !/(events|cards|create-video|sing|call)\.html$/i.test(location.pathname || "");
 
     // 1. Sleek 58px Deep Royal Emerald Native App Top Bar with ☰ Hamburger Drawer!
     const top = document.createElement("header");
@@ -105,6 +106,7 @@
           </details>
           <a class="cf-ad-link ${info.key === "events" ? "is-active" : ""}" href="events.html?mode=app">🎉 Events &amp; Celebrations</a>
           <a class="cf-ad-link cf-ad-link--highlight ${info.key === "cards" ? "is-active" : ""}" href="cards.html?mode=app">💌 Greeting Cards &amp; Wishes</a>
+          <a class="cf-ad-link ${info.key === "call" ? "is-active" : ""}" href="call.html?mode=app">📹 Family Video Call (వీడియో కాల్)</a>
           <a class="cf-ad-link ${info.key === "video" ? "is-active" : ""}" href="create-video.html?mode=app">🎬 Family Video Maker</a>
           <a class="cf-ad-link" href="${isHome ? "#familiesSection" : "index.html?mode=app#familiesSection"}">📸 Photo Gallery</a>
         </nav>
