@@ -1054,9 +1054,26 @@
   cursor: pointer;
 }
 
-/* ---------- Classic Circular-Node Connected Genealogy Tree ---------- */
+/* ---------- Classic Circular-Node Connected Genealogy Tree (Open Diagram Style) ---------- */
 :root {
-  --cf-tree-line: #b47a27;
+  --cf-tree-line: #e0827c;
+  --cf-tree-halo: #dcebfa;
+}
+.cf-gt-diagram-title {
+  margin: 4px 0 2px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1e293b;
+  text-transform: uppercase;
+}
+.cf-gt-diagram-sub {
+  font-family: "Noto Sans Telugu", "Poppins", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--cf-maroon);
+  margin-bottom: 16px;
 }
 .cf-gt-toolbar {
   display: flex;
@@ -1064,20 +1081,19 @@
   justify-content: center;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 .cf-gt-tool-btn {
-  min-height: 38px;
-  padding: 6px 16px;
+  min-height: 36px;
+  padding: 5px 15px;
   border-radius: 999px;
-  border: 1.5px solid var(--cf-gold-border);
+  border: 1.5px solid #e7b9b5;
   background: #fff;
   color: var(--cf-maroon);
   font-family: var(--cf-font);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(30, 41, 59, 0.06);
 }
 .cf-gt-tool-btn.active {
   background: var(--cf-maroon);
@@ -1090,8 +1106,8 @@
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: var(--cf-surface);
-  border: 1px solid var(--cf-line);
+  background: #fff;
+  border: 1px solid #e7b9b5;
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--cf-maroon);
@@ -1100,7 +1116,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 1px solid var(--cf-gold-border);
+  border: 1px solid #e7b9b5;
   background: #fff;
   color: var(--cf-maroon);
   font-weight: 700;
@@ -1112,7 +1128,11 @@
 
 .cf-gt-scroll {
   width: 100%;
-  padding: 6px 2px 14px;
+  padding: 18px 8px 22px;
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid var(--cf-line);
+  box-shadow: 0 8px 26px rgba(30, 41, 59, 0.05);
 }
 .cf-gt-scroll.is-panoramic {
   overflow-x: auto;
@@ -1125,19 +1145,6 @@
   flex-direction: column;
   align-items: center;
 }
-.cf-gt-tier-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: var(--cf-gold-soft);
-  border: 1px solid var(--cf-gold-border);
-  color: var(--cf-maroon);
-  font-size: 0.78rem;
-  font-weight: 700;
-  margin-bottom: 14px;
-}
 .cf-gt-elders-row {
   display: flex;
   align-items: flex-start;
@@ -1146,22 +1153,24 @@
 }
 .cf-gt-elder-link {
   width: 34px;
-  height: 2px;
+  height: 5px;
+  border-radius: 4px;
   background: var(--cf-tree-line);
-  margin-top: 38px;
+  margin-top: 40px;
   flex-shrink: 0;
 }
 @media (max-width: 480px) {
-  .cf-gt-elder-link { width: 14px; margin-top: 32px; }
+  .cf-gt-elder-link { width: 12px; margin-top: 34px; }
 }
 .cf-gt-trunk {
-  width: 2px;
-  height: 28px;
+  width: 5px;
+  height: 30px;
+  border-radius: 4px;
   background: var(--cf-tree-line);
-  margin: 4px auto 0;
+  margin: 0 auto;
 }
 
-/* Branches Container */
+/* Branches Container — Pure Open Diagram (NO Outer Boxes!) */
 .cf-gt-branches-wrap {
   position: relative;
   display: flex;
@@ -1169,29 +1178,30 @@
   align-items: center;
 }
 .cf-gt-branches-bar {
-  height: 2px;
+  height: 5px;
+  border-radius: 4px;
   background: var(--cf-tree-line);
-  width: calc(66.666% + 14px);
+  width: 67%;
   max-width: 100%;
 }
 .cf-gt-branches-wrap.is-grid .cf-gt-branches-inner {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 16px;
+  gap: 28px 16px;
 }
 .cf-gt-branches-wrap.is-panoramic .cf-gt-branches-bar {
-  width: 1580px;
+  width: 1460px;
 }
 .cf-gt-branches-wrap.is-panoramic .cf-gt-branches-inner {
   display: flex;
-  gap: 16px;
+  gap: 18px;
   width: max-content;
   justify-content: center;
-  padding: 0 12px 24px;
+  padding: 0 14px 26px;
 }
 .cf-gt-branches-wrap.is-panoramic .cf-gt-branch {
-  width: 260px;
+  width: 244px;
   flex-shrink: 0;
 }
 
@@ -1200,90 +1210,91 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .cf-gt-branches-wrap.is-grid .cf-gt-branches-bar {
-    width: 52%;
+    width: 51%;
   }
 }
 @media (max-width: 640px) {
   .cf-gt-branches-wrap.is-grid .cf-gt-branches-inner {
     grid-template-columns: 1fr;
-    gap: 0;
+    gap: 20px;
   }
   .cf-gt-branches-wrap.is-grid .cf-gt-branches-bar {
     display: none;
   }
 }
 
-/* Individual Branch Subtree */
+/* Individual Branch Subtree — NO Card Border, Pure T-Arrows! */
 .cf-gt-branch {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 .cf-gt-branch-stem {
-  width: 2px;
-  height: 22px;
+  position: relative;
+  width: 5px;
+  height: 24px;
   background: var(--cf-tree-line);
+  margin-bottom: 10px;
+}
+.cf-gt-branch-stem::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 8px solid var(--cf-tree-line);
 }
 .cf-gt-branch-card {
   width: 100%;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1.5px solid var(--cf-gold-border);
-  border-radius: 20px;
-  padding: 12px 10px 14px;
-  box-shadow: 0 6px 18px rgba(30, 41, 59, 0.05);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-.cf-gt-branch-meta {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--cf-maroon);
-  background: var(--cf-surface);
-  border: 1px solid var(--cf-line);
-  padding: 2px 10px;
-  border-radius: 999px;
-  margin-bottom: 10px;
-}
 
-/* Couple Row + Marriage Connector */
+/* Couple Row + Thick T-Bar Dropping Down to Children */
 .cf-gt-couple-row {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: center;
   width: 100%;
-  gap: 0;
 }
-.cf-gt-marriage-link {
-  display: flex;
-  align-items: center;
-  margin-top: 26px;
+.cf-gt-marriage-t {
+  position: relative;
   flex: 0 0 38px;
+  margin-top: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-.cf-gt-marriage-line {
-  flex: 1;
-  height: 2px;
+.cf-gt-marriage-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 4px;
   background: var(--cf-tree-line);
 }
-.cf-gt-heart {
-  font-size: 0.78rem;
-  line-height: 1;
-  padding: 0 2px;
+.cf-gt-marriage-drop {
+  width: 5px;
+  height: 82px;
+  background: var(--cf-tree-line);
+  margin-top: -2px;
 }
 
-/* Vertical T-Connector to Children */
-.cf-gt-t-down {
-  width: 2px;
-  height: 20px;
-  background: var(--cf-tree-line);
-  margin: 4px auto 0;
-}
+/* Rounded Bracket Split + Downward Arrowheads to the 2 Children */
 .cf-gt-children-row {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: 100%;
-  padding-top: 16px;
+  max-width: 256px;
+  padding-top: 22px;
+  margin-top: -6px;
 }
 .cf-gt-children-row::before {
   content: "";
@@ -1291,111 +1302,120 @@
   top: 0;
   left: 25%;
   right: 25%;
-  height: 2px;
-  background: var(--cf-tree-line);
+  height: 22px;
+  border-top: 5px solid var(--cf-tree-line);
+  border-left: 5px solid var(--cf-tree-line);
+  border-right: 5px solid var(--cf-tree-line);
+  border-radius: 12px 12px 0 0;
+  box-sizing: border-box;
 }
 .cf-gt-child-slot {
   position: relative;
   display: flex;
   justify-content: center;
+  padding-top: 8px;
 }
 .cf-gt-child-slot::before {
   content: "";
   position: absolute;
-  top: -16px;
+  top: -2px;
   left: 50%;
-  width: 2px;
-  height: 16px;
-  margin-left: -1px;
-  background: var(--cf-tree-line);
+  transform: translateX(-50%);
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 8px solid var(--cf-tree-line);
 }
 
-/* Circular Family Tree Avatar Nodes */
+/* Circular Avatar Nodes — Soft Sky-Blue Halo like Illustration! */
 .cf-gt-node {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  width: 100px;
+  width: 104px;
   cursor: pointer;
   transition: transform 0.15s ease;
+  position: relative;
+  z-index: 2;
 }
-.cf-gt-node:hover { transform: translateY(-2px); }
+.cf-gt-node:hover { transform: translateY(-3px); }
 .cf-gt-node.is-elder-node,
-.cf-gt-node.is-root-center { width: 116px; }
+.cf-gt-node.is-root-center { width: 118px; }
 @media (max-width: 480px) {
   .cf-gt-node.is-elder-node,
-  .cf-gt-node.is-root-center { width: 98px; }
+  .cf-gt-node.is-root-center { width: 96px; }
 }
 
 .cf-gt-circle-wrap {
   position: relative;
   display: inline-block;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 .cf-gt-circle {
-  width: 68px;
-  height: 68px;
+  width: 74px;
+  height: 74px;
   border-radius: 50%;
   object-fit: cover;
   object-position: center top;
   display: grid;
   place-items: center;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #fff;
-  background: linear-gradient(135deg, var(--cf-maroon), var(--cf-gold));
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 2px var(--cf-gold), 0 6px 14px rgba(30, 41, 59, 0.16);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1e3a5f;
+  background: var(--cf-tree-halo);
+  border: 4px solid var(--cf-tree-halo);
+  box-shadow: 0 3px 10px rgba(30, 58, 95, 0.12);
 }
 .cf-gt-node.is-root-center .cf-gt-circle {
-  width: 80px;
-  height: 80px;
-  border-width: 3.5px;
-  box-shadow: 0 0 0 2.5px #7c2d12, 0 8px 20px rgba(124, 45, 18, 0.24);
+  width: 86px;
+  height: 86px;
+  border-color: var(--cf-tree-halo);
+  box-shadow: 0 4px 14px rgba(30, 58, 95, 0.18);
 }
 .cf-gt-node.is-elder-node .cf-gt-circle {
-  width: 74px;
-  height: 74px;
+  width: 80px;
+  height: 80px;
 }
 .cf-gt-node.is-child-node .cf-gt-circle {
-  width: 64px;
-  height: 64px;
-  box-shadow: 0 0 0 2px #d97706, 0 5px 12px rgba(30, 41, 59, 0.14);
+  width: 70px;
+  height: 70px;
 }
 .cf-gt-node.is-rem .cf-gt-initials {
-  background: linear-gradient(135deg, #334155, #64748b);
+  background: #e2e8f0;
+  color: #334155;
 }
 .cf-gt-cam {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
+  right: -1px;
+  bottom: -1px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1.5px solid #fff;
-  background: linear-gradient(135deg, var(--cf-maroon), var(--cf-gold));
+  border: 2px solid #fff;
+  background: var(--cf-tree-line);
   color: #fff;
   font-size: 0.62rem;
   display: grid;
   place-items: center;
   padding: 0;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(30, 41, 59, 0.26);
+  box-shadow: 0 2px 5px rgba(30, 41, 59, 0.22);
 }
 .cf-gt-te {
   font-family: "Noto Sans Telugu", "Poppins", sans-serif;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--cf-navy);
+  color: #1e293b;
   line-height: 1.25;
   max-width: 100%;
   word-break: break-word;
 }
 .cf-gt-en {
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--cf-maroon);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #334155;
   line-height: 1.2;
   max-width: 100%;
 }

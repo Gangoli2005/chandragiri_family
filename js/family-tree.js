@@ -608,17 +608,14 @@
       <div class="cf-gt-branch">
         <div class="cf-gt-branch-stem" aria-hidden="true"></div>
         <div class="cf-gt-branch-card">
-          <div class="cf-gt-branch-meta">${escapeHtml(b.title)}${b.annivLabel ? ` • ${escapeHtml(b.annivLabel)}` : ""}</div>
           <div class="cf-gt-couple-row">
             ${treeNodeHtml(p1, "is-couple-node")}
-            <div class="cf-gt-marriage-link" aria-hidden="true">
-              <span class="cf-gt-marriage-line"></span>
-              <span class="cf-gt-heart">❤️</span>
-              <span class="cf-gt-marriage-line"></span>
+            <div class="cf-gt-marriage-t" aria-hidden="true">
+              <span class="cf-gt-marriage-bar"></span>
+              <span class="cf-gt-marriage-drop"></span>
             </div>
             ${treeNodeHtml(p2, "is-couple-node")}
           </div>
-          <div class="cf-gt-t-down" aria-hidden="true"></div>
           <div class="cf-gt-children-row">
             <div class="cf-gt-child-slot">${treeNodeHtml(c1, "is-child-node")}</div>
             <div class="cf-gt-child-slot">${treeNodeHtml(c2, "is-child-node")}</div>
@@ -660,7 +657,8 @@
       if (activeFilter === "all" && !q) {
         const rootHtml = `
           <div class="cf-gt-root-wrap">
-            <div class="cf-gt-tier-badge">🙏 Generation 1 — Elders / Grandparents</div>
+            <h3 class="cf-gt-diagram-title">FAMILY TREE</h3>
+            <span class="cf-gt-diagram-sub">చంద్రగిరి కుటుంబం</span>
             <div class="cf-gt-elders-row">
               ${treeNodeHtml(data.elders[0], "is-elder-node")}
               <div class="cf-gt-elder-link" aria-hidden="true"></div>
