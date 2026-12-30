@@ -74,6 +74,37 @@
             <p class="vs-hint" style="text-align:center;font-size:0.88rem;">ఫోన్ నుండి మీకు నచ్చిన ఫోటోలను ఎంచుకోండి. మేమే అందంగా వీడియో చేస్తాము!</p>
 
             <div class="vs-media-grid" id="vsMediaGrid"></div>
+
+            <!-- Photo Slide Speed Selector (Easy 1-Tap Buttons for Photos) -->
+            <div class="vs-photo-speed-bar" id="vsPhotoSpeedBar">
+              <div class="vs-photo-speed-head">
+                <strong>⏱️ Photo Speed</strong>
+                <span>ఫోటో వేగం (ఒక్కో ఫోటో సమయం)</span>
+              </div>
+              <div class="vs-speed-pills" role="group" aria-label="Photo Slide Speed">
+                <button type="button" class="vs-speed-pill" data-photo-speed="2.5">
+                  <span class="vs-sp-icon">🐇</span>
+                  <strong>Fast</strong>
+                  <small>2.5s</small>
+                </button>
+                <button type="button" class="vs-speed-pill active" data-photo-speed="4">
+                  <span class="vs-sp-icon">🚶</span>
+                  <strong>Normal</strong>
+                  <small>4s</small>
+                </button>
+                <button type="button" class="vs-speed-pill" data-photo-speed="6">
+                  <span class="vs-sp-icon">🐢</span>
+                  <strong>Slow</strong>
+                  <small>6s</small>
+                </button>
+                <button type="button" class="vs-speed-pill" data-photo-speed="8">
+                  <span class="vs-sp-icon">🕰️</span>
+                  <strong>Extra Slow</strong>
+                  <small>8s</small>
+                </button>
+              </div>
+              <p class="vs-video-tip-inline">🎥 Tap any uploaded video clip above to add <strong>Slow Motion</strong>, <strong>Trim</strong>, or <strong>Split into parts</strong>!</p>
+            </div>
           </article>
 
           <!-- STEP 2: Pick Occasion & Song -->
@@ -254,6 +285,115 @@
         <a href="sing.html">Singing Studio</a>
       </div>
     </footer>
+
+    <!-- ==================== Edit Video Clip Modal / Bottom Sheet ==================== -->
+    <div class="vs-clip-modal" id="vsClipModal" hidden role="dialog" aria-modal="true" aria-labelledby="vsClipModalTitle">
+      <div class="vs-clip-backdrop" id="vsClipBackdrop"></div>
+      <div class="vs-clip-sheet">
+        <div class="vs-clip-head">
+          <div>
+            <h2 id="vsClipModalTitle">🎬 Edit This Video Clip</h2>
+            <small id="vsClipSubtitle">వీడియో కత్తిరించండి &amp; స్లో మోషన్</small>
+          </div>
+          <button type="button" class="vs-clip-close" id="vsClipCloseBtn" aria-label="Close">✕</button>
+        </div>
+
+        <div class="vs-clip-body">
+          <!-- Mini Live Preview Player -->
+          <div class="vs-clip-player-wrap">
+            <video id="vsClipPreview" playsinline muted preload="auto"></video>
+            <div class="vs-clip-badge-row">
+              <span class="vs-clip-range-pill" id="vsClipRangeReadout">0:00 → 0:06</span>
+              <span class="vs-clip-len-pill" id="vsClipEffLenReadout">Final Length: 6.0s</span>
+            </div>
+          </div>
+
+          <!-- Play & Scrub inside Clip -->
+          <div class="vs-clip-transport">
+            <button type="button" class="vs-clip-play-btn" id="vsClipPlayBtn">▶️ Play</button>
+            <div class="vs-clip-scrub-col">
+              <input type="range" id="vsClipScrubber" min="0" max="6" step="0.05" value="0" aria-label="Video clip position" />
+              <div class="vs-clip-scrub-times">
+                <span id="vsClipCurTime">0:00</span>
+                <span id="vsClipRawDur">0:06</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Speed / Slow-Motion Controls -->
+          <div class="vs-clip-section">
+            <div class="vs-clip-sec-head">
+              <strong>🐢 Slow Motion / Video Speed</strong>
+              <span>స్లో మోషన్ (Slow Motion)</span>
+            </div>
+            <div class="vs-clip-speed-grid" role="group" aria-label="Video playback speed">
+              <button type="button" class="vs-clip-speed-btn" data-clip-speed="0.25">
+                <span>🐌</span>
+                <strong>Super Slow</strong>
+                <small>0.25x</small>
+              </button>
+              <button type="button" class="vs-clip-speed-btn" data-clip-speed="0.5">
+                <span>🐢</span>
+                <strong>Slow-Mo</strong>
+                <small>0.5x</small>
+              </button>
+              <button type="button" class="vs-clip-speed-btn active" data-clip-speed="1">
+                <span>▶️</span>
+                <strong>Normal</strong>
+                <small>1.0x</small>
+              </button>
+              <button type="button" class="vs-clip-speed-btn" data-clip-speed="1.5">
+                <span>⚡</span>
+                <strong>Fast</strong>
+                <small>1.5x</small>
+              </button>
+              <button type="button" class="vs-clip-speed-btn" data-clip-speed="2">
+                <span>🚀</span>
+                <strong>Faster</strong>
+                <small>2.0x</small>
+              </button>
+            </div>
+            <p class="vs-clip-audio-note" id="vsClipAudioNote" hidden>
+              🔇 Original clip sound is auto-muted at this speed so there's no distortion. Your Telugu / celebration song will play clearly over it!
+            </p>
+          </div>
+
+          <!-- Trim Start / End Sliders -->
+          <div class="vs-clip-section">
+            <div class="vs-clip-sec-head">
+              <strong>✂️ Trim Start &amp; End</strong>
+              <span>వీడియో కత్తిరించండి (Trim)</span>
+            </div>
+            <div class="vs-clip-trim-grid">
+              <div class="vs-clip-trim-row">
+                <label for="vsClipTrimStart"><span>✂️ Start (మొదలు)</span><strong id="vsClipTrimStartVal">0:00</strong></label>
+                <input type="range" id="vsClipTrimStart" min="0" max="6" step="0.1" value="0" />
+              </div>
+              <div class="vs-clip-trim-row">
+                <label for="vsClipTrimEnd"><span>✂️ End (చివర)</span><strong id="vsClipTrimEndVal">0:06</strong></label>
+                <input type="range" id="vsClipTrimEnd" min="0.5" max="6" step="0.1" value="6" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Video Into Parts -->
+          <div class="vs-clip-section vs-clip-split-box">
+            <div class="vs-clip-sec-head">
+              <strong>✂️ Cut Out Middle Parts</strong>
+              <span>వీడియోను భాగాలుగా విడదీయండి (Split)</span>
+            </div>
+            <p class="vs-clip-split-hint">Move the slider above to where you want to cut, then tap Split! You can delete the unwanted part or slow down just one part.</p>
+            <button type="button" class="vs-clip-split-btn" id="vsClipSplitBtn">✂️ Split Video at Current Time (0:00)</button>
+            <p class="vs-clip-toast" id="vsClipToast" hidden></p>
+          </div>
+        </div>
+
+        <div class="vs-clip-footer">
+          <button type="button" class="vs-clip-del-btn" id="vsClipDelBtn">🗑️ Delete Part</button>
+          <button type="button" class="vs-clip-done-btn" id="vsClipDoneBtn">✅ Done</button>
+        </div>
+      </div>
+    </div>
 
     <script src="js/video-studio.js"></script>
     <script src="js/admin-lock.js" defer></script>

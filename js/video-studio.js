@@ -139,7 +139,9 @@
 
   // Application State
   const state = {
-    items: [], // { id, kind: 'image'|'video', src, el, duration, name, isDemo }
+    items: [], // { id, kind: 'image'|'video', src, el, duration, rawDuration, trimStart, trimEnd, speed, partLabel, name, isDemo }
+    photoSpeed: 4, // default 4s per photo (2.5 | 4 | 6 | 8)
+    editingClipId: null,
     styleId: "birthday",
     aspect: "16:9", // "16:9" | "9:16"
     quality: "1080", // "1080" | "720"
@@ -175,11 +177,61 @@
     return `${m}:${String(s % 60).padStart(2, "0")}`;
   }
 
+  function fmtDurShort(sec) {
+    const n = Number(sec);
+    if (!Number.isFinite(n) || n <= 0) return "0s";
+    return n % 1 === 0 ? `${n}s` : `${n.toFixed(1)}s`;
+  }
+
+  function recalcVideoDuration(item) {
+    if (!item || item.kind !== "video") return;
+    const raw = Number(item.rawDuration) > 0 ? Number(item.rawDuration) : 6;
+    const start = Math.max(0, Math.min(Math.max(0, raw - 0.5), Number(item.trimStart) || 0));
+    const endRaw = Number.isFinite(Number(item.trimEnd)) && Number(item.trimEnd) > 0 ? Number(item.trimEnd) : raw;
+    const end = Math.max(start + 0.5, Math.min(raw, endRaw));
+    const speed = Number(item.speed) > 0 ? Number(item.speed) : 1.0;
+    item.rawDuration = raw;
+    item.trimStart = Number(start.toFixed(2));
+    item.trimEnd = Number(end.toFixed(2));
+    item.speed = speed;
+    item.muteOriginal = speed !== 1.0;
+    item.duration = Math.max(0.5, (item.trimEnd - item.trimStart) / speed);
+  }
+
+  function formatSpeedBadge(speed) {
+    const s = Number(speed) || 1;
+    if (s <= 0.25) return "🐌 0.25x";
+    if (s <= 0.5) return "🐢 0.5x";
+    if (s >= 2) return "🚀 2x";
+    if (s >= 1.5) return "⚡ 1.5x";
+    return "";
+  }
+
+  function syncPhotoSpeedPills() {
+    document.querySelectorAll("[data-photo-speed]").forEach((btn) => {
+      const v = Number(btn.dataset.photoSpeed);
+      btn.classList.toggle("active", Math.abs(v - state.photoSpeed) < 0.01);
+    });
+  }
+
+  function applyPhotoSpeed(sec) {
+    const val = Number(sec);
+    if (!Number.isFinite(val) || val <= 0) return;
+    state.photoSpeed = val;
+    state.items.forEach((it) => {
+      if (it.kind === "image") it.duration = val;
+    });
+    syncPhotoSpeedPills();
+    state.playhead = Math.min(state.playhead, totalDuration());
+    renderMediaGrid();
+  }
+
   function totalDuration() {
     if (!state.items.length) return 0;
     return state.items.reduce((sum, it) => {
+      if (it && it.kind === "video") recalcVideoDuration(it);
       const d = Number(it && it.duration);
-      return sum + (Number.isFinite(d) && d > 0 ? d : 4);
+      return sum + (Number.isFinite(d) && d > 0 ? d : state.photoSpeed);
     }, 0);
   }
 
@@ -588,10 +640,23 @@
       }
     });
     if (curItem.kind === "video" && curItem.el) {
+      const trimStart = Number(curItem.trimStart) || 0;
+      const trimEnd = Number(curItem.trimEnd) || Number(curItem.rawDuration) || curDur;
+      const speed = Number(curItem.speed) > 0 ? Number(curItem.speed) : 1.0;
+
+      // Apply slow-motion / fast-motion playbackRate smoothly in both preview & HD export
+      if (Math.abs((curItem.el.playbackRate || 1) - speed) > 0.01) {
+        try { curItem.el.playbackRate = speed; } catch {}
+      }
+      // Auto-mute stretched audio when speed !== 1.0 (and keep muted under Telugu song)
       curItem.el.muted = true;
-      const vidDur = Number.isFinite(curItem.el.duration) && curItem.el.duration > 0 ? curItem.el.duration : curDur;
-      const desiredTime = Math.min(vidDur - 0.05, Math.max(0, localT));
-      if (Math.abs(curItem.el.currentTime - desiredTime) > 0.4) {
+
+      const vidDur = Number.isFinite(curItem.el.duration) && curItem.el.duration > 0 ? curItem.el.duration : trimEnd;
+      const maxAllowed = Math.max(trimStart, Math.min(vidDur - 0.04, trimEnd));
+      const desiredTime = Math.max(trimStart, Math.min(maxAllowed, trimStart + localT * speed));
+      const driftLimit = state.isExporting ? Math.max(0.18, 0.28 * speed) : Math.max(0.28, 0.36 * speed);
+
+      if (Math.abs(curItem.el.currentTime - desiredTime) > driftLimit) {
         try { curItem.el.currentTime = desiredTime; } catch {}
       }
       if ((state.isPlaying || state.isExporting) && curItem.el.paused) {
@@ -774,25 +839,40 @@
     }
 
     grid.innerHTML = state.items
-      .map(
-        (it, idx) => `
-      <div class="vs-thumb-card">
+      .map((it, idx) => {
+        if (it.kind === "video") {
+          recalcVideoDuration(it);
+          const spdBadge = formatSpeedBadge(it.speed);
+          const badgeTxt = it.partLabel ? `🎥 ${it.partLabel}` : "🎥 Clip";
+          return `
+      <div class="vs-thumb-card is-video-clip" data-edit-video-card="${idx}">
         <div class="vs-thumb-visual">
-          ${it.kind === "video" ? `<video src="${it.src}" muted playsinline></video>` : `<img src="${it.src}" alt="" />`}
-          <span class="vs-thumb-badge">${it.kind === "video" ? "🎥 Clip" : `#${idx + 1}`}</span>
-          ${
-            it.kind === "image"
-              ? `<button type="button" class="vs-dur-pill" data-toggle-dur="${idx}" title="Tap to switch 3s / 5s">${it.duration}s</button>`
-              : `<span class="vs-dur-pill">${Math.round(it.duration)}s</span>`
-          }
+          <video src="${it.src}#t=${Math.max(0, Number(it.trimStart) || 0).toFixed(1)}" muted playsinline preload="metadata"></video>
+          <span class="vs-thumb-badge">${badgeTxt}${spdBadge ? ` • ${spdBadge}` : ""}</span>
+          <span class="vs-dur-pill">${fmtDurShort(it.duration)}</span>
+          <button type="button" class="vs-edit-chip" data-edit-video="${idx}" title="Trim, Split or Slow Motion">✂️ Edit</button>
         </div>
         <div class="vs-thumb-actions">
           <button type="button" class="vs-mini-btn" data-move-left="${idx}" ${idx === 0 ? "disabled" : ""} aria-label="Move left">⬅️</button>
           <button type="button" class="vs-mini-btn" data-move-right="${idx}" ${idx === state.items.length - 1 ? "disabled" : ""} aria-label="Move right">➡️</button>
           <button type="button" class="vs-mini-btn vs-mini-btn--del" data-del-item="${idx}" aria-label="Remove">🗑️</button>
         </div>
-      </div>`
-      )
+      </div>`;
+        }
+        return `
+      <div class="vs-thumb-card">
+        <div class="vs-thumb-visual">
+          <img src="${it.src}" alt="" />
+          <span class="vs-thumb-badge">#${idx + 1}</span>
+          <button type="button" class="vs-dur-pill" data-toggle-dur="${idx}" title="Tap to switch photo speed">${fmtDurShort(it.duration)}</button>
+        </div>
+        <div class="vs-thumb-actions">
+          <button type="button" class="vs-mini-btn" data-move-left="${idx}" ${idx === 0 ? "disabled" : ""} aria-label="Move left">⬅️</button>
+          <button type="button" class="vs-mini-btn" data-move-right="${idx}" ${idx === state.items.length - 1 ? "disabled" : ""} aria-label="Move right">➡️</button>
+          <button type="button" class="vs-mini-btn vs-mini-btn--del" data-del-item="${idx}" aria-label="Remove">🗑️</button>
+        </div>
+      </div>`;
+      })
       .join("");
     renderPreview();
   }
@@ -818,8 +898,23 @@
           setTimeout(res, 2500);
         });
         const rawDur = Number(vid.duration);
-        const dur = Number.isFinite(rawDur) && rawDur > 0 ? Math.max(2, Math.min(25, rawDur)) : 6;
-        state.items.push({ id: `v_${Date.now()}_${Math.random()}`, kind: "video", src: url, el: vid, duration: dur, name: file.name });
+        const dur = Number.isFinite(rawDur) && rawDur > 0 ? Math.max(1, Math.min(180, rawDur)) : 6;
+        const clipItem = {
+          id: `v_${Date.now()}_${Math.random()}`,
+          kind: "video",
+          src: url,
+          el: vid,
+          rawDuration: dur,
+          trimStart: 0,
+          trimEnd: dur,
+          speed: 1.0,
+          muteOriginal: false,
+          duration: dur,
+          partLabel: "",
+          name: file.name,
+        };
+        recalcVideoDuration(clipItem);
+        state.items.push(clipItem);
       } else if (isImg) {
         const img = new Image();
         img.src = url;
@@ -829,11 +924,211 @@
           setTimeout(res, 2500);
         });
         if (img.naturalWidth) {
-          state.items.push({ id: `i_${Date.now()}_${Math.random()}`, kind: "image", src: url, el: img, duration: 4, name: file.name });
+          state.items.push({ id: `i_${Date.now()}_${Math.random()}`, kind: "image", src: url, el: img, duration: state.photoSpeed, name: file.name });
         }
       }
     }
     renderMediaGrid();
+  }
+
+  /* ==================== Video Clip Editor (Slow-Mo, Trim & Split) ==================== */
+  let clipModalRaf = 0;
+
+  function getEditingClip() {
+    if (!state.editingClipId) return null;
+    const idx = state.items.findIndex((it) => it.id === state.editingClipId);
+    return idx >= 0 ? { item: state.items[idx], idx } : null;
+  }
+
+  function showClipToast(msg) {
+    const toast = $("vsClipToast");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { toast.hidden = true; }, 4500);
+  }
+
+  function syncClipModalUI() {
+    const found = getEditingClip();
+    if (!found) return;
+    const { item } = found;
+    recalcVideoDuration(item);
+
+    const previewVid = $("vsClipPreview");
+    const raw = item.rawDuration;
+    const startSlider = $("vsClipTrimStart");
+    const endSlider = $("vsClipTrimEnd");
+    const scrubber = $("vsClipScrubber");
+
+    startSlider.max = String(Math.max(0.5, raw - 0.5).toFixed(1));
+    endSlider.max = String(Math.max(0.5, raw).toFixed(1));
+    startSlider.value = String(item.trimStart);
+    endSlider.value = String(item.trimEnd);
+
+    $("vsClipTrimStartVal").textContent = fmtTime(item.trimStart);
+    $("vsClipTrimEndVal").textContent = fmtTime(item.trimEnd);
+    $("vsClipRawDur").textContent = fmtTime(raw);
+    $("vsClipRangeReadout").textContent = `${fmtTime(item.trimStart)} → ${fmtTime(item.trimEnd)}`;
+    $("vsClipEffLenReadout").textContent = `Final Length: ${fmtDurShort(item.duration)}`;
+    $("vsClipSubtitle").textContent = `${item.partLabel ? `${item.partLabel} • ` : ""}వీడియో కత్తిరించండి & స్లో మోషన్`;
+
+    scrubber.min = String(item.trimStart);
+    scrubber.max = String(item.trimEnd);
+    const curT = previewVid ? Math.max(item.trimStart, Math.min(item.trimEnd, previewVid.currentTime || item.trimStart)) : item.trimStart;
+    scrubber.value = String(curT);
+    $("vsClipCurTime").textContent = fmtTime(curT);
+    $("vsClipSplitBtn").textContent = `✂️ Split Video at Current Time (${fmtTime(curT)})`;
+
+    document.querySelectorAll("[data-clip-speed]").forEach((btn) => {
+      const spd = Number(btn.dataset.clipSpeed);
+      btn.classList.toggle("active", Math.abs(spd - item.speed) < 0.01);
+    });
+    const note = $("vsClipAudioNote");
+    if (note) note.hidden = item.speed === 1.0;
+
+    if (previewVid) {
+      previewVid.muted = true;
+      try { previewVid.playbackRate = item.speed; } catch {}
+    }
+  }
+
+  function stopClipPreviewLoop() {
+    cancelAnimationFrame(clipModalRaf);
+    const pv = $("vsClipPreview");
+    if (pv && !pv.paused) pv.pause();
+    const pb = $("vsClipPlayBtn");
+    if (pb) pb.textContent = "▶️ Play";
+  }
+
+  function startClipPreviewLoop() {
+    const pv = $("vsClipPreview");
+    const found = getEditingClip();
+    if (!pv || !found) return;
+    const { item } = found;
+    pv.muted = true;
+    try { pv.playbackRate = item.speed; } catch {}
+    if (pv.currentTime < item.trimStart || pv.currentTime >= item.trimEnd - 0.08) {
+      try { pv.currentTime = item.trimStart; } catch {}
+    }
+    pv.play().catch(() => {});
+    $("vsClipPlayBtn").textContent = "⏸ Pause";
+
+    const step = () => {
+      const curFound = getEditingClip();
+      if (!curFound || pv.paused) {
+        $("vsClipPlayBtn").textContent = "▶️ Play";
+        return;
+      }
+      const c = curFound.item;
+      if (pv.currentTime >= c.trimEnd - 0.05) {
+        pv.currentTime = c.trimStart;
+      }
+      $("vsClipScrubber").value = String(pv.currentTime);
+      $("vsClipCurTime").textContent = fmtTime(pv.currentTime);
+      $("vsClipSplitBtn").textContent = `✂️ Split Video at Current Time (${fmtTime(pv.currentTime)})`;
+      clipModalRaf = requestAnimationFrame(step);
+    };
+    clipModalRaf = requestAnimationFrame(step);
+  }
+
+  function openClipEditor(idx) {
+    const item = state.items[idx];
+    if (!item || item.kind !== "video") return;
+    pausePlay();
+    recalcVideoDuration(item);
+    state.editingClipId = item.id;
+
+    const modal = $("vsClipModal");
+    const pv = $("vsClipPreview");
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    $("vsClipToast").hidden = true;
+
+    pv.src = item.src;
+    pv.muted = true;
+    pv.onloadedmetadata = () => {
+      if (Number.isFinite(pv.duration) && pv.duration > 0 && Math.abs(item.rawDuration - pv.duration) > 0.2) {
+        const wasFull = Math.abs(item.trimEnd - item.rawDuration) < 0.2;
+        item.rawDuration = pv.duration;
+        if (wasFull) item.trimEnd = pv.duration;
+        recalcVideoDuration(item);
+      }
+      try { pv.currentTime = item.trimStart; } catch {}
+      try { pv.playbackRate = item.speed; } catch {}
+      syncClipModalUI();
+    };
+    try { pv.currentTime = item.trimStart; } catch {}
+    syncClipModalUI();
+  }
+
+  function closeClipEditor() {
+    stopClipPreviewLoop();
+    state.editingClipId = null;
+    const modal = $("vsClipModal");
+    if (modal) modal.hidden = true;
+    document.body.style.overflow = "";
+    renderMediaGrid();
+  }
+
+  function splitEditingClipAtCurrentTime() {
+    const found = getEditingClip();
+    if (!found) return;
+    const { item, idx } = found;
+    const pv = $("vsClipPreview");
+    stopClipPreviewLoop();
+
+    let cut = pv ? Number(pv.currentTime) : (item.trimStart + item.trimEnd) / 2;
+    const minCut = item.trimStart + 0.5;
+    const maxCut = item.trimEnd - 0.5;
+    if (maxCut < minCut) {
+      showClipToast("This clip is too short to split (minimum 1.0s needed).");
+      return;
+    }
+    if (!Number.isFinite(cut) || cut < minCut || cut > maxCut) {
+      // Gently snap to midpoint if slider was sitting right at the start/end edge
+      cut = Number(((item.trimStart + item.trimEnd) / 2).toFixed(2));
+    } else {
+      cut = Number(cut.toFixed(2));
+    }
+
+    const oldTrimEnd = item.trimEnd;
+    const partBaseNum = item.partLabel ? item.partLabel.replace(/\D/g, "") : "";
+    const p1Label = partBaseNum ? `P${partBaseNum}a` : "Part 1";
+    const p2Label = partBaseNum ? `P${partBaseNum}b` : "Part 2";
+
+    // Update Part 1 in place
+    item.trimEnd = cut;
+    item.partLabel = p1Label;
+    recalcVideoDuration(item);
+
+    // Create independent <video> element for Part 2 so seeking never conflicts!
+    const vid2 = document.createElement("video");
+    vid2.src = item.src;
+    vid2.muted = true;
+    vid2.playsInline = true;
+    vid2.preload = "auto";
+
+    const part2 = {
+      id: `v_${Date.now()}_${Math.random()}`,
+      kind: "video",
+      src: item.src,
+      el: vid2,
+      rawDuration: item.rawDuration,
+      trimStart: cut,
+      trimEnd: oldTrimEnd,
+      speed: item.speed,
+      muteOriginal: item.speed !== 1.0,
+      duration: 1,
+      partLabel: p2Label,
+      name: item.name,
+    };
+    recalcVideoDuration(part2);
+
+    state.items.splice(idx + 1, 0, part2);
+    renderMediaGrid();
+    syncClipModalUI();
+    showClipToast(`✅ Split into ${p1Label} (${fmtTime(item.trimStart)}–${fmtTime(cut)}) & ${p2Label} (${fmtTime(cut)}–${fmtTime(oldTrimEnd)})! Close to delete or slow down either part.`);
   }
 
   /* ==================== 10-Sec Sample Demo ==================== */
@@ -859,6 +1154,8 @@
     }
     if (!loaded.length) return;
     state.items = loaded;
+    state.photoSpeed = 2.5;
+    syncPhotoSpeedPills();
     state.playhead = 0;
     state.styleId = "birthday";
     state.titleText = "Chandragiri Family Memories";
@@ -903,7 +1200,17 @@
     }
     await ctx.resume();
 
-    // True total duration across ALL photos & clips (never hardcoded to 5s!)
+    // Recalculate true duration across ALL photos & trimmed/slow-mo video clips!
+    state.items.forEach((it) => {
+      if (it.kind === "video") {
+        recalcVideoDuration(it);
+        if (it.el) {
+          it.el.muted = true;
+          try { it.el.playbackRate = it.speed; } catch {}
+          try { it.el.currentTime = it.trimStart || 0; } catch {}
+        }
+      }
+    });
     const totalDurationSeconds = totalDuration();
     if (!Number.isFinite(totalDurationSeconds) || totalDurationSeconds <= 0) {
       alert("Could not determine total video length. Please try adding your photos again.");
@@ -1176,6 +1483,8 @@
       const mr = e.target.closest("[data-move-right]");
       const del = e.target.closest("[data-del-item]");
       const dur = e.target.closest("[data-toggle-dur]");
+      const editBtn = e.target.closest("[data-edit-video]");
+      const videoCard = e.target.closest("[data-edit-video-card]");
       if (ml) {
         const i = Number(ml.dataset.moveLeft);
         if (i > 0) [state.items[i - 1], state.items[i]] = [state.items[i], state.items[i - 1]];
@@ -1193,10 +1502,91 @@
         const i = Number(dur.dataset.toggleDur);
         const it = state.items[i];
         if (it && it.kind === "image") {
-          it.duration = it.duration === 3 ? 5 : 3;
+          const steps = [2.5, 4, 6, 8];
+          const curIdx = steps.findIndex((s) => Math.abs(s - Number(it.duration)) < 0.1);
+          it.duration = steps[(curIdx + 1) % steps.length];
           renderMediaGrid();
         }
+      } else if (editBtn) {
+        openClipEditor(Number(editBtn.dataset.editVideo));
+      } else if (videoCard) {
+        openClipEditor(Number(videoCard.dataset.editVideoCard));
       }
+    });
+
+    // Photo Slide Speed 1-Tap Selector Bar
+    document.querySelectorAll("[data-photo-speed]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyPhotoSpeed(Number(btn.dataset.photoSpeed));
+      });
+    });
+
+    // Edit Video Clip Modal Controls (Slow-Mo, Trim & Split)
+    $("vsClipCloseBtn").addEventListener("click", closeClipEditor);
+    $("vsClipDoneBtn").addEventListener("click", closeClipEditor);
+    $("vsClipBackdrop").addEventListener("click", closeClipEditor);
+    $("vsClipPlayBtn").addEventListener("click", () => {
+      const pv = $("vsClipPreview");
+      if (pv.paused) startClipPreviewLoop();
+      else stopClipPreviewLoop();
+    });
+    $("vsClipScrubber").addEventListener("input", (e) => {
+      const pv = $("vsClipPreview");
+      const val = Number(e.target.value);
+      stopClipPreviewLoop();
+      if (pv && Number.isFinite(val)) {
+        try { pv.currentTime = val; } catch {}
+      }
+      $("vsClipCurTime").textContent = fmtTime(val);
+      $("vsClipSplitBtn").textContent = `✂️ Split Video at Current Time (${fmtTime(val)})`;
+    });
+    document.querySelectorAll("[data-clip-speed]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const found = getEditingClip();
+        if (!found) return;
+        found.item.speed = Number(btn.dataset.clipSpeed);
+        recalcVideoDuration(found.item);
+        syncClipModalUI();
+        renderMediaGrid();
+      });
+    });
+    $("vsClipTrimStart").addEventListener("input", (e) => {
+      const found = getEditingClip();
+      if (!found) return;
+      const v = Number(e.target.value);
+      found.item.trimStart = Math.min(v, found.item.trimEnd - 0.5);
+      recalcVideoDuration(found.item);
+      const pv = $("vsClipPreview");
+      if (pv) {
+        try { pv.currentTime = found.item.trimStart; } catch {}
+      }
+      syncClipModalUI();
+      renderMediaGrid();
+    });
+    $("vsClipTrimEnd").addEventListener("input", (e) => {
+      const found = getEditingClip();
+      if (!found) return;
+      const v = Number(e.target.value);
+      found.item.trimEnd = Math.max(v, found.item.trimStart + 0.5);
+      recalcVideoDuration(found.item);
+      const pv = $("vsClipPreview");
+      if (pv && pv.currentTime > found.item.trimEnd) {
+        try { pv.currentTime = Math.max(found.item.trimStart, found.item.trimEnd - 0.2); } catch {}
+      }
+      syncClipModalUI();
+      renderMediaGrid();
+    });
+    $("vsClipSplitBtn").addEventListener("click", splitEditingClipAtCurrentTime);
+    $("vsClipDelBtn").addEventListener("click", () => {
+      const found = getEditingClip();
+      if (!found) return;
+      if (!confirm(`Delete ${found.item.partLabel || "this video clip"} from your video?`)) return;
+      state.items.splice(found.idx, 1);
+      state.playhead = Math.min(state.playhead, totalDuration());
+      closeClipEditor();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.editingClipId) closeClipEditor();
     });
 
     // Card 2: Celebration Styles + Auto-Select Matching Telugu Melody!
