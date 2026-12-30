@@ -744,3 +744,143 @@ body {
   .stage-card, .mixer-console { padding: 14px; }
   .song-card-actions { flex-wrap: wrap; }
 }
+
+/* ---------- Bilingual Telugu Titles, Mode Tabs, YouTube Karaoke & Vocal Remover ---------- */
+.song-title-te {
+  display: block;
+  font-family: "Noto Serif Telugu", "Noto Sans Telugu", serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #fff6d9;
+  line-height: 1.4;
+}
+.song-title-en {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #f3d28b;
+  opacity: 0.92;
+}
+.source-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  background: rgba(8, 12, 24, 0.85);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+.source-mode-btn {
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.source-mode-btn.active {
+  background: linear-gradient(135deg, var(--magenta), #a21caf);
+  color: #fff;
+  box-shadow: 0 4px 14px var(--magenta-glow);
+}
+.youtube-embed-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #04060d;
+  border: 1.5px solid var(--line-gold);
+  margin-bottom: 14px;
+}
+.youtube-embed-box iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.vocal-remover-box {
+  background: linear-gradient(135deg, rgba(233, 30, 140, 0.14), rgba(245, 193, 75, 0.10));
+  border: 1.5px solid rgba(233, 30, 140, 0.48);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.vr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.vr-head strong {
+  font-size: 0.9rem;
+  color: #fff7dc;
+}
+.vr-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold);
+  background: rgba(8, 12, 24, 0.8);
+  color: var(--gold);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.vr-toggle.is-on {
+  background: linear-gradient(135deg, #1db975, #128755);
+  border-color: #86efac;
+  color: #fff;
+}
+.vr-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.vr-slider-row input[type="range"] {
+  flex: 1 1 200px;
+  accent-color: var(--magenta);
+}
+.vr-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.lyrics-meta-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.badge-full { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+.badge-yt { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+.scroll-speed-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+.scroll-speed-wrap input[type="range"] {
+  width: 84px;
+  accent-color: var(--gold);
+}
+

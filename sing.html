@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chandragiri Family Singing Studio 🎤 — Telugu Karaoke</title>
+    <title>Chandragiri Family Singing Studio 🎤 — Telugu Karaoke &amp; Vocal Remover</title>
     <meta
       name="description"
-      content="Pick a Telugu song, sing along with live scrolling lyrics and pitch visualizer, mix your voice with studio reverb, and save family performances."
+      content="పాడండి! Sing full Telugu songs with Telugu script lyrics, LRCLIB auto-sync, real-time Vocal Remover (Karaoke Mode), YouTube karaoke tracks, voice mixing & family recordings."
     />
     <meta name="theme-color" content="#080c18" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,15 +23,15 @@
         <div class="brand-orb" aria-hidden="true">🎤</div>
         <div>
           <h1>Chandragiri Family Singing Studio 🎤</h1>
-          <small>Pick a Telugu song, sing along, mix your voice, and save your family performances.</small>
+          <small>తెలుగు పాటలు పాడండి • వాయిస్ తీసివేయండి • మీ గొంతుతో రికార్డ్ చేసి సేవ్ చేసుకోండి!</small>
         </div>
       </div>
       <nav class="top-nav" aria-label="Chandragiri Family navigation">
-        <button type="button" class="btn btn-sm" id="navLibraryBtn">🎶 Songs</button>
-        <button type="button" class="btn btn-sm" id="navRecordingsBtn">💾 Recordings</button>
+        <button type="button" class="btn btn-sm" id="navLibraryBtn">🎶 పాటలు (Songs)</button>
+        <button type="button" class="btn btn-sm" id="navRecordingsBtn">💾 రికార్డింగ్స్ (Saved)</button>
         <a class="btn btn-sm" href="cards.html">🎉 Cards</a>
         <a class="btn btn-sm" href="create-video.html">🎬 Video Maker</a>
-        <a class="btn btn-sm" href="index.html">← Family Album</a>
+        <a class="btn btn-sm" href="index.html">← ఆల్బమ్</a>
       </nav>
     </header>
 
@@ -39,8 +39,8 @@
       <!-- ==================== VIEW 1: SONG SEARCH & LIBRARY ==================== -->
       <section class="view-panel" id="libraryView">
         <div class="stage-hero">
-          <h2>Sing Your Heart Out, Chandragiri Family ✨</h2>
-          <p>Search any Telugu melody, classic SPB or Chitra hit, devotional keerthana, or folk song — or sing instantly with our built-in instrumental family tracks and your own karaoke MP3s.</p>
+          <h2>పాటలు వెతకండి &amp; పాడండి ✨ (Search Telugu Songs)</h2>
+          <p>ఇంగ్లీష్ లేదా <strong>తెలుగులో</strong> ఏ పాటనైనా టైప్ చేయండి (ఉదా: సమజవరగమన, బుట్ట బొమ్మ, శ్రీవల్లి, నాటు నాటు, SPB, Chitra). పూర్తి పాట + <strong>Vocal Remover (Karaoke Mode)</strong> మరియు ఆటో-సింక్డ్ లిరిక్స్ వెంటనే లోడ్ అవుతాయి!</p>
 
           <form class="search-bar" id="songSearchForm">
             <div class="search-input-wrap">
@@ -48,64 +48,64 @@
               <input
                 type="search"
                 id="songSearchInput"
-                placeholder="Search any Telugu song (e.g., Samajavaragamana, Butta Bomma, Srivalli, Naatu Naatu, SPB)..."
+                placeholder="పాటలు వెతకండి (Search English or తెలుగు: బుట్ట బొమ్మ, నాటు నాటు, Srivalli, SPB)..."
                 autocomplete="off"
               />
             </div>
-            <button type="submit" class="btn btn-gold" id="searchApiBtn">Search Telugu Songs</button>
+            <button type="submit" class="btn btn-gold" id="searchApiBtn">🔍 పాటలు వెతకండి</button>
           </form>
 
           <div class="filter-pills" id="categoryPills">
-            <button type="button" class="pill active" data-cat="All">All Songs</button>
-            <button type="button" class="pill" data-cat="Celebration">Celebration</button>
-            <button type="button" class="pill" data-cat="Melody">Melody</button>
-            <button type="button" class="pill" data-cat="Classic">SPB / Chitra</button>
-            <button type="button" class="pill" data-cat="Folk">Folk</button>
-            <button type="button" class="pill" data-cat="Devotional">Devotional</button>
-            <button type="button" class="pill" data-cat="Custom">My Uploads</button>
+            <button type="button" class="pill active" data-cat="All">అన్నీ (All)</button>
+            <button type="button" class="pill" data-cat="Celebration">వేడుకలు (Celebration)</button>
+            <button type="button" class="pill" data-cat="Melody">మెలోడీ (Melody)</button>
+            <button type="button" class="pill" data-cat="Classic">SPB / చిత్ర</button>
+            <button type="button" class="pill" data-cat="Folk">జానపదం (Folk)</button>
+            <button type="button" class="pill" data-cat="Devotional">భక్తి (Devotional)</button>
+            <button type="button" class="pill" data-cat="Custom">నా అప్‌లోడ్స్</button>
           </div>
         </div>
 
-        <!-- Custom Karaoke MP3 Upload Strip -->
+        <!-- Prominent Full-Length Device Upload Strip -->
         <div class="upload-strip">
           <div>
-            <strong>📂 Have a Telugu Karaoke MP3? Upload Your Own Track</strong>
-            <small>Stored safely in your browser (IndexedDB) so family members can sing, mix &amp; download full-length songs anytime — and delete anytime.</small>
+            <strong>📂 Upload Full MP3 / Karaoke from Device (పూర్తి పాట అప్‌లోడ్ చేయండి)</strong>
+            <small>Load any full 3–5 min Telugu MP3 straight into the real-time <strong>Vocal Remover (Karaoke Mode)</strong>, synced lyrics &amp; 100% full WAV studio mixdown! Delete anytime.</small>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <input type="file" id="customMp3Input" accept="audio/*" hidden />
-            <button type="button" class="btn btn-gold btn-sm" id="uploadCustomMp3Btn">+ Upload Karaoke MP3</button>
+            <button type="button" class="btn btn-gold btn-sm" id="uploadCustomMp3Btn">+ Upload Full MP3 / Karaoke</button>
           </div>
         </div>
 
-        <!-- Live iTunes API Search Results (shown when searching) -->
+        <!-- Live Full-Song Search Results -->
         <div id="apiResultsSection" hidden>
           <div class="section-head">
-            <h3>🌐 Live Telugu Search Results</h3>
+            <h3>🌐 లైవ్ సెర్చ్ ఫలితాలు (Live Full-Song &amp; Karaoke Results)</h3>
             <span class="section-meta" id="apiResultsMeta">Searching...</span>
           </div>
           <div class="songs-grid" id="apiResultsGrid"></div>
         </div>
 
-        <!-- Custom Uploaded Songs (shown when user uploads tracks) -->
+        <!-- Custom Uploaded Full Tracks -->
         <div id="customSongsSection" hidden>
           <div class="section-head">
-            <h3>📂 Uploaded Karaoke Tracks</h3>
+            <h3>📂 నా అప్‌లోడ్ చేసిన పాటలు (Uploaded Full Tracks)</h3>
             <span class="section-meta" id="customSongsMeta"></span>
           </div>
           <div class="songs-grid" id="customSongsGrid"></div>
         </div>
 
-        <!-- Curated Starter Library -->
+        <!-- Curated Bilingual Starter Library -->
         <div class="section-head">
-          <h3>🎶 Featured Telugu Songs Library</h3>
+          <h3>🎶 ప్రముఖ తెలుగు పాటలు (Featured Telugu Songs)</h3>
           <span class="section-meta" id="starterCountMeta"></span>
         </div>
         <div class="songs-grid" id="starterSongsGrid"></div>
 
-        <!-- Inline Family Recordings Gallery at bottom of Library -->
+        <!-- Family Recordings Gallery -->
         <div class="section-head" id="recordingsAnchor" style="margin-top:34px;">
-          <h3>🏆 Family Recordings Gallery</h3>
+          <h3>🏆 కుటుంబ రికార్డింగ్స్ గ్యాలరీ (Family Recordings)</h3>
           <span class="section-meta" id="recordingsCountMeta">0 saved</span>
         </div>
         <div id="recordingsContainer"></div>
@@ -122,31 +122,81 @@
                 <small id="stageSongSub">Movie • Singer</small>
               </div>
             </div>
-            <button type="button" class="btn btn-sm" id="backToLibraryBtn">← Back to Songs</button>
+            <button type="button" class="btn btn-sm" id="backToLibraryBtn">← పాటల లిస్ట్‌కి వెళ్ళండి</button>
+          </div>
+
+          <!-- Dual Mode Switcher: Full Song + Vocal Remover vs Full YouTube Karaoke Track (No Vocals) -->
+          <div class="source-mode-tabs" role="tablist" aria-label="Backing Track Mode">
+            <button type="button" class="source-mode-btn active" id="modeVocalRemoverBtn">🎧 Full Song + Vocal Remover</button>
+            <button type="button" class="source-mode-btn" id="modeKaraokeYtBtn">🎬 Karaoke Track (No Vocals — Full 4 Min)</button>
           </div>
 
           <div class="headphone-tip">
             <span>🎧</span>
-            <span>Use earphones/headphones while singing for the cleanest voice recording!</span>
+            <span>Use earphones/headphones while singing for the cleanest voice recording! (క్లీన్ వాయిస్ కోసం ఇయర్‌ఫోన్స్ వాడండి.)</span>
           </div>
 
           <div class="status-bar" id="stageStatus">
-            Tap <strong>Start Singing / Record</strong> when ready. We will count down 3–2–1!
+            Preparing your full Telugu song &amp; synced lyrics...
+          </div>
+
+          <!-- Optional Full-Length YouTube Karaoke Embed (shown in Karaoke Track mode) -->
+          <div id="youtubeKaraokeWrap" hidden>
+            <div class="youtube-embed-box">
+              <iframe
+                id="youtubeKaraokeIframe"
+                title="Telugu Karaoke Full Track"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:0.78rem;color:var(--muted);">
+              <span>🎬 Full Telugu karaoke video loaded! Play it above &amp; tap <strong>Start Singing / Record</strong> below to record your voice.</span>
+              <a id="openYtSearchLink" href="https://www.youtube.com" target="_blank" rel="noopener" class="btn btn-sm">Open on YouTube ↗</a>
+            </div>
+          </div>
+
+          <!-- Real-Time Web Audio Vocal Remover (Karaoke Mode) -->
+          <div class="vocal-remover-box" id="vocalRemoverBox">
+            <div class="vr-head">
+              <strong>🎙️ వాయిస్ తీసివేయండి (Real-Time Vocal Remover • Karaoke Mode)</strong>
+              <button type="button" class="vr-toggle" id="vocalRemoverToggleBtn">OFF — Original Singer</button>
+            </div>
+            <div class="vr-slider-row">
+              <span style="font-size:0.78rem;font-weight:700;color:var(--gold);min-width:96px;">Strength: <span id="vrStrengthVal">0%</span></span>
+              <input type="range" id="vrStrengthSlider" min="0" max="100" value="0" />
+            </div>
+            <div class="vr-scale-labels">
+              <span>0% Original Singer</span>
+              <span>50% Guide Vocal (Duet)</span>
+              <span>100% Pure Karaoke + Bass Boost</span>
+            </div>
+          </div>
+
+          <!-- Auto-Fetched LRCLIB Synced Lyrics + Telugu/English Toggle + Auto-Scroll Speed -->
+          <div class="lyrics-meta-strip">
+            <span id="lyricsSourceBadge">🔍 Checking LRCLIB synced lyrics...</span>
+            <span class="scroll-speed-wrap">
+              <span>Scroll Speed:</span>
+              <input type="range" id="autoScrollSpeedSlider" min="0.4" max="2.5" step="0.1" value="1.0" />
+              <span id="autoScrollSpeedVal">1.0×</span>
+            </span>
           </div>
 
           <div class="lyrics-tools">
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;color:var(--ink-soft);cursor:pointer;">
               <input type="checkbox" id="showTranslitCheck" checked />
-              Show English Transliteration
+              English Transliteration
             </label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="refetchLyricsBtn">🔄 Auto-Fetch Lyrics</button>
               <button type="button" class="btn btn-sm" id="togglePasteLyricsBtn">✏️ Paste / Edit Lyrics</button>
               <button type="button" class="btn btn-sm" id="manualNextLineBtn">Next Line ↓</button>
             </div>
           </div>
 
           <div class="paste-lyrics-drawer" id="pasteLyricsDrawer" hidden>
-            <textarea id="pasteLyricsTextarea" placeholder="Paste Telugu or English lyrics here (one line per row)..."></textarea>
+            <textarea id="pasteLyricsTextarea" placeholder="Paste Telugu or English lyrics (optional LRC timestamps [00:12.40] Line text)..."></textarea>
             <div style="display:flex;gap:8px;justify-content:flex-end;">
               <button type="button" class="btn btn-sm" id="cancelPasteLyricsBtn">Cancel</button>
               <button type="button" class="btn btn-gold btn-sm" id="applyPasteLyricsBtn">✓ Apply Lyrics</button>
@@ -169,7 +219,7 @@
           </div>
 
           <div class="stage-controls">
-            <button type="button" class="btn btn-rec" id="startRecordBtn">● Start Singing / Record</button>
+            <button type="button" class="btn btn-rec" id="startRecordBtn">● పాడండి / Record</button>
             <button type="button" class="btn btn-gold" id="pauseResumeBtn" disabled>⏸ Pause</button>
             <button type="button" class="btn" id="restartSongBtn" disabled>↺ Restart Song</button>
             <button type="button" class="btn btn-green" id="finishAndMixBtn" disabled>🎚️ Finish &amp; Mix</button>
@@ -186,19 +236,19 @@
               <div class="song-thumb" id="mixerThumb" aria-hidden="true">🎚️</div>
               <div>
                 <h2 id="mixerSongTitle">Studio Audio Mixer</h2>
-                <small id="mixerSongSub">Dial in your StarMaker mix — Voice, Music, FX &amp; Timing</small>
+                <small id="mixerSongSub">My Voice Volume • Music Volume • Vocal Remover • Reverb • Sync Offset</small>
               </div>
             </div>
             <button type="button" class="btn btn-sm" id="mixerBackToStageBtn">← Re-Record Take</button>
           </div>
 
           <div class="status-bar is-ok" id="mixerStatus">
-            ✨ Your vocal take is ready! Adjust sliders, choose an FX preset, and tap <strong>Preview Mix</strong>.
+            ✨ Your vocal take is ready! Adjust sliders, choose reverb FX &amp; Vocal Remover strength, then tap <strong>Preview Mix</strong>.
           </div>
 
           <div class="mixer-grid">
             <div class="console-knob">
-              <label for="voiceVolSlider"><span>🎤 Voice Volume</span><span class="val" id="voiceVolVal">110%</span></label>
+              <label for="voiceVolSlider"><span>🎤 My Voice Volume</span><span class="val" id="voiceVolVal">110%</span></label>
               <input type="range" id="voiceVolSlider" min="0" max="150" value="110" />
               <span class="knob-hint">Adjust recorded vocal loudness independently (0% – 150%).</span>
             </div>
@@ -207,15 +257,20 @@
               <input type="range" id="musicVolSlider" min="0" max="150" value="75" />
               <span class="knob-hint">Adjust background song/music loudness independently (0% – 150%).</span>
             </div>
-            <div class="console-knob" style="grid-column: 1 / -1;">
-              <label for="syncOffsetSlider"><span>⏱️ Vocal Sync Offset (Bluetooth Delay Fix)</span><span class="val" id="syncOffsetVal">0 ms</span></label>
+            <div class="console-knob">
+              <label for="mixerVrSlider"><span>🎙️ Vocal Remover (Original Singer)</span><span class="val" id="mixerVrVal">0%</span></label>
+              <input type="range" id="mixerVrSlider" min="0" max="100" value="0" />
+              <span class="knob-hint">0% = Full original singer • 100% = Pure Karaoke with 150Hz bass boost.</span>
+            </div>
+            <div class="console-knob">
+              <label for="syncOffsetSlider"><span>⏱️ Bluetooth Sync Offset</span><span class="val" id="syncOffsetVal">0 ms</span></label>
               <input type="range" id="syncOffsetSlider" min="-500" max="500" step="10" value="0" />
-              <span class="knob-hint">Slide left (negative) if your voice feels late behind the music, or right if early (-500ms to +500ms).</span>
+              <span class="knob-hint">Fix Bluetooth earphone delay (-500ms to +500ms).</span>
             </div>
           </div>
 
           <div>
-            <strong style="font-size:0.86rem;color:var(--gold);">✨ Voice Effects / Reverb Presets (Web Audio Convolver + Filter)</strong>
+            <strong style="font-size:0.86rem;color:var(--gold);">✨ Studio Reverb / Echo Presets</strong>
             <div class="fx-presets" id="fxPresetsGroup">
               <button type="button" class="fx-btn active" data-fx="studio">🎙️ Studio (Clean)</button>
               <button type="button" class="fx-btn" data-fx="hall">🏟️ Hall / Concert (Reverb)</button>
@@ -235,9 +290,9 @@
           </div>
 
           <div class="save-row">
-            <input type="text" id="singerNameInput" placeholder="Sung by... (e.g., Gangoli, Kalyani, Nandini)" />
-            <button type="button" class="btn btn-green" id="saveRecordingBtn">💾 Save Recording to Gallery</button>
-            <button type="button" class="btn btn-sing" id="downloadMixBtn">⬇ Download Mixed Audio (.wav)</button>
+            <input type="text" id="singerNameInput" placeholder="Sung by... (పాడినవారు — ఉదా: Gangoli, Kalyani)" />
+            <button type="button" class="btn btn-green" id="saveRecordingBtn">💾 Save Recording</button>
+            <button type="button" class="btn btn-sing" id="downloadMixBtn">⬇ Download Mixed (.wav)</button>
           </div>
         </div>
       </section>

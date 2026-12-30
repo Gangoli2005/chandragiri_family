@@ -1,13 +1,11 @@
 /**
- * Chandragiri Family Singing Studio — StarMaker-Inspired Interactive Engine
- * Modular vanilla JS:
- *  - IndexedDB persistence (saved_recordings + custom_songs)
- *  - Curated Telugu starter library + live iTunes Search API
- *  - Custom MP3 upload with Delete Song
- *  - Built-in Web Audio API synthesizer + OfflineAudioContext WAV mixer
- *  - Singing Stage: scrolling lyrics, live mic waveform/pitch visualizer, pause/resume/restart
- *  - Studio Mixer: Voice/Music 0-150%, ConvolverNode + BiquadFilterNode FX, -500..+500ms sync offset
- *  - Family Recordings Gallery with inline audio player, Download & Delete confirmations
+ * Chandragiri Family Singing Studio v2 — Full-Length Telugu Karaoke Engine
+ *  - Telugu script + English bilingual UI & search
+ *  - Multi-source full-song loader (JioSaavn wrapper -> Piped audio -> YouTube Karaoke embed -> iTunes fallback)
+ *  - Automatic LRCLIB synced lyrics ([MM:SS.xx] LRC parser + auto-scroll speed slider)
+ *  - Real-time Web Audio Vocal Remover (ChannelSplitter(2) + inverted Right phase + 150Hz bass boost)
+ *  - Studio Mixer (Voice/Music 0-150%, Convolver reverb presets, Bluetooth sync offset, Vocal Remover %)
+ *  - IndexedDB persistent Family Recordings Gallery & custom MP3 uploads with Delete confirmations
  */
 (function () {
   "use strict";
@@ -33,16 +31,25 @@
     previewAudioEl: null,
     previewBtnEl: null,
 
-    // Active Singing Session
+    // Active Stage State
     activeSong: null,
-    activeMusicBuffer: null,     // Decoded AudioBuffer (synth, custom upload, or CORS-allowed preview)
-    activeMusicFallbackUrl: "",  // Used if remote iTunes preview blocks CORS fetch for decoding
+    stageMode: "vocal-remover",   // "vocal-remover" | "youtube-karaoke"
+    activeMusicBuffer: null,      // Decoded stereo AudioBuffer (synth, upload, or full stream)
+    activeMusicFallbackUrl: "",   // HTMLAudioElement fallback if remote stream blocks CORS decode
     activeMusicFallbackEl: null,
     activeDuration: 0,
-    activeLyrics: [],
+    activeSourceLabel: "",
+    activeLyrics: [],             // [{ time: number|null, te: string, en: string }]
     activeLineIdx: -1,
+    lyricsAutoScrollSpeed: 1.0,
+    autoScrollTimer: null,
 
-    // Live Recording State
+    // Real-Time Vocal Remover (Karaoke Mode)
+    vocalRemoverOn: false,
+    vrStrength: 0,                // 0..100
+    liveVrNodes: null,            // { dryGain, wetGain, bassShelf }
+
+    // Live Recording
     audioCtx: null,
     micStream: null,
     micAnalyser: null,
@@ -56,15 +63,14 @@
     rafId: null,
     vizRafId: null,
 
-    // Mixer State (Raw Dry Vocal Take + Real-Time Web Audio Processing)
+    // Studio Mixer Console
     vocalBlob: null,
     vocalBuffer: null,
     voiceVol: 1.1,
     musicVol: 0.75,
-    fxPreset: "studio",          // "studio" | "hall" | "warm"
+    fxPreset: "studio",
     syncOffsetMs: 0,
     isPreviewingMix: false,
-    mixStopTimer: null,
     mixNodes: null,
     mixStartedAt: 0,
     mixRafId: null,
@@ -96,7 +102,19 @@
     return state.audioCtx;
   }
 
-  /* ==================== IndexedDB Persistence ==================== */
+  async function fetchJsonWithTimeout(url, timeoutMs = 4800) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const resp = await fetch(url, { signal: ctrl.signal });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /* ==================== IndexedDB Storage ==================== */
   function openDB() {
     return new Promise((resolve, reject) => {
       if (!("indexedDB" in window)) return resolve(null);
@@ -115,37 +133,34 @@
     });
   }
 
-  function idbGetAll(storeName) {
+  function idbGetAll(store) {
     return new Promise((resolve) => {
       if (!state.db) return resolve([]);
-      const tx = state.db.transaction(storeName, "readonly");
-      const req = tx.objectStore(storeName).getAll();
+      const req = state.db.transaction(store, "readonly").objectStore(store).getAll();
       req.onsuccess = () => resolve(req.result || []);
       req.onerror = () => resolve([]);
     });
   }
 
-  function idbPut(storeName, value) {
+  function idbPut(store, value) {
     return new Promise((resolve, reject) => {
       if (!state.db) return resolve();
-      const tx = state.db.transaction(storeName, "readwrite");
-      const req = tx.objectStore(storeName).put(value);
+      const req = state.db.transaction(store, "readwrite").objectStore(store).put(value);
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error);
     });
   }
 
-  function idbDelete(storeName, id) {
+  function idbDelete(store, id) {
     return new Promise((resolve, reject) => {
       if (!state.db) return resolve();
-      const tx = state.db.transaction(storeName, "readwrite");
-      const req = tx.objectStore(storeName).delete(id);
+      const req = state.db.transaction(store, "readwrite").objectStore(store).delete(id);
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error);
     });
   }
 
-  /* ==================== View Navigation ==================== */
+  /* ==================== Navigation & Status Helpers ==================== */
   function showView(viewId) {
     stopSongCardPreview();
     ["libraryView", "stageView", "mixerView"].forEach((id) => {
@@ -166,34 +181,40 @@
     el.innerHTML = html;
   }
 
-  /* ==================== Song Library Rendering ==================== */
+  /* ==================== Bilingual Song Cards ==================== */
   function renderSongThumbHtml(song) {
     if (song.coverUrl) {
-      return `<img class="song-thumb" src="${escapeHtml(song.coverUrl)}" alt="${escapeHtml(song.title)}" loading="lazy" />`;
+      return `<img class="song-thumb" src="${escapeHtml(song.coverUrl)}" alt="${escapeHtml(song.titleEn || song.title)}" loading="lazy" />`;
     }
     return `<div class="song-thumb" style="background:${song.coverGradient || "linear-gradient(135deg,#e91e8c,#f5c14b)"}">${song.coverEmoji || "🎵"}</div>`;
   }
 
   function songCardHtml(song, group) {
-    const badgeCls =
-      song.sourceType === "synth"
-        ? "badge-synth"
-        : song.sourceType === "custom"
-        ? "badge-custom"
-        : "badge-api";
-    const badgeTxt =
-      song.sourceType === "synth"
-        ? "Instrumental • Full Mix"
-        : song.sourceType === "custom"
-        ? "My Upload • Full Mix"
-        : "Live Preview";
+    let badgeCls = "badge-full";
+    let badgeTxt = "Full 3–5 min + Karaoke";
+    if (song.sourceType === "synth") {
+      badgeCls = "badge-synth";
+      badgeTxt = "Instrumental • Full Mix";
+    } else if (song.sourceType === "custom") {
+      badgeCls = "badge-custom";
+      badgeTxt = "My Full MP3 • Vocal Remover";
+    } else if (song.sourceType === "itunes") {
+      badgeCls = "badge-api";
+      badgeTxt = "30s Preview + YT Karaoke";
+    }
+
+    const teLine = song.titleTe || song.title;
+    const enLine = song.titleEn && song.titleEn !== teLine ? song.titleEn : "";
 
     return `
       <article class="song-card" data-group="${group}" data-song-id="${escapeHtml(song.id)}">
         <div class="song-card-top">
           ${renderSongThumbHtml(song)}
           <div class="song-meta">
-            <h4 class="song-title">${escapeHtml(song.title)}</h4>
+            <h4 class="song-title">
+              <span class="song-title-te">${escapeHtml(teLine)}</span>
+              ${enLine ? `<span class="song-title-en">(${escapeHtml(enLine)})</span>` : ""}
+            </h4>
             <p class="song-sub">${escapeHtml(song.movie || "")}${song.singer ? " • " + escapeHtml(song.singer) : ""}</p>
             <div class="song-badges">
               <span class="badge ${badgeCls}">${badgeTxt}</span>
@@ -204,10 +225,10 @@
         <div class="song-card-actions">
           ${
             song.previewUrl
-              ? `<button type="button" class="btn btn-sm" data-action="preview" title="Listen preview">▶ Preview</button>`
+              ? `<button type="button" class="btn btn-sm" data-action="preview" title="Listen">▶ Listen</button>`
               : ""
           }
-          <button type="button" class="btn btn-sing btn-sm" data-action="sing">Sing 🎤</button>
+          <button type="button" class="btn btn-sing btn-sm" data-action="sing">పాడండి 🎤 (Sing)</button>
           ${
             song.sourceType === "custom"
               ? `<button type="button" class="btn btn-danger btn-sm" data-action="delete-custom" title="Delete Song">🗑️</button>`
@@ -224,33 +245,30 @@
       if (state.category === "Custom") return false;
       if (state.category !== "All" && s.category !== state.category) return false;
       if (!q) return true;
-      return [s.title, s.movie, s.singer, s.category].some((f) =>
-        String(f || "").toLowerCase().includes(q)
-      );
+      const hay = [s.titleTe, s.titleEn, s.title, s.movie, s.singer, s.category, ...(s.aliases || [])]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
     });
   }
 
   function renderAllLibrarySections() {
-    // 1. Starter songs
     const starters = getFilteredStarter();
     $("starterCountMeta").textContent = `${starters.length} track(s)`;
     $("starterSongsGrid").innerHTML = starters.length
       ? starters.map((s) => songCardHtml(s, "starter")).join("")
-      : `<div class="empty-box" style="grid-column:1/-1;">No starter songs match — check Live Search Results above or upload a custom karaoke MP3!</div>`;
+      : `<div class="empty-box" style="grid-column:1/-1;">స్టార్టర్ లిస్ట్‌లో మ్యాచ్ కాలేదు — పై <strong>Live Search</strong> ఫలితాలు చూడండి లేదా మీ MP3 అప్‌లోడ్ చేయండి!</div>`;
 
-    // 2. Custom uploaded songs
     const q = $("songSearchInput").value.trim().toLowerCase();
-    const customs = state.customSongs.filter((s) => {
-      if (!q) return true;
-      return String(s.title || "").toLowerCase().includes(q);
-    });
+    const customs = state.customSongs.filter((s) =>
+      !q ? true : String(s.title || "").toLowerCase().includes(q)
+    );
     $("customSongsSection").hidden = customs.length === 0 && state.category !== "Custom";
     $("customSongsMeta").textContent = `${customs.length} track(s)`;
     $("customSongsGrid").innerHTML = customs.length
       ? customs.map((s) => songCardHtml(s, "custom")).join("")
-      : `<div class="empty-box" style="grid-column:1/-1;">No uploaded karaoke songs yet. Tap <strong>+ Upload Karaoke MP3</strong> above to add one!</div>`;
+      : `<div class="empty-box" style="grid-column:1/-1;">ఇంకా MP3లు అప్‌లోడ్ చేయలేదు. <strong>+ Upload Full MP3 / Karaoke</strong> బటన్ నొక్కండి!</div>`;
 
-    // 3. API search results
     if (state.apiSongs.length) {
       $("apiResultsSection").hidden = false;
       $("apiResultsGrid").innerHTML = state.apiSongs.map((s) => songCardHtml(s, "api")).join("");
@@ -264,8 +282,73 @@
     return null;
   }
 
-  /* ==================== Live iTunes Search API ==================== */
-  async function searchItunesSongs(rawQuery) {
+  /* ==================== Multi-Source Full-Song Search (Saavn -> Piped -> iTunes) ==================== */
+  async function fetchFullSongFromSaavn(query) {
+    const endpoints = [
+      `https://saavn.dev/api/search/songs?query=${encodeURIComponent(query)}&limit=10`,
+      `https://jiosaavn-api-privatecvc2.vercel.app/search/songs?query=${encodeURIComponent(query)}&limit=10`,
+    ];
+    for (const url of endpoints) {
+      try {
+        const json = await fetchJsonWithTimeout(url, 4500);
+        const list = (json && json.data && json.data.results) || [];
+        if (list.length) {
+          return list
+            .map((t) => {
+              const dlArr = t.downloadUrl || [];
+              const best = dlArr[dlArr.length - 1] || {};
+              const imgArr = t.image || [];
+              const img = (imgArr[imgArr.length - 1] || {}).url || (imgArr[imgArr.length - 1] || {}).link || "";
+              const streamUrl = best.url || best.link || "";
+              if (!streamUrl) return null;
+              return {
+                id: `saavn-${t.id}`,
+                titleTe: t.name || query,
+                titleEn: t.name || query,
+                title: t.name || query,
+                movie: (t.album && t.album.name) || "Telugu Full Track",
+                singer:
+                  (t.artists && t.artists.primary && t.artists.primary.map((a) => a.name).join(", ")) ||
+                  t.primaryArtists ||
+                  "Telugu Singer",
+                duration: t.duration ? fmtTime(Number(t.duration)) : "Full",
+                coverUrl: img,
+                fullStreamUrl: streamUrl,
+                previewUrl: streamUrl,
+                sourceType: "full-stream",
+                lyrics: [],
+              };
+            })
+            .filter(Boolean);
+        }
+      } catch {
+        // try next endpoint
+      }
+    }
+    return [];
+  }
+
+  async function searchPipedKaraokeVideoId(query) {
+    const pipedHosts = ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de"];
+    for (const host of pipedHosts) {
+      try {
+        const json = await fetchJsonWithTimeout(
+          `${host}/search?q=${encodeURIComponent(query + " telugu karaoke with lyrics")}&filter=videos`,
+          4000
+        );
+        const item = (json && json.items || []).find((it) => it && it.url && it.url.includes("v="));
+        if (item) {
+          const m = item.url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+          if (m) return m[1];
+        }
+      } catch {
+        // continue fallback
+      }
+    }
+    return null;
+  }
+
+  async function performMultiSourceSearch(rawQuery) {
     const query = rawQuery.trim();
     if (!query) {
       state.apiSongs = [];
@@ -275,40 +358,50 @@
     }
 
     $("apiResultsSection").hidden = false;
-    $("apiResultsMeta").textContent = `Searching iTunes for "${query}"...`;
-    $("apiResultsGrid").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">⏳ Fetching matching Telugu songs &amp; album covers...</div>`;
+    $("apiResultsMeta").textContent = `Searching full Telugu songs for "${query}"...`;
+    $("apiResultsGrid").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">⏳ పూర్తి తెలుగు పాటల కోసం వెతుకుతున్నాము...</div>`;
 
-    try {
-      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query + " telugu")}&media=music&entity=song&country=IN&limit=25`;
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error("API error");
-      const data = await resp.json();
-      const tracks = (data.results || []).filter((t) => t.previewUrl);
-      state.apiSongs = tracks.map((t) => ({
-        id: `itunes-${t.trackId}`,
-        title: t.trackName,
-        movie: t.collectionName || "Telugu Single",
-        singer: t.artistName || "Telugu Artist",
-        duration: t.trackTimeMillis ? fmtTime(t.trackTimeMillis / 1000) : "0:30",
-        coverUrl: (t.artworkUrl100 || "").replace("100x100bb", "300x300bb"),
-        previewUrl: t.previewUrl,
-        sourceType: "itunes",
-        lyrics: [
-          { te: `🎶 ${t.trackName} — ప్రివ్యూ ప్లే అవుతోంది!`, en: "Sing along with the live 30s preview." },
-          { te: "✏️ కింద 'Paste / Edit Lyrics' నొక్కి మీ పాట లిరిక్స్ పేస్ట్ చేసుకోండి.", en: "Tap 'Paste / Edit Lyrics' below to add Telugu lyrics." },
-        ],
-      }));
+    // 1. Primary: Full-Length Saavn API wrapper
+    let results = await fetchFullSongFromSaavn(query + " telugu");
+    let sourceMsg = `${results.length} Full-Length Telugu Song(s) found!`;
 
-      $("apiResultsMeta").textContent = state.apiSongs.length
-        ? `${state.apiSongs.length} Telugu match(es) • 30s playable previews`
-        : `No live matches found for "${query}".`;
-      $("apiResultsGrid").innerHTML = state.apiSongs.length
-        ? state.apiSongs.map((s) => songCardHtml(s, "api")).join("")
-        : `<div class="empty-box" style="grid-column:1/-1;">No matching Telugu tracks found on iTunes. Try another spelling or upload a custom karaoke MP3.</div>`;
-    } catch {
-      $("apiResultsMeta").textContent = "Could not reach search API.";
-      $("apiResultsGrid").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">Live search is temporarily unavailable (check internet). You can still sing all featured songs or upload your own MP3!</div>`;
+    // 2. Fallback: iTunes Search API (always includes YouTube Full Karaoke tab inside stage!)
+    if (!results.length) {
+      try {
+        const itJson = await fetchJsonWithTimeout(
+          `https://itunes.apple.com/search?term=${encodeURIComponent(query + " telugu")}&media=music&entity=song&country=IN&limit=20`,
+          5000
+        );
+        results = ((itJson && itJson.results) || [])
+          .filter((t) => t.previewUrl)
+          .map((t) => ({
+            id: `itunes-${t.trackId}`,
+            titleTe: t.trackName,
+            titleEn: t.trackName,
+            title: t.trackName,
+            movie: t.collectionName || "Telugu Hit",
+            singer: t.artistName || "Telugu Artist",
+            duration: t.trackTimeMillis ? fmtTime(t.trackTimeMillis / 1000) : "0:30",
+            coverUrl: (t.artworkUrl100 || "").replace("100x100bb", "300x300bb"),
+            previewUrl: t.previewUrl,
+            searchQuery: `${t.trackName} ${t.artistName || ""} telugu`,
+            sourceType: "itunes",
+            lyrics: [],
+          }));
+        sourceMsg = results.length
+          ? `${results.length} match(es) — Tap Sing for Full YouTube Karaoke Track (4 min) or 30s Preview!`
+          : `No live matches for "${query}".`;
+      } catch {
+        results = [];
+        sourceMsg = "Live search offline — try Featured songs or Upload Full MP3.";
+      }
     }
+
+    state.apiSongs = results;
+    $("apiResultsMeta").textContent = sourceMsg;
+    $("apiResultsGrid").innerHTML = results.length
+      ? results.map((s) => songCardHtml(s, "api")).join("")
+      : `<div class="empty-box" style="grid-column:1/-1;">No matching songs found. Try typing in English or uploading your own MP3!</div>`;
   }
 
   function stopSongCardPreview() {
@@ -317,30 +410,179 @@
       state.previewAudioEl = null;
     }
     if (state.previewBtnEl) {
-      state.previewBtnEl.textContent = "▶ Preview";
+      state.previewBtnEl.textContent = "▶ Listen";
       state.previewBtnEl = null;
     }
   }
 
-  /* ==================== Custom Karaoke MP3 Upload & Delete ==================== */
+  /* ==================== Auto-Fetch Synced Lyrics via LRCLIB API ==================== */
+  function parseLrcLyrics(raw) {
+    const lines = String(raw || "").split(/\r?\n/);
+    const out = [];
+    for (const ln of lines) {
+      const m = ln.match(/^\[(\d{1,2}):(\d{2}(?:\.\d+)?)\]\s*(.*)$/);
+      if (m) {
+        const text = m[3].trim();
+        if (text) out.push({ time: Number(m[1]) * 60 + Number(m[2]), te: text, en: "" });
+      } else if (ln.trim()) {
+        out.push({ time: null, te: ln.trim(), en: "" });
+      }
+    }
+    return out;
+  }
+
+  async function autoFetchLyricsForSong(song) {
+    const badge = $("lyricsSourceBadge");
+    if (song.sourceType === "synth" && song.lyrics && song.lyrics.length) {
+      state.activeLyrics = song.lyrics.map((l) => ({ time: null, te: l.te, en: l.en || "" }));
+      badge.textContent = "✨ Built-in Telugu + English Synced Lyrics";
+      renderStageLyrics();
+      return;
+    }
+    if (song.sourceType === "custom" && song.lyrics && song.lyrics.length) {
+      state.activeLyrics = song.lyrics.map((l) => ({ time: null, te: l.te, en: l.en || "" }));
+      badge.textContent = "📂 Custom Lyrics — tap Paste / Edit to update";
+      renderStageLyrics();
+      return;
+    }
+
+    const qTitle = (song.titleEn || song.title || "").replace(/\([^)]*\)/g, "").trim();
+    const qArtist = (song.singer || "").split(/[,•]/)[0].trim();
+    badge.textContent = "🔍 Fetching synced lyrics from LRCLIB...";
+
+    let hit = null;
+    try {
+      if (qTitle && qArtist) {
+        const exact = await fetchJsonWithTimeout(
+          `https://lrclib.net/api/get?track_name=${encodeURIComponent(qTitle)}&artist_name=${encodeURIComponent(qArtist)}`,
+          4200
+        );
+        if (exact && (exact.syncedLyrics || exact.plainLyrics)) hit = exact;
+      }
+    } catch {
+      // try search fallback
+    }
+
+    if (!hit && qTitle) {
+      try {
+        const arr = await fetchJsonWithTimeout(
+          `https://lrclib.net/api/search?q=${encodeURIComponent(qTitle + " telugu")}`,
+          4500
+        );
+        if (Array.isArray(arr) && arr.length) {
+          hit = arr.find((x) => x.syncedLyrics) || arr.find((x) => x.plainLyrics) || null;
+        }
+      } catch {
+        // ignore network error
+      }
+    }
+
+    if (hit && hit.syncedLyrics) {
+      state.activeLyrics = parseLrcLyrics(hit.syncedLyrics);
+      badge.textContent = `✅ Auto-Synced LRC Lyrics Loaded (${state.activeLyrics.length} lines • LRCLIB)`;
+    } else if (hit && hit.plainLyrics) {
+      state.activeLyrics = parseLrcLyrics(hit.plainLyrics);
+      badge.textContent = `📝 Lyrics Loaded (${state.activeLyrics.length} lines — use Scroll Speed!)`;
+    } else {
+      state.activeLyrics = [
+        { time: null, te: `🎶 ${song.titleTe || song.title}`, en: "No auto-synced lyrics found in LRCLIB for this track." },
+        { time: null, te: "✏️ పై 'Paste / Edit Lyrics' నొక్కి తెలుగు లేదా ఇంగ్లీష్ లిరిక్స్ పేస్ట్ చేయండి!", en: "Tap 'Paste / Edit Lyrics' above to paste lyrics or watch the Karaoke video tab." },
+      ];
+      badge.textContent = "ℹ️ Not in LRCLIB — paste lyrics or switch to Karaoke Video tab";
+    }
+    state.activeLineIdx = -1;
+    renderStageLyrics();
+  }
+
+  /* ==================== Real-Time Web Audio Vocal Remover Graph ==================== */
+  /**
+   * Connects sourceNode -> stereo ChannelSplitter(2) -> Left + Inverted Right (-1)
+   * through a 150Hz lowshelf Bass & Drum Boost filter, crossfading smoothly
+   * between Original (0%) and Pure Phase-Cancelled Karaoke (100%).
+   */
+  function buildVocalRemoverBus(ctx, sourceNode, destNode, strengthPct) {
+    const s = Math.max(0, Math.min(1, (strengthPct || 0) / 100));
+
+    // Path A: Original full song
+    const dryGain = ctx.createGain();
+    dryGain.gain.value = 1 - s;
+    sourceNode.connect(dryGain);
+    dryGain.connect(destNode);
+
+    // Path B: Center-Channel Phase Cancellation (L - R) + 150Hz Bass Boost!
+    const splitter = ctx.createChannelSplitter(2);
+    const invRight = ctx.createGain();
+    invRight.gain.value = -1;
+    const sumNode = ctx.createGain();
+    sumNode.gain.value = 0.9;
+
+    const bassShelf = ctx.createBiquadFilter();
+    bassShelf.type = "lowshelf";
+    bassShelf.frequency.value = 150;
+    bassShelf.gain.value = 6.5 * s;
+
+    const wetGain = ctx.createGain();
+    wetGain.gain.value = s;
+
+    sourceNode.connect(splitter);
+    splitter.connect(sumNode, 0);          // Left channel (+1)
+    splitter.connect(invRight, 1);         // Right channel -> invert (-1)
+    invRight.connect(sumNode);             // Sum: L + (-R) cancels center-panned vocals!
+    sumNode.connect(bassShelf);
+    bassShelf.connect(wetGain);
+    wetGain.connect(destNode);
+
+    return { dryGain, wetGain, bassShelf };
+  }
+
+  function updateVocalRemoverUI() {
+    const pct = state.vocalRemoverOn ? state.vrStrength : 0;
+    $("vrStrengthVal").textContent = `${state.vrStrength}%`;
+    $("vrStrengthSlider").value = String(state.vrStrength);
+    $("mixerVrSlider").value = String(pct);
+    $("mixerVrVal").textContent = `${pct}%`;
+
+    const btn = $("vocalRemoverToggleBtn");
+    btn.classList.toggle("is-on", state.vocalRemoverOn);
+    btn.textContent = state.vocalRemoverOn
+      ? `ON — ${state.vrStrength === 100 ? "Pure Karaoke" : "Vocal Reduced"}`
+      : "OFF — Original Singer";
+
+    if (state.liveVrNodes && state.audioCtx) {
+      const s = pct / 100;
+      const now = state.audioCtx.currentTime;
+      try {
+        state.liveVrNodes.dryGain.gain.setValueAtTime(1 - s, now);
+        state.liveVrNodes.wetGain.gain.setValueAtTime(s, now);
+        state.liveVrNodes.bassShelf.gain.setValueAtTime(6.5 * s, now);
+      } catch {
+        state.liveVrNodes.dryGain.gain.value = 1 - s;
+        state.liveVrNodes.wetGain.gain.value = s;
+        state.liveVrNodes.bassShelf.gain.value = 6.5 * s;
+      }
+    }
+  }
+
+  /* ==================== Custom Full-Length MP3 Upload & Delete ==================== */
   async function handleCustomMp3Upload(file) {
     if (!file) return;
     const title = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Custom Karaoke Track";
-    let durStr = "";
+    let durStr = "Full";
     try {
       const arr = await file.arrayBuffer();
-      const ctx = ensureAudioCtx();
-      const buf = await ctx.decodeAudioData(arr.slice(0));
+      const buf = await ensureAudioCtx().decodeAudioData(arr.slice(0));
       durStr = fmtTime(buf.duration);
     } catch {
-      durStr = "Audio";
+      // keep fallback
     }
 
     const item = {
       id: `custom-${Date.now()}`,
+      titleTe: title,
+      titleEn: "Uploaded Full Song",
       title,
       movie: "Family Custom Upload",
-      singer: "Uploaded Karaoke Track",
+      singer: "Full Stereo Audio",
       duration: durStr,
       category: "Custom",
       coverEmoji: "💿",
@@ -348,42 +590,37 @@
       sourceType: "custom",
       blob: file,
       createdAt: Date.now(),
-      lyrics: [
-        { te: `🎶 ${title}`, en: "Custom karaoke track loaded! Tap 'Paste / Edit Lyrics' to add lyrics." },
-      ],
+      lyrics: [],
     };
-
     try {
       await idbPut(STORE_CUSTOM, item);
       state.customSongs.unshift(item);
       renderAllLibrarySections();
-      alert(`✅ Added "${title}" to Uploaded Karaoke Tracks! Tap "Sing 🎤" to perform.`);
+      alert(`✅ "${title}" uploaded! Tap "పాడండి 🎤" to use the real-time Vocal Remover & full studio mixer.`);
     } catch {
-      alert("Could not save this audio file locally (storage may be full).");
+      alert("Could not save audio file (browser storage may be full).");
     }
   }
 
   async function deleteCustomSong(id) {
     const song = state.customSongs.find((s) => s.id === id);
-    if (!song) return;
-    if (!confirm(`Delete uploaded song "${song.title}"?`)) return;
+    if (!song || !confirm(`Delete uploaded song "${song.title}"?`)) return;
     try {
       await idbDelete(STORE_CUSTOM, id);
       state.customSongs = state.customSongs.filter((s) => s.id !== id);
       renderAllLibrarySections();
     } catch {
-      alert("Could not delete song from browser storage.");
+      alert("Could not delete song.");
     }
   }
 
-  /* ==================== Synthesized Instrumental Renderer ==================== */
+  /* ==================== Synthesized Built-in Backing Renderer ==================== */
   async function renderSynthToBuffer(synthCfg) {
     const sr = 44100;
     const beat = synthCfg.beatSec || 0.5;
     const phraseSec = synthCfg.melody.reduce((a, n) => a + n[1], 0) * beat;
     const repeats = Math.max(2, Math.ceil(42 / Math.max(6, phraseSec)));
     const totalSec = Math.min(68, repeats * phraseSec + 1.5);
-
     const off = new OfflineAudioContext(2, Math.ceil(totalSec * sr), sr);
     const filter = off.createBiquadFilter();
     filter.type = "lowpass";
@@ -442,19 +679,47 @@
     return await off.startRendering();
   }
 
-  /* ==================== Singing Stage Loading & Lyrics ==================== */
+  /* ==================== Open Singing Stage (Dual Mode + LRCLIB!) ==================== */
+  async function loadYouTubeKaraokeEmbed(song) {
+    const q = encodeURIComponent(`${song.titleEn || song.title} telugu karaoke with lyrics`);
+    $("openYtSearchLink").href = `https://www.youtube.com/results?search_query=${q}`;
+    const iframe = $("youtubeKaraokeIframe");
+    iframe.src = "about:blank";
+    const vidId = await searchPipedKaraokeVideoId(song.titleEn || song.title);
+    iframe.src = vidId
+      ? `https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1`
+      : `https://www.youtube.com/embed?listType=search&list=${q}`;
+  }
+
+  function applyStageModeUI(mode) {
+    state.stageMode = mode;
+    const isYt = mode === "youtube-karaoke";
+    $("modeVocalRemoverBtn").classList.toggle("active", !isYt);
+    $("modeKaraokeYtBtn").classList.toggle("active", isYt);
+    $("youtubeKaraokeWrap").hidden = !isYt;
+    $("vocalRemoverBox").hidden = isYt;
+
+    if (isYt && state.activeSong) {
+      loadYouTubeKaraokeEmbed(state.activeSong);
+      setStageStatus("🎬 Full Telugu Karaoke video ready! Play the video above & tap <strong>పాడండి / Record</strong> to record your voice.");
+      $("startRecordBtn").disabled = false;
+    } else if (!isYt && state.activeSourceLabel) {
+      setStageStatus(state.activeSourceLabel);
+    }
+  }
+
   async function openSingingStage(song) {
     stopAllStageAudio();
     stopMixPreview();
     state.activeSong = song;
     state.activeMusicBuffer = null;
     state.activeMusicFallbackUrl = "";
-    state.activeLyrics = (song.lyrics || []).map((l) => ({ ...l }));
+    state.activeLyrics = [];
     state.activeLineIdx = -1;
     state.vocalBlob = null;
     state.vocalBuffer = null;
+    state.activeSourceLabel = "";
 
-    // Header thumbnail
     const stThumb = $("stageThumb");
     if (song.coverUrl) {
       stThumb.innerHTML = `<img src="${escapeHtml(song.coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />`;
@@ -463,7 +728,9 @@
       stThumb.textContent = song.coverEmoji || "🎤";
       stThumb.style.background = song.coverGradient || "linear-gradient(135deg,#e91e8c,#f5c14b)";
     }
-    $("stageSongTitle").textContent = song.title;
+    $("stageSongTitle").textContent = song.titleTe && song.titleEn && song.titleTe !== song.titleEn
+      ? `${song.titleTe} (${song.titleEn})`
+      : song.titleTe || song.title;
     $("stageSongSub").textContent = `${song.movie || ""}${song.singer ? " • " + song.singer : ""}`;
     $("stageProgFill").style.width = "0%";
     $("stageTimeLabel").textContent = "0:00 / --:--";
@@ -474,61 +741,101 @@
     $("stageDiscardBtn").disabled = true;
     $("pasteLyricsDrawer").hidden = true;
 
+    // Reset Vocal Remover cleanly (leave OFF for pure synth instrumentals)
+    state.vocalRemoverOn = song.sourceType === "custom" || song.sourceType === "full-stream";
+    state.vrStrength = state.vocalRemoverOn ? 85 : 0;
+    updateVocalRemoverUI();
+
+    applyStageModeUI("vocal-remover");
     renderStageLyrics();
     drawIdleVisualizer();
     showView("stageView");
-    setStageStatus("⏳ Loading music track...");
+    setStageStatus("⏳ Loading full Telugu track & auto-synced lyrics...");
+
+    // Kick off LRCLIB auto-fetch in parallel so lyrics appear immediately!
+    autoFetchLyricsForSong(song);
 
     try {
       const ctx = ensureAudioCtx();
       if (song.sourceType === "synth") {
         state.activeMusicBuffer = await renderSynthToBuffer(song.synth);
         state.activeDuration = state.activeMusicBuffer.duration;
-        setStageStatus("🎶 Instrumental backing ready! Put on earphones & tap <strong>Start Singing / Record</strong>.");
+        state.activeSourceLabel = "🎶 Built-in instrumental ready (no vocals!). Tap <strong>పాడండి / Record</strong>.";
       } else if (song.sourceType === "custom" && song.blob) {
         const arr = await song.blob.arrayBuffer();
         state.activeMusicBuffer = await ctx.decodeAudioData(arr.slice(0));
         state.activeDuration = state.activeMusicBuffer.duration;
-        setStageStatus("📂 Custom karaoke loaded! Ready to record your full-length performance.");
+        state.activeSourceLabel = `📂 Full song loaded (${fmtTime(state.activeDuration)})! Toggle <strong>Vocal Remover</strong> & sing.`;
       } else {
-        // iTunes live preview (either direct or via query lookup)
-        let previewUrl = song.previewUrl || "";
-        if (!previewUrl && song.itunesQuery) {
-          const resp = await fetch(
-            `https://itunes.apple.com/search?term=${encodeURIComponent(song.itunesQuery)}&media=music&entity=song&country=IN&limit=3`
-          );
-          const data = await resp.json();
-          const hit = (data.results || []).find((t) => t.previewUrl);
-          if (hit) {
-            previewUrl = hit.previewUrl;
-            song.previewUrl = previewUrl;
-            if (!song.coverUrl && hit.artworkUrl100) {
-              song.coverUrl = hit.artworkUrl100.replace("100x100bb", "300x300bb");
+        // Resolve full-length stream (Saavn -> existing fullStreamUrl -> iTunes fallback)
+        let streamUrl = song.fullStreamUrl || "";
+        let isFull = Boolean(song.fullStreamUrl);
+        if (!streamUrl && song.searchQuery) {
+          const hits = await fetchFullSongFromSaavn(song.searchQuery);
+          if (hits.length) {
+            streamUrl = hits[0].fullStreamUrl;
+            isFull = true;
+            if (!song.coverUrl && hits[0].coverUrl) {
+              song.coverUrl = hits[0].coverUrl;
               stThumb.innerHTML = `<img src="${escapeHtml(song.coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />`;
             }
           }
         }
-        if (!previewUrl) throw new Error("No preview URL found");
+        if (!streamUrl && song.previewUrl) {
+          streamUrl = song.previewUrl;
+        }
+        if (!streamUrl && song.searchQuery) {
+          try {
+            const it = await fetchJsonWithTimeout(
+              `https://itunes.apple.com/search?term=${encodeURIComponent(song.searchQuery)}&media=music&entity=song&country=IN&limit=3`,
+              4500
+            );
+            const t = (it.results || []).find((x) => x.previewUrl);
+            if (t) {
+              streamUrl = t.previewUrl;
+              if (!song.coverUrl && t.artworkUrl100) {
+                song.coverUrl = t.artworkUrl100.replace("100x100bb", "300x300bb");
+                stThumb.innerHTML = `<img src="${escapeHtml(song.coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />`;
+              }
+            }
+          } catch {}
+        }
+
+        if (!streamUrl) {
+          // No direct MP3 stream reachable — switch cleanly to Full YouTube Karaoke Track!
+          state.activeDuration = 240;
+          state.activeSourceLabel = "🎬 Direct MP3 unavailable — switched to Full 4-Min YouTube Karaoke Track!";
+          applyStageModeUI("youtube-karaoke");
+          $("stageTimeLabel").textContent = "0:00 / ~4:00";
+          $("startRecordBtn").disabled = false;
+          return;
+        }
 
         try {
-          const r = await fetch(previewUrl, { mode: "cors" });
-          if (!r.ok) throw new Error("CORS blocked");
+          const r = await fetch(streamUrl, { mode: "cors" });
+          if (!r.ok) throw new Error("CORS");
           const arr = await r.arrayBuffer();
           state.activeMusicBuffer = await ctx.decodeAudioData(arr.slice(0));
           state.activeDuration = state.activeMusicBuffer.duration;
-          setStageStatus("🎵 Live track loaded! Tap <strong>Start Singing / Record</strong> — full studio mix enabled!");
+          state.activeSourceLabel = isFull
+            ? `🎧 Full ${fmtTime(state.activeDuration)} song ready with real-time <strong>Vocal Remover</strong>!`
+            : `🎵 30s preview loaded (tap <strong>Karaoke Track</strong> tab above for full 4-min video!).`;
         } catch {
-          // Graceful fallback if remote CDN blocks fetch/CORS decoding
-          state.activeMusicFallbackUrl = previewUrl;
-          state.activeDuration = 30;
-          setStageStatus("🎵 Live preview ready! (Remote preview plays alongside your recording.)");
+          state.activeMusicFallbackUrl = streamUrl;
+          state.activeDuration = isFull ? 220 : 30;
+          state.activeSourceLabel = isFull
+            ? `🎧 Full song stream ready! (For best Vocal Remover cancellation, upload MP3 from device.)`
+            : `🎵 30s preview ready — switch to <strong>Karaoke Track (Full 4 Min)</strong> tab above for full length!`;
         }
       }
 
+      setStageStatus(state.activeSourceLabel);
       $("stageTimeLabel").textContent = `0:00 / ${fmtTime(state.activeDuration)}`;
       $("startRecordBtn").disabled = false;
     } catch {
-      setStageStatus("⚠️ Could not load audio for this song. Try searching another track or upload your own MP3!", "is-live");
+      state.activeDuration = 240;
+      applyStageModeUI("youtube-karaoke");
+      $("startRecordBtn").disabled = false;
     }
   }
 
@@ -536,7 +843,7 @@
     const showEn = $("showTranslitCheck").checked;
     const box = $("lyricsStage");
     if (!state.activeLyrics.length) {
-      box.innerHTML = `<div class="empty-box">No lyrics yet. Tap <strong>✏️ Paste / Edit Lyrics</strong> above to add Telugu or English lines!</div>`;
+      box.innerHTML = `<div class="empty-box">⏳ Loading synced lyrics... or tap <strong>✏️ Paste / Edit Lyrics</strong>.</div>`;
       return;
     }
     box.innerHTML = state.activeLyrics
@@ -560,9 +867,7 @@
       el.classList.toggle("is-active", i === clamped);
       el.classList.toggle("is-past", i < clamped);
     });
-    if (lines[clamped]) {
-      lines[clamped].scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    if (lines[clamped]) lines[clamped].scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   /* ==================== Live Pitch & Waveform Visualizer ==================== */
@@ -579,30 +884,20 @@
     $("livePitchReadout").textContent = "Mic Standby";
   }
 
-  function estimateRoughPitch(buf, sr) {
+  function estimatePitch(buf, sr) {
     let rms = 0;
     for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
     rms = Math.sqrt(rms / buf.length);
     if (rms < 0.015) return null;
-    // Simple autocorrelation pitch estimate for live stage glow
-    let bestOffset = -1;
-    let bestCorr = 0;
-    const maxOffset = Math.min(Math.floor(sr / 85), Math.floor(buf.length / 2));
-    const minOffset = Math.max(16, Math.floor(sr / 900));
-    for (let off = minOffset; off < maxOffset; off++) {
+    let bestOff = -1, bestCorr = 0;
+    const maxOff = Math.min(Math.floor(sr / 85), Math.floor(buf.length / 2));
+    const minOff = Math.max(16, Math.floor(sr / 900));
+    for (let off = minOff; off < maxOff; off++) {
       let corr = 0;
-      for (let i = 0; i < maxOffset; i += 2) {
-        corr += buf[i] * buf[i + off];
-      }
-      if (corr > bestCorr) {
-        bestCorr = corr;
-        bestOffset = off;
-      }
+      for (let i = 0; i < maxOff; i += 2) corr += buf[i] * buf[i + off];
+      if (corr > bestCorr) { bestCorr = corr; bestOff = off; }
     }
-    if (bestOffset > 0 && bestCorr > 0.25) {
-      return Math.round(sr / bestOffset);
-    }
-    return null;
+    return bestOff > 0 && bestCorr > 0.25 ? Math.round(sr / bestOff) : null;
   }
 
   function startVizLoop() {
@@ -612,30 +907,24 @@
     if (!analyser) return;
     const td = new Float32Array(analyser.fftSize);
     const fd = new Uint8Array(analyser.frequencyBinCount);
-
     const draw = () => {
       if (!state.isRecording) return;
       analyser.getFloatTimeDomainData(td);
       analyser.getByteFrequencyData(fd);
-
       g.fillStyle = "#070b15";
       g.fillRect(0, 0, c.width, c.height);
 
-      // Subtle magenta/gold spectrum bars
-      const barCount = 48;
-      const step = Math.floor(fd.length / barCount);
-      const bw = c.width / barCount;
-      for (let i = 0; i < barCount; i++) {
-        const val = fd[i * step] / 255;
-        const bh = Math.max(3, val * (c.height - 8));
+      const bars = 48;
+      const step = Math.floor(fd.length / bars);
+      const bw = c.width / bars;
+      for (let i = 0; i < bars; i++) {
+        const bh = Math.max(3, (fd[i * step] / 255) * (c.height - 8));
         const grad = g.createLinearGradient(0, c.height, 0, c.height - bh);
         grad.addColorStop(0, "rgba(233,30,140,0.45)");
-        grad.addColorStop(1, "rgba(245,193,75,0.65)");
+        grad.addColorStop(1, "rgba(245,193,75,0.68)");
         g.fillStyle = grad;
         g.fillRect(i * bw + 2, c.height - bh, bw - 4, bh);
       }
-
-      // Live glowing waveform line
       g.strokeStyle = "#fff8dc";
       g.lineWidth = 2.4;
       g.beginPath();
@@ -647,24 +936,19 @@
       }
       g.stroke();
 
-      const hz = state.isPaused ? null : estimateRoughPitch(td, state.audioCtx ? state.audioCtx.sampleRate : 44100);
-      $("livePitchReadout").textContent = state.isPaused
-        ? "Paused"
-        : hz
-        ? `Pitch ~${hz} Hz 🎵`
-        : "Listening...";
-
+      const hz = state.isPaused ? null : estimatePitch(td, state.audioCtx ? state.audioCtx.sampleRate : 44100);
+      $("livePitchReadout").textContent = state.isPaused ? "Paused" : hz ? `Pitch ~${hz} Hz 🎵` : "Listening...";
       state.vizRafId = requestAnimationFrame(draw);
     };
     state.vizRafId = requestAnimationFrame(draw);
   }
 
-  /* ==================== Singing Recording Controls ==================== */
+  /* ==================== Recording & Sync ==================== */
   async function runCountdown() {
     const ov = $("countdownOverlay");
     ov.hidden = false;
-    for (const label of ["3", "2", "1", "Sing! 🎤"]) {
-      ov.textContent = label;
+    for (const lbl of ["3", "2", "1", "పాడండి! 🎤"]) {
+      ov.textContent = lbl;
       await new Promise((r) => setTimeout(r, 680));
     }
     ov.hidden = true;
@@ -672,11 +956,13 @@
 
   function startMusicAt(offsetSec) {
     stopMusicOnly();
+    if (state.stageMode === "youtube-karaoke") return; // User controls embedded YouTube player
     const ctx = ensureAudioCtx();
     if (state.activeMusicBuffer) {
       const src = ctx.createBufferSource();
       src.buffer = state.activeMusicBuffer;
-      src.connect(ctx.destination);
+      const vrPct = state.vocalRemoverOn ? state.vrStrength : 0;
+      state.liveVrNodes = buildVocalRemoverBus(ctx, src, ctx.destination, vrPct);
       src.start(0, Math.max(0, offsetSec));
       state.musicSrcNode = src;
     } else if (state.activeMusicFallbackUrl) {
@@ -692,6 +978,7 @@
       try { state.musicSrcNode.stop(); } catch {}
       state.musicSrcNode = null;
     }
+    state.liveVrNodes = null;
     if (state.activeMusicFallbackEl) {
       state.activeMusicFallbackEl.pause();
       state.activeMusicFallbackEl = null;
@@ -723,13 +1010,26 @@
     if (!state.isPaused) {
       const elapsed = state.pausedAtElapsed + (performance.now() - state.recStartedAt) / 1000;
       const dur = Math.max(1, state.activeDuration);
-      const pct = Math.min(100, (elapsed / dur) * 100);
-      $("stageProgFill").style.width = `${pct.toFixed(1)}%`;
+      $("stageProgFill").style.width = `${Math.min(100, (elapsed / dur) * 100).toFixed(1)}%`;
       $("stageTimeLabel").textContent = `${fmtTime(elapsed)} / ${fmtTime(dur)}`;
+
+      // LRC timestamped lyrics OR auto-scroll speed fallback!
       if (state.activeLyrics.length) {
-        highlightStageLine(Math.floor((elapsed / dur) * state.activeLyrics.length));
+        const hasTimes = state.activeLyrics.some((l) => l.time !== null && !isNaN(l.time));
+        if (hasTimes) {
+          let active = 0;
+          for (let i = 0; i < state.activeLyrics.length; i++) {
+            if (state.activeLyrics[i].time !== null && state.activeLyrics[i].time <= elapsed) {
+              active = i;
+            }
+          }
+          highlightStageLine(active);
+        } else {
+          const eff = (elapsed * state.lyricsAutoScrollSpeed) / dur;
+          highlightStageLine(Math.floor(eff * state.activeLyrics.length));
+        }
       }
-      if (elapsed >= dur) {
+      if (state.stageMode !== "youtube-karaoke" && elapsed >= dur) {
         finishAndOpenMixer();
         return;
       }
@@ -740,10 +1040,9 @@
   async function startSingingRecording() {
     if (!state.activeSong) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setStageStatus("⚠️ Your browser does not support microphone recording. Please open in Chrome, Edge, or Safari.", "is-live");
+      setStageStatus("⚠️ Your browser does not support microphone recording. Try Chrome, Edge, or Safari.", "is-live");
       return;
     }
-
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -753,8 +1052,8 @@
       const denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
       setStageStatus(
         denied
-          ? "⚠️ Microphone permission denied. Please tap the lock/mic icon in your browser address bar, allow Microphone access, and try again."
-          : "⚠️ Could not access your microphone. Please make sure a microphone/headset is connected and not used by another app.",
+          ? "⚠️ Microphone permission denied. Please allow Microphone access in your browser bar and try again."
+          : "⚠️ Could not access your microphone. Make sure a mic/earphones are connected.",
         "is-live"
       );
       return;
@@ -770,9 +1069,8 @@
     micSrc.connect(analyser);
     state.micAnalyser = analyser;
 
-    // Record RAW DRY vocal track so Studio Mixer can independently tweak Volume, FX & Sync Offset!
-    const mimeList = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
-    const mime = mimeList.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
+      .find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
     const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
     state.recChunks = [];
     state.mediaRecorder = recorder;
@@ -797,7 +1095,7 @@
     $("restartSongBtn").disabled = false;
     $("finishAndMixBtn").disabled = false;
     $("stageDiscardBtn").disabled = false;
-    setStageStatus("🔴 RECORDING LIVE — Follow the glowing lyrics and sing with passion!", "is-live");
+    setStageStatus("🔴 RECORDING LIVE — Follow the glowing Telugu lyrics & sing with joy!", "is-live");
 
     startVizLoop();
     runStageProgress();
@@ -811,14 +1109,14 @@
       stopMusicOnly();
       if (state.mediaRecorder.state === "recording") state.mediaRecorder.pause();
       $("pauseResumeBtn").textContent = "▶ Resume";
-      setStageStatus("⏸ Paused — tap <strong>Resume</strong> to continue singing or <strong>Finish &amp; Mix</strong>.");
+      setStageStatus("⏸ Paused — tap <strong>Resume</strong> or <strong>Finish &amp; Mix</strong>.");
     } else {
       state.recStartedAt = performance.now();
       state.isPaused = false;
       startMusicAt(state.pausedAtElapsed);
       if (state.mediaRecorder.state === "paused") state.mediaRecorder.resume();
       $("pauseResumeBtn").textContent = "⏸ Pause";
-      setStageStatus("🔴 RECORDING LIVE — Back in the groove!", "is-live");
+      setStageStatus("🔴 RECORDING LIVE — Keep singing!", "is-live");
     }
   }
 
@@ -845,7 +1143,7 @@
     drawIdleVisualizer();
     $("finishAndMixBtn").disabled = true;
     $("stageDiscardBtn").disabled = true;
-    setStageStatus("🗑️ Take discarded. Ready whenever you want to record again!");
+    setStageStatus("🗑️ Take discarded. Ready to sing again!");
     if (goToStage) showView("stageView");
   }
 
@@ -856,8 +1154,6 @@
     if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
     if (state.vizRafId) { cancelAnimationFrame(state.vizRafId); state.vizRafId = null; }
 
-    setStageStatus("🎚️ Preparing your vocal take for the Studio Mixer...", "is-ok");
-
     const finalize = async () => {
       if (state.micStream) {
         state.micStream.getTracks().forEach((t) => t.stop());
@@ -867,19 +1163,15 @@
       state.isPaused = false;
       $("startRecordBtn").classList.remove("is-live");
 
-      const mime = rec.mimeType || "audio/webm";
-      state.vocalBlob = new Blob(state.recChunks, { type: mime });
+      state.vocalBlob = new Blob(state.recChunks, { type: rec.mimeType || "audio/webm" });
       try {
         const arr = await state.vocalBlob.arrayBuffer();
-        const ctx = ensureAudioCtx();
-        state.vocalBuffer = await ctx.decodeAudioData(arr.slice(0));
+        state.vocalBuffer = await ensureAudioCtx().decodeAudioData(arr.slice(0));
       } catch {
         state.vocalBuffer = null;
       }
-
       openMixerView();
     };
-
     rec.onstop = finalize;
     if (rec.state !== "inactive") {
       try { rec.stop(); } catch { finalize(); }
@@ -888,7 +1180,7 @@
     }
   }
 
-  /* ==================== Studio Audio Mixer Console (Real Convolver + Biquad!) ==================== */
+  /* ==================== Studio Audio Mixer Console ==================== */
   function createReverbImpulse(ctx, seconds, decay) {
     const len = Math.floor(ctx.sampleRate * seconds);
     const buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -905,47 +1197,34 @@
     const hp = ctx.createBiquadFilter();
     hp.type = "highpass";
     hp.frequency.value = 90;
-
     const eq = ctx.createBiquadFilter();
     if (preset === "warm") {
-      eq.type = "lowshelf";
-      eq.frequency.value = 340;
-      eq.gain.value = 5.5;
+      eq.type = "lowshelf"; eq.frequency.value = 340; eq.gain.value = 5.5;
     } else if (preset === "hall") {
-      eq.type = "peaking";
-      eq.frequency.value = 2600;
-      eq.Q.value = 1.0;
-      eq.gain.value = 3.0;
+      eq.type = "peaking"; eq.frequency.value = 2600; eq.Q.value = 1.0; eq.gain.value = 3.0;
     } else {
-      // Studio clean subtle vocal presence
-      eq.type = "peaking";
-      eq.frequency.value = 3400;
-      eq.Q.value = 1.2;
-      eq.gain.value = 3.5;
+      eq.type = "peaking"; eq.frequency.value = 3400; eq.Q.value = 1.2; eq.gain.value = 3.5;
     }
 
     const dryGain = ctx.createGain();
     const wetGain = ctx.createGain();
-    const convolver = ctx.createConvolver();
+    const conv = ctx.createConvolver();
     if (preset === "hall") {
-      convolver.buffer = createReverbImpulse(ctx, 2.3, 2.2);
-      dryGain.gain.value = 0.85 * vol;
-      wetGain.gain.value = 0.55 * vol;
+      conv.buffer = createReverbImpulse(ctx, 2.3, 2.2);
+      dryGain.gain.value = 0.85 * vol; wetGain.gain.value = 0.55 * vol;
     } else if (preset === "warm") {
-      convolver.buffer = createReverbImpulse(ctx, 1.3, 3.0);
-      dryGain.gain.value = 0.92 * vol;
-      wetGain.gain.value = 0.28 * vol;
+      conv.buffer = createReverbImpulse(ctx, 1.3, 3.0);
+      dryGain.gain.value = 0.92 * vol; wetGain.gain.value = 0.28 * vol;
     } else {
-      convolver.buffer = createReverbImpulse(ctx, 0.55, 4.5);
-      dryGain.gain.value = 1.0 * vol;
-      wetGain.gain.value = 0.1 * vol;
+      conv.buffer = createReverbImpulse(ctx, 0.55, 4.5);
+      dryGain.gain.value = 1.0 * vol; wetGain.gain.value = 0.1 * vol;
     }
 
     inputNode.connect(hp);
     hp.connect(eq);
     eq.connect(dryGain);
-    eq.connect(convolver);
-    convolver.connect(wetGain);
+    eq.connect(conv);
+    conv.connect(wetGain);
     dryGain.connect(outputNode);
     wetGain.connect(outputNode);
     return { dryGain, wetGain };
@@ -961,12 +1240,12 @@
       mt.textContent = song.coverEmoji || "🎚️";
       mt.style.background = song.coverGradient || "linear-gradient(135deg,#e91e8c,#f5c14b)";
     }
-    $("mixerSongTitle").textContent = song.title;
+    $("mixerSongTitle").textContent = song.titleTe || song.title;
     $("mixerSongSub").textContent = state.activeMusicBuffer
-      ? "Full Web Audio mixing enabled — adjust Voice, Music, FX & Sync Offset!"
-      : "Remote preview blocked offline mixdown — Voice FX & playback ready!";
-    $("mixerProgFill").style.width = "0%";
+      ? "Full Web Audio mix + Vocal Remover + 150Hz bass boost ready!"
+      : "Vocal FX mix ready (YouTube/remote preview audio cannot be mixed offline).";
     const d = Math.max(state.activeMusicBuffer ? state.activeMusicBuffer.duration : 0, state.vocalBuffer ? state.vocalBuffer.duration : 0);
+    $("mixerProgFill").style.width = "0%";
     $("mixerTimeLabel").textContent = `0:00 / ${fmtTime(d || 1)}`;
     $("voiceVolSlider").value = String(Math.round(state.voiceVol * 100));
     $("musicVolSlider").value = String(Math.round(state.musicVol * 100));
@@ -974,13 +1253,8 @@
     $("voiceVolVal").textContent = `${Math.round(state.voiceVol * 100)}%`;
     $("musicVolVal").textContent = `${Math.round(state.musicVol * 100)}%`;
     $("syncOffsetVal").textContent = `${state.syncOffsetMs} ms`;
+    updateVocalRemoverUI();
     syncFxButtons();
-    setMixerStatus(
-      state.vocalBuffer
-        ? "✨ Take captured! Tweak Voice/Music, Reverb FX & Sync Offset, then tap <strong>Preview Mix</strong>."
-        : "⚠️ Could not decode vocal take. Try recording a slightly longer take in Chrome/Edge.",
-      state.vocalBuffer ? "is-ok" : "is-live"
-    );
     showView("mixerView");
   }
 
@@ -992,7 +1266,6 @@
 
   function stopMixPreview() {
     if (state.mixRafId) { cancelAnimationFrame(state.mixRafId); state.mixRafId = null; }
-    if (state.mixStopTimer) { clearTimeout(state.mixStopTimer); state.mixStopTimer = null; }
     if (state.mixNodes) {
       try { if (state.mixNodes.mSrc) state.mixNodes.mSrc.stop(); } catch {}
       try { if (state.mixNodes.vSrc) state.mixNodes.vSrc.stop(); } catch {}
@@ -1009,27 +1282,22 @@
 
   function previewCurrentMix() {
     stopMixPreview();
-    if (!state.vocalBuffer) {
-      alert("No vocal take to preview yet.");
-      return;
-    }
+    if (!state.vocalBuffer) { alert("No vocal take recorded yet."); return; }
     const ctx = ensureAudioCtx();
     const baseTime = ctx.currentTime + 0.08;
     const offsetSec = state.syncOffsetMs / 1000;
-    const mStart = offsetSec < 0 ? baseTime + Math.abs(offsetSec) : baseTime;
-    const vStart = offsetSec > 0 ? baseTime + offsetSec : baseTime;
+    const vrPct = state.vocalRemoverOn ? state.vrStrength : 0;
 
-    let mGain = null;
-    let mSrc = null;
-    if (state.activeMusicBuffer) {
+    let mSrc = null, mGain = null, vrBus = null;
+    if (state.activeMusicBuffer && state.stageMode !== "youtube-karaoke") {
       mSrc = ctx.createBufferSource();
       mSrc.buffer = state.activeMusicBuffer;
       mGain = ctx.createGain();
       mGain.gain.value = state.musicVol;
-      mSrc.connect(mGain);
+      vrBus = buildVocalRemoverBus(ctx, mSrc, mGain, vrPct);
       mGain.connect(ctx.destination);
-      mSrc.start(mStart);
-    } else if (state.activeMusicFallbackUrl) {
+      mSrc.start(offsetSec < 0 ? baseTime + Math.abs(offsetSec) : baseTime);
+    } else if (state.activeMusicFallbackUrl && state.stageMode !== "youtube-karaoke") {
       const el = new Audio(state.activeMusicFallbackUrl);
       el.volume = Math.min(1, state.musicVol);
       el.play().catch(() => {});
@@ -1039,14 +1307,13 @@
     const vSrc = ctx.createBufferSource();
     vSrc.buffer = state.vocalBuffer;
     const vocalOut = buildVocalChain(ctx, state.fxPreset, vSrc, ctx.destination, state.voiceVol);
-    vSrc.start(vStart);
+    vSrc.start(offsetSec > 0 ? baseTime + offsetSec : baseTime);
 
     const totalDur = Math.max(
       state.activeMusicBuffer ? state.activeMusicBuffer.duration + Math.max(0, -offsetSec) : 0,
       state.vocalBuffer.duration + Math.max(0, offsetSec)
     );
-
-    state.mixNodes = { mSrc, mGain, vSrc, vocalOut };
+    state.mixNodes = { mSrc, mGain, vrBus, vSrc, vocalOut };
     state.mixStartedAt = ctx.currentTime;
     state.isPreviewingMix = true;
     $("previewMixBtn").disabled = true;
@@ -1055,51 +1322,36 @@
     const tick = () => {
       if (!state.isPreviewingMix) return;
       const el = ctx.currentTime - state.mixStartedAt;
-      const pct = Math.min(100, (el / Math.max(1, totalDur)) * 100);
-      $("mixerProgFill").style.width = `${pct.toFixed(1)}%`;
+      $("mixerProgFill").style.width = `${Math.min(100, (el / Math.max(1, totalDur)) * 100).toFixed(1)}%`;
       $("mixerTimeLabel").textContent = `${fmtTime(el)} / ${fmtTime(totalDur)}`;
-      if (el >= totalDur + 0.25) {
-        stopMixPreview();
-        return;
-      }
+      if (el >= totalDur + 0.25) { stopMixPreview(); return; }
       state.mixRafId = requestAnimationFrame(tick);
     };
     tick();
   }
 
-  /* -------- Encode AudioBuffer to Universal Stereo 16-bit WAV Blob -------- */
   function audioBufferToWavBlob(buffer) {
     const numCh = Math.min(2, buffer.numberOfChannels);
     const sr = buffer.sampleRate;
     const samples = buffer.length;
-    const byteRate = sr * numCh * 2;
     const dataBytes = samples * numCh * 2;
     const ab = new ArrayBuffer(44 + dataBytes);
-    const view = new DataView(ab);
+    const v = new DataView(ab);
+    const str = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+    str(0, "RIFF"); v.setUint32(4, 36 + dataBytes, true); str(8, "WAVE"); str(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, numCh, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * numCh * 2, true);
+    v.setUint16(32, numCh * 2, true); v.setUint16(34, 16, true);
+    str(36, "data"); v.setUint32(40, dataBytes, true);
 
-    const str = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-    str(0, "RIFF");
-    view.setUint32(4, 36 + dataBytes, true);
-    str(8, "WAVE");
-    str(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, numCh, true);
-    view.setUint32(24, sr, true);
-    view.setUint32(28, byteRate, true);
-    view.setUint16(32, numCh * 2, true);
-    view.setUint16(34, 16, true);
-    str(36, "data");
-    view.setUint32(40, dataBytes, true);
-
-    const channels = [];
-    for (let c = 0; c < numCh; c++) channels.push(buffer.getChannelData(c));
-    let ptr = 44;
+    const chs = [];
+    for (let c = 0; c < numCh; c++) chs.push(buffer.getChannelData(c));
+    let p = 44;
     for (let i = 0; i < samples; i++) {
       for (let c = 0; c < numCh; c++) {
-        const s = Math.max(-1, Math.min(1, channels[c][i]));
-        view.setInt16(ptr, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-        ptr += 2;
+        const s = Math.max(-1, Math.min(1, chs[c][i]));
+        v.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        p += 2;
       }
     }
     return new Blob([ab], { type: "audio/wav" });
@@ -1109,24 +1361,23 @@
     if (!state.vocalBuffer) throw new Error("No vocal buffer");
     const sr = 44100;
     const offsetSec = state.syncOffsetMs / 1000;
+    const includeMusic = Boolean(state.activeMusicBuffer && state.stageMode !== "youtube-karaoke");
     const totalSec = Math.max(
-      state.activeMusicBuffer ? state.activeMusicBuffer.duration + Math.max(0, -offsetSec) : 0,
+      includeMusic ? state.activeMusicBuffer.duration + Math.max(0, -offsetSec) : 0,
       state.vocalBuffer.duration + Math.max(0, offsetSec)
     ) + 0.8;
 
     const off = new OfflineAudioContext(2, Math.ceil(totalSec * sr), sr);
-
-    // Master limiter/safety headroom
     const master = off.createGain();
     master.gain.value = 0.88;
     master.connect(off.destination);
 
-    if (state.activeMusicBuffer) {
+    if (includeMusic) {
       const mSrc = off.createBufferSource();
       mSrc.buffer = state.activeMusicBuffer;
       const mGain = off.createGain();
       mGain.gain.value = state.musicVol;
-      mSrc.connect(mGain);
+      buildVocalRemoverBus(off, mSrc, mGain, state.vocalRemoverOn ? state.vrStrength : 0);
       mGain.connect(master);
       mSrc.start(offsetSec < 0 ? Math.abs(offsetSec) : 0);
     }
@@ -1136,49 +1387,39 @@
     buildVocalChain(off, state.fxPreset, vSrc, master, state.voiceVol);
     vSrc.start(offsetSec > 0 ? offsetSec : 0);
 
-    const rendered = await off.startRendering();
-    return audioBufferToWavBlob(rendered);
+    return audioBufferToWavBlob(await off.startRendering());
   }
 
-  /* ==================== Save, Download & Delete Family Recordings ==================== */
-  async function saveCurrentMixToGallery(downloadAlso = false) {
-    if (!state.vocalBuffer) {
-      alert("Please record a song take first!");
-      return;
-    }
+  async function saveOrDownloadMix(downloadOnly = false) {
+    if (!state.vocalBuffer) { alert("Please record a take first!"); return; }
     const singer = ($("singerNameInput").value || "Chandragiri Family Member").trim();
-    const fxLabel =
-      state.fxPreset === "hall" ? "Hall / Concert" : state.fxPreset === "warm" ? "Warm Melody" : "Studio Clean";
-    setMixerStatus("⏳ Rendering your studio mix to high-quality WAV...");
+    const fxLabel = state.fxPreset === "hall" ? "Hall / Concert" : state.fxPreset === "warm" ? "Warm Melody" : "Studio Clean";
+    setMixerStatus("⏳ Rendering your studio mix (.wav)...");
     $("saveRecordingBtn").disabled = true;
     $("downloadMixBtn").disabled = true;
-
     try {
       const wavBlob = await renderMixedWavBlob();
-      if (downloadAlso) {
-        triggerWavDownload(wavBlob, `${state.activeSong.title}-${singer}`);
+      if (downloadOnly) {
+        triggerWavDownload(wavBlob, `${state.activeSong.titleEn || state.activeSong.title}-${singer}`);
       } else {
-        const record = {
+        const rec = {
           id: `rec-${Date.now()}`,
           singerName: singer,
-          songTitle: state.activeSong.title,
-          fxLabel,
+          songTitle: state.activeSong.titleTe || state.activeSong.title,
+          fxLabel: `${fxLabel}${state.vocalRemoverOn && state.vrStrength > 0 ? ` • Karaoke ${state.vrStrength}%` : ""}`,
           dateStr: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
-          hasMusicMix: Boolean(state.activeMusicBuffer),
+          hasMusicMix: Boolean(state.activeMusicBuffer && state.stageMode !== "youtube-karaoke"),
           blob: wavBlob,
           createdAt: Date.now(),
         };
-        await idbPut(STORE_RECORDINGS, record);
-        state.savedRecordings.unshift(record);
+        await idbPut(STORE_RECORDINGS, rec);
+        state.savedRecordings.unshift(rec);
         renderRecordingsGallery();
-        setMixerStatus("🎉 Saved to Family Recordings Gallery! Scroll down on Songs view to play or share.", "is-ok");
         showView("libraryView");
-        setTimeout(() => {
-          $("recordingsAnchor").scrollIntoView({ behavior: "smooth" });
-        }, 120);
+        setTimeout(() => $("recordingsAnchor").scrollIntoView({ behavior: "smooth" }), 120);
       }
     } catch {
-      alert("Could not render or save mix. Try again with a shorter take.");
+      alert("Could not render or save mix. Try a slightly shorter take.");
     } finally {
       $("saveRecordingBtn").disabled = false;
       $("downloadMixBtn").disabled = false;
@@ -1187,16 +1428,11 @@
 
   function triggerWavDownload(blob, rawName) {
     const safe = String(rawName || "chandragiri-song")
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "chandragiri-song";
+      .toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "chandragiri-song";
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = `${safe}.wav`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href = url; a.download = `${safe}.wav`;
+    document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
@@ -1204,13 +1440,11 @@
     state.recUrlPool.forEach((u) => URL.revokeObjectURL(u));
     state.recUrlPool = [];
     const list = state.savedRecordings;
-    $("recordingsCountMeta").textContent = `${list.length} saved performance(s)`;
-
+    $("recordingsCountMeta").textContent = `${list.length} saved`;
     if (!list.length) {
-      $("recordingsContainer").innerHTML = `<div class="empty-box">🎤 No family recordings saved yet. Pick any Telugu song above and record your first performance!</div>`;
+      $("recordingsContainer").innerHTML = `<div class="empty-box">🎤 ఇంకా రికార్డింగ్స్ లేవు. పై ఏ తెలుగు పాటనైనా ఎంచుకుని <strong>పాడండి 🎤</strong> నొక్కండి!</div>`;
       return;
     }
-
     $("recordingsContainer").innerHTML = `<div class="recordings-list">${list
       .map((r) => {
         const url = URL.createObjectURL(r.blob);
@@ -1221,7 +1455,7 @@
               <h4>🎵 ${escapeHtml(r.songTitle)}</h4>
               <div class="rec-meta">
                 Sung by <strong>${escapeHtml(r.singerName)}</strong> • ${escapeHtml(r.dateStr)} • ${escapeHtml(r.fxLabel)}
-                ${r.hasMusicMix ? "" : " • <em>(Vocal FX only — remote preview blocked mix)</em>"}
+                ${r.hasMusicMix ? "" : " • <em>(Vocal FX only)</em>"}
               </div>
             </div>
             <audio controls src="${url}"></audio>
@@ -1229,8 +1463,7 @@
               <button type="button" class="btn btn-green btn-sm" data-rec-action="download">⬇ Download (.wav)</button>
               <button type="button" class="btn btn-danger btn-sm" data-rec-action="delete">Delete 🗑️</button>
             </div>
-          </article>
-        `;
+          </article>`;
       })
       .join("")}</div>`;
   }
@@ -1246,7 +1479,7 @@
     }
   }
 
-  /* ==================== Event Bindings ==================== */
+  /* ==================== Event Wiring ==================== */
   function bindEvents() {
     $("navLibraryBtn").addEventListener("click", () => showView("libraryView"));
     $("navRecordingsBtn").addEventListener("click", () => {
@@ -1258,11 +1491,15 @@
       showView("libraryView");
     });
 
-    // Search + Category pills
+    // Dual Mode Tabs: Full Song + Vocal Remover vs YouTube Karaoke Track
+    $("modeVocalRemoverBtn").addEventListener("click", () => applyStageModeUI("vocal-remover"));
+    $("modeKaraokeYtBtn").addEventListener("click", () => applyStageModeUI("youtube-karaoke"));
+
+    // Search & Filters (Telugu or English)
     $("songSearchInput").addEventListener("input", renderAllLibrarySections);
     $("songSearchForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      searchItunesSongs($("songSearchInput").value);
+      performMultiSourceSearch($("songSearchInput").value);
     });
     $("categoryPills").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-cat]");
@@ -1272,15 +1509,15 @@
       renderAllLibrarySections();
     });
 
-    // Custom MP3 upload
+    // Device Full MP3 Upload
     $("uploadCustomMp3Btn").addEventListener("click", () => $("customMp3Input").click());
     $("customMp3Input").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
+      const f = e.target.files && e.target.files[0];
       e.target.value = "";
-      handleCustomMp3Upload(file);
+      handleCustomMp3Upload(f);
     });
 
-    // Delegated Song Card Actions (Preview / Sing / Delete Custom)
+    // Card Actions
     $("libraryView").addEventListener("click", (e) => {
       const card = e.target.closest(".song-card");
       const btn = e.target.closest("[data-action]");
@@ -1288,15 +1525,10 @@
       const song = findSong(card.getAttribute("data-group"), card.getAttribute("data-song-id"));
       if (!song) return;
       const act = btn.getAttribute("data-action");
-      if (act === "sing") {
-        openSingingStage(song);
-      } else if (act === "delete-custom") {
-        deleteCustomSong(song.id);
-      } else if (act === "preview") {
-        if (state.previewBtnEl === btn) {
-          stopSongCardPreview();
-          return;
-        }
+      if (act === "sing") openSingingStage(song);
+      else if (act === "delete-custom") deleteCustomSong(song.id);
+      else if (act === "preview") {
+        if (state.previewBtnEl === btn) { stopSongCardPreview(); return; }
         stopSongCardPreview();
         const el = new Audio(song.previewUrl);
         el.play().catch(() => {});
@@ -1307,8 +1539,39 @@
       }
     });
 
-    // Stage Lyrics Tools
+    // Real-Time Vocal Remover Controls (synced between Stage & Mixer!)
+    $("vocalRemoverToggleBtn").addEventListener("click", () => {
+      state.vocalRemoverOn = !state.vocalRemoverOn;
+      if (state.vocalRemoverOn && state.vrStrength === 0) state.vrStrength = 100;
+      updateVocalRemoverUI();
+    });
+    $("vrStrengthSlider").addEventListener("input", () => {
+      state.vrStrength = Number($("vrStrengthSlider").value);
+      state.vocalRemoverOn = state.vrStrength > 0;
+      updateVocalRemoverUI();
+    });
+    $("mixerVrSlider").addEventListener("input", () => {
+      state.vrStrength = Number($("mixerVrSlider").value);
+      state.vocalRemoverOn = state.vrStrength > 0;
+      updateVocalRemoverUI();
+      if (state.mixNodes && state.mixNodes.vrBus && state.audioCtx) {
+        const s = (state.vocalRemoverOn ? state.vrStrength : 0) / 100;
+        const t = state.audioCtx.currentTime;
+        state.mixNodes.vrBus.dryGain.gain.setValueAtTime(1 - s, t);
+        state.mixNodes.vrBus.wetGain.gain.setValueAtTime(s, t);
+        state.mixNodes.vrBus.bassShelf.gain.setValueAtTime(6.5 * s, t);
+      }
+    });
+
+    // Lyrics Controls
     $("showTranslitCheck").addEventListener("change", renderStageLyrics);
+    $("autoScrollSpeedSlider").addEventListener("input", (e) => {
+      state.lyricsAutoScrollSpeed = Number(e.target.value);
+      $("autoScrollSpeedVal").textContent = `${state.lyricsAutoScrollSpeed.toFixed(1)}×`;
+    });
+    $("refetchLyricsBtn").addEventListener("click", () => {
+      if (state.activeSong) autoFetchLyricsForSong(state.activeSong);
+    });
     $("manualNextLineBtn").addEventListener("click", () => highlightStageLine(state.activeLineIdx + 1));
     $("lyricsStage").addEventListener("click", (e) => {
       const ln = e.target.closest("[data-lidx]");
@@ -1318,35 +1581,34 @@
       const dr = $("pasteLyricsDrawer");
       dr.hidden = !dr.hidden;
       if (!dr.hidden) {
-        $("pasteLyricsTextarea").value = state.activeLyrics.map((l) => l.te).join("\n");
+        $("pasteLyricsTextarea").value = state.activeLyrics
+          .map((l) => {
+            if (l.time === null || isNaN(l.time)) return l.te;
+            const mm = String(Math.floor(l.time / 60)).padStart(2, "0");
+            const ss = (l.time % 60).toFixed(2).padStart(5, "0");
+            return `[${mm}:${ss}] ${l.te}`;
+          })
+          .join("\n");
       }
     });
     $("cancelPasteLyricsBtn").addEventListener("click", () => { $("pasteLyricsDrawer").hidden = true; });
     $("applyPasteLyricsBtn").addEventListener("click", () => {
-      const lines = $("pasteLyricsTextarea").value
-        .split(/\r?\n/)
-        .map((t) => t.trim())
-        .filter(Boolean);
-      if (lines.length) {
-        state.activeLyrics = lines.map((te) => ({ te, en: "" }));
-        state.activeLineIdx = 0;
-        renderStageLyrics();
-      }
+      state.activeLyrics = parseLrcLyrics($("pasteLyricsTextarea").value);
+      state.activeLineIdx = 0;
+      $("lyricsSourceBadge").textContent = `✏️ Custom Lyrics (${state.activeLyrics.length} lines)`;
+      renderStageLyrics();
       $("pasteLyricsDrawer").hidden = true;
     });
 
-    // Stage Controls
+    // Stage Recording Controls
     $("startRecordBtn").addEventListener("click", startSingingRecording);
     $("pauseResumeBtn").addEventListener("click", togglePauseResume);
     $("restartSongBtn").addEventListener("click", restartCurrentTake);
     $("finishAndMixBtn").addEventListener("click", finishAndOpenMixer);
     $("stageDiscardBtn").addEventListener("click", () => discardCurrentTake(true));
 
-    // Mixer Controls (live slider updates!)
-    $("mixerBackToStageBtn").addEventListener("click", () => {
-      stopMixPreview();
-      showView("stageView");
-    });
+    // Mixer Console Controls
+    $("mixerBackToStageBtn").addEventListener("click", () => { stopMixPreview(); showView("stageView"); });
     $("voiceVolSlider").addEventListener("input", () => {
       state.voiceVol = Number($("voiceVolSlider").value) / 100;
       $("voiceVolVal").textContent = `${Math.round(state.voiceVol * 100)}%`;
@@ -1360,12 +1622,8 @@
     $("musicVolSlider").addEventListener("input", () => {
       state.musicVol = Number($("musicVolSlider").value) / 100;
       $("musicVolVal").textContent = `${Math.round(state.musicVol * 100)}%`;
-      if (state.mixNodes && state.mixNodes.mGain) {
-        state.mixNodes.mGain.gain.value = state.musicVol;
-      }
-      if (state.mixPreviewFallbackEl) {
-        state.mixPreviewFallbackEl.volume = Math.min(1, state.musicVol);
-      }
+      if (state.mixNodes && state.mixNodes.mGain) state.mixNodes.mGain.gain.value = state.musicVol;
+      if (state.mixPreviewFallbackEl) state.mixPreviewFallbackEl.volume = Math.min(1, state.musicVol);
     });
     $("syncOffsetSlider").addEventListener("input", () => {
       state.syncOffsetMs = Number($("syncOffsetSlider").value);
@@ -1381,26 +1639,24 @@
     $("previewMixBtn").addEventListener("click", previewCurrentMix);
     $("stopPreviewMixBtn").addEventListener("click", stopMixPreview);
     $("mixerDiscardBtn").addEventListener("click", () => discardCurrentTake(true));
-    $("saveRecordingBtn").addEventListener("click", () => saveCurrentMixToGallery(false));
-    $("downloadMixBtn").addEventListener("click", () => saveCurrentMixToGallery(true));
+    $("saveRecordingBtn").addEventListener("click", () => saveOrDownloadMix(false));
+    $("downloadMixBtn").addEventListener("click", () => saveOrDownloadMix(true));
 
-    // Recordings Gallery Delete & Download
+    // Recordings Gallery
     $("recordingsContainer").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-rec-action]");
       const card = e.target.closest(".rec-card");
       if (!btn || !card) return;
       const id = card.getAttribute("data-rec-id");
       const act = btn.getAttribute("data-rec-action");
-      if (act === "delete") {
-        deleteSavedRecording(id);
-      } else if (act === "download") {
+      if (act === "delete") deleteSavedRecording(id);
+      else if (act === "download") {
         const rec = state.savedRecordings.find((r) => r.id === id);
         if (rec) triggerWavDownload(rec.blob, `${rec.songTitle}-${rec.singerName}`);
       }
     });
   }
 
-  /* ==================== Bootstrap ==================== */
   async function init() {
     bindEvents();
     try {
@@ -1414,9 +1670,6 @@
     renderRecordingsGallery();
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
