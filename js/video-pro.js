@@ -517,44 +517,35 @@ window.CF_VIDEO_PRO = (function () {
     ctx.restore();
   }
 
-  /* ==================== 6. 4K UHD Export Presets ==================== */
+  /* ==================== 6. Browser-Compatible HD Export Presets ==================== */
   const EXPORT_PRESETS = [
     {
-      id: "4k-30",
-      label: "4K Ultra HD (3840×2160 • 30fps)",
-      width: 3840,
-      height: 2160,
-      fps: 30,
-      bps: 28000000,
-      suffix: "4K",
-      recommended: true,
-    },
-    {
-      id: "4k-60",
-      label: "4K Ultra HD Smooth (3840×2160 • 60fps)",
-      width: 3840,
-      height: 2160,
-      fps: 60,
-      bps: 35000000,
-      suffix: "4K_60fps",
-    },
-    {
       id: "1080p-30",
-      label: "1080p Full HD (1920×1080 • 30fps — Fast)",
+      label: "1080p Full HD (1920×1080 • 30fps, ~8 Mbps — Recommended)",
       width: 1920,
       height: 1080,
       fps: 30,
-      bps: 10000000,
-      suffix: "1080p",
+      bps: 8000000,
+      suffix: "HD",
+      recommended: true,
     },
     {
-      id: "4k-vertical",
-      label: "4K Vertical / Reels (2160×3840 • 30fps)",
-      width: 2160,
-      height: 3840,
+      id: "720p-30",
+      label: "720p Standard HD (1280×720 • 30fps, ~5 Mbps — Fast / WhatsApp)",
+      width: 1280,
+      height: 720,
       fps: 30,
-      bps: 28000000,
-      suffix: "4K_Vertical",
+      bps: 5000000,
+      suffix: "HD",
+    },
+    {
+      id: "1080p-vertical",
+      label: "1080p Vertical / WhatsApp Status (1080×1920 • 30fps)",
+      width: 1080,
+      height: 1920,
+      fps: 30,
+      bps: 8000000,
+      suffix: "HD",
     },
   ];
 

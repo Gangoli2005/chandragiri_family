@@ -1497,15 +1497,15 @@
 
           <div class="export-res-box">
             <label for="exportResSelect">
-              <span>🎬 Export Quality (4K UHD Ready)</span>
-              <span id="exportSizeEst" style="color:#16794a;">Est. ~32 MB</span>
+              <span>🎬 Export Quality (Standard HD)</span>
+              <span id="exportSizeEst" style="color:#16794a;">Est. ~9 MB</span>
             </label>
             <select id="exportResSelect"></select>
           </div>
 
           <div class="export-progress-wrap" id="exportProgressWrap" hidden>
             <div class="export-progress-head">
-              <span id="exportProgressLabel">Rendering 4K UHD Video...</span>
+              <span id="exportProgressLabel">Exporting HD Video...</span>
               <span id="exportProgressPct">0%</span>
             </div>
             <div class="export-progress-bar">
@@ -1515,7 +1515,7 @@
 
           <div class="preview-actions" style="margin-top:10px;">
             <button type="button" class="btn btn-primary" id="playPreviewBtn">▶ Play Preview</button>
-            <button type="button" class="btn btn-green" id="downloadVideoBtn">⬇ Export 4K Video</button>
+            <button type="button" class="btn btn-green" id="downloadVideoBtn">⬇ Export HD Video</button>
           </div>
 
           <div class="now-playing-bar">
@@ -1698,7 +1698,7 @@
               </div>
             </div>
             <p style="margin:0;font-size:0.78rem;color:var(--muted);">
-              Toggle one or more live particles directly onto the canvas. Every effect renders cleanly during preview <strong>and</strong> 4K UHD export!
+              Toggle one or more live particles directly onto the canvas. Every effect renders cleanly during preview <strong>and</strong> HD video export!
             </p>
           </section>
 
@@ -2173,7 +2173,7 @@
           isSyncingLyrics: false,
           syncLineIdx: 0,
           syncLinesRaw: [],
-          exportPresetId: "4k-30",
+          exportPresetId: "1080p-30",
         };
 
         const canvas = document.getElementById("videoCanvas");
@@ -3266,7 +3266,7 @@
           const PRO = window.CF_VIDEO_PRO;
           const preset =
             (PRO && PRO.EXPORT_PRESETS.find((p) => p.id === state.exportPresetId)) ||
-            { id: "1080p-30", label: "1080p Full HD", width: 1920, height: 1080, fps: 30, bps: 10000000, suffix: "1080p" };
+            { id: "1080p-30", label: "1080p Full HD", width: 1920, height: 1080, fps: 30, bps: 8000000, suffix: "HD" };
 
           stopPlayback();
           state.recording = true;
@@ -3281,9 +3281,9 @@
           progWrap.hidden = false;
           progFill.style.width = "0%";
           progPct.textContent = "0%";
-          progLabel.textContent = `Rendering ${preset.suffix.replace("_", " ")} Video (${preset.width}×${preset.height})...`;
+          progLabel.textContent = `Exporting HD Video (${preset.width}×${preset.height})...`;
 
-          // Offscreen high-res export canvas (keeps editing canvas snappy during preview!)
+          // Offscreen HD export canvas (renders cleanly at 1920×1080, 1280×720, or 1080×1920)
           const expCanvas = document.createElement("canvas");
           expCanvas.width = preset.width;
           expCanvas.height = preset.height;
@@ -3298,19 +3298,33 @@
           }
           const combined = new MediaStream(tracks);
 
+          // Safe Codec Detection (most compatible order for mobile & desktop!)
           const mimes = [
+            "video/mp4;codecs=avc1,mp4a.40.2",
             "video/mp4",
             "video/webm;codecs=vp9,opus",
             "video/webm;codecs=vp8,opus",
             "video/webm",
           ];
-          const chosenMime = mimes.find((m) => MediaRecorder.isTypeSupported(m)) || "";
-          const recorder = new MediaRecorder(
-            combined,
-            chosenMime
-              ? { mimeType: chosenMime, videoBitsPerSecond: preset.bps || 28000000 }
-              : { videoBitsPerSecond: preset.bps || 28000000 }
-          );
+          const chosenMime =
+            mimes.find((m) => {
+              try { return MediaRecorder.isTypeSupported(m); } catch { return false; }
+            }) || "";
+
+          let recorder;
+          try {
+            recorder = new MediaRecorder(
+              combined,
+              chosenMime
+                ? { mimeType: chosenMime, videoBitsPerSecond: preset.bps || 8000000 }
+                : { videoBitsPerSecond: preset.bps || 8000000 }
+            );
+          } catch {
+            // Safe fallback if browser rejects bitrate or MIME option combo
+            recorder = chosenMime
+              ? new MediaRecorder(combined, { mimeType: chosenMime })
+              : new MediaRecorder(combined);
+          }
           const chunks = [];
           recorder.ondataavailable = (e) => {
             if (e.data && e.data.size > 0) chunks.push(e.data);
@@ -3321,7 +3335,7 @@
           });
 
           const tot = totalDurationSec();
-          setStatus(`🎬 Rendering ${preset.suffix.replace("_", " ")} (${preset.width}×${preset.height})... 0%`);
+          setStatus(`🎬 Exporting HD Video (${preset.width}×${preset.height})... 0%`);
           recorder.start(200);
           state.lastFrameTs = performance.now();
 
@@ -3333,8 +3347,8 @@
               const pct = Math.min(100, Math.round((state.elapsedSec / tot) * 100));
               progFill.style.width = `${pct}%`;
               progPct.textContent = `${pct}%`;
-              progLabel.textContent = `Rendering ${preset.suffix.replace("_", " ")} Video... ${pct}%`;
-              setStatus(`🎬 Rendering ${preset.suffix.replace("_", " ")} Video... ${pct}%`);
+              progLabel.textContent = `Exporting HD Video... ${pct}%`;
+              setStatus(`🎬 Exporting HD Video... ${pct}%`);
 
               const curT = Math.min(tot - 0.01, state.elapsedSec);
               drawFrameAt(curT, expCanvas);
@@ -3355,19 +3369,21 @@
           pauseAllVideosExcept(null);
           stopAudioEngine();
 
-          const ext = chosenMime.includes("mp4") ? "mp4" : "webm";
-          const blob = new Blob(chunks, { type: chosenMime || "video/webm" });
+          const effectiveMime = (recorder.mimeType || chosenMime || "video/webm").toLowerCase();
+          const ext = effectiveMime.includes("mp4") ? "mp4" : "webm";
+          const fileName = `Chandragiri_Family_HD.${ext}`;
+          const blob = new Blob(chunks, { type: effectiveMime || "video/webm" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = `Chandragiri_Family_${preset.suffix}.${ext}`;
+          a.download = fileName;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 5000);
 
           progFill.style.width = "100%";
           progPct.textContent = "100%";
           progLabel.textContent = `✅ Done! (${(blob.size / (1024 * 1024)).toFixed(1)} MB)`;
-          setStatus(`✅ Exported Chandragiri_Family_${preset.suffix}.${ext} (${(blob.size / (1024 * 1024)).toFixed(1)} MB)! Ready to share.`);
+          setStatus(`✅ Exported ${fileName} (${(blob.size / (1024 * 1024)).toFixed(1)} MB)! Ready to share on WhatsApp.`);
           state.recording = false;
           state.elapsedSec = 0;
           dlBtn.disabled = false;
@@ -4803,9 +4819,7 @@
             const mb = PRO.estimateExportMB(state.exportPresetId, totalDurationSec());
             document.getElementById("exportSizeEst").textContent = `Est. ~${mb} MB`;
             const p = PRO.EXPORT_PRESETS.find((x) => x.id === state.exportPresetId);
-            document.getElementById("downloadVideoBtn").textContent = p
-              ? `⬇ Export ${p.suffix.replace("_", " ")}`
-              : "⬇ Export Video";
+            document.getElementById("downloadVideoBtn").textContent = "⬇ Export HD Video";
           };
           resSel.addEventListener("change", () => {
             state.exportPresetId = resSel.value;
