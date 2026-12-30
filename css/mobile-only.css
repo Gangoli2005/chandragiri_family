@@ -1,0 +1,401 @@
+/**
+ * Chandragiri Family — Mobile-Only App Experience Layer
+ * IMPORTANT: 100% of layout rules live inside `@media (max-width: 768px)`
+ * so the Laptop / Desktop view (>= 769px) is COMPLETELY UNTOUCHED!
+ */
+
+/* Hidden on Laptop / Desktop by default! */
+.cf-mobile-bottom-nav {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Leave room for the thumb-friendly fixed bottom app bar */
+  body {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Native-App Fixed Bottom Navigation Bar (Mobile ONLY) */
+  .cf-mobile-bottom-nav {
+    display: grid !important;
+    grid-template-columns: repeat(6, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 190;
+    background: rgba(255, 253, 249, 0.98);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1.5px solid #e5c37e;
+    box-shadow: 0 -6px 22px rgba(30, 41, 59, 0.12);
+    padding: 5px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .cf-mbn-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #475569;
+    font-family: "Poppins", "Noto Sans Telugu", sans-serif;
+    font-size: 0.62rem;
+    font-weight: 600;
+    line-height: 1.15;
+    padding: 3px 2px;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .cf-mbn-item .cf-mbn-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+  .cf-mbn-item.is-active {
+    color: #7c2d12;
+    background: #fef3c7;
+    font-weight: 700;
+  }
+
+  /* Move floating corner Preview Celebration button above bottom nav bar */
+  .preview-celebration-btn {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 10px !important;
+    padding: 6px 11px !important;
+    font-size: 0.72rem !important;
+  }
+
+  /* -------- Shared Top Header & Nav Bar -------- */
+  .cf-nav-inner {
+    padding: 8px 12px !important;
+  }
+  .cf-brand-icon {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 1rem !important;
+  }
+  .cf-brand strong {
+    font-size: 0.92rem !important;
+  }
+  .cf-brand small {
+    font-size: 0.66rem !important;
+  }
+
+  /* Index page top header: keep brand + EN + Upload crisp (bottom bar handles navigation!) */
+  .site-header .nav-inner {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  .site-header .nav-links {
+    display: none !important;
+  }
+  .site-header .brand-title {
+    font-size: 0.96rem !important;
+  }
+  .site-header .brand-sub {
+    font-size: 0.68rem !important;
+  }
+  .site-header .header-upload-label {
+    display: inline !important;
+    font-size: 0.78rem !important;
+  }
+  .site-header #headerUploadBtn {
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+  }
+
+  /* Welcome split intro fits comfortably on narrow mobile screens */
+  .welcome-split {
+    padding: 12px !important;
+    gap: 12px !important;
+  }
+  .welcome-founders-frame {
+    max-width: 170px !important;
+    margin: 0 auto !important;
+  }
+  .welcome-split-title {
+    font-size: 1.45rem !important;
+  }
+
+  /* Home Hero Banner */
+  .hero-frame {
+    border-radius: 16px !important;
+  }
+  .hero-content {
+    padding: 14px 12px !important;
+    gap: 10px !important;
+  }
+  .hero-founders-frame {
+    width: 78px !important;
+    height: 78px !important;
+  }
+  .hero-title {
+    font-size: 1.35rem !important;
+  }
+
+  /* Home 4 Quick-Access Cards -> crisp 2x2 mobile app tiles */
+  .cf-quick-section {
+    padding: 14px 0 6px !important;
+  }
+  .cf-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .cf-quick-card {
+    padding: 14px 12px !important;
+    min-height: 112px !important;
+    border-radius: 16px !important;
+    gap: 5px !important;
+  }
+  .cf-quick-card .qc-icon {
+    font-size: 1.55rem !important;
+  }
+  .cf-quick-card h3 {
+    font-size: 0.86rem !important;
+  }
+  .cf-quick-card p {
+    font-size: 0.7rem !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Home 3-Card Spotlight Row */
+  .cf-spot-row {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .cf-spot-card {
+    padding: 12px !important;
+    gap: 12px !important;
+    border-radius: 16px !important;
+  }
+  .cf-spot-avatar {
+    width: 60px !important;
+    height: 60px !important;
+  }
+
+  /* Compact horizontal member pills: neat 2-col mobile grid */
+  .cf-mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .cf-mini-card {
+    max-width: none !important;
+    padding: 8px 9px !important;
+    gap: 8px !important;
+    border-radius: 14px !important;
+  }
+  .cf-mini-avatar {
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 0.85rem !important;
+  }
+  .cf-mini-te {
+    font-size: 0.76rem !important;
+  }
+  .cf-mini-en {
+    font-size: 0.66rem !important;
+  }
+
+  /* Family Tree mobile fit (no overflow on 360px phones) */
+  .cf-gt-scroll {
+    padding: 14px 6px 18px !important;
+    border-radius: 18px !important;
+  }
+  .cf-gt-elders-row {
+    gap: 0 !important;
+  }
+  .cf-gt-elder-link {
+    width: 10px !important;
+    margin-top: 30px !important;
+  }
+  .cf-gt-node.is-elder-node,
+  .cf-gt-node.is-root-center {
+    width: 90px !important;
+  }
+  .cf-gt-node.is-root-center .cf-gt-circle {
+    width: 68px !important;
+    height: 68px !important;
+  }
+  .cf-gt-node.is-elder-node .cf-gt-circle {
+    width: 62px !important;
+    height: 62px !important;
+  }
+  .cf-gt-node {
+    width: 96px !important;
+  }
+  .cf-gt-circle {
+    width: 64px !important;
+    height: 64px !important;
+  }
+  .cf-gt-node.is-child-node .cf-gt-circle {
+    width: 60px !important;
+    height: 60px !important;
+  }
+  .cf-gt-te {
+    font-size: 0.74rem !important;
+  }
+  .cf-gt-en {
+    font-size: 0.6rem !important;
+  }
+
+  /* Tree filter pills -> clean single horizontal swipe row */
+  .cf-tree-controls {
+    padding: 10px !important;
+    gap: 8px !important;
+  }
+  .cf-filter-pills {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    width: 100%;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cf-fpill {
+    flex-shrink: 0 !important;
+  }
+  .cf-tree-search {
+    width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+
+  /* -------- Events & Celebrations Page Mobile -------- */
+  .ev-main {
+    padding: 14px 12px 24px !important;
+  }
+  .ev-top-bar {
+    gap: 10px !important;
+  }
+  .ev-add-btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .ev-spotlight {
+    padding: 16px !important;
+    gap: 12px !important;
+    border-radius: 18px !important;
+  }
+  .ev-spot-photo {
+    width: 66px !important;
+    height: 66px !important;
+  }
+  .ev-spot-actions {
+    width: 100%;
+  }
+  .ev-spot-actions .ev-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+  }
+  .ev-filter-bar {
+    padding: 10px !important;
+  }
+  .ev-pills {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    width: 100%;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ev-fpill {
+    flex-shrink: 0 !important;
+  }
+  .ev-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .ev-actions .ev-btn {
+    min-height: 40px !important;
+  }
+
+  /* -------- Cards Page Mobile -------- */
+  main {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+  .sp-section {
+    padding: 0 !important;
+  }
+  .sp-filter-bar,
+  .mode-tabs {
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sp-fpill,
+  .mode-tab {
+    flex-shrink: 0 !important;
+    min-height: 40px !important;
+  }
+  .controls {
+    padding: 14px !important;
+    grid-template-columns: 1fr !important;
+  }
+  .cards-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+  .card-actions {
+    flex-direction: column !important;
+  }
+  .card-actions .btn {
+    width: 100% !important;
+    min-height: 44px !important;
+  }
+
+  /* -------- Video Maker Page Mobile -------- */
+  .vs-main {
+    padding: 12px 10px 24px !important;
+  }
+  .vs-header h1 {
+    font-size: 1.25rem !important;
+  }
+  .vs-header p {
+    font-size: 0.8rem !important;
+  }
+  .vs-preview-col {
+    top: 56px !important;
+  }
+  .vs-card {
+    padding: 14px !important;
+    border-radius: 16px !important;
+  }
+  .vs-media-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .vs-style-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .vs-style-card {
+    padding: 10px !important;
+  }
+
+  /* -------- Singing Studio Page Mobile -------- */
+  .studio-main {
+    padding: 14px 12px 24px !important;
+  }
+  .btn,
+  .btn-sm {
+    min-height: 42px !important;
+  }
+
+  /* Clean mobile modals */
+  .cf-wish-panel,
+  .cf-member-modal-card,
+  .cf-crop-panel,
+  .ev-modal {
+    padding: 18px 16px !important;
+    border-radius: 20px !important;
+    max-width: 96vw !important;
+  }
+}
