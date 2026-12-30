@@ -1277,6 +1277,172 @@
         .festive-sky { display: none !important; }
         .speak-wave span { animation: none; }
       }
+
+      /* ============ Pro Studio Tabs, Filters, Effects, Styles, Motion, Lyrics & 4K ============ */
+      .pro-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 6px;
+        background: var(--paper-warm);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        margin-bottom: 12px;
+      }
+      .pro-tab {
+        flex: 1 1 auto;
+        min-height: 38px;
+        padding: 6px 12px;
+        border-radius: 12px;
+        border: none;
+        background: transparent;
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.16s ease;
+        white-space: nowrap;
+      }
+      .pro-tab.active {
+        background: var(--oxblood);
+        color: #fffaf2;
+        box-shadow: 0 4px 10px rgba(111, 29, 33, 0.25);
+      }
+      .pro-pane[hidden] { display: none !important; }
+      .pro-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .pro-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 11px 12px;
+        border-radius: 13px;
+        border: 1.5px solid #e0d4c2;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.81rem;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .pro-card:hover { border-color: var(--gold); background: #fffbf2; }
+      .pro-card.active {
+        border-color: var(--oxblood);
+        background: #fbf1f0;
+        color: var(--oxblood);
+        box-shadow: 0 4px 12px rgba(111, 29, 33, 0.14);
+      }
+      .pro-card .pc-icon { font-size: 1.25rem; line-height: 1; }
+      .pro-card .pc-sub { font-size: 0.7rem; font-weight: 500; color: var(--muted); }
+      .pro-slider-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--paper-warm);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin-bottom: 12px;
+      }
+      .pro-slider-row label { font-size: 0.8rem; font-weight: 700; color: var(--oxblood); min-width: 118px; }
+      .pro-slider-row input[type="range"] { flex: 1; accent-color: var(--oxblood); }
+      .export-res-box {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fffaf0 0%, #f7ecd6 100%);
+        border: 1.5px solid rgba(176, 136, 52, 0.55);
+      }
+      .export-res-box label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.79rem;
+        font-weight: 800;
+        color: var(--oxblood);
+        margin-bottom: 6px;
+      }
+      .export-res-box select {
+        width: 100%;
+        min-height: 40px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        border: 1.5px solid #d7c49e;
+        background: #fff;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .export-progress-wrap {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #1b1110;
+        color: #fff6dc;
+      }
+      .export-progress-wrap[hidden] { display: none; }
+      .export-progress-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .export-progress-bar {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+        overflow: hidden;
+      }
+      .export-progress-fill {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #f5c14b, #1db975);
+        transition: width 0.1s linear;
+      }
+      .lyrics-textarea {
+        width: 100%;
+        min-height: 150px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1.5px solid #d5c9b6;
+        font: inherit;
+        font-family: "Noto Sans Telugu", "Plus Jakarta Sans", sans-serif;
+        font-size: 0.88rem;
+        line-height: 1.65;
+        resize: vertical;
+        margin-bottom: 10px;
+      }
+      .sync-live-box {
+        background: #231412;
+        color: #fff4d2;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin: 10px 0;
+        text-align: center;
+      }
+      .sync-live-box[hidden] { display: none; }
+      .motion-select {
+        width: 100%;
+        min-height: 40px;
+        padding: 6px 10px;
+        border-radius: 10px;
+        border: 1.5px solid #d5c9b6;
+        background: #fff;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
     </style>
   </head>
   <body>
@@ -1329,9 +1495,27 @@
             <span class="time-label" id="timeLabel">0:00 / 0:09</span>
           </div>
 
-          <div class="preview-actions">
+          <div class="export-res-box">
+            <label for="exportResSelect">
+              <span>🎬 Export Quality (4K UHD Ready)</span>
+              <span id="exportSizeEst" style="color:#16794a;">Est. ~32 MB</span>
+            </label>
+            <select id="exportResSelect"></select>
+          </div>
+
+          <div class="export-progress-wrap" id="exportProgressWrap" hidden>
+            <div class="export-progress-head">
+              <span id="exportProgressLabel">Rendering 4K UHD Video...</span>
+              <span id="exportProgressPct">0%</span>
+            </div>
+            <div class="export-progress-bar">
+              <div class="export-progress-fill" id="exportProgressFill"></div>
+            </div>
+          </div>
+
+          <div class="preview-actions" style="margin-top:10px;">
             <button type="button" class="btn btn-primary" id="playPreviewBtn">▶ Play Preview</button>
-            <button type="button" class="btn btn-green" id="downloadVideoBtn">⬇ Download Video</button>
+            <button type="button" class="btn btn-green" id="downloadVideoBtn">⬇ Export 4K Video</button>
           </div>
 
           <div class="now-playing-bar">
@@ -1342,10 +1526,19 @@
           <div class="status-pill" id="exportStatus" role="status" aria-live="polite"></div>
         </section>
 
-        <!-- RIGHT: Simple 2-Step Editor -->
+        <!-- RIGHT: Clean Tabbed Pro Studio Editor -->
         <div class="editor-stack">
-          <!-- Step 1: Photos & Timeline -->
-          <section class="panel">
+          <div class="pro-tabs" id="proEditorTabs" role="tablist" aria-label="Video Editor Tools">
+            <button type="button" class="pro-tab active" data-ptab="media">🎬 Media</button>
+            <button type="button" class="pro-tab" data-ptab="filters">🎨 Filters</button>
+            <button type="button" class="pro-tab" data-ptab="effects">✨ Effects</button>
+            <button type="button" class="pro-tab" data-ptab="styles">👑 Styles</button>
+            <button type="button" class="pro-tab" data-ptab="motion">🔄 Motion</button>
+            <button type="button" class="pro-tab" data-ptab="lyrics">🎵 Lyrics</button>
+          </div>
+
+          <!-- Step 1: Photos & Timeline (Media Tab) -->
+          <section class="panel pro-pane" data-ppane="media">
             <div class="panel-title">
               <h3>1️⃣ ఫోటోలు &amp; టైమ్‌లైన్ (Photos &amp; Slides)</h3>
               <span id="slideCountBadge" style="font-size: 0.78rem; font-weight: 700; color: var(--muted);">3 slides</span>
@@ -1467,6 +1660,136 @@
                   placeholder="e.g. With Love, Chandragiri Family"
                   value="With Love • Chandragiri Family"
                 />
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <button type="button" class="btn btn-gold btn-sm" id="jumpToLyricsBtn">Add / Edit Lyrics 🎵</button>
+            </div>
+          </section>
+
+          <!-- FILTERS TAB -->
+          <section class="panel pro-pane" data-ppane="filters" hidden>
+            <div class="panel-title">
+              <h3>🎨 Visual Filters (Color Grading)</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="applyFilterAllBtn">Apply to All Clips</button>
+            </div>
+            <div class="pro-grid" id="filtersGrid"></div>
+            <div class="pro-slider-row">
+              <label for="filterIntensitySlider">Intensity: <span id="filterIntensityVal">100%</span></label>
+              <input type="range" id="filterIntensitySlider" min="0" max="100" value="100" />
+            </div>
+            <p style="margin:0;font-size:0.78rem;color:var(--muted);">
+              Applies real-time HTML5 <code>ctx.filter</code> color grading to the selected clip — or tap <strong>Apply to All Clips</strong> for a consistent cinematic look!
+            </p>
+          </section>
+
+          <!-- EFFECTS TAB -->
+          <section class="panel pro-pane" data-ppane="effects" hidden>
+            <div class="panel-title">
+              <h3>✨ Animated Overlay Effects</h3>
+              <button type="button" class="btn btn-sm" id="clearAllEffectsBtn">Clear All</button>
+            </div>
+            <div class="pro-grid" id="effectsGrid"></div>
+            <div class="pro-slider-row" style="justify-content:space-between;flex-wrap:wrap;">
+              <span style="font-size:0.8rem;font-weight:700;color:var(--oxblood);">Apply mode:</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="chip active" id="effectsScopeGlobalBtn">Entire Video</button>
+                <button type="button" class="chip" id="effectsScopeClipBtn">Selected Clip Only</button>
+              </div>
+            </div>
+            <p style="margin:0;font-size:0.78rem;color:var(--muted);">
+              Toggle one or more live particles directly onto the canvas. Every effect renders cleanly during preview <strong>and</strong> 4K UHD export!
+            </p>
+          </section>
+
+          <!-- STYLES TAB -->
+          <section class="panel pro-pane" data-ppane="styles" hidden>
+            <div class="panel-title">
+              <h3>👑 One-Click Theme Styles</h3>
+            </div>
+            <div class="pro-grid" id="stylesGrid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr));"></div>
+            <p style="margin:0;font-size:0.78rem;color:var(--muted);">
+              Each preset coordinates Filter + Particle Effect + Border Frame + Title Font in a single tap!
+            </p>
+          </section>
+
+          <!-- MOTION ("COME & GO" ANIMATIONS) TAB -->
+          <section class="panel pro-pane" data-ppane="motion" hidden>
+            <div class="panel-title">
+              <h3>🔄 Photo "Come &amp; Go" Animations</h3>
+              <button type="button" class="btn btn-gold btn-sm" id="randomizeMotionBtn">🎲 Randomize Animations</button>
+            </div>
+            <div class="options-grid" style="margin-bottom:12px;">
+              <div class="opt-group">
+                <label for="motionInSelect">Entrance ("Come In")</label>
+                <select id="motionInSelect" class="motion-select"></select>
+              </div>
+              <div class="opt-group">
+                <label for="motionKbSelect">In-Frame Motion (Ken Burns)</label>
+                <select id="motionKbSelect" class="motion-select"></select>
+              </div>
+              <div class="opt-group" style="grid-column:1/-1;">
+                <label for="motionOutSelect">Exit ("Go Out")</label>
+                <select id="motionOutSelect" class="motion-select"></select>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="applyMotionAllBtn">Apply to All Photos</button>
+              <span id="motionSlideLabel" style="font-size:0.8rem;color:var(--muted);align-self:center;">Editing selected slide</span>
+            </div>
+          </section>
+
+          <!-- LYRICS OVERLAY TAB -->
+          <section class="panel pro-pane" data-ppane="lyrics" hidden>
+            <div class="panel-title">
+              <h3>🎵 Song Lyrics Overlay on Video</h3>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="enableLyricsOverlayCheck" checked />
+                Show on Video
+              </label>
+            </div>
+            <textarea
+              id="videoLyricsTextarea"
+              class="lyrics-textarea"
+              placeholder="Paste Telugu or English lyrics (one line per row)...&#10;Optional timestamps:&#10;[00:00] చంద్రగిరి కుటుంబం ప్రేమ జ్ఞాపకాలు&#10;[00:04] ఎప్పుడూ సంతోషంగా కలిసి ఉందాం"
+            ></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="btn btn-primary btn-sm" id="applyVideoLyricsBtn">✓ Apply Lyrics</button>
+              <button type="button" class="btn btn-gold btn-sm" id="tapSyncToggleBtn">⏱ Tap to Sync Lyrics</button>
+              <button type="button" class="btn btn-sm" id="clearLyricsTimestampsBtn">↺ Clear Timestamps</button>
+            </div>
+            <div class="sync-live-box" id="syncLiveBox" hidden>
+              <div style="font-size:0.78rem;color:#f5c14b;margin-bottom:4px;">🎵 Press <strong>SPACEBAR</strong> or tap button below when the next line starts!</div>
+              <div id="syncNextLinePreview" style="font-weight:700;margin-bottom:8px;">Ready...</div>
+              <button type="button" class="btn btn-green btn-sm" id="stampLyricLineBtn">⏱ Stamp Line Now</button>
+              <button type="button" class="btn btn-sm" id="stopSyncLyricsBtn" style="margin-left:6px;">Done Syncing</button>
+            </div>
+            <div class="options-grid">
+              <div class="opt-group">
+                <label for="lyricsPosSelect">Lyrics Position</label>
+                <select id="lyricsPosSelect" class="motion-select">
+                  <option value="bottom" selected>Bottom (Lower-Third)</option>
+                  <option value="center">Center</option>
+                  <option value="top">Top</option>
+                </select>
+              </div>
+              <div class="opt-group">
+                <label for="lyricsFontSelect">Font Style</label>
+                <select id="lyricsFontSelect" class="motion-select">
+                  <option value="serif" selected>Telugu Serif (Classic)</option>
+                  <option value="sans">Modern Sans</option>
+                  <option value="script">Festive Script</option>
+                </select>
+              </div>
+              <div class="opt-group">
+                <label for="lyricsColorInput">Text Color</label>
+                <input type="color" id="lyricsColorInput" value="#FFFFFF" style="width:100%;height:40px;border-radius:10px;border:1px solid #d5c9b6;cursor:pointer;" />
+              </div>
+              <div class="opt-group" style="display:flex;align-items:center;padding-top:18px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
+                  <input type="checkbox" id="lyricsBgPillCheck" checked />
+                  Dark Readability Pill
+                </label>
               </div>
             </div>
           </section>
@@ -1674,6 +1997,7 @@
     <script src="js/celebrations.js"></script>
     <script src="js/events.js"></script>
     <script src="js/cloud-config.js"></script>
+    <script src="js/video-pro.js"></script>
     <script src="js/celebration-mode.js" defer></script>
     <script>
       (() => {
@@ -1827,6 +2151,29 @@
           activeSourceNode: null,
           previewAudioEl: null,
           previewBtnRef: null,
+          // Pro Studio Features (Filters, Effects, Styles, Motion, Lyrics, 4K Export)
+          globalFilter: "none",
+          globalFilterIntensity: 100,
+          globalEffects: [],
+          effectsScope: "global", // "global" | "clip"
+          activeThemeId: "minimal",
+          themeFrame: "ornate-gold",
+          themeFont: '"Noto Serif Telugu", "Kaushan Script", Georgia, serif',
+          themeTitleColor: "#FFFFFF",
+          themeSubColor: "#F7DC88",
+          defaultMotion: { in: "fade", kenBurns: "zoom-in", out: "fade" },
+          lyrics: {
+            enabled: true,
+            lines: [],
+            position: "bottom",
+            font: "serif",
+            color: "#FFFFFF",
+            bgPill: true,
+          },
+          isSyncingLyrics: false,
+          syncLineIdx: 0,
+          syncLinesRaw: [],
+          exportPresetId: "4k-30",
         };
 
         const canvas = document.getElementById("videoCanvas");
@@ -1863,6 +2210,7 @@
                 idx: i,
                 item: state.slides[i],
                 prevItem: i > 0 ? state.slides[i - 1] : null,
+                nextItem: i < state.slides.length - 1 ? state.slides[i + 1] : null,
                 localT: Math.max(0, Math.min(d, tSec - acc)),
                 clipLen: d,
               };
@@ -2207,51 +2555,80 @@
           }
         }
 
-        function drawVisualTransformed(item, W, H, zoom = 1, offsetX = 0, alpha = 1) {
+        function drawVisualTransformed(item, W, H, zoom = 1, offsetX = 0, alpha = 1, targetCtx = null, extraOpts = null) {
           if (!item) return;
+          const c = targetCtx || ctx;
+          const opts = extraOpts || {};
+          const filterStr = opts.filterStr || "none";
+          const offsetY = opts.offsetY || 0;
+          const rotRad = opts.rotRad || 0;
+          const wipe = opts.wipe != null ? opts.wipe : 1;
+
+          c.save();
+          if (wipe < 0.999) {
+            c.beginPath();
+            c.rect(0, 0, Math.max(0, W * wipe), H);
+            c.clip();
+          }
+          if (filterStr && filterStr !== "none") {
+            try { c.filter = filterStr; } catch {}
+          }
+          if (offsetY || rotRad) {
+            c.translate(W / 2, H / 2);
+            if (rotRad) c.rotate(rotRad);
+            c.translate(-W / 2, -H / 2 + offsetY);
+          }
+
           if (item.kind === "image") {
-            drawPhotoWithAdjust(ctx, item, W, H, zoom, offsetX, alpha);
+            drawPhotoWithAdjust(c, item, W, H, zoom, offsetX, alpha);
+            c.restore();
             return;
           }
           const el = item.video;
           const iw = el ? el.videoWidth : 0;
           const ih = el ? el.videoHeight : 0;
-          if (!el || !iw || !ih) return;
+          if (!el || !iw || !ih) {
+            c.restore();
+            return;
+          }
 
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-          ctx.translate(offsetX, 0);
+          c.globalAlpha = Math.max(0, Math.min(1, alpha));
+          c.translate(offsetX, 0);
           const scale = Math.max(W / iw, H / ih) * zoom;
           const dw = iw * scale;
           const dh = ih * scale;
           const dx = (W - dw) / 2;
           const dy = Math.max(H - dh, Math.min(0, (H - dh) * 0.25));
-          ctx.drawImage(el, dx, dy, dw, dh);
-          ctx.restore();
+          c.drawImage(el, dx, dy, dw, dh);
+          c.restore();
         }
 
-        function drawFrameAt(tSec) {
-          const W = canvas.width;
-          const H = canvas.height;
-          ctx.fillStyle = "#160d0b";
-          ctx.fillRect(0, 0, W, H);
+        function drawFrameAt(tSec, targetCanvas = null) {
+          const PRO = window.CF_VIDEO_PRO;
+          const outCanvas = targetCanvas || canvas;
+          const c = targetCanvas ? targetCanvas.getContext("2d") : ctx;
+          const W = outCanvas.width;
+          const H = outCanvas.height;
+          const sc = Math.min(W, H) / 1080;
+
+          c.fillStyle = "#160d0b";
+          c.fillRect(0, 0, W, H);
 
           const info = getSlideAtTime(tSec);
           if (!info) {
-            ctx.fillStyle = "#f5e6c8";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.font = '700 42px "Noto Serif Telugu", Georgia, serif';
-            ctx.fillText("Add photos or videos to start", W / 2, H / 2);
+            c.fillStyle = "#f5e6c8";
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.font = `700 ${Math.round(42 * sc)}px "Noto Serif Telugu", Georgia, serif`;
+            c.fillText("Add photos or videos to start", W / 2, H / 2);
             return;
           }
 
-          const { item: curSlide, prevItem: prevSlide, localT, clipLen } = info;
+          const { item: curSlide, prevItem: prevSlide, nextItem: nextSlide, localT, clipLen } = info;
+          const hasPrev = Boolean(prevSlide);
+          const hasNext = Boolean(nextSlide);
           const transDur = Math.min(0.65, clipLen * 0.25);
-          const slideProg = Math.min(1, localT / Math.max(0.1, clipLen));
-          const inTrans = localT < transDur && prevSlide;
-          const tr = inTrans ? localT / transDur : 1;
-          const ease = tr * tr * (3 - 2 * tr);
+          const inTrans = localT < transDur && hasPrev;
 
           // Sync video clip playback position cleanly!
           if (curSlide.kind === "video" && curSlide.video) {
@@ -2278,46 +2655,84 @@
             pauseAllVideosExcept(null);
           }
 
-          if (state.transition === "zoom" && curSlide.kind === "image") {
-            const zCur = 1.02 + 0.14 * slideProg;
-            if (inTrans) drawVisualTransformed(prevSlide, W, H, 1.12, 0, 1 - ease);
-            drawVisualTransformed(curSlide, W, H, zCur, 0, ease);
-          } else if (state.transition === "slide") {
-            if (inTrans) {
-              drawVisualTransformed(prevSlide, W, H, 1.0, -ease * W, 1);
-              drawVisualTransformed(curSlide, W, H, 1.0, (1 - ease) * W, 1);
-            } else {
-              drawVisualTransformed(curSlide, W, H, 1.0, 0, 1);
-            }
-          } else {
-            if (inTrans) {
-              drawVisualTransformed(prevSlide, W, H, 1.0, 0, 1);
-              drawVisualTransformed(curSlide, W, H, 1.0, 0, ease);
-            } else {
-              drawVisualTransformed(curSlide, W, H, 1.0, 0, 1);
-            }
+          const slideFilter = (item) => {
+            if (!PRO) return "none";
+            const fid = (item && item.filterId) || state.globalFilter || "none";
+            const fint = item && item.filterIntensity != null ? item.filterIntensity : state.globalFilterIntensity;
+            return PRO.buildFilterString(fid, fint);
+          };
+
+          // Draw outgoing previous slide during entrance overlap, or incoming next slide during exit overlap!
+          const exitDur = Math.min(0.6, clipLen * 0.22);
+          const inExit = hasNext && localT > clipLen - exitDur;
+          if (inTrans && prevSlide) {
+            drawVisualTransformed(prevSlide, W, H, 1.04, 0, 1, c, {
+              filterStr: slideFilter(prevSlide),
+            });
+          } else if (inExit && nextSlide) {
+            drawVisualTransformed(nextSlide, W, H, 1.02, 0, 1, c, {
+              filterStr: slideFilter(nextSlide),
+            });
           }
 
-          // Subtle luxury gold inner hairline frame
-          ctx.save();
-          ctx.strokeStyle = "rgba(243, 210, 139, 0.55)";
-          ctx.lineWidth = 4;
-          ctx.strokeRect(20, 20, W - 40, H - 40);
-          ctx.restore();
+          // Compute "Come & Go" Entrance, Ken Burns Motion & Exit Transform
+          const motionCfg = curSlide.motion || state.defaultMotion;
+          if (PRO && motionCfg) {
+            const xf = PRO.computeSlideTransform(motionCfg, localT, clipLen, W, H, hasPrev, hasNext);
+            drawVisualTransformed(curSlide, W, H, xf.scale, xf.tx, xf.alpha, c, {
+              filterStr: slideFilter(curSlide),
+              offsetY: xf.ty,
+              rotRad: xf.rotRad,
+              wipe: xf.wipe,
+            });
+          } else {
+            drawVisualTransformed(curSlide, W, H, 1.0, 0, 1, c, {
+              filterStr: slideFilter(curSlide),
+            });
+          }
 
-          // Optional Wish Text Overlay
+          // Live Animated Particle Effects (global or per-clip)
+          if (PRO) {
+            const activeFx =
+              state.effectsScope === "clip"
+                ? curSlide.effects || []
+                : state.globalEffects || [];
+            if (activeFx.length) PRO.drawEffects(c, W, H, tSec, activeFx);
+          }
+
+          // Theme Border Frame (scales cleanly to 4K!)
+          if (PRO) {
+            PRO.drawThemeFrame(c, W, H, state.themeFrame);
+          } else {
+            c.save();
+            c.strokeStyle = "rgba(243, 210, 139, 0.55)";
+            c.lineWidth = 4 * sc;
+            c.strokeRect(20 * sc, 20 * sc, W - 40 * sc, H - 40 * sc);
+            c.restore();
+          }
+
+          // Synchronized Song Lyrics Overlay (scaled cleanly to 4K!)
+          if (PRO && state.lyrics && state.lyrics.enabled && state.lyrics.lines.length) {
+            PRO.drawLyricOverlay(c, W, H, tSec, totalDurationSec(), state.lyrics);
+          }
+
+          // Optional Wish Text Overlay (scaled cleanly to 4K!)
           const titleText = document.getElementById("overlayTextInput").value.trim();
           const subText = document.getElementById("overlaySubInput").value.trim();
           if (titleText || subText) {
-            ctx.save();
-            let baseY = H - 132;
-            if (state.textPos === "top") baseY = 128;
+            c.save();
+            let baseY = H - 132 * sc;
+            if (state.textPos === "top") baseY = 128 * sc;
             if (state.textPos === "center") baseY = H / 2;
 
-            // Smooth readability wash behind text
+            // If bottom lyrics are visible, nudge title slightly higher so they never collide!
+            if (state.textPos === "bottom" && state.lyrics.enabled && state.lyrics.lines.length && state.lyrics.position === "bottom") {
+              baseY = H - 104 * sc;
+            }
+
             const gy0 = state.textPos === "top" ? 0 : state.textPos === "center" ? H * 0.28 : H * 0.58;
             const gy1 = state.textPos === "top" ? H * 0.36 : state.textPos === "center" ? H * 0.72 : H;
-            const g = ctx.createLinearGradient(0, gy0, 0, gy1);
+            const g = c.createLinearGradient(0, gy0, 0, gy1);
             if (state.textPos === "top") {
               g.addColorStop(0, "rgba(18, 9, 8, 0.78)");
               g.addColorStop(1, "rgba(18, 9, 8, 0)");
@@ -2329,27 +2744,27 @@
               g.addColorStop(0, "rgba(18, 9, 8, 0)");
               g.addColorStop(1, "rgba(18, 9, 8, 0.84)");
             }
-            ctx.fillStyle = g;
-            ctx.fillRect(0, gy0, W, gy1 - gy0);
+            c.fillStyle = g;
+            c.fillRect(0, gy0, W, gy1 - gy0);
 
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.shadowColor = "rgba(0,0,0,0.55)";
-            ctx.shadowBlur = 12;
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.shadowColor = "rgba(0,0,0,0.58)";
+            c.shadowBlur = 12 * sc;
 
             if (titleText) {
-              const titleSize = W > H ? 52 : 54;
-              ctx.font = `700 ${titleSize}px "Noto Serif Telugu", "Kaushan Script", Georgia, serif`;
-              ctx.fillStyle = "#FFFFFF";
-              ctx.fillText(titleText, W / 2, subText ? baseY - 22 : baseY, W - 110);
+              const titleSize = Math.round((W > H ? 52 : 54) * sc);
+              c.font = `700 ${titleSize}px ${state.themeFont || '"Noto Serif Telugu", "Kaushan Script", Georgia, serif'}`;
+              c.fillStyle = state.themeTitleColor || "#FFFFFF";
+              c.fillText(titleText, W / 2, subText ? baseY - 22 * sc : baseY, W - 110 * sc);
             }
             if (subText) {
-              ctx.shadowBlur = 6;
-              ctx.font = `700 ${W > H ? 26 : 28}px "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif`;
-              ctx.fillStyle = "#F7DC88";
-              ctx.fillText(subText, W / 2, titleText ? baseY + 34 : baseY, W - 120);
+              c.shadowBlur = 6 * sc;
+              c.font = `700 ${Math.round((W > H ? 26 : 28) * sc)}px "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif`;
+              c.fillStyle = state.themeSubColor || "#F7DC88";
+              c.fillText(subText, W / 2, titleText ? baseY + 34 * sc : baseY, W - 120 * sc);
             }
-            ctx.restore();
+            c.restore();
           }
         }
 
@@ -2848,17 +3263,35 @@
             return;
           }
 
+          const PRO = window.CF_VIDEO_PRO;
+          const preset =
+            (PRO && PRO.EXPORT_PRESETS.find((p) => p.id === state.exportPresetId)) ||
+            { id: "1080p-30", label: "1080p Full HD", width: 1920, height: 1080, fps: 30, bps: 10000000, suffix: "1080p" };
+
           stopPlayback();
           state.recording = true;
           state.elapsedSec = 0;
           const dlBtn = document.getElementById("downloadVideoBtn");
+          const progWrap = document.getElementById("exportProgressWrap");
+          const progLabel = document.getElementById("exportProgressLabel");
+          const progPct = document.getElementById("exportProgressPct");
+          const progFill = document.getElementById("exportProgressFill");
           dlBtn.disabled = true;
           document.getElementById("playPreviewBtn").disabled = true;
+          progWrap.hidden = false;
+          progFill.style.width = "0%";
+          progPct.textContent = "0%";
+          progLabel.textContent = `Rendering ${preset.suffix.replace("_", " ")} Video (${preset.width}×${preset.height})...`;
 
-          const ctxAudio = ensureAudio();
+          // Offscreen high-res export canvas (keeps editing canvas snappy during preview!)
+          const expCanvas = document.createElement("canvas");
+          expCanvas.width = preset.width;
+          expCanvas.height = preset.height;
+
+          ensureAudio();
           await startSelectedMusic(0, totalDurationSec());
 
-          const canvasStream = canvas.captureStream(30);
+          const canvasStream = expCanvas.captureStream(preset.fps || 30);
           const tracks = [...canvasStream.getVideoTracks()];
           if (state.mediaDest && state.mediaDest.stream.getAudioTracks().length) {
             tracks.push(...state.mediaDest.stream.getAudioTracks());
@@ -2866,13 +3299,18 @@
           const combined = new MediaStream(tracks);
 
           const mimes = [
+            "video/mp4",
             "video/webm;codecs=vp9,opus",
             "video/webm;codecs=vp8,opus",
-            "video/mp4",
             "video/webm",
           ];
           const chosenMime = mimes.find((m) => MediaRecorder.isTypeSupported(m)) || "";
-          const recorder = new MediaRecorder(combined, chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: 3800000 } : undefined);
+          const recorder = new MediaRecorder(
+            combined,
+            chosenMime
+              ? { mimeType: chosenMime, videoBitsPerSecond: preset.bps || 28000000 }
+              : { videoBitsPerSecond: preset.bps || 28000000 }
+          );
           const chunks = [];
           recorder.ondataavailable = (e) => {
             if (e.data && e.data.size > 0) chunks.push(e.data);
@@ -2883,7 +3321,7 @@
           });
 
           const tot = totalDurationSec();
-          setStatus("🎬 Recording video with music... 0% (please keep this tab open)");
+          setStatus(`🎬 Rendering ${preset.suffix.replace("_", " ")} (${preset.width}×${preset.height})... 0%`);
           recorder.start(200);
           state.lastFrameTs = performance.now();
 
@@ -2893,8 +3331,14 @@
               state.lastFrameTs = now;
               state.elapsedSec += dt;
               const pct = Math.min(100, Math.round((state.elapsedSec / tot) * 100));
-              setStatus(`🎬 Recording video with music... ${pct}%`);
-              drawFrameAt(Math.min(tot - 0.01, state.elapsedSec));
+              progFill.style.width = `${pct}%`;
+              progPct.textContent = `${pct}%`;
+              progLabel.textContent = `Rendering ${preset.suffix.replace("_", " ")} Video... ${pct}%`;
+              setStatus(`🎬 Rendering ${preset.suffix.replace("_", " ")} Video... ${pct}%`);
+
+              const curT = Math.min(tot - 0.01, state.elapsedSec);
+              drawFrameAt(curT, expCanvas);
+              drawFrameAt(curT); // mirror progress on visible preview canvas
               updateTimeUI();
 
               if (state.elapsedSec >= tot) {
@@ -2916,10 +3360,14 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = `chandragiri-family-video.${ext}`;
+          a.download = `Chandragiri_Family_${preset.suffix}.${ext}`;
           a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
 
-          setStatus(`✅ Video ready & downloaded (${(blob.size / (1024 * 1024)).toFixed(1)} MB)! Ready to share on WhatsApp.`);
+          progFill.style.width = "100%";
+          progPct.textContent = "100%";
+          progLabel.textContent = `✅ Done! (${(blob.size / (1024 * 1024)).toFixed(1)} MB)`;
+          setStatus(`✅ Exported Chandragiri_Family_${preset.suffix}.${ext} (${(blob.size / (1024 * 1024)).toFixed(1)} MB)! Ready to share.`);
           state.recording = false;
           state.elapsedSec = 0;
           dlBtn.disabled = false;
@@ -4058,7 +4506,322 @@
           });
         })();
 
-        // Boot with 3 lovely default slides + ready-to-trim default Birthday track!
+        /* =====================================================================
+           9. Pro Studio Tabs: Filters, Effects, Styles, Motion, Lyrics & 4K UI
+           ===================================================================== */
+        (function initProStudioUI() {
+          const PRO = window.CF_VIDEO_PRO;
+          if (!PRO) return;
+
+          const getSelectedSlide = () =>
+            state.slides.find((s) => s.id === state.selectedSlideId) || state.slides[0] || null;
+
+          // Tab switching
+          const activateProTab = (tabId) => {
+            document.querySelectorAll("#proEditorTabs .pro-tab").forEach((t) => {
+              t.classList.toggle("active", t.getAttribute("data-ptab") === tabId);
+            });
+            document.querySelectorAll(".pro-pane").forEach((p) => {
+              p.hidden = p.getAttribute("data-ppane") !== tabId;
+            });
+            if (tabId === "motion") syncMotionControls();
+            if (tabId === "filters") renderFiltersGrid();
+            if (tabId === "effects") renderEffectsGrid();
+          };
+          document.getElementById("proEditorTabs").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-ptab]");
+            if (btn) activateProTab(btn.getAttribute("data-ptab"));
+          });
+          document.getElementById("jumpToLyricsBtn").addEventListener("click", () => activateProTab("lyrics"));
+
+          // 1. Visual Filters
+          function renderFiltersGrid() {
+            const sel = getSelectedSlide();
+            const curId = (sel && sel.filterId) || state.globalFilter || "none";
+            document.getElementById("filtersGrid").innerHTML = PRO.FILTERS.map(
+              (f) => `
+              <button type="button" class="pro-card ${curId === f.id ? "active" : ""}" data-filter-id="${f.id}">
+                <span class="pc-icon">${f.icon}</span>
+                <span>${f.label}</span>
+              </button>`
+            ).join("");
+            const curInt = sel && sel.filterIntensity != null ? sel.filterIntensity : state.globalFilterIntensity;
+            document.getElementById("filterIntensitySlider").value = String(curInt);
+            document.getElementById("filterIntensityVal").textContent = `${curInt}%`;
+          }
+          document.getElementById("filtersGrid").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-filter-id]");
+            if (!btn) return;
+            const id = btn.getAttribute("data-filter-id");
+            const sel = getSelectedSlide();
+            if (sel) sel.filterId = id;
+            state.globalFilter = id;
+            renderFiltersGrid();
+            drawFrameAt(state.elapsedSec);
+          });
+          document.getElementById("filterIntensitySlider").addEventListener("input", (e) => {
+            const v = Number(e.target.value);
+            document.getElementById("filterIntensityVal").textContent = `${v}%`;
+            state.globalFilterIntensity = v;
+            const sel = getSelectedSlide();
+            if (sel) sel.filterIntensity = v;
+            drawFrameAt(state.elapsedSec);
+          });
+          document.getElementById("applyFilterAllBtn").addEventListener("click", () => {
+            state.slides.forEach((s) => {
+              s.filterId = state.globalFilter;
+              s.filterIntensity = state.globalFilterIntensity;
+            });
+            setStatus(`🎨 Applied "${state.globalFilter}" filter (${state.globalFilterIntensity}%) to all ${state.slides.length} clips!`);
+            drawFrameAt(state.elapsedSec);
+          });
+
+          // 2. Animated Overlay Effects
+          function renderEffectsGrid() {
+            const sel = getSelectedSlide();
+            const list = state.effectsScope === "clip" ? (sel && sel.effects) || [] : state.globalEffects;
+            document.getElementById("effectsGrid").innerHTML = PRO.EFFECTS.map(
+              (fx) => `
+              <button type="button" class="pro-card ${list.includes(fx.id) ? "active" : ""}" data-effect-id="${fx.id}">
+                <span class="pc-icon">${fx.icon}</span>
+                <span>${fx.label}</span>
+              </button>`
+            ).join("");
+          }
+          document.getElementById("effectsGrid").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-effect-id]");
+            if (!btn) return;
+            const id = btn.getAttribute("data-effect-id");
+            if (state.effectsScope === "clip") {
+              const sel = getSelectedSlide();
+              if (!sel) return;
+              sel.effects = sel.effects ? [...sel.effects] : [];
+              const i = sel.effects.indexOf(id);
+              if (i >= 0) sel.effects.splice(i, 1);
+              else sel.effects.push(id);
+            } else {
+              const i = state.globalEffects.indexOf(id);
+              if (i >= 0) state.globalEffects.splice(i, 1);
+              else state.globalEffects.push(id);
+            }
+            renderEffectsGrid();
+            drawFrameAt(state.elapsedSec);
+          });
+          document.getElementById("clearAllEffectsBtn").addEventListener("click", () => {
+            state.globalEffects = [];
+            state.slides.forEach((s) => { s.effects = []; });
+            renderEffectsGrid();
+            drawFrameAt(state.elapsedSec);
+          });
+          document.getElementById("effectsScopeGlobalBtn").addEventListener("click", () => {
+            state.effectsScope = "global";
+            document.getElementById("effectsScopeGlobalBtn").classList.add("active");
+            document.getElementById("effectsScopeClipBtn").classList.remove("active");
+            renderEffectsGrid();
+          });
+          document.getElementById("effectsScopeClipBtn").addEventListener("click", () => {
+            state.effectsScope = "clip";
+            document.getElementById("effectsScopeClipBtn").classList.add("active");
+            document.getElementById("effectsScopeGlobalBtn").classList.remove("active");
+            renderEffectsGrid();
+          });
+
+          // 3. One-Click Theme Styles
+          function renderStylesGrid() {
+            document.getElementById("stylesGrid").innerHTML = PRO.THEMES.map(
+              (th) => `
+              <button type="button" class="pro-card ${state.activeThemeId === th.id ? "active" : ""}" data-theme-id="${th.id}">
+                <span class="pc-icon">${th.icon}</span>
+                <span>${th.label}</span>
+                <span class="pc-sub">Filter: ${th.filter} • FX: ${th.effects.length ? th.effects.join(", ") : "None"}</span>
+              </button>`
+            ).join("");
+          }
+          document.getElementById("stylesGrid").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-theme-id]");
+            if (!btn) return;
+            const th = PRO.THEMES.find((t) => t.id === btn.getAttribute("data-theme-id"));
+            if (!th) return;
+            state.activeThemeId = th.id;
+            state.globalFilter = th.filter;
+            state.globalFilterIntensity = th.filterIntensity;
+            state.globalEffects = [...th.effects];
+            state.effectsScope = "global";
+            state.themeFrame = th.frame;
+            state.themeFont = th.font;
+            state.themeTitleColor = th.titleColor;
+            state.themeSubColor = th.subColor;
+            state.slides.forEach((s) => {
+              s.filterId = th.filter;
+              s.filterIntensity = th.filterIntensity;
+            });
+            renderStylesGrid();
+            renderFiltersGrid();
+            renderEffectsGrid();
+            drawFrameAt(state.elapsedSec);
+            setStatus(`👑 Applied "${th.label}" theme style!`);
+          });
+
+          // 4. Motion ("Come & Go" Animations)
+          const mInSel = document.getElementById("motionInSelect");
+          const mKbSel = document.getElementById("motionKbSelect");
+          const mOutSel = document.getElementById("motionOutSelect");
+          mInSel.innerHTML = PRO.MOTION_IN.map((m) => `<option value="${m.id}">${m.label}</option>`).join("");
+          mKbSel.innerHTML = PRO.KEN_BURNS.map((m) => `<option value="${m.id}">${m.label}</option>`).join("");
+          mOutSel.innerHTML = PRO.MOTION_OUT.map((m) => `<option value="${m.id}">${m.label}</option>`).join("");
+
+          function syncMotionControls() {
+            const sel = getSelectedSlide();
+            const m = (sel && sel.motion) || state.defaultMotion;
+            mInSel.value = m.in || "fade";
+            mKbSel.value = m.kenBurns || "zoom-in";
+            mOutSel.value = m.out || "fade";
+            document.getElementById("motionSlideLabel").textContent = sel
+              ? `Editing: ${sel.label || "Selected Slide"}`
+              : "Add a photo to edit motion";
+          }
+          const applyCurrentMotion = () => {
+            const m = { in: mInSel.value, kenBurns: mKbSel.value, out: mOutSel.value };
+            state.defaultMotion = m;
+            const sel = getSelectedSlide();
+            if (sel) sel.motion = { ...m };
+            drawFrameAt(state.elapsedSec);
+          };
+          mInSel.addEventListener("change", applyCurrentMotion);
+          mKbSel.addEventListener("change", applyCurrentMotion);
+          mOutSel.addEventListener("change", applyCurrentMotion);
+          document.getElementById("applyMotionAllBtn").addEventListener("click", () => {
+            const m = { in: mInSel.value, kenBurns: mKbSel.value, out: mOutSel.value };
+            state.defaultMotion = m;
+            state.slides.forEach((s) => { s.motion = { ...m }; });
+            setStatus("🔄 Applied entrance, motion & exit animations to all slides!");
+          });
+          document.getElementById("randomizeMotionBtn").addEventListener("click", () => {
+            const pick = (arr) => arr[Math.floor(Math.random() * arr.length)].id;
+            state.slides.forEach((s) => {
+              s.motion = { in: pick(PRO.MOTION_IN), kenBurns: pick(PRO.KEN_BURNS), out: pick(PRO.MOTION_OUT) };
+            });
+            syncMotionControls();
+            drawFrameAt(state.elapsedSec);
+            setStatus("🎲 Randomized unique 'Come & Go' animations across every photo!");
+          });
+
+          // 5. Song Lyrics Overlay + Tap-to-Sync (Spacebar / Button)
+          const applyLyricsFromTextarea = () => {
+            state.lyrics.lines = PRO.parseLyricsText(document.getElementById("videoLyricsTextarea").value);
+            drawFrameAt(state.elapsedSec);
+          };
+          document.getElementById("applyVideoLyricsBtn").addEventListener("click", () => {
+            applyLyricsFromTextarea();
+            setStatus(`🎵 Added ${state.lyrics.lines.length} lyric line(s) onto the video!`);
+          });
+          document.getElementById("enableLyricsOverlayCheck").addEventListener("change", (e) => {
+            state.lyrics.enabled = e.target.checked;
+            drawFrameAt(state.elapsedSec);
+          });
+          document.getElementById("lyricsPosSelect").addEventListener("change", (e) => {
+            state.lyrics.position = e.target.value;
+            drawFrameAt(state.elapsedSec);
+          });
+          document.getElementById("lyricsFontSelect").addEventListener("change", (e) => {
+            state.lyrics.font = e.target.value;
+            drawFrameAt(state.elapsedSec);
+          });
+          document.getElementById("lyricsColorInput").addEventListener("input", (e) => {
+            state.lyrics.color = e.target.value;
+            drawFrameAt(state.elapsedSec);
+          });
+          document.getElementById("lyricsBgPillCheck").addEventListener("change", (e) => {
+            state.lyrics.bgPill = e.target.checked;
+            drawFrameAt(state.elapsedSec);
+          });
+          document.getElementById("clearLyricsTimestampsBtn").addEventListener("click", () => {
+            const ta = document.getElementById("videoLyricsTextarea");
+            ta.value = ta.value.replace(/^\[\d{1,2}:\d{2}(?:\.\d+)?\]\s*/gm, "");
+            applyLyricsFromTextarea();
+          });
+
+          const stopTapSync = () => {
+            state.isSyncingLyrics = false;
+            document.getElementById("syncLiveBox").hidden = true;
+            document.getElementById("tapSyncToggleBtn").textContent = "⏱ Tap to Sync Lyrics";
+            applyLyricsFromTextarea();
+          };
+          const stampCurrentLine = () => {
+            if (!state.isSyncingLyrics) return;
+            const i = state.syncLineIdx;
+            if (i >= state.syncLinesRaw.length) { stopTapSync(); return; }
+            const tag = PRO.formatTimestampTag(state.elapsedSec);
+            state.syncLinesRaw[i] = `${tag} ${state.syncLinesRaw[i].replace(/^\[\d{1,2}:\d{2}(?:\.\d+)?\]\s*/, "")}`;
+            document.getElementById("videoLyricsTextarea").value = state.syncLinesRaw.join("\n");
+            applyLyricsFromTextarea();
+            state.syncLineIdx++;
+            if (state.syncLineIdx >= state.syncLinesRaw.length) {
+              setStatus("✅ All lyric lines synced with timestamps!");
+              stopTapSync();
+            } else {
+              document.getElementById("syncNextLinePreview").textContent =
+                `Next: "${state.syncLinesRaw[state.syncLineIdx]}"`;
+            }
+          };
+          document.getElementById("tapSyncToggleBtn").addEventListener("click", async () => {
+            if (state.isSyncingLyrics) { stopTapSync(); return; }
+            const raw = document.getElementById("videoLyricsTextarea").value
+              .split(/\r?\n/)
+              .map((l) => l.trim())
+              .filter(Boolean);
+            if (!raw.length) {
+              alert("Please paste at least 1 line of lyrics first!");
+              return;
+            }
+            state.syncLinesRaw = raw;
+            state.syncLineIdx = 0;
+            state.isSyncingLyrics = true;
+            document.getElementById("syncLiveBox").hidden = false;
+            document.getElementById("tapSyncToggleBtn").textContent = "⏹ Stop Syncing";
+            document.getElementById("syncNextLinePreview").textContent = `Tap when ready for: "${raw[0]}"`;
+            if (!state.playing) {
+              state.elapsedSec = 0;
+              await togglePreview();
+            }
+          });
+          document.getElementById("stampLyricLineBtn").addEventListener("click", stampCurrentLine);
+          document.getElementById("stopSyncLyricsBtn").addEventListener("click", stopTapSync);
+          window.addEventListener("keydown", (e) => {
+            if (state.isSyncingLyrics && e.code === "Space" && e.target.tagName !== "TEXTAREA" && e.target.tagName !== "INPUT") {
+              e.preventDefault();
+              stampCurrentLine();
+            }
+          });
+
+          // 6. 4K UHD Export Preset Selector & Dynamic File Size Estimate
+          const resSel = document.getElementById("exportResSelect");
+          resSel.innerHTML = PRO.EXPORT_PRESETS.map(
+            (p) => `<option value="${p.id}" ${p.id === state.exportPresetId ? "selected" : ""}>${p.recommended ? "⭐ " : ""}${p.label}</option>`
+          ).join("");
+          const updateSizeEst = () => {
+            const mb = PRO.estimateExportMB(state.exportPresetId, totalDurationSec());
+            document.getElementById("exportSizeEst").textContent = `Est. ~${mb} MB`;
+            const p = PRO.EXPORT_PRESETS.find((x) => x.id === state.exportPresetId);
+            document.getElementById("downloadVideoBtn").textContent = p
+              ? `⬇ Export ${p.suffix.replace("_", " ")}`
+              : "⬇ Export Video";
+          };
+          resSel.addEventListener("change", () => {
+            state.exportPresetId = resSel.value;
+            updateSizeEst();
+          });
+
+          // Initial render
+          renderFiltersGrid();
+          renderEffectsGrid();
+          renderStylesGrid();
+          syncMotionControls();
+          updateSizeEst();
+          setInterval(updateSizeEst, 2500);
+        })();
+
+        // Boot with 3 lovely default slides + ready-to-trim default Telugu track!
         (async () => {
           renderPresetList();
           const buf = await renderPresetToBuffer(PRESET_TRACKS[0]);
