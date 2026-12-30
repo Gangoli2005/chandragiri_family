@@ -3,1319 +3,249 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>తెలుగు పాటల స్టూడియో — Singing Studio | చంద్రగిరి కుటుంబం</title>
+    <title>Chandragiri Family Singing Studio 🎤 — Telugu Karaoke</title>
     <meta
       name="description"
-      content="Sing Telugu celebration songs with Telugu lyrics and background music, record your voice mixed with music, and download your song — Chandragiri Family."
+      content="Pick a Telugu song, sing along with live scrolling lyrics and pitch visualizer, mix your voice with studio reverb, and save family performances."
     />
-    <meta name="theme-color" content="#6f1d21" />
+    <meta name="theme-color" content="#080c18" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Serif+Telugu:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <style>
-      :root {
-        --bg: #f7f3ec;
-        --paper: #fffdf9;
-        --paper-warm: #f2ebe0;
-        --ink: #271f1a;
-        --muted: #6e5e52;
-        --oxblood: #6f1d21;
-        --oxblood-dark: #4f1215;
-        --gold: #b08834;
-        --gold-light: #e7c97f;
-        --green: #16794a;
-        --green-hover: #115e39;
-        --line: #e4d8c7;
-        --shadow: 0 10px 28px rgba(39, 31, 26, 0.08);
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font-family: "Plus Jakarta Sans", "Noto Sans Telugu", system-ui, sans-serif;
-        line-height: 1.6;
-        padding-bottom: 48px;
-      }
-      header {
-        position: sticky;
-        top: 0;
-        z-index: 40;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-        padding: 12px 20px;
-        background: rgba(255, 253, 249, 0.96);
-        backdrop-filter: blur(10px);
-        border-bottom: 1px solid var(--line);
-      }
-      .brand-wrap {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .brand-badge {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        display: grid;
-        place-items: center;
-        font-size: 1.25rem;
-        background: linear-gradient(135deg, var(--oxblood), #9c2b32);
-        color: #fffaf2;
-        box-shadow: 0 4px 12px rgba(111, 29, 33, 0.28);
-      }
-      header h1 {
-        margin: 0;
-        font-family: "Noto Serif Telugu", Georgia, serif;
-        font-size: 1.15rem;
-        color: var(--oxblood);
-        line-height: 1.3;
-      }
-      header small {
-        display: block;
-        font-size: 0.76rem;
-        color: var(--muted);
-      }
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        min-height: 42px;
-        padding: 8px 16px;
-        border-radius: 999px;
-        border: 1.5px solid #d7cbb8;
-        background: #fff;
-        color: var(--ink);
-        text-decoration: none;
-        font: inherit;
-        font-size: 0.85rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.16s ease;
-      }
-      .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--gold); }
-      .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-      .btn-sm { min-height: 36px; padding: 6px 13px; font-size: 0.8rem; }
-      .btn-primary { background: var(--oxblood); border-color: var(--oxblood); color: #fffaf2; }
-      .btn-primary:hover:not(:disabled) { background: var(--oxblood-dark); border-color: var(--oxblood-dark); }
-      .btn-gold { background: linear-gradient(135deg, #d7ae4e, #a87d22); border-color: #a87d22; color: #fffdf7; }
-      .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
-      .btn-green:hover:not(:disabled) { background: var(--green-hover); border-color: var(--green-hover); }
-      .btn-record {
-        background: linear-gradient(135deg, #c81e28, #8e1118);
-        border-color: #8e1118;
-        color: #fff;
-        font-size: 0.96rem;
-        min-height: 48px;
-        padding: 10px 22px;
-        box-shadow: 0 8px 20px rgba(180, 25, 35, 0.28);
-      }
-      .btn-record.is-recording {
-        animation: recPulse 1.2s ease-in-out infinite;
-      }
-      @keyframes recPulse {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(200, 30, 40, 0.55); }
-        50% { box-shadow: 0 0 0 10px rgba(200, 30, 40, 0); }
-      }
-
-      main {
-        max-width: 1180px;
-        margin: 0 auto;
-        padding: 20px 18px 0;
-      }
-      .hero-strip {
-        background: linear-gradient(125deg, #6f1d21 0%, #8f2d22 60%, #a87924 100%);
-        color: #fffaf2;
-        border-radius: 20px;
-        padding: 22px 26px;
-        margin-bottom: 18px;
-        box-shadow: 0 14px 32px rgba(111, 29, 33, 0.2);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-      }
-      .hero-strip h2 {
-        margin: 0 0 4px;
-        font-family: "Noto Serif Telugu", Georgia, serif;
-        font-size: clamp(1.35rem, 3vw, 1.9rem);
-        line-height: 1.4;
-      }
-      .hero-strip p {
-        margin: 0;
-        font-size: 0.9rem;
-        color: rgba(255, 248, 236, 0.92);
-        max-width: 680px;
-      }
-      .tip-pill {
-        background: rgba(255, 250, 240, 0.16);
-        border: 1px solid rgba(255, 232, 180, 0.5);
-        color: #fff9eb;
-        border-radius: 14px;
-        padding: 10px 14px;
-        font-size: 0.82rem;
-        max-width: 310px;
-      }
-
-      .studio-grid {
-        display: grid;
-        grid-template-columns: 340px 1fr;
-        gap: 18px;
-        align-items: start;
-      }
-      @media (max-width: 900px) {
-        .studio-grid { grid-template-columns: 1fr; }
-      }
-      .panel {
-        background: var(--paper);
-        border: 1px solid var(--line);
-        border-radius: 18px;
-        padding: 18px;
-        box-shadow: var(--shadow);
-      }
-      .panel-title {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin: 0 0 12px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--line);
-      }
-      .panel-title h3 {
-        margin: 0;
-        font-size: 1rem;
-        color: var(--oxblood);
-      }
-
-      .mode-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 6px;
-        margin-bottom: 14px;
-        background: var(--paper-warm);
-        padding: 4px;
-        border-radius: 999px;
-      }
-      .mode-tab {
-        min-height: 38px;
-        border: none;
-        border-radius: 999px;
-        background: transparent;
-        font: inherit;
-        font-size: 0.8rem;
-        font-weight: 700;
-        color: var(--muted);
-        cursor: pointer;
-      }
-      .mode-tab.active {
-        background: var(--oxblood);
-        color: #fffaf2;
-        box-shadow: 0 4px 10px rgba(111, 29, 33, 0.25);
-      }
-
-      .song-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .song-card {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px;
-        border-radius: 14px;
-        border: 1.5px solid var(--line);
-        background: #fff;
-        cursor: pointer;
-        text-align: left;
-        width: 100%;
-        font: inherit;
-        transition: all 0.16s ease;
-      }
-      .song-card:hover { border-color: var(--gold); background: #fffbf2; }
-      .song-card.active {
-        border-color: var(--green);
-        background: #eefbf3;
-        box-shadow: 0 6px 16px rgba(22, 121, 74, 0.14);
-      }
-      .song-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        display: grid;
-        place-items: center;
-        font-size: 1.35rem;
-        background: var(--paper-warm);
-        flex-shrink: 0;
-      }
-      .song-card.active .song-icon { background: #d2f4e0; }
-      .song-info { flex: 1; min-width: 0; }
-      .song-info strong {
-        display: block;
-        font-family: "Noto Serif Telugu", Georgia, serif;
-        font-size: 0.96rem;
-        color: var(--ink);
-        line-height: 1.35;
-      }
-      .song-info span {
-        display: block;
-        font-size: 0.76rem;
-        color: var(--muted);
-      }
-      .song-pill {
-        font-size: 0.72rem;
-        font-weight: 800;
-        padding: 3px 9px;
-        border-radius: 999px;
-        background: var(--paper-warm);
-        color: var(--oxblood);
-        flex-shrink: 0;
-      }
-      .song-card.active .song-pill {
-        background: var(--green);
-        color: #fff;
-      }
-
-      .custom-box { display: flex; flex-direction: column; gap: 12px; }
-      .custom-box label {
-        display: block;
-        font-size: 0.8rem;
-        font-weight: 700;
-        color: var(--oxblood);
-        margin-bottom: 4px;
-      }
-      .custom-box textarea,
-      .custom-box input[type="text"] {
-        width: 100%;
-        padding: 10px 12px;
-        border-radius: 12px;
-        border: 1.5px solid #d7cbb8;
-        font: inherit;
-        font-family: "Noto Sans Telugu", "Plus Jakarta Sans", sans-serif;
-        font-size: 0.9rem;
-        line-height: 1.6;
-        background: #fff;
-      }
-      .custom-box textarea { min-height: 170px; resize: vertical; }
-      .note-small {
-        font-size: 0.76rem;
-        color: var(--muted);
-        background: var(--paper-warm);
-        border-radius: 10px;
-        padding: 9px 11px;
-        line-height: 1.5;
-      }
-
-      /* Karaoke Lyrics Stage */
-      .lyrics-stage {
-        position: relative;
-        background: linear-gradient(180deg, #241211 0%, #150b0a 100%);
-        color: #fdf6e9;
-        border-radius: 18px;
-        padding: 20px 18px;
-        min-height: 300px;
-        max-height: 380px;
-        overflow-y: auto;
-        scroll-behavior: smooth;
-        border: 2px solid rgba(231, 201, 127, 0.45);
-        box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.4);
-        margin-bottom: 14px;
-      }
-      .lyrics-empty {
-        text-align: center;
-        color: rgba(255, 244, 224, 0.72);
-        padding: 70px 16px;
-      }
-      .lyric-line {
-        padding: 12px 16px;
-        margin: 6px 0;
-        border-radius: 12px;
-        text-align: center;
-        transition: all 0.28s ease;
-        opacity: 0.48;
-        cursor: pointer;
-      }
-      .lyric-line .te {
-        display: block;
-        font-family: "Noto Serif Telugu", "Noto Sans Telugu", serif;
-        font-size: clamp(1.12rem, 2.5vw, 1.45rem);
-        font-weight: 600;
-        line-height: 1.65;
-      }
-      .lyric-line .en {
-        display: block;
-        font-size: 0.84rem;
-        color: #e8cfa0;
-        margin-top: 2px;
-      }
-      .lyric-line.is-active {
-        opacity: 1;
-        transform: scale(1.03);
-        background: rgba(231, 201, 127, 0.16);
-        border: 1px solid rgba(244, 197, 66, 0.75);
-        color: #fff8d6;
-        box-shadow: 0 6px 20px rgba(244, 197, 66, 0.18);
-      }
-      .lyric-line.is-past { opacity: 0.34; }
-
-      .progress-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 14px;
-      }
-      .prog-track {
-        flex: 1;
-        height: 8px;
-        background: var(--paper-warm);
-        border-radius: 999px;
-        overflow: hidden;
-      }
-      .prog-fill {
-        width: 0%;
-        height: 100%;
-        background: linear-gradient(90deg, var(--gold), var(--oxblood));
-        transition: width 0.1s linear;
-      }
-      .time-badge {
-        font-size: 0.82rem;
-        font-weight: 800;
-        color: var(--muted);
-        min-width: 82px;
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .controls-bar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 16px;
-      }
-
-      .mixer-box {
-        background: var(--paper-warm);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 14px;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-        margin-bottom: 14px;
-      }
-      @media (max-width: 640px) {
-        .mixer-box { grid-template-columns: 1fr; }
-      }
-      .mixer-item label {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--ink);
-        margin-bottom: 5px;
-      }
-      .mixer-item input[type="range"] { width: 100%; accent-color: var(--oxblood); }
-
-      .meter-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 0.8rem;
-        font-weight: 700;
-        color: var(--muted);
-        margin-bottom: 12px;
-      }
-      .meter-track {
-        flex: 1;
-        height: 10px;
-        background: #e5d8c5;
-        border-radius: 999px;
-        overflow: hidden;
-      }
-      .meter-fill {
-        width: 0%;
-        height: 100%;
-        background: linear-gradient(90deg, #16a34a, #f59e0b, #dc2626);
-        transition: width 0.06s linear;
-      }
-
-      .status-banner {
-        padding: 10px 14px;
-        border-radius: 12px;
-        background: #fff7e6;
-        border: 1px solid #efd08b;
-        color: #6a460b;
-        font-size: 0.85rem;
-        font-weight: 600;
-        margin-bottom: 14px;
-        text-align: center;
-      }
-      .status-banner.is-rec {
-        background: #fef2f2;
-        border-color: #f87171;
-        color: #991b1b;
-      }
-      .status-banner.is-ok {
-        background: #ecfdf5;
-        border-color: #6ee7b7;
-        color: #065f46;
-      }
-
-      .result-card {
-        border: 2px solid var(--green);
-        background: #f0fdf6;
-        border-radius: 16px;
-        padding: 16px;
-        margin-top: 14px;
-      }
-      .result-card h4 {
-        margin: 0 0 8px;
-        color: #065f46;
-        font-size: 1rem;
-      }
-      .result-card audio {
-        width: 100%;
-        margin: 8px 0 12px;
-      }
-      .result-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-
-      .countdown-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 90;
-        background: rgba(24, 10, 10, 0.72);
-        display: grid;
-        place-items: center;
-        color: #fff8dc;
-        font-family: "Cormorant Garamond", serif;
-        font-size: 6rem;
-        font-weight: 700;
-        backdrop-filter: blur(4px);
-      }
-      .countdown-overlay[hidden] { display: none; }
-    </style>
+    <link rel="stylesheet" href="css/sing.css" />
   </head>
   <body>
-    <header>
-      <div class="brand-wrap">
-        <div class="brand-badge" aria-hidden="true">🎤</div>
+    <header class="studio-header">
+      <div class="brand-group">
+        <div class="brand-orb" aria-hidden="true">🎤</div>
         <div>
-          <h1>తెలుగు పాటల స్టూడియో</h1>
-          <small>Chandragiri Family Singing &amp; Recording Studio</small>
+          <h1>Chandragiri Family Singing Studio 🎤</h1>
+          <small>Pick a Telugu song, sing along, mix your voice, and save your family performances.</small>
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="btn btn-sm" href="cards.html">🎉 Greeting Cards</a>
+      <nav class="top-nav" aria-label="Chandragiri Family navigation">
+        <button type="button" class="btn btn-sm" id="navLibraryBtn">🎶 Songs</button>
+        <button type="button" class="btn btn-sm" id="navRecordingsBtn">💾 Recordings</button>
+        <a class="btn btn-sm" href="cards.html">🎉 Cards</a>
         <a class="btn btn-sm" href="create-video.html">🎬 Video Maker</a>
-        <a class="btn btn-sm" href="index.html">← ఆల్బమ్‌కు వెళ్ళండి</a>
-      </div>
+        <a class="btn btn-sm" href="index.html">← Family Album</a>
+      </nav>
     </header>
 
-    <main>
-      <section class="hero-strip">
-        <div>
-          <h2>పాడండి • రికార్డ్ చేయండి • డౌన్‌లోడ్ చేసుకోండి</h2>
-          <p>తెలుగు పాటల లిరిక్స్ చూస్తూ బ్యాక్‌గ్రౌండ్ మ్యూజిక్‌తో మీ గొంతుతో పాడండి! రికార్డ్ చేసి మీ సొంత పాటను వెంటనే డౌన్‌లోడ్ చేసి ఫ్యామిలీతో పంచుకోండి.</p>
+    <main class="studio-main">
+      <!-- ==================== VIEW 1: SONG SEARCH & LIBRARY ==================== -->
+      <section class="view-panel" id="libraryView">
+        <div class="stage-hero">
+          <h2>Sing Your Heart Out, Chandragiri Family ✨</h2>
+          <p>Search any Telugu melody, classic SPB or Chitra hit, devotional keerthana, or folk song — or sing instantly with our built-in instrumental family tracks and your own karaoke MP3s.</p>
+
+          <form class="search-bar" id="songSearchForm">
+            <div class="search-input-wrap">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input
+                type="search"
+                id="songSearchInput"
+                placeholder="Search any Telugu song (e.g., Samajavaragamana, Butta Bomma, Srivalli, Naatu Naatu, SPB)..."
+                autocomplete="off"
+              />
+            </div>
+            <button type="submit" class="btn btn-gold" id="searchApiBtn">Search Telugu Songs</button>
+          </form>
+
+          <div class="filter-pills" id="categoryPills">
+            <button type="button" class="pill active" data-cat="All">All Songs</button>
+            <button type="button" class="pill" data-cat="Celebration">Celebration</button>
+            <button type="button" class="pill" data-cat="Melody">Melody</button>
+            <button type="button" class="pill" data-cat="Classic">SPB / Chitra</button>
+            <button type="button" class="pill" data-cat="Folk">Folk</button>
+            <button type="button" class="pill" data-cat="Devotional">Devotional</button>
+            <button type="button" class="pill" data-cat="Custom">My Uploads</button>
+          </div>
         </div>
-        <div class="tip-pill">
-          <strong>🎧 Earphones Tip:</strong> క్లీన్ వాయిస్ రికార్డింగ్ కోసం దయచేసి ఇయర్‌ఫోన్స్ (headset) పెట్టుకుని పాడండి!
+
+        <!-- Custom Karaoke MP3 Upload Strip -->
+        <div class="upload-strip">
+          <div>
+            <strong>📂 Have a Telugu Karaoke MP3? Upload Your Own Track</strong>
+            <small>Stored safely in your browser (IndexedDB) so family members can sing, mix &amp; download full-length songs anytime — and delete anytime.</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="file" id="customMp3Input" accept="audio/*" hidden />
+            <button type="button" class="btn btn-gold btn-sm" id="uploadCustomMp3Btn">+ Upload Karaoke MP3</button>
+          </div>
         </div>
+
+        <!-- Live iTunes API Search Results (shown when searching) -->
+        <div id="apiResultsSection" hidden>
+          <div class="section-head">
+            <h3>🌐 Live Telugu Search Results</h3>
+            <span class="section-meta" id="apiResultsMeta">Searching...</span>
+          </div>
+          <div class="songs-grid" id="apiResultsGrid"></div>
+        </div>
+
+        <!-- Custom Uploaded Songs (shown when user uploads tracks) -->
+        <div id="customSongsSection" hidden>
+          <div class="section-head">
+            <h3>📂 Uploaded Karaoke Tracks</h3>
+            <span class="section-meta" id="customSongsMeta"></span>
+          </div>
+          <div class="songs-grid" id="customSongsGrid"></div>
+        </div>
+
+        <!-- Curated Starter Library -->
+        <div class="section-head">
+          <h3>🎶 Featured Telugu Songs Library</h3>
+          <span class="section-meta" id="starterCountMeta"></span>
+        </div>
+        <div class="songs-grid" id="starterSongsGrid"></div>
+
+        <!-- Inline Family Recordings Gallery at bottom of Library -->
+        <div class="section-head" id="recordingsAnchor" style="margin-top:34px;">
+          <h3>🏆 Family Recordings Gallery</h3>
+          <span class="section-meta" id="recordingsCountMeta">0 saved</span>
+        </div>
+        <div id="recordingsContainer"></div>
       </section>
 
-      <div class="studio-grid">
-        <!-- LEFT: Song Library + Custom Karaoke Mode -->
-        <aside class="panel">
-          <div class="mode-tabs" role="tablist">
-            <button type="button" class="mode-tab active" id="tabLibraryBtn">🎶 Telugu Songs</button>
-            <button type="button" class="mode-tab" id="tabCustomBtn">📂 Own MP3 + Lyrics</button>
+      <!-- ==================== VIEW 2: STARMAKER SINGING STAGE ==================== -->
+      <section class="view-panel" id="stageView" hidden>
+        <div class="stage-card">
+          <div class="stage-topbar">
+            <div class="now-playing">
+              <div class="song-thumb" id="stageThumb" aria-hidden="true">🎤</div>
+              <div>
+                <h2 id="stageSongTitle">Song Title</h2>
+                <small id="stageSongSub">Movie • Singer</small>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm" id="backToLibraryBtn">← Back to Songs</button>
           </div>
 
-          <div id="libraryPane">
-            <div class="song-list" id="songList"></div>
-            <p class="note-small" style="margin-top:12px;">
-              ఈ పాటలు ప్రత్యేకంగా మన కుటుంబ వేడుకల కోసం తెలుగు లిరిక్స్ మరియు <strong>బ్యాక్‌గ్రౌండ్ మ్యూజిక్ మాత్రమే (No Vocals)</strong> తో తయారు చేయబడ్డాయి. ఏ సినిమా పాట అయినా పాడాలంటే <strong>Own MP3 + Lyrics</strong> ట్యాబ్‌లో మీ karaoke MP3 అప్‌లోడ్ చేయండి!
-            </p>
+          <div class="headphone-tip">
+            <span>🎧</span>
+            <span>Use earphones/headphones while singing for the cleanest voice recording!</span>
           </div>
 
-          <div id="customPane" hidden>
-            <div class="custom-box">
-              <div>
-                <label for="customSongTitle">పాట పేరు (Song Title)</label>
-                <input type="text" id="customSongTitle" placeholder="ఉదా: నా ఫేవరెట్ తెలుగు పాట" />
-              </div>
-              <div>
-                <label>బ్యాక్‌గ్రౌండ్ మ్యూజిక్ MP3 / M4A / WAV (Karaoke Track)</label>
-                <input type="file" id="customAudioInput" accept="audio/*" hidden />
-                <button type="button" class="btn btn-gold" id="pickCustomAudioBtn" style="width:100%;">📂 Upload Karaoke / Music File</button>
-                <small id="customAudioLabel" style="display:block;margin-top:5px;color:var(--muted);">No file selected yet.</small>
-              </div>
-              <div>
-                <label for="customLyricsInput">తెలుగు / English లిరిక్స్ (One line per lyric)</label>
-                <textarea id="customLyricsInput" placeholder="ఇక్కడ ప్రతి లైన్ విడిగా పేస్ట్ చేయండి...&#10;మొదటి పంక్తి&#10;రెండవ పంక్తి&#10;మూడవ పంక్తి"></textarea>
-              </div>
-              <button type="button" class="btn btn-primary" id="applyCustomSongBtn">✓ Load Custom Song</button>
-              <p class="note-small">
-                కాపీరైట్ కారణంగా సినిమా పాటల పూర్తి MP3లు ఇక్కడ ఉండవు — మీ దగ్గర ఉన్న ఏ karaoke ట్రాక్ అయినా ఇక్కడ అప్‌లోడ్ చేసి, లిరిక్స్ పేస్ట్ చేసి మీ గొంతుతో రికార్డ్ చేసుకోవచ్చు!
-              </p>
+          <div class="status-bar" id="stageStatus">
+            Tap <strong>Start Singing / Record</strong> when ready. We will count down 3–2–1!
+          </div>
+
+          <div class="lyrics-tools">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;color:var(--ink-soft);cursor:pointer;">
+              <input type="checkbox" id="showTranslitCheck" checked />
+              Show English Transliteration
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="togglePasteLyricsBtn">✏️ Paste / Edit Lyrics</button>
+              <button type="button" class="btn btn-sm" id="manualNextLineBtn">Next Line ↓</button>
             </div>
           </div>
-        </aside>
 
-        <!-- RIGHT: Karaoke Lyrics + Recorder -->
-        <section class="panel">
-          <div class="panel-title">
-            <h3 id="activeSongHeading">🎵 పాటను ఎంచుకోండి</h3>
-            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:700;color:var(--muted);cursor:pointer;">
-              <input type="checkbox" id="showTranslitToggle" checked />
-              English Reading
-            </label>
+          <div class="paste-lyrics-drawer" id="pasteLyricsDrawer" hidden>
+            <textarea id="pasteLyricsTextarea" placeholder="Paste Telugu or English lyrics here (one line per row)..."></textarea>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" class="btn btn-sm" id="cancelPasteLyricsBtn">Cancel</button>
+              <button type="button" class="btn btn-gold btn-sm" id="applyPasteLyricsBtn">✓ Apply Lyrics</button>
+            </div>
           </div>
 
-          <div class="status-banner" id="studioStatus">
-            ఎడమవైపు నుండి ఒక తెలుగు పాటను ఎంచుకుని <strong>Start Singing &amp; Recording</strong> నొక్కండి!
-          </div>
+          <div class="lyrics-stage" id="lyricsStage" aria-live="polite"></div>
 
-          <div class="lyrics-stage" id="lyricsStage" aria-live="polite">
-            <div class="lyrics-empty">Select a song to view Telugu lyrics</div>
+          <div class="visualizer-box">
+            <div class="visualizer-head">
+              <span>🎙️ Live Voice Waveform &amp; Pitch Visualizer</span>
+              <span id="livePitchReadout" style="color:var(--gold);">Mic Standby</span>
+            </div>
+            <canvas id="liveVizCanvas" width="900" height="76"></canvas>
           </div>
 
           <div class="progress-row">
-            <div class="prog-track"><div class="prog-fill" id="songProgFill"></div></div>
-            <span class="time-badge" id="songTimeLabel">0:00 / 0:00</span>
+            <div class="prog-track"><div class="prog-fill" id="stageProgFill"></div></div>
+            <span class="time-readout" id="stageTimeLabel">0:00 / 0:00</span>
           </div>
 
-          <div class="controls-bar">
-            <button type="button" class="btn btn-gold" id="practiceBtn">▶ Music Only (Practice)</button>
-            <button type="button" class="btn btn-record" id="recordBtn">● Start Singing &amp; Recording</button>
-            <button type="button" class="btn btn-primary" id="stopBtn" disabled>⏹ Stop</button>
-            <button type="button" class="btn btn-sm" id="nextLineBtn" title="Manually jump to next lyric line">Next Line ↓</button>
+          <div class="stage-controls">
+            <button type="button" class="btn btn-rec" id="startRecordBtn">● Start Singing / Record</button>
+            <button type="button" class="btn btn-gold" id="pauseResumeBtn" disabled>⏸ Pause</button>
+            <button type="button" class="btn" id="restartSongBtn" disabled>↺ Restart Song</button>
+            <button type="button" class="btn btn-green" id="finishAndMixBtn" disabled>🎚️ Finish &amp; Mix</button>
+            <button type="button" class="btn btn-danger btn-sm" id="stageDiscardBtn" disabled>🗑️ Discard &amp; Delete Take</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: STUDIO AUDIO MIXER CONSOLE ==================== -->
+      <section class="view-panel" id="mixerView" hidden>
+        <div class="mixer-console">
+          <div class="stage-topbar">
+            <div class="now-playing">
+              <div class="song-thumb" id="mixerThumb" aria-hidden="true">🎚️</div>
+              <div>
+                <h2 id="mixerSongTitle">Studio Audio Mixer</h2>
+                <small id="mixerSongSub">Dial in your StarMaker mix — Voice, Music, FX &amp; Timing</small>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm" id="mixerBackToStageBtn">← Re-Record Take</button>
           </div>
 
-          <div class="meter-row">
-            <span>🎤 Mic Level:</span>
-            <div class="meter-track"><div class="meter-fill" id="micMeterFill"></div></div>
-            <span id="recTimerBadge" style="min-width:46px;text-align:right;color:var(--oxblood);">0:00</span>
+          <div class="status-bar is-ok" id="mixerStatus">
+            ✨ Your vocal take is ready! Adjust sliders, choose an FX preset, and tap <strong>Preview Mix</strong>.
           </div>
 
-          <div class="mixer-box">
-            <div class="mixer-item">
-              <label for="voiceVolSlider"><span>🎤 మీ గొంతు (Voice)</span><span id="voiceVolVal">120%</span></label>
-              <input type="range" id="voiceVolSlider" min="0" max="180" value="120" />
+          <div class="mixer-grid">
+            <div class="console-knob">
+              <label for="voiceVolSlider"><span>🎤 Voice Volume</span><span class="val" id="voiceVolVal">110%</span></label>
+              <input type="range" id="voiceVolSlider" min="0" max="150" value="110" />
+              <span class="knob-hint">Adjust recorded vocal loudness independently (0% – 150%).</span>
             </div>
-            <div class="mixer-item">
-              <label for="musicVolSlider"><span>🎵 మ్యూజిక్ (Music)</span><span id="musicVolVal">65%</span></label>
-              <input type="range" id="musicVolSlider" min="0" max="120" value="65" />
+            <div class="console-knob">
+              <label for="musicVolSlider"><span>🎵 Music Volume</span><span class="val" id="musicVolVal">75%</span></label>
+              <input type="range" id="musicVolSlider" min="0" max="150" value="75" />
+              <span class="knob-hint">Adjust background song/music loudness independently (0% – 150%).</span>
             </div>
-            <div class="mixer-item">
-              <label for="echoSlider"><span>✨ Studio Echo</span><span id="echoVolVal">15%</span></label>
-              <input type="range" id="echoSlider" min="0" max="45" value="15" />
+            <div class="console-knob" style="grid-column: 1 / -1;">
+              <label for="syncOffsetSlider"><span>⏱️ Vocal Sync Offset (Bluetooth Delay Fix)</span><span class="val" id="syncOffsetVal">0 ms</span></label>
+              <input type="range" id="syncOffsetSlider" min="-500" max="500" step="10" value="0" />
+              <span class="knob-hint">Slide left (negative) if your voice feels late behind the music, or right if early (-500ms to +500ms).</span>
             </div>
           </div>
 
-          <div class="result-card" id="resultCard" hidden>
-            <h4>🎉 మీ పాట రికార్డింగ్ సిద్ధమైంది! (Your Recording is Ready)</h4>
-            <audio id="recordedAudioPlayer" controls></audio>
-            <div class="result-actions">
-              <a class="btn btn-green" id="downloadSongBtn" download="chandragiri-telugu-song.webm">⬇ Download My Song</a>
-              <button type="button" class="btn" id="singAgainBtn">🔄 మళ్లీ పాడండి (Sing Again)</button>
+          <div>
+            <strong style="font-size:0.86rem;color:var(--gold);">✨ Voice Effects / Reverb Presets (Web Audio Convolver + Filter)</strong>
+            <div class="fx-presets" id="fxPresetsGroup">
+              <button type="button" class="fx-btn active" data-fx="studio">🎙️ Studio (Clean)</button>
+              <button type="button" class="fx-btn" data-fx="hall">🏟️ Hall / Concert (Reverb)</button>
+              <button type="button" class="fx-btn" data-fx="warm">💖 Warm Melody</button>
             </div>
           </div>
-        </section>
-      </div>
+
+          <div class="progress-row">
+            <div class="prog-track"><div class="prog-fill" id="mixerProgFill"></div></div>
+            <span class="time-readout" id="mixerTimeLabel">0:00 / 0:00</span>
+          </div>
+
+          <div class="stage-controls">
+            <button type="button" class="btn btn-gold" id="previewMixBtn">▶ Preview Mix</button>
+            <button type="button" class="btn" id="stopPreviewMixBtn" disabled>⏹ Stop Preview</button>
+            <button type="button" class="btn btn-danger" id="mixerDiscardBtn">🗑️ Discard &amp; Delete Take</button>
+          </div>
+
+          <div class="save-row">
+            <input type="text" id="singerNameInput" placeholder="Sung by... (e.g., Gangoli, Kalyani, Nandini)" />
+            <button type="button" class="btn btn-green" id="saveRecordingBtn">💾 Save Recording to Gallery</button>
+            <button type="button" class="btn btn-sing" id="downloadMixBtn">⬇ Download Mixed Audio (.wav)</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <div class="countdown-overlay" id="countdownOverlay" hidden>3</div>
 
-    <script>
-      (function () {
-        const NOTE_HZ = {
-          C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, B3: 246.94,
-          C4: 261.63, Db4: 277.18, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, Ab4: 415.3, A4: 440.0, Bb4: 466.16, B4: 493.88,
-          C5: 523.25, D5: 587.33, E5: 659.25,
-        };
-
-        // 5 Original / Traditional Telugu Songs — Telugu Script Lyrics + Background Music Only!
-        const BUILTIN_SONGS = [
-          {
-            id: "subha-geetham",
-            icon: "🪔",
-            titleTe: "శుభ గీతం (మంగళ హారతి)",
-            titleEn: "Auspicious Blessing Song",
-            mood: "Traditional • Ceremony & Wedding",
-            voice: "triangle",
-            beatSec: 0.56,
-            drone: ["C3", "G3"],
-            pulse: false,
-            melody: [
-              ["C4", 1], ["E4", 1], ["G4", 1.5], ["F4", 0.5], ["E4", 1], ["D4", 1], ["C4", 2],
-              ["E4", 1], ["G4", 1], ["A4", 1.5], ["G4", 0.5], ["F4", 1], ["E4", 1], ["G4", 2],
-              ["G4", 1], ["A4", 1], ["C5", 1.5], ["B4", 0.5], ["A4", 1], ["G4", 1], ["F4", 2],
-              ["E4", 1], ["F4", 1], ["G4", 1.5], ["E4", 0.5], ["D4", 1], ["C4", 3],
-            ],
-            lyrics: [
-              { te: "మంగళం మంగళం మా ఇంటికి శుభమంగళం", en: "Mangalam mangalam maa intiki shubhamangalam" },
-              { te: "చంద్రగిరి కుటుంబంలో చిరునవ్వుల దీపం వెలిగెనే", en: "Chandragiri kutumbamlo chirunavvula deepam veligene" },
-              { te: "పెద్దల ఆశీస్సులతో ప్రతి రోజూ పండుగ కావలెనే", en: "Peddala aaseessulatho prathi roju panduga kavalene" },
-              { te: "ప్రేమతో కలిసి నడిచే మా అందరికీ శుభమస్తు", en: "Prematho kalisi nadiche maa andariki shubhamastu" },
-              { te: "ఆరోగ్యం ఐశ్వర్యం ఆనందం నిండి ఉండుగాక", en: "Aarogyam aishwaryam aanandam nindi undugaka" },
-              { te: "మంగళం మంగళం సదా శుభమంగళం", en: "Mangalam mangalam sadaa shubhamangalam" },
-            ],
-          },
-          {
-            id: "puttinroju-telugu",
-            icon: "🎂",
-            titleTe: "పుట్టినరోజు శుభ గీతం",
-            titleEn: "Telugu Birthday Blessing Song",
-            mood: "Joyful • Birthday Special",
-            voice: "triangle",
-            beatSec: 0.48,
-            drone: ["F3", "C4"],
-            pulse: true,
-            melody: [
-              ["C4", 0.75], ["C4", 0.25], ["D4", 1], ["C4", 1], ["F4", 1], ["E4", 2],
-              ["C4", 0.75], ["C4", 0.25], ["D4", 1], ["C4", 1], ["G4", 1], ["F4", 2],
-              ["C4", 0.75], ["C4", 0.25], ["C5", 1], ["A4", 1], ["F4", 1], ["E4", 1], ["D4", 2],
-              ["Bb4", 0.75], ["Bb4", 0.25], ["A4", 1], ["F4", 1], ["G4", 1], ["F4", 3],
-            ],
-            lyrics: [
-              { te: "శుభ పుట్టినరోజు నీకు శుభాకాంక్షలు", en: "Shubha puttinaroju neeku shubhakaankshalu" },
-              { te: "చిరునవ్వులతో నీ జీవితం వెలిగిపోవాలి", en: "Chirunavvulatho nee jeevitham veligipovaali" },
-              { te: "అమ్మ నాన్న దీవెనలతో నువ్వు ఎదగాలి", en: "Amma naanna deevenalatho nuvvu edagaali" },
-              { te: "నిండు నూరేళ్ళు ఆనందంగా జీవించాలి", en: "Nindu noorellu aanandamgaa jeevinchaali" },
-              { te: "మా అందరి ప్రేమ ఎప్పుడూ నీతోనే ఉండును", en: "Maa andari prema eppudoo neethone undunu" },
-              { te: "హ్యాపీ బర్త్‌డే — ఎప్పుడూ సంతోషంగా ఉండు", en: "Happy Birthday — eppudoo santhoshamgaa undu" },
-            ],
-          },
-          {
-            id: "sankranti-velugulu",
-            icon: "🌾",
-            titleTe: "సంక్రాంతి వెలుగులు",
-            titleEn: "Joyful Festival Folk Song",
-            mood: "Upbeat Folk • Sankranti & Festivals",
-            voice: "triangle",
-            beatSec: 0.38,
-            drone: ["C3", "G3"],
-            pulse: true,
-            melody: [
-              ["G4", 0.5], ["A4", 0.5], ["C5", 1], ["A4", 0.5], ["G4", 0.5], ["E4", 1],
-              ["G4", 0.5], ["E4", 0.5], ["D4", 1], ["C4", 1], ["D4", 1],
-              ["E4", 0.5], ["G4", 0.5], ["A4", 1], ["C5", 1], ["D5", 1],
-              ["C5", 0.5], ["A4", 0.5], ["G4", 1], ["E4", 1], ["C4", 2],
-              ["G4", 0.5], ["G4", 0.5], ["A4", 0.5], ["C5", 1], ["D5", 0.5], ["C5", 1],
-              ["A4", 0.5], ["G4", 0.5], ["E4", 1], ["D4", 1], ["C4", 2.5],
-            ],
-            lyrics: [
-              { te: "వచ్చిందమ్మా సంక్రాంతి వెలుగుల పండుగ", en: "Vachchindammaa Sankranti velugula panduga" },
-              { te: "ముంగిట ముగ్గులు గొబ్బెమ్మల సందడి", en: "Mungita muggulu gobbemmala sandadi" },
-              { te: "చెరుకు రసాల తీపిలా మా కుటుంబ బంధం", en: "Cheruku rasaala theepilaa maa kutumba bandham" },
-              { te: "గాలిపటాల లాగే మన కలలు ఎగరాలి", en: "Gaalipataala laage mana kalalu egaraali" },
-              { te: "అందరూ కలిసి ఆడుదాం పాడుదాం హాయిగా", en: "Andaroo kalisi aadudaam paadudaam haayigaa" },
-              { te: "సంక్రాంతి శుభాకాంక్షలు ప్రతి ఇంటికీ", en: "Sankranti shubhakaankshalu prathi intikee" },
-            ],
-          },
-          {
-            id: "amma-nanna-prema",
-            icon: "💖",
-            titleTe: "అమ్మ నాన్న ప్రేమ గీతం",
-            titleEn: "Family & Parents Love Melody",
-            mood: "Warm Emotional • Family Tribute",
-            voice: "sine",
-            beatSec: 0.64,
-            drone: ["C3", "E3", "G3"],
-            pulse: false,
-            melody: [
-              ["E4", 1.2], ["G4", 0.8], ["A4", 1.5], ["G4", 0.8], ["E4", 1.2], ["D4", 1.5],
-              ["C4", 1.2], ["E4", 0.8], ["G4", 2.0],
-              ["A4", 1.2], ["C5", 0.8], ["B4", 1.4], ["A4", 0.8], ["G4", 1.6],
-              ["E4", 1.2], ["D4", 1.2], ["C4", 2.4],
-            ],
-            lyrics: [
-              { te: "అమ్మ ఒడిలో దొరికే వెచ్చని ఆ వెలుగు", en: "Amma odilo dorike vechchani aa velugu" },
-              { te: "నాన్న వేలు పట్టి నేర్చిన జీవిత పాఠం", en: "Naanna velu patti nerchina jeevitha paatham" },
-              { te: "తాత నానమ్మల కథలు మరచిపోలేని తీపి", en: "Thaatha naanammala kathalu marachipoleni theepi" },
-              { te: "అన్న చెల్లెళ్ళ నవ్వులు మా ఇంటికి అందం", en: "Anna chellella navvulu maa intiki andam" },
-              { te: "దూరాలు ఎన్నున్నా మనసులన్నీ ఒకటే", en: "Dooraalu ennunnaa manasulannee okate" },
-              { te: "చంద్రగిరి కుటుంబమే మా అందరి బలం", en: "Chandragiri kutumbame maa andari balam" },
-            ],
-          },
-          {
-            id: "suprabhatam-shanti",
-            icon: "🙏",
-            titleTe: "సుప్రభాత వందనం",
-            titleEn: "Peaceful Morning Devotional",
-            mood: "Serene • Mayamalavagowla Raga",
-            voice: "sawtooth",
-            beatSec: 0.56,
-            drone: ["C3", "G3"],
-            pulse: false,
-            melody: [
-              ["C4", 1], ["Db4", 0.8], ["E4", 1.2], ["F4", 0.8], ["G4", 1.5],
-              ["Ab4", 0.8], ["G4", 0.8], ["F4", 0.8], ["E4", 1.5],
-              ["E4", 0.8], ["F4", 0.8], ["G4", 0.8], ["B4", 1.2], ["C5", 2],
-              ["B4", 0.8], ["Ab4", 0.8], ["G4", 0.8], ["F4", 0.8], ["E4", 1.2], ["Db4", 0.8], ["C4", 2.4],
-            ],
-            lyrics: [
-              { te: "తూర్పున ఉదయించెనే బంగారు కిరణం", en: "Thoorpuna udayinchene bangaaru kiranam" },
-              { te: "పక్షుల కిలకిలరావంతో మేల్కొనెనే లోకం", en: "Pakshula kilakilaraavamtho melkonene lokam" },
-              { te: "దేవుని స్మరణతో మొదలుపెట్టుదాం ఈ రోజు", en: "Devuni smaranatho modalupettudaam ee roju" },
-              { te: "శాంతి సౌభాగ్యాలతో నిండాలి ప్రతి మనసు", en: "Shaanthi saubhaagyaalatho nindaali prathi manasu" },
-              { te: "మంచి పనులతో మన ఇల్లు వెలిగాలి", en: "Manchi panulatho mana illu veligaali" },
-              { te: "అందరికీ శుభోదయం — దైవ కృప తోడుగా", en: "Andarikee shubhodayam — daiva krupa thodugaa" },
-            ],
-          },
-        ];
-
-        const state = {
-          mode: "library", // "library" | "custom"
-          activeSong: BUILTIN_SONGS[0],
-          customBuffer: null,
-          customFileName: "",
-          activeBuffer: null,
-          isPlaying: false,
-          isRecording: false,
-          playStartedAt: 0,
-          songDuration: 36,
-          activeLineIdx: -1,
-          rafId: null,
-          audioCtx: null,
-          musicSrc: null,
-          musicGain: null,
-          micStream: null,
-          micSrc: null,
-          micGain: null,
-          echoNode: null,
-          echoFb: null,
-          echoWet: null,
-          analyser: null,
-          destNode: null,
-          recorder: null,
-          recChunks: [],
-          recBlobUrl: null,
-        };
-
-        const $ = (id) => document.getElementById(id);
-
-        function fmtTime(sec) {
-          const s = Math.max(0, Math.floor(sec || 0));
-          return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-        }
-
-        function setStatus(html, cls = "") {
-          const el = $("studioStatus");
-          el.className = "status-banner" + (cls ? " " + cls : "");
-          el.innerHTML = html;
-        }
-
-        function renderSongList() {
-          $("songList").innerHTML = BUILTIN_SONGS.map((s) => {
-            const active = state.mode === "library" && state.activeSong && state.activeSong.id === s.id;
-            return `
-              <button type="button" class="song-card ${active ? "active" : ""}" data-song-id="${s.id}">
-                <span class="song-icon">${s.icon}</span>
-                <span class="song-info">
-                  <strong>${s.titleTe}</strong>
-                  <span>${s.mood}</span>
-                </span>
-                <span class="song-pill">${active ? "✓ Selected" : "Select"}</span>
-              </button>
-            `;
-          }).join("");
-        }
-
-        function renderLyrics() {
-          const stage = $("lyricsStage");
-          const showEn = $("showTranslitToggle").checked;
-          const lines = (state.activeSong && state.activeSong.lyrics) || [];
-          $("activeSongHeading").textContent = state.activeSong
-            ? `${state.activeSong.icon || "🎵"} ${state.activeSong.titleTe}`
-            : "🎵 పాటను ఎంచుకోండి";
-
-          if (!lines.length) {
-            stage.innerHTML = `<div class="lyrics-empty">No lyrics loaded yet. Paste your lyrics in Own MP3 + Lyrics tab!</div>`;
-            return;
-          }
-          stage.innerHTML = lines
-            .map(
-              (l, i) => `
-              <div class="lyric-line ${i === state.activeLineIdx ? "is-active" : i < state.activeLineIdx ? "is-past" : ""}" data-line-idx="${i}">
-                <span class="te">${escapeHtml(l.te)}</span>
-                ${showEn && l.en ? `<span class="en">${escapeHtml(l.en)}</span>` : ""}
-              </div>
-            `
-            )
-            .join("");
-        }
-
-        function escapeHtml(s) {
-          return String(s || "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;");
-        }
-
-        function highlightLine(idx) {
-          const lines = (state.activeSong && state.activeSong.lyrics) || [];
-          if (!lines.length) return;
-          const clamped = Math.max(0, Math.min(lines.length - 1, idx));
-          if (clamped === state.activeLineIdx) return;
-          state.activeLineIdx = clamped;
-          const els = $("lyricsStage").querySelectorAll(".lyric-line");
-          els.forEach((el, i) => {
-            el.classList.toggle("is-active", i === clamped);
-            el.classList.toggle("is-past", i < clamped);
-          });
-          if (els[clamped]) {
-            els[clamped].scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        }
-
-        /* -------- Synthesize Background Music Only (OfflineAudioContext) -------- */
-        async function buildBackingBuffer(song) {
-          if (song.isCustom && state.customBuffer) {
-            return state.customBuffer;
-          }
-          // Render ~40–48 seconds (2 gentle verses) so singers have plenty of breathing room!
-          const sr = 44100;
-          const beat = song.beatSec || 0.5;
-          const phraseBeats = song.melody.reduce((a, n) => a + n[1], 0);
-          const phraseSec = phraseBeats * beat;
-          const repeats = Math.max(2, Math.ceil(42 / Math.max(6, phraseSec)));
-          const totalSec = Math.min(72, repeats * phraseSec + 1.5);
-
-          const off = new OfflineAudioContext(2, Math.ceil(totalSec * sr), sr);
-          const filter = off.createBiquadFilter();
-          filter.type = "lowpass";
-          filter.frequency.value = song.voice === "sawtooth" ? 1850 : 2800;
-          const master = off.createGain();
-          master.gain.value = 0.72;
-          filter.connect(master);
-          master.connect(off.destination);
-
-          const playTone = (type, freq, t, dur, vel) => {
-            const g = off.createGain();
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.linearRampToValueAtTime(vel, t + 0.025);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.14, dur * 1.1));
-            const o = off.createOscillator();
-            o.type = type;
-            o.frequency.setValueAtTime(freq, t);
-            o.connect(g);
-            g.connect(filter);
-            o.start(t);
-            o.stop(t + dur * 1.15);
-          };
-
-          // Soft tanpura/pad drone across full song
-          (song.drone || ["C3", "G3"]).forEach((dn) => {
-            const hz = NOTE_HZ[dn];
-            if (!hz) return;
-            const o = off.createOscillator();
-            const g = off.createGain();
-            o.type = "sine";
-            o.frequency.value = hz;
-            g.gain.setValueAtTime(0.0001, 0);
-            g.gain.linearRampToValueAtTime(0.08, 0.8);
-            g.gain.setValueAtTime(0.08, Math.max(1, totalSec - 1.5));
-            g.gain.linearRampToValueAtTime(0.0001, totalSec);
-            o.connect(g);
-            g.connect(master);
-            o.start(0);
-            o.stop(totalSec);
-          });
-
-          let cursor = 0.3;
-          for (let r = 0; r < repeats; r++) {
-            for (const [note, beats] of song.melody) {
-              const dur = beats * beat;
-              const hz = NOTE_HZ[note];
-              if (hz && cursor < totalSec - 0.5) {
-                playTone(song.voice || "triangle", hz, cursor, dur, song.voice === "sawtooth" ? 0.16 : 0.30);
-                // Soft chord octave sparkle
-                if (beats >= 1.2) {
-                  playTone("sine", hz * 0.5, cursor, dur * 1.05, 0.09);
-                }
-              }
-              if (song.pulse && cursor < totalSec - 0.5 && Math.round(cursor / beat) % 1 === 0) {
-                playTone("sine", Math.floor(cursor / beat) % 2 === 0 ? 112 : 150, cursor, 0.13, 0.2);
-              }
-              cursor += dur;
-            }
-          }
-
-          return await off.startRendering();
-        }
-
-        function ensureLiveCtx() {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!state.audioCtx) state.audioCtx = new AC();
-          if (state.audioCtx.state === "suspended") state.audioCtx.resume();
-          return state.audioCtx;
-        }
-
-        function updateMixGains() {
-          const v = Number($("voiceVolSlider").value) / 100;
-          const m = Number($("musicVolSlider").value) / 100;
-          const e = Number($("echoSlider").value) / 100;
-          $("voiceVolVal").textContent = `${Math.round(v * 100)}%`;
-          $("musicVolVal").textContent = `${Math.round(m * 100)}%`;
-          $("echoVolVal").textContent = `${Math.round(e * 100)}%`;
-          if (state.micGain) state.micGain.gain.value = v;
-          if (state.musicGain) state.musicGain.gain.value = m;
-          if (state.echoWet) state.echoWet.gain.value = e;
-          if (state.echoFb) state.echoFb.gain.value = Math.min(0.42, e * 0.85);
-        }
-
-        function stopAllPlayback() {
-          if (state.rafId) {
-            cancelAnimationFrame(state.rafId);
-            state.rafId = null;
-          }
-          if (state.musicSrc) {
-            try { state.musicSrc.stop(); } catch {}
-            state.musicSrc = null;
-          }
-          if (state.recorder && state.recorder.state !== "inactive") {
-            try { state.recorder.stop(); } catch {}
-          }
-          if (state.micStream) {
-            state.micStream.getTracks().forEach((t) => t.stop());
-            state.micStream = null;
-          }
-          state.isPlaying = false;
-          state.isRecording = false;
-          $("recordBtn").classList.remove("is-recording");
-          $("recordBtn").disabled = false;
-          $("practiceBtn").disabled = false;
-          $("stopBtn").disabled = true;
-          $("micMeterFill").style.width = "0%";
-        }
-
-        function runTick() {
-          if (!state.isPlaying || !state.audioCtx) return;
-          const elapsed = state.audioCtx.currentTime - state.playStartedAt;
-          const dur = Math.max(1, state.songDuration);
-          const pct = Math.min(100, (elapsed / dur) * 100);
-          $("songProgFill").style.width = `${pct.toFixed(1)}%`;
-          $("songTimeLabel").textContent = `${fmtTime(elapsed)} / ${fmtTime(dur)}`;
-          $("recTimerBadge").textContent = fmtTime(elapsed);
-
-          const lines = (state.activeSong && state.activeSong.lyrics) || [];
-          if (lines.length) {
-            const idx = Math.floor((elapsed / dur) * lines.length);
-            highlightLine(idx);
-          }
-
-          if (state.analyser) {
-            const arr = new Uint8Array(state.analyser.frequencyBinCount);
-            state.analyser.getByteTimeDomainData(arr);
-            let sum = 0;
-            for (let i = 0; i < arr.length; i++) {
-              const d = (arr[i] - 128) / 128;
-              sum += d * d;
-            }
-            const rms = Math.min(100, Math.sqrt(sum / arr.length) * 340);
-            $("micMeterFill").style.width = `${rms.toFixed(0)}%`;
-          }
-
-          if (elapsed >= dur) {
-            const wasRec = state.isRecording;
-            stopAllPlayback();
-            if (wasRec) {
-              setStatus("🎉 పాట పూర్తయింది! కింద మీ రికార్డింగ్ విని డౌన్‌లోడ్ చేసుకోండి.", "is-ok");
-            } else {
-              setStatus("Practice finished! Ready to tap <strong>Start Singing &amp; Recording</strong>?");
-            }
-            return;
-          }
-          state.rafId = requestAnimationFrame(runTick);
-        }
-
-        async function runCountdown() {
-          const ov = $("countdownOverlay");
-          ov.hidden = false;
-          for (const n of ["3", "2", "1", "పాడండి!"]) {
-            ov.textContent = n;
-            await new Promise((r) => setTimeout(r, 700));
-          }
-          ov.hidden = true;
-        }
-
-        async function startPractice() {
-          stopAllPlayback();
-          if (!state.activeSong) return;
-          setStatus("🎵 బ్యాక్‌గ్రౌండ్ మ్యూజిక్ సిద్ధమవుతోంది...");
-          const ctx = ensureLiveCtx();
-          const buf = await buildBackingBuffer(state.activeSong);
-          state.activeBuffer = buf;
-          state.songDuration = buf.duration;
-
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          const mGain = ctx.createGain();
-          mGain.gain.value = Number($("musicVolSlider").value) / 100;
-          src.connect(mGain);
-          mGain.connect(ctx.destination);
-          state.musicSrc = src;
-          state.musicGain = mGain;
-          state.activeLineIdx = -1;
-          state.playStartedAt = ctx.currentTime;
-          state.isPlaying = true;
-          state.isRecording = false;
-          src.start(0);
-          highlightLine(0);
-
-          $("practiceBtn").disabled = true;
-          $("recordBtn").disabled = true;
-          $("stopBtn").disabled = false;
-          setStatus("🎶 Music Only Practice playing — follow the highlighted Telugu lyrics!");
-          runTick();
-        }
-
-        async function startSingingAndRecording() {
-          stopAllPlayback();
-          if (!state.activeSong) return;
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            alert("Your browser does not support microphone recording. Please open this page in Chrome, Edge, or Safari.");
-            return;
-          }
-
-          let stream;
-          try {
-            stream = await navigator.mediaDevices.getUserMedia({
-              audio: {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true,
-              },
-            });
-          } catch {
-            setStatus("⚠️ మైక్రోఫోన్ పర్మిషన్ రాలేదు. Please allow Microphone access to sing and record.", "is-rec");
-            return;
-          }
-
-          setStatus("🎵 Preparing studio backing track...");
-          const ctx = ensureLiveCtx();
-          const buf = await buildBackingBuffer(state.activeSong);
-          state.activeBuffer = buf;
-          state.songDuration = buf.duration;
-
-          await runCountdown();
-
-          const dest = ctx.createMediaStreamDestination();
-          state.destNode = dest;
-
-          // Backing Music -> Speakers (for singer) + Recorder Mix
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          const mGain = ctx.createGain();
-          src.connect(mGain);
-          mGain.connect(dest);
-          mGain.connect(ctx.destination);
-          state.musicSrc = src;
-          state.musicGain = mGain;
-
-          // Live Mic -> Voice Gain + Gentle Studio Echo -> Recorder Mix (NO speaker feedback!)
-          state.micStream = stream;
-          const micSrc = ctx.createMediaStreamSource(stream);
-          const micGain = ctx.createGain();
-          const analyser = ctx.createAnalyser();
-          analyser.fftSize = 256;
-          micSrc.connect(micGain);
-          micGain.connect(analyser);
-          micGain.connect(dest);
-
-          const delay = ctx.createDelay(0.45);
-          delay.delayTime.value = 0.22;
-          const fb = ctx.createGain();
-          const wet = ctx.createGain();
-          micGain.connect(delay);
-          delay.connect(fb);
-          fb.connect(delay);
-          delay.connect(wet);
-          wet.connect(dest);
-
-          state.micSrc = micSrc;
-          state.micGain = micGain;
-          state.analyser = analyser;
-          state.echoNode = delay;
-          state.echoFb = fb;
-          state.echoWet = wet;
-          updateMixGains();
-
-          // Choose best audio container supported by browser
-          const mimeCandidates = [
-            "audio/webm;codecs=opus",
-            "audio/webm",
-            "audio/mp4",
-            "audio/ogg",
-          ];
-          const chosenMime = mimeCandidates.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
-          const recorder = chosenMime ? new MediaRecorder(dest.stream, { mimeType: chosenMime }) : new MediaRecorder(dest.stream);
-          state.recChunks = [];
-          state.recorder = recorder;
-
-          recorder.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) state.recChunks.push(ev.data);
-          };
-          recorder.onstop = () => {
-            if (!state.recChunks.length) return;
-            const blob = new Blob(state.recChunks, { type: chosenMime || "audio/webm" });
-            if (state.recBlobUrl) URL.revokeObjectURL(state.recBlobUrl);
-            const url = URL.createObjectURL(blob);
-            state.recBlobUrl = url;
-            const ext = (chosenMime || "").includes("mp4") ? "m4a" : (chosenMime || "").includes("ogg") ? "ogg" : "webm";
-            const safeTitle = (state.activeSong.id || "song").replace(/[^a-z0-9_-]+/gi, "-").toLowerCase();
-            $("recordedAudioPlayer").src = url;
-            $("downloadSongBtn").href = url;
-            $("downloadSongBtn").download = `chandragiri-${safeTitle}-sung.${ext}`;
-            $("resultCard").hidden = false;
-            $("resultCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
-          };
-
-          state.activeLineIdx = -1;
-          state.playStartedAt = ctx.currentTime;
-          state.isPlaying = true;
-          state.isRecording = true;
-          recorder.start(250);
-          src.start(0);
-          highlightLine(0);
-
-          $("recordBtn").classList.add("is-recording");
-          $("recordBtn").disabled = true;
-          $("practiceBtn").disabled = true;
-          $("stopBtn").disabled = false;
-          setStatus("🔴 RECORDING... ఇప్పుడు హాయిగా తెలుగు లిరిక్స్ చూస్తూ పాడండి! (Tap Stop when done)", "is-rec");
-          runTick();
-        }
-
-        // Event Listeners
-        $("tabLibraryBtn").addEventListener("click", () => {
-          state.mode = "library";
-          $("tabLibraryBtn").classList.add("active");
-          $("tabCustomBtn").classList.remove("active");
-          $("libraryPane").hidden = false;
-          $("customPane").hidden = true;
-          renderSongList();
-        });
-        $("tabCustomBtn").addEventListener("click", () => {
-          state.mode = "custom";
-          $("tabCustomBtn").classList.add("active");
-          $("tabLibraryBtn").classList.remove("active");
-          $("libraryPane").hidden = true;
-          $("customPane").hidden = false;
-        });
-
-        $("songList").addEventListener("click", (e) => {
-          const btn = e.target.closest("[data-song-id]");
-          if (!btn) return;
-          stopAllPlayback();
-          const song = BUILTIN_SONGS.find((s) => s.id === btn.getAttribute("data-song-id"));
-          if (!song) return;
-          state.activeSong = song;
-          state.activeLineIdx = -1;
-          $("songProgFill").style.width = "0%";
-          $("songTimeLabel").textContent = "0:00 / ~0:44";
-          renderSongList();
-          renderLyrics();
-          setStatus(`✅ Selected <strong>${escapeHtml(song.titleTe)}</strong> — Tap Practice or Start Singing &amp; Recording!`);
-        });
-
-        $("lyricsStage").addEventListener("click", (e) => {
-          const line = e.target.closest("[data-line-idx]");
-          if (line) highlightLine(Number(line.getAttribute("data-line-idx")));
-        });
-
-        $("showTranslitToggle").addEventListener("change", renderLyrics);
-        $("voiceVolSlider").addEventListener("input", updateMixGains);
-        $("musicVolSlider").addEventListener("input", updateMixGains);
-        $("echoSlider").addEventListener("input", updateMixGains);
-        $("practiceBtn").addEventListener("click", startPractice);
-        $("recordBtn").addEventListener("click", startSingingAndRecording);
-        $("stopBtn").addEventListener("click", () => {
-          const wasRec = state.isRecording;
-          stopAllPlayback();
-          setStatus(
-            wasRec
-              ? "🎉 రికార్డింగ్ ఆగింది! కింద మీ పాటను విని డౌన్‌లోడ్ చేసుకోండి."
-              : "Stopped. Ready when you are!",
-            wasRec ? "is-ok" : ""
-          );
-        });
-        $("nextLineBtn").addEventListener("click", () => highlightLine(state.activeLineIdx + 1));
-        $("singAgainBtn").addEventListener("click", () => {
-          $("resultCard").hidden = true;
-          state.activeLineIdx = -1;
-          renderLyrics();
-          startSingingAndRecording();
-        });
-
-        // Custom Karaoke Upload + Lyrics
-        $("pickCustomAudioBtn").addEventListener("click", () => $("customAudioInput").click());
-        $("customAudioInput").addEventListener("change", async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          $("customAudioLabel").textContent = `Decoding "${file.name}"...`;
-          try {
-            const arr = await file.arrayBuffer();
-            const ctx = ensureLiveCtx();
-            const buf = await ctx.decodeAudioData(arr.slice(0));
-            state.customBuffer = buf;
-            state.customFileName = file.name;
-            $("customAudioLabel").textContent = `✓ Loaded: ${file.name} (${fmtTime(buf.duration)})`;
-          } catch {
-            $("customAudioLabel").textContent = "⚠️ Could not read this audio file. Try MP3, WAV, or M4A.";
-          }
-        });
-
-        $("applyCustomSongBtn").addEventListener("click", () => {
-          if (!state.customBuffer) {
-            alert("Please upload a karaoke / background music audio file first!");
-            return;
-          }
-          stopAllPlayback();
-          const title = ($("customSongTitle").value || state.customFileName || "Custom Karaoke Song").trim();
-          const rawLyrics = $("customLyricsInput").value
-            .split(/\r?\n/)
-            .map((l) => l.trim())
-            .filter(Boolean);
-          state.activeSong = {
-            id: "custom-karaoke",
-            icon: "🎶",
-            titleTe: title,
-            isCustom: true,
-            lyrics: rawLyrics.length
-              ? rawLyrics.map((t) => ({ te: t, en: "" }))
-              : [{ te: "🎶 మ్యూజిక్ ప్లే అవుతోంది — మీకు నచ్చిన పాట పాడండి!", en: "Music is playing — sing your favorite song!" }],
-          };
-          state.songDuration = state.customBuffer.duration;
-          state.activeLineIdx = -1;
-          $("songProgFill").style.width = "0%";
-          $("songTimeLabel").textContent = `0:00 / ${fmtTime(state.customBuffer.duration)}`;
-          renderLyrics();
-          setStatus(`✅ Loaded <strong>${escapeHtml(title)}</strong> (${fmtTime(state.customBuffer.duration)}) — Ready to record!`, "is-ok");
-        });
-
-        // Init
-        updateMixGains();
-        renderSongList();
-        renderLyrics();
-        $("songTimeLabel").textContent = "0:00 / ~0:44";
-      })();
-    </script>
+    <script src="js/songs.js"></script>
+    <script src="js/sing-app.js"></script>
   </body>
 </html>
