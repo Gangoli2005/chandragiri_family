@@ -187,6 +187,7 @@
     </footer>
 
     <script src="js/celebrations.js"></script>
+    <script src="js/wish-sender.js"></script>
     <script>
       (function () {
         const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -214,16 +215,37 @@
 
           document.getElementById("eventsGrid").innerHTML = list
             .map(
-              (x) => `
+              (x, idx) => `
               <article class="ev-card ${x.d === 0 ? "is-today" : ""} ${x.kind === "remembrance" ? "is-rem" : ""}">
                 <span class="ev-badge">${x.emoji} ${x.label} • ${MONTHS[x.month - 1]} ${x.day}${x.year ? ", " + x.year : ""}</span>
                 <h3>${x.nameTe}</h3>
                 <p>${x.nameEn}</p>
-                <div class="ev-countdown">${x.d === 0 ? "🎉 Today!" : `In ${x.d} day(s)`}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px;">
+                  <div class="ev-countdown" style="margin-top:0;padding-top:0;">${x.d === 0 ? "🎉 Today!" : `In ${x.d} day(s)`}</div>
+                  ${
+                    x.kind === "remembrance"
+                      ? ""
+                      : `<button type="button" class="gb-btn" style="padding:5px 12px;font-size:0.74rem;background:#1f8a4c;" data-ev-wish="${idx}">💬 Send Wish</button>`
+                  }
+                </div>
               </article>`
             )
             .join("");
+          window._cfRenderedEvents = list;
         }
+
+        document.getElementById("eventsGrid").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-ev-wish]");
+          if (!btn || !window.CF_WISH_SENDER) return;
+          const ev = (window._cfRenderedEvents || [])[Number(btn.getAttribute("data-ev-wish"))];
+          if (!ev) return;
+          window.CF_WISH_SENDER.open({
+            memberId: ev.nameEn,
+            name: String(ev.nameEn || "").replace(/\s*Wedding Anniversary\s*$/i, "").trim(),
+            nameTe: ev.nameTe,
+            type: ev.label === "Special Day" ? "custom" : ev.kind === "occasion" ? "anniversary" : ev.kind,
+          });
+        });
 
         document.getElementById("evFilters").addEventListener("click", (e) => {
           const b = e.target.closest("[data-evf]");

@@ -206,7 +206,7 @@
           ${
             m.remembrance
               ? `<a class="cf-mc-btn" href="events.html">🕯️ Tribute</a>`
-              : `<a class="cf-mc-btn cf-mc-btn--wish" href="cards.html">💌 Send Wish</a>`
+              : `<button type="button" class="cf-mc-btn cf-mc-btn--wish" data-send-wish="${escapeHtml(m.id)}">💬 Send Wish</button>`
           }
         </div>
       </article>`;
@@ -375,11 +375,32 @@
         <div class="cf-mm-countdown">${escapeHtml(cdText)}</div>
         ${m.note ? `<p style="margin:0 0 16px;font-size:0.86rem;color:#475569;">${escapeHtml(m.note)}</p>` : ""}
         <div class="cf-mm-actions">
-          ${m.remembrance ? "" : `<a class="btn btn-gold btn-sm" href="cards.html">🎉 Send Wish Card</a>`}
+          ${
+            m.remembrance
+              ? ""
+              : `<button type="button" class="btn btn-gold btn-sm" id="mmSendWishBtn">💬 WhatsApp / SMS Wish</button>
+                 <a class="btn btn-outline btn-sm" href="cards.html">🎉 Greeting Card</a>`
+          }
           <button type="button" class="btn btn-primary btn-sm" id="mmOpenPhotosBtn" data-fam="${escapeHtml(m.familyId || "all-together")}">📸 View Photos</button>
         </div>
       `;
       modal.hidden = false;
+
+      const wb = document.getElementById("mmSendWishBtn");
+      if (wb) {
+        wb.addEventListener("click", () => {
+          if (window.CF_WISH_SENDER) {
+            window.CF_WISH_SENDER.open({
+              memberId: m.id,
+              name: m.nameEn,
+              nameTe: m.nameTe,
+              type: m.group === "couples" ? "anniversary" : m.group === "kids" ? "birthday" : "custom",
+            });
+          } else {
+            window.location.href = "cards.html";
+          }
+        });
+      }
 
       const pb = document.getElementById("mmOpenPhotosBtn");
       if (pb) {
@@ -401,6 +422,22 @@
           uploadTrigger.getAttribute("data-upload-member"),
           uploadTrigger.getAttribute("data-upload-name")
         );
+        return;
+      }
+      const wishBtn = e.target.closest("[data-send-wish]");
+      if (wishBtn) {
+        e.stopPropagation();
+        const m = data.all.find((x) => x.id === wishBtn.getAttribute("data-send-wish"));
+        if (m && window.CF_WISH_SENDER) {
+          window.CF_WISH_SENDER.open({
+            memberId: m.id,
+            name: m.nameEn,
+            nameTe: m.nameTe,
+            type: m.group === "couples" ? "anniversary" : m.group === "kids" ? "birthday" : "custom",
+          });
+        } else {
+          window.location.href = "cards.html";
+        }
         return;
       }
       const quickPhotos = e.target.closest("[data-quick-photos]");

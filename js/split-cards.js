@@ -268,6 +268,7 @@
                 <span class="sp-date">📅 ${escapeHtml(c.date)}</span>
                 <div class="sp-actions">
                   ${c.type === "birthday" ? `<button type="button" class="btn btn-gold sp-btn" data-sp-speak="${origIdx}">🔊 Play Voice Wish</button>` : ""}
+                  <button type="button" class="btn btn-wa sp-btn" data-sp-wish="${origIdx}">💬 WhatsApp / SMS</button>
                   <button type="button" class="btn btn-primary sp-btn" data-sp-dl="${origIdx}">⬇️ Download Card</button>
                 </div>
               </div>
@@ -286,8 +287,22 @@
 
     grid.addEventListener("click", (e) => {
       const sp = e.target.closest("[data-sp-speak]");
+      const ws = e.target.closest("[data-sp-wish]");
       const dl = e.target.closest("[data-sp-dl]");
       if (sp) speakWish(cards[Number(sp.getAttribute("data-sp-speak"))]);
+      if (ws && window.CF_WISH_SENDER) {
+        const c = cards[Number(ws.getAttribute("data-sp-wish"))];
+        if (c) {
+          window.CF_WISH_SENDER.open({
+            memberId: c.name,
+            name: c.name,
+            nameTe: c.titleTe,
+            type: c.type,
+            message: `${c.titleTe}\n${c.title}\n${c.message}\n\n— చంద్రగిరి కుటుంబం (Chandragiri Family)`,
+            useCustomOnly: true,
+          });
+        }
+      }
       if (dl) downloadSplitCardPng(cards[Number(dl.getAttribute("data-sp-dl"))]);
     });
 

@@ -794,4 +794,176 @@
 .cf-crop-btn--save { background: #15803d; border-color: #15803d; color: #fff; }
 .cf-crop-btn--del { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
 
+/* ---------- Privacy-First 1-Tap WhatsApp & SMS Wish Modal ---------- */
+.cf-wish-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.cf-wish-backdrop[hidden] { display: none !important; }
+.cf-wish-panel {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #fffdf9;
+  border: 2px solid var(--cf-gold-border, #e5c37e);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  position: relative;
+  text-align: left;
+  font-family: var(--cf-font, "Poppins", "Noto Sans Telugu", sans-serif);
+}
+.cf-wish-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--cf-line, #eadfcf);
+  background: #fff;
+  color: #1e293b;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cf-wish-head { padding-right: 36px; margin-bottom: 14px; }
+.cf-wish-pill {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--cf-gold-soft, #fef3c7);
+  color: var(--cf-maroon, #7c2d12);
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.cf-wish-head h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--cf-navy, #1e293b);
+  line-height: 1.35;
+}
+.cf-wish-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cf-maroon, #7c2d12);
+  margin: 10px 0 5px;
+}
+.cf-wish-phone-row { display: flex; gap: 8px; align-items: center; }
+.cf-wish-input,
+.cf-wish-textarea {
+  width: 100%;
+  border: 1.5px solid var(--cf-line, #dfd3c2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+.cf-wish-input:focus,
+.cf-wish-textarea:focus { border-color: var(--cf-gold, #d97706); }
+.cf-wish-textarea { resize: vertical; line-height: 1.55; }
+.cf-wish-clear-btn {
+  min-width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cf-wish-save-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 0.76rem;
+  color: #475569;
+  cursor: pointer;
+}
+.cf-wish-hint {
+  margin: 4px 0 0;
+  font-size: 0.74rem;
+  color: #64748b;
+}
+.cf-wish-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (max-width: 420px) {
+  .cf-wish-actions { grid-template-columns: 1fr; }
+}
+.cf-wish-btn {
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #fff;
+}
+.cf-wish-btn--wa { background: #1f8a4c; }
+.cf-wish-btn--wa:hover { background: #18723e; }
+.cf-wish-btn--sms { background: #1d4ed8; }
+.cf-wish-btn--sms:hover { background: #1e40af; }
+.cf-wish-subactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+.cf-wish-link-btn {
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--cf-line, #dfd3c2);
+  background: #fff;
+  color: var(--cf-maroon, #7c2d12);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cf-wish-status {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+.hc-wish-btn {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: none;
+  background: #1f8a4c;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
 

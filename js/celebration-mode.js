@@ -842,6 +842,7 @@
         ${navHtml}
         <button type="button" class="hc-speak-btn" id="heroSpeakBtn" aria-pressed="false">🔊 Play Wishes / Music</button>
         <button type="button" class="hc-music-btn" id="heroMusicBtn" aria-pressed="false">🎵 Play Music</button>
+        <button type="button" class="hc-wish-btn" id="heroSendWishBtn">💬 Send Wish</button>
         ${
           previewMode
             ? `<button type="button" class="hc-next-preset-btn" id="hcNextPresetBtn">Next Sample →</button>`
@@ -863,6 +864,24 @@
         startBackgroundMusic(true);
       }
     });
+    const heroWishBtn = document.getElementById("heroSendWishBtn");
+    if (heroWishBtn) {
+      heroWishBtn.addEventListener("click", () => {
+        const ev = activeEvents[activeSlide] || activeEvents[0];
+        if (!ev) return;
+        if (window.CF_WISH_SENDER) {
+          window.CF_WISH_SENDER.open({
+            memberId: ev.name,
+            name: ev.name,
+            type: normalizeType(ev.eventType),
+            message: ev.customMessage ? `${eventHeadline(ev)}\n${ev.customMessage}\n\n— చంద్రగిరి కుటుంబం (Chandragiri Family)` : "",
+            useCustomOnly: Boolean(ev.customMessage),
+          });
+        } else {
+          window.location.href = "cards.html";
+        }
+      });
+    }
 
     const prevBtn = document.getElementById("hcPrevBtn");
     const nextBtn = document.getElementById("hcNextBtn");

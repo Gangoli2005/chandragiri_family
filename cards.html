@@ -566,6 +566,7 @@
     <script src="js/events.js"></script>
     <script src="js/cloud-config.js"></script>
     <script src="js/member-photos.js"></script>
+    <script src="js/wish-sender.js"></script>
     <script>
       // 5 Luxury Photorealistic Cake & Balloon Birthday Themes (matching user's reference card!)
       const CAKE_STYLES = [
@@ -1557,9 +1558,10 @@
                 <strong>${s.title}</strong>
                 <span>${s.sub}</span>
               </div>
-              <div class="card-actions">
+              <div class="card-actions" style="flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary" data-dl="${s.id}">⬇ Download PNG</button>
-                <button type="button" class="btn btn-wa" data-wa="${s.id}">📲 Post to Channel</button>
+                <button type="button" class="btn btn-wa" data-send-person="${s.id}">💬 WhatsApp / SMS</button>
+                <button type="button" class="btn" style="border-color:#1f8a4c;color:#1f8a4c;" data-wa="${s.id}">📢 Post to Channel</button>
               </div>
             </div>
           `
@@ -2001,6 +2003,23 @@
           } catch {
             alert("Could not export PNG for this photo. Try uploading it directly from your device.");
           }
+          return;
+        }
+        const spBtn = e.target.closest("[data-send-person]");
+        if (spBtn && window.CF_WISH_SENDER) {
+          const ev = allEvents[Number(eventSelect.value)];
+          const name = (document.getElementById("birthdayNameInput").value || (ev && ev.nameEn) || "Chandragiri Family").trim();
+          const te = document.getElementById("wishTeInput").value.trim();
+          const en = document.getElementById("wishEnInput").value.trim();
+          const msg = `${te}\n${en}\n\n— చంద్రగిరి కుటుంబం (Chandragiri Family)`;
+          window.CF_WISH_SENDER.open({
+            memberId: name,
+            name,
+            nameTe: (ev && ev.nameTe) || name,
+            type: activeKind === "occasion" ? "anniversary" : activeKind,
+            message: msg,
+            useCustomOnly: true,
+          });
           return;
         }
         const waBtn = e.target.closest("[data-wa]");
