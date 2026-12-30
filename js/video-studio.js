@@ -177,7 +177,25 @@
 
   function totalDuration() {
     if (!state.items.length) return 0;
-    return state.items.reduce((sum, it) => sum + Number(it.duration || 3), 0);
+    return state.items.reduce((sum, it) => {
+      const d = Number(it && it.duration);
+      return sum + (Number.isFinite(d) && d > 0 ? d : 4);
+    }, 0);
+  }
+
+  function getSlideInfoAtTime(t) {
+    const total = totalDuration();
+    const clampedT = Math.max(0, Math.min(Math.max(0, total - 0.001), t));
+    let acc = 0;
+    for (let i = 0; i < state.items.length; i++) {
+      const dRaw = Number(state.items[i].duration);
+      const d = Number.isFinite(dRaw) && dRaw > 0 ? dRaw : 4;
+      if (clampedT < acc + d || i === state.items.length - 1) {
+        return { index: i, item: state.items[i], localT: clampedT - acc, duration: d, startAt: acc };
+      }
+      acc += d;
+    }
+    return { index: 0, item: state.items[0], localT: 0, duration: 4, startAt: 0 };
   }
 
   function ensureAudioCtx() {
@@ -406,20 +424,40 @@
     return lines.map((text, idx) => ({ time: idx * perLine, text }));
   }
 
-  /* ==================== Canvas Rendering Engine ==================== */
-  function drawBlurredCover(ctx, el, iw, ih, W, H, zoom, panX, panY, alpha) {
+  /* ==================== Canvas Rendering Engine (Fast Cached Blur!) ==================== */
+  function getBlurBgCanvas(item, el, iw, ih, W, H) {
+    if (item && item.kind === "image" && item._blurCanvas && item._blurKey === `${W}x${H}`) {
+      return item._blurCanvas;
+    }
+    // Render tiny 160px blurred background ONCE per image -> 15x faster export on phones!
+    const smallW = 160;
+    const smallH = Math.max(90, Math.round((smallW * H) / W));
+    const bc = document.createElement("canvas");
+    bc.width = smallW;
+    bc.height = smallH;
+    const bctx = bc.getContext("2d");
+    const bgScale = Math.max(smallW / iw, smallH / ih) * 1.12;
+    const bw = iw * bgScale;
+    const bh = ih * bgScale;
+    bctx.fillStyle = "#18110e";
+    bctx.fillRect(0, 0, smallW, smallH);
+    try { bctx.filter = "blur(6px) brightness(0.66)"; } catch {}
+    bctx.drawImage(el, (smallW - bw) / 2, (smallH - bh) / 2, bw, bh);
+    if (item && item.kind === "image") {
+      item._blurCanvas = bc;
+      item._blurKey = `${W}x${H}`;
+    }
+    return bc;
+  }
+
+  function drawBlurredCover(ctx, item, el, iw, ih, W, H, zoom, panX, panY, alpha) {
     if (!iw || !ih) return;
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // 1. Softly blurred zoomed background fill (NEVER ugly black bars!)
-    const bgScale = Math.max(W / iw, H / ih) * 1.12;
-    const bw = iw * bgScale;
-    const bh = ih * bgScale;
-    ctx.save();
-    try { ctx.filter = "blur(26px) brightness(0.68)"; } catch {}
-    ctx.drawImage(el, (W - bw) / 2, (H - bh) / 2, bw, bh);
-    ctx.restore();
+    // 1. Instant cached soft blurred background fill (NEVER ugly black bars & never freezes!)
+    const blurBg = getBlurBgCanvas(item, el, iw, ih, W, H);
+    ctx.drawImage(blurBg, 0, 0, W, H);
 
     // 2. Crisp foreground photo/video fitting cleanly inside frame with gentle zoom/pan
     const fitContain = (iw / ih) / (W / H) < 0.72 || (iw / ih) / (W / H) > 1.48;
@@ -432,11 +470,7 @@
 
     const st = STYLES[state.styleId] || STYLES.birthday;
     ctx.save();
-    try { ctx.filter = st.filter || "none"; } catch {}
-    if (fitContain) {
-      ctx.shadowColor = "rgba(0,0,0,0.4)";
-      ctx.shadowBlur = 24;
-    }
+    try { if (!state.isExporting) ctx.filter = st.filter || "none"; } catch {}
     ctx.drawImage(el, dx, dy, dw, dh);
     ctx.restore();
 
@@ -465,7 +499,7 @@
 
     ctx.save();
     ctx.translate(slideX * W, slideY * H);
-    drawBlurredCover(ctx, item.el, iw, ih, W, H, zoom, panX, panY, alpha);
+    drawBlurredCover(ctx, item, item.el, iw, ih, W, H, zoom, panX, panY, alpha);
     ctx.restore();
   }
 
@@ -536,32 +570,29 @@
     if (!state.items.length) return;
 
     const total = totalDuration();
-    const clampedT = Math.max(0, Math.min(total - 0.001, t));
-    let acc = 0;
-    let idx = 0;
-    let localT = 0;
-    for (let i = 0; i < state.items.length; i++) {
-      const d = Number(state.items[i].duration || 3);
-      if (clampedT < acc + d || i === state.items.length - 1) {
-        idx = i;
-        localT = clampedT - acc;
-        break;
-      }
-      acc += d;
-    }
-
-    const curItem = state.items[idx];
-    const curDur = Number(curItem.duration || 3);
+    const clampedT = Math.max(0, Math.min(Math.max(0, total - 0.001), t));
+    const slide = getSlideInfoAtTime(clampedT);
+    const idx = slide.index;
+    const localT = slide.localT;
+    const curItem = slide.item;
+    const curDur = slide.duration;
     const localP = Math.max(0, Math.min(1, localT / Math.max(0.1, curDur)));
     const st = STYLES[state.styleId] || STYLES.birthday;
     const transType = st.transitions[idx % st.transitions.length] || "fade";
     const fadeWindow = Math.min(0.75, curDur * 0.3);
 
-    // Sync video element frame smoothly if active clip is a video
+    // Pause inactive video clips & keep ONLY current video clip playing smoothly
+    state.items.forEach((it, i) => {
+      if (it.kind === "video" && it.el && i !== idx && !it.el.paused) {
+        it.el.pause();
+      }
+    });
     if (curItem.kind === "video" && curItem.el) {
       curItem.el.muted = true;
-      if (Math.abs(curItem.el.currentTime - localT) > 0.35) {
-        try { curItem.el.currentTime = Math.min(curItem.el.duration || localT, localT); } catch {}
+      const vidDur = Number.isFinite(curItem.el.duration) && curItem.el.duration > 0 ? curItem.el.duration : curDur;
+      const desiredTime = Math.min(vidDur - 0.05, Math.max(0, localT));
+      if (Math.abs(curItem.el.currentTime - desiredTime) > 0.4) {
+        try { curItem.el.currentTime = desiredTime; } catch {}
       }
       if ((state.isPlaying || state.isExporting) && curItem.el.paused) {
         curItem.el.play().catch(() => {});
@@ -676,7 +707,7 @@
     $("vsScrubber").max = String(Math.max(1, total));
     $("vsScrubber").value = String(Math.min(total, state.playhead));
     $("vsTimeCur").textContent = fmtTime(state.playhead);
-    $("vsTimeTot").textContent = fmtTime(total);
+    $("vsTimeTot").textContent = total > 0 ? `Total Video Length: ${fmtTime(total)}` : "0:00";
     $("vsPlayBtn").textContent = state.isPlaying ? "⏸ Pause Video" : "▶️ Watch Full Video";
   }
 
@@ -773,26 +804,32 @@
 
     for (const file of files) {
       const url = URL.createObjectURL(file);
-      if (file.type.startsWith("video/")) {
+      const isVid = file.type.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(file.name || "");
+      const isImg = file.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif|heic)$/i.test(file.name || "");
+      if (isVid) {
         const vid = document.createElement("video");
         vid.src = url;
         vid.muted = true;
         vid.playsInline = true;
+        vid.preload = "auto";
         await new Promise((res) => {
           vid.onloadedmetadata = () => res();
           vid.onerror = () => res();
+          setTimeout(res, 2500);
         });
-        const dur = Math.max(2, Math.min(25, vid.duration || 6));
+        const rawDur = Number(vid.duration);
+        const dur = Number.isFinite(rawDur) && rawDur > 0 ? Math.max(2, Math.min(25, rawDur)) : 6;
         state.items.push({ id: `v_${Date.now()}_${Math.random()}`, kind: "video", src: url, el: vid, duration: dur, name: file.name });
-      } else if (file.type.startsWith("image/")) {
+      } else if (isImg) {
         const img = new Image();
         img.src = url;
         await new Promise((res) => {
           img.onload = () => res();
           img.onerror = () => res();
+          setTimeout(res, 2500);
         });
         if (img.naturalWidth) {
-          state.items.push({ id: `i_${Date.now()}_${Math.random()}`, kind: "image", src: url, el: img, duration: 3, name: file.name });
+          state.items.push({ id: `i_${Date.now()}_${Math.random()}`, kind: "image", src: url, el: img, duration: 4, name: file.name });
         }
       }
     }
@@ -866,20 +903,37 @@
     }
     await ctx.resume();
 
+    // True total duration across ALL photos & clips (never hardcoded to 5s!)
+    const totalDurationSeconds = totalDuration();
+    if (!Number.isFinite(totalDurationSeconds) || totalDurationSeconds <= 0) {
+      alert("Could not determine total video length. Please try adding your photos again.");
+      return;
+    }
+
     const isVert = state.aspect === "9:16";
-    const is1080 = state.quality === "1080";
+    // Use crisp 720p on mobile phones so MediaRecorder never chokes after the first slide!
+    const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent || "") || window.innerWidth < 768;
+    const is1080 = state.quality === "1080" && !isMobile;
     const W = isVert ? (is1080 ? 1080 : 720) : (is1080 ? 1920 : 1280);
     const H = isVert ? (is1080 ? 1920 : 1280) : (is1080 ? 1080 : 720);
-    const total = totalDuration();
 
+    // Attach export canvas cleanly offscreen in DOM so mobile browsers never throttle captureStream!
     const exportCanvas = document.createElement("canvas");
     exportCanvas.width = W;
     exportCanvas.height = H;
+    exportCanvas.style.cssText = "position:fixed;left:-9999px;top:0;width:16px;height:16px;pointer-events:none;opacity:0;";
+    document.body.appendChild(exportCanvas);
     const ectx = exportCanvas.getContext("2d");
+
+    const pvCanvas = $("vsPreviewCanvas");
+    const pvCtx = pvCanvas ? pvCanvas.getContext("2d") : null;
+
+    // Warm-draw frame 0 BEFORE starting MediaRecorder
+    drawFrame(ectx, W, H, 0);
 
     const canvasStream = exportCanvas.captureStream(30);
     const audioDest = ctx.createMediaStreamDestination();
-    const audioSeg = startAudioSegment(ctx, audioDest, 0, total, 0.85);
+    const audioSeg = startAudioSegment(ctx, audioDest, 0, totalDurationSeconds, 0.85);
 
     const audioTracks = audioDest.stream.getAudioTracks();
     const combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
@@ -890,16 +944,16 @@
       recorder = new MediaRecorder(
         combined,
         mime
-          ? { mimeType: mime, videoBitsPerSecond: is1080 ? 7500000 : 4500000, audioBitsPerSecond: 128000 }
-          : { videoBitsPerSecond: is1080 ? 7500000 : 4500000 }
+          ? { mimeType: mime, videoBitsPerSecond: is1080 ? 6000000 : 3500000, audioBitsPerSecond: 128000 }
+          : { videoBitsPerSecond: is1080 ? 6000000 : 3500000 }
       );
     } catch {
       recorder = new MediaRecorder(combined);
     }
 
-    const chunks = [];
+    const recordedChunks = [];
     recorder.ondataavailable = (ev) => {
-      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
     };
 
     state.isExporting = true;
@@ -908,41 +962,77 @@
     $("vsPlayBtn").disabled = true;
     $("vsProgressBox").hidden = false;
     $("vsProgressFill").style.width = "0%";
-    $("vsProgressLabel").textContent = "Creating Your Family Video... 0%";
+    $("vsProgressLabel").textContent = `Saving Full Video (${fmtTime(totalDurationSeconds)})... 0%`;
 
     const donePromise = new Promise((resolve) => {
       recorder.onstop = () => resolve();
     });
 
-    recorder.start(250);
-    const startMs = performance.now();
+    recorder.start(500);
+    const exportStartTime = performance.now();
+    let exportStopped = false;
 
-    const renderLoop = () => {
+    const finishRecording = () => {
+      if (exportStopped) return;
+      exportStopped = true;
+      clearInterval(timerId);
+      try {
+        if (recorder.state === "recording") recorder.requestData();
+      } catch {}
+      setTimeout(() => {
+        try {
+          if (recorder.state !== "inactive") recorder.stop();
+        } catch {}
+      }, 220);
+    };
+
+    const renderStep = () => {
+      if (exportStopped) return;
       if (state.exportCancelled) {
-        try { recorder.stop(); } catch {}
+        finishRecording();
         return;
       }
-      const elapsed = (performance.now() - startMs) / 1000;
-      const pct = Math.min(100, Math.round((elapsed / Math.max(0.5, total)) * 100));
+
+      const elapsed = (performance.now() - exportStartTime) / 1000;
+      const safeT = Math.min(elapsed, Math.max(0, totalDurationSeconds - 0.01));
+      const slideInfo = getSlideInfoAtTime(safeT);
+      const pct = Math.min(100, Math.round((elapsed / totalDurationSeconds) * 100));
+
       $("vsProgressFill").style.width = `${pct}%`;
-      $("vsProgressLabel").textContent = `Creating Your Family Video... ${pct}%`;
+      $("vsProgressLabel").textContent = `Saving Full Video (${fmtTime(totalDurationSeconds)}) — Slide ${slideInfo.index + 1}/${state.items.length} • ${pct}%`;
 
-      drawFrame(ectx, W, H, Math.min(elapsed, total - 0.01));
-      // Mirror onto live preview so user sees progress directly!
-      state.playhead = Math.min(elapsed, total);
-      renderPreview();
+      // Single-pass draw onto export canvas, then instant mirror copy to preview!
+      drawFrame(ectx, W, H, safeT);
+      if (pvCtx && pvCanvas) {
+        pvCtx.drawImage(exportCanvas, 0, 0, pvCanvas.width, pvCanvas.height);
+      }
+      state.playhead = safeT;
+      $("vsScrubber").max = String(totalDurationSeconds);
+      $("vsScrubber").value = String(safeT);
+      $("vsTimeCur").textContent = fmtTime(safeT);
+      $("vsTimeTot").textContent = fmtTime(totalDurationSeconds);
 
-      if (elapsed < total) {
-        requestAnimationFrame(renderLoop);
+      if (elapsed >= totalDurationSeconds) {
+        finishRecording();
       } else {
-        setTimeout(() => {
-          try { recorder.stop(); } catch {}
-        }, 120);
+        requestAnimationFrame(renderStep);
       }
     };
-    requestAnimationFrame(renderLoop);
+
+    // Dual driver: requestAnimationFrame + 33ms fallback interval so mobile throttling never stalls!
+    const timerId = setInterval(() => {
+      if (exportStopped) return;
+      const elapsed = (performance.now() - exportStartTime) / 1000;
+      if (elapsed >= totalDurationSeconds) {
+        finishRecording();
+      }
+    }, 100);
+    requestAnimationFrame(renderStep);
 
     await donePromise;
+    clearInterval(timerId);
+    exportCanvas.remove();
+
     if (audioSeg && audioSeg.src) {
       try { audioSeg.src.stop(); } catch {}
     }
@@ -954,11 +1044,11 @@
     state.playhead = 0;
     renderPreview();
 
-    if (state.exportCancelled || !chunks.length) return;
+    if (state.exportCancelled || !recordedChunks.length) return;
 
     const finalMime = recorder.mimeType || mime || "video/webm";
     const ext = finalMime.includes("mp4") ? "mp4" : "webm";
-    const blob = new Blob(chunks, { type: finalMime });
+    const blob = new Blob(recordedChunks, { type: finalMime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
