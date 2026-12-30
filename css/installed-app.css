@@ -1601,4 +1601,13 @@ body.is-installed-app .vs-edit-chip {
   font-size: 0.62rem !important;
   padding: 2px 6px !important;
 }
+body.is-installed-app .vs-dual-card {
+  border-color: var(--app-border) !important;
+}
+body.is-installed-app .vs-dual-tab.active[data-vs-stab="full"],
+body.is-installed-app .vs-mini-pill--green {
+  background: var(--app-emerald) !important;
+  border-color: var(--app-emerald) !important;
+  color: #fff !important;
+}
 

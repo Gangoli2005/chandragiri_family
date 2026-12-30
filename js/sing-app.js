@@ -26,7 +26,9 @@
     category: "All",
     starterSongs: window.CF_SING_SONGS || [],
     customSongs: [],
-    apiSongs: [],
+    apiSongsFull: [],
+    apiSongsClips: [],
+    activeSearchTab: "full",
     savedRecordings: [],
     previewAudioEl: null,
     previewBtnEl: null,
@@ -192,17 +194,25 @@
   }
 
   function songCardHtml(song, group) {
-    let badgeCls = "badge-full";
-    let badgeTxt = "Full Song • Karaoke Ready";
+    let badgeCls = "badge-full-green";
+    let badgeTxt = "FULL SONG • 3–5 Min";
+    let singBtnTxt = "✅ Select Full Song";
     if (song.sourceType === "synth") {
       badgeCls = "badge-synth";
-      badgeTxt = "Instrumental • Full Mix";
+      badgeTxt = "FULL SONG • Instrumental";
+      singBtnTxt = "పాడండి 🎤 (Sing)";
     } else if (song.sourceType === "custom") {
       badgeCls = "badge-custom";
-      badgeTxt = "My Full MP3 • Vocal Remover";
+      badgeTxt = "FULL SONG • My MP3";
+      singBtnTxt = "పాడండి 🎤 (Sing)";
+    } else if (song.sourceType === "preview-30s") {
+      badgeCls = "badge-clip30";
+      badgeTxt = "30 SEC";
+      singBtnTxt = "⚡ Sing 30s Clip";
     } else if (song.sourceType === "youtube") {
-      badgeCls = "badge-yt";
-      badgeTxt = "Full 3–5 min • YouTube Karaoke";
+      badgeCls = "badge-full-green";
+      badgeTxt = "FULL SONG • Karaoke";
+      singBtnTxt = "✅ Select Full Song";
     }
 
     const teLine = song.titleTe || song.title;
@@ -228,9 +238,11 @@
           ${
             song.previewUrl
               ? `<button type="button" class="btn btn-sm" data-action="preview" title="Listen">▶ Listen</button>`
+              : song.sourceType === "youtube"
+              ? `<button type="button" class="btn btn-sm" data-action="sing" title="Play Full Song">▶ Play Full Song</button>`
               : ""
           }
-          <button type="button" class="btn btn-sing btn-sm" data-action="sing">పాడండి 🎤 (Sing)</button>
+          <button type="button" class="btn btn-sing btn-sm" data-action="sing">${singBtnTxt}</button>
           ${
             song.sourceType === "custom"
               ? `<button type="button" class="btn btn-danger btn-sm" data-action="delete-custom" title="Delete Song">🗑️</button>`
@@ -271,16 +283,37 @@
       ? customs.map((s) => songCardHtml(s, "custom")).join("")
       : `<div class="empty-box" style="grid-column:1/-1;">ఇంకా MP3లు అప్‌లోడ్ చేయలేదు. <strong>+ Upload Full MP3 / Karaoke</strong> బటన్ నొక్కండి!</div>`;
 
-    if (state.apiSongs.length) {
+    const hasResults = state.apiSongsFull.length || state.apiSongsClips.length;
+    if (hasResults) {
       $("apiResultsSection").hidden = false;
-      $("apiResultsGrid").innerHTML = state.apiSongs.map((s) => songCardHtml(s, "api")).join("");
+      $("fullSongsCount").textContent = String(state.apiSongsFull.length);
+      $("clipsSongsCount").textContent = String(state.apiSongsClips.length);
+      $("apiResultsGridFull").innerHTML = state.apiSongsFull.length
+        ? state.apiSongsFull.map((s) => songCardHtml(s, "api-full")).join("")
+        : `<div class="empty-box" style="grid-column:1/-1;">No full songs found yet. Try the <strong>⚡ 30-Sec Quick Clips</strong> tab or upload your own MP3!</div>`;
+      $("apiResultsGridClips").innerHTML = state.apiSongsClips.length
+        ? state.apiSongsClips.map((s) => songCardHtml(s, "api-clips")).join("")
+        : `<div class="empty-box" style="grid-column:1/-1;">No 30-second previews found for this search. Use <strong>🎵 Full Songs</strong> above!</div>`;
+      applyDualSearchTabUI(state.activeSearchTab);
     }
+  }
+
+  function applyDualSearchTabUI(tab) {
+    state.activeSearchTab = tab === "clips" ? "clips" : "full";
+    document.querySelectorAll("[data-stab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.stab === state.activeSearchTab);
+    });
+    const gf = $("apiResultsGridFull");
+    const gc = $("apiResultsGridClips");
+    if (gf) gf.hidden = state.activeSearchTab !== "full";
+    if (gc) gc.hidden = state.activeSearchTab !== "clips";
   }
 
   function findSong(group, id) {
     if (group === "starter") return state.starterSongs.find((s) => s.id === id);
     if (group === "custom") return state.customSongs.find((s) => s.id === id);
-    if (group === "api") return state.apiSongs.find((s) => s.id === id);
+    if (group === "api-full") return state.apiSongsFull.find((s) => s.id === id);
+    if (group === "api-clips") return state.apiSongsClips.find((s) => s.id === id);
     return null;
   }
 
@@ -338,6 +371,11 @@
     "https://api.piped.projectsegfau.lt",
   ];
 
+  const INVIDIOUS_HOSTS = [
+    "https://inv.nadeko.net",
+    "https://vid.puffyan.us",
+  ];
+
   async function searchPipedVideos(query, limit = 12) {
     for (const host of PIPED_HOSTS) {
       try {
@@ -365,7 +403,61 @@
         // try next Piped instance
       }
     }
+    // Fallback to Invidious public search instances
+    for (const host of INVIDIOUS_HOSTS) {
+      try {
+        const items = await fetchJsonWithTimeout(
+          `${host}/api/v1/search?q=${encodeURIComponent(query)}&type=video`,
+          4200
+        );
+        if (!Array.isArray(items)) continue;
+        const valid = items
+          .map((it) => {
+            if (!it || !it.videoId) return null;
+            const thumb = (it.videoThumbnails && it.videoThumbnails[0] && it.videoThumbnails[0].url) || "";
+            return {
+              videoId: it.videoId,
+              title: it.title || query,
+              uploader: it.author || "YouTube Karaoke",
+              durationSec: Number(it.lengthSeconds) || 0,
+              thumb,
+            };
+          })
+          .filter((x) => x && (x.durationSec === 0 || x.durationSec >= 75));
+        if (valid.length) return valid.slice(0, limit);
+      } catch {
+        // continue
+      }
+    }
     return [];
+  }
+
+  async function searchItunesClips(query, limit = 15) {
+    try {
+      const json = await fetchJsonWithTimeout(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(query + " telugu")}&country=IN&media=music&entity=song&limit=${limit}`,
+        5000
+      );
+      const list = (json && json.results) || [];
+      return list
+        .filter((t) => t && t.previewUrl)
+        .map((t) => ({
+          id: `clip30-${t.trackId}`,
+          titleTe: t.trackName || query,
+          titleEn: t.trackName || query,
+          title: t.trackName || query,
+          movie: t.collectionName || "Telugu Quick Clip",
+          singer: t.artistName || "Telugu Artist",
+          duration: "0:30",
+          durationSec: 30,
+          coverUrl: (t.artworkUrl100 || "").replace("100x100", "200x200"),
+          previewUrl: t.previewUrl,
+          sourceType: "preview-30s",
+          lyrics: [],
+        }));
+    } catch {
+      return [];
+    }
   }
 
   async function searchPipedKaraokeVideo(query) {
@@ -376,67 +468,80 @@
   async function performMultiSourceSearch(rawQuery) {
     const query = rawQuery.trim();
     if (!query) {
-      state.apiSongs = [];
+      state.apiSongsFull = [];
+      state.apiSongsClips = [];
       $("apiResultsSection").hidden = true;
       renderAllLibrarySections();
       return;
     }
 
     $("apiResultsSection").hidden = false;
-    $("apiResultsMeta").textContent = `Searching full-length Telugu songs & karaoke for "${query}"...`;
-    $("apiResultsGrid").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">⏳ పూర్తి తెలుగు పాటలు మరియు కరోకే ట్రాక్‌ల కోసం వెతుకుతున్నాము...</div>`;
+    $("apiResultsMeta").textContent = `Searching Full Songs & 30-Sec Quick Clips for "${query}"...`;
+    $("apiResultsGridFull").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">⏳ పూర్తి తెలుగు పాటలు (3–5 నిమిషాలు) వెతుకుతున్నాము...</div>`;
+    $("apiResultsGridClips").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">⏳ 30-సెకన్ల త్వరిత క్లిప్స్ వెతుకుతున్నాము...</div>`;
 
-    // 1. Primary: Full-Length Saavn MP3 streams (NO 30s previews!)
-    let results = await fetchFullSongFromSaavn(`${query} telugu`);
-    let sourceMsg = `${results.length} Full-Length Telugu Song(s) found!`;
+    // Match curated library songs from songs.js in English or Telugu script
+    const qLower = query.toLowerCase();
+    const curatedHits = state.starterSongs
+      .filter((s) => {
+        const hay = [s.titleTe, s.titleEn, s.title, s.movie, s.singer, ...(s.aliases || [])]
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(qLower);
+      })
+      .map((s) => ({ ...s, id: `curated-hit-${s.id}` }));
 
-    // 2. Full-Length YouTube Karaoke videos via Piped API (3–5 min complete tracks!)
-    if (!results.length) {
-      const ytHits = await searchPipedVideos(`${query} telugu karaoke song`, 12);
-      if (ytHits.length) {
-        results = ytHits.map((v) => ({
+    // Run Tab 1 (Full Songs: Saavn + Piped/Invidious) AND Tab 2 (30-Sec iTunes Clips) in parallel!
+    const [saavnHits, ytHits, clipHits] = await Promise.all([
+      fetchFullSongFromSaavn(`${query} telugu`),
+      searchPipedVideos(`${query} telugu song`, 10),
+      searchItunesClips(query, 15),
+    ]);
+
+    let fullList = [...curatedHits, ...saavnHits];
+    if (ytHits.length) {
+      ytHits.forEach((v) => {
+        fullList.push({
           id: `yt-${v.videoId}`,
           titleTe: v.title,
           titleEn: v.title,
           title: v.title,
-          movie: "Full YouTube Karaoke Track",
+          movie: "Full YouTube Track",
           singer: v.uploader,
-          duration: v.durationSec ? fmtTime(v.durationSec) : "Full",
+          duration: v.durationSec ? fmtTime(v.durationSec) : "3–5 min",
           durationSec: v.durationSec || 240,
           coverUrl: v.thumb,
           videoId: v.videoId,
-          searchQuery: `${query} telugu karaoke`,
+          searchQuery: `${query} Telugu song`,
           sourceType: "youtube",
           lyrics: [],
-        }));
-        sourceMsg = `${results.length} Full-Length Telugu Karaoke Video(s) found!`;
-      }
+        });
+      });
     }
 
-    // 3. Guaranteed Full-Length YouTube Search Embed card (NEVER falls back to 30s preview!)
-    if (!results.length) {
-      results = [
-        {
-          id: `yt-search-${Date.now()}`,
-          titleTe: query,
-          titleEn: `${query} (Telugu Karaoke)`,
-          title: `${query} — Full Telugu Karaoke`,
-          movie: "YouTube Full-Length Search Player",
-          singer: "Complete 3–5 min Track",
-          duration: "Full Song",
-          coverEmoji: "🎬",
-          coverGradient: "linear-gradient(135deg, #b91c1c 0%, #f59e0b 100%)",
-          searchQuery: `${query} telugu karaoke with lyrics`,
-          sourceType: "youtube",
-          lyrics: [],
-        },
-      ];
-      sourceMsg = `Direct API busy — created Full-Length YouTube Karaoke player for "${query}"!`;
+    // Guaranteed YouTube built-in search embed fallback so Tab 1 always has a playable full song!
+    if (!fullList.length) {
+      fullList.push({
+        id: `yt-search-${Date.now()}`,
+        titleTe: query,
+        titleEn: `${query} (Full Telugu Song)`,
+        title: `${query} — Full Telugu Song`,
+        movie: "YouTube Built-In Full Search Player",
+        singer: "Complete 3–5 min Track",
+        duration: "3–5 min",
+        coverEmoji: "🎬",
+        coverGradient: "linear-gradient(135deg, #15803d 0%, #0f4c5c 100%)",
+        searchQuery: `${query} Telugu song`,
+        sourceType: "youtube",
+        lyrics: [],
+      });
     }
 
-    state.apiSongs = results;
-    $("apiResultsMeta").textContent = sourceMsg;
-    $("apiResultsGrid").innerHTML = results.map((s) => songCardHtml(s, "api")).join("");
+    state.apiSongsFull = fullList;
+    state.apiSongsClips = clipHits;
+    $("apiResultsMeta").textContent = `Found ${fullList.length} Full Song(s) & ${clipHits.length} Quick 30-Sec Clip(s) for "${query}"`;
+    applyDualSearchTabUI("full");
+    renderAllLibrarySections();
   }
 
   function stopSongCardPreview() {
@@ -953,6 +1058,22 @@
         state.activeDuration = state.activeMusicBuffer.duration;
         state.activeSourceLabel = `📂 Full song loaded (${fmtTime(state.activeDuration)})! Toggle <strong>Vocal Remover</strong> & sing.`;
         applyStageModeUI("vocal-remover");
+      } else if (song.sourceType === "preview-30s" && song.previewUrl) {
+        try {
+          const r = await fetch(song.previewUrl, { mode: "cors" });
+          if (!r.ok) throw new Error("CORS");
+          const blob = await r.blob();
+          const arr = await blob.arrayBuffer();
+          state.activeMusicBuffer = await ctx.decodeAudioData(arr.slice(0));
+          state.activeDuration = state.activeMusicBuffer.duration;
+          state.activeSourceLabel = `⚡ 30-Sec Quick Clip loaded (${fmtTime(state.activeDuration)})! Switch to Full Songs tab anytime for the complete 3–5 min track.`;
+          applyStageModeUI("vocal-remover");
+        } catch {
+          state.activeMusicFallbackUrl = song.previewUrl;
+          state.activeDuration = 30;
+          state.activeSourceLabel = "⚡ 30-Sec Quick Clip ready! Tap <strong>Start Singing &amp; Record</strong>.";
+          applyStageModeUI("vocal-remover");
+        }
       } else if (song.sourceType === "full-stream" && song.fullStreamUrl) {
         try {
           const r = await fetch(song.fullStreamUrl, { mode: "cors" });
@@ -1667,10 +1788,10 @@
 
   /* ==================== Event Wiring ==================== */
   function bindEvents() {
-    $("navLibraryBtn").addEventListener("click", () => showView("libraryView"));
-    $("navRecordingsBtn").addEventListener("click", () => {
+    $("navLibraryBtn")?.addEventListener("click", () => showView("libraryView"));
+    $("navRecordingsBtn")?.addEventListener("click", () => {
       showView("libraryView");
-      setTimeout(() => $("recordingsAnchor").scrollIntoView({ behavior: "smooth" }), 100);
+      setTimeout(() => $("recordingsAnchor")?.scrollIntoView({ behavior: "smooth" }), 100);
     });
     $("backToLibraryBtn").addEventListener("click", () => {
       stopAllStageAudio();
@@ -1701,6 +1822,11 @@
       const f = e.target.files && e.target.files[0];
       e.target.value = "";
       handleCustomMp3Upload(f);
+    });
+
+    // Dual Search Tab Switcher (Full Songs vs 30-Sec Quick Clips)
+    document.querySelectorAll("[data-stab]").forEach((btn) => {
+      btn.addEventListener("click", () => applyDualSearchTabUI(btn.dataset.stab));
     });
 
     // Card Actions

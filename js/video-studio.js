@@ -1366,38 +1366,249 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  /* ==================== Live Song Search (iTunes IN -> AudioBuffer) ==================== */
+  /* ==================== Dual Telugu Song Search (Full Songs + 30-Sec Quick Clips) ==================== */
+  const VS_PIPED_HOSTS = [
+    "https://pipedapi.kavin.rocks",
+    "https://pipedapi.adminforge.de",
+    "https://pipedapi.tokhmi.xyz",
+    "https://api.piped.projectsegfau.lt",
+  ];
+  const VS_INVIDIOUS_HOSTS = [
+    "https://inv.nadeko.net",
+    "https://vid.puffyan.us",
+  ];
+  let vsClipPreviewAudio = null;
+  let vsClipPreviewBtn = null;
+  let vsSearchTab = "full";
+  let vsFullResults = [];
+  let vsClipResults = [];
+  let vsActiveFullSong = null;
+
+  function escHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  async function vsFetchJson(url, timeoutMs = 4500) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const resp = await fetch(url, { signal: ctrl.signal });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function stopVsClipPreview() {
+    if (vsClipPreviewAudio) {
+      vsClipPreviewAudio.pause();
+      vsClipPreviewAudio = null;
+    }
+    if (vsClipPreviewBtn) {
+      vsClipPreviewBtn.textContent = "▶ Preview";
+      vsClipPreviewBtn = null;
+    }
+  }
+
+  function applyVsDualTab(tab) {
+    vsSearchTab = tab === "clips" ? "clips" : "full";
+    document.querySelectorAll("[data-vs-stab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vsStab === vsSearchTab);
+    });
+    $("vsSearchResultsFull").hidden = vsSearchTab !== "full";
+    $("vsSearchResultsClips").hidden = vsSearchTab !== "clips";
+  }
+
+  async function searchVsYouTube(query, limit = 8) {
+    for (const host of VS_PIPED_HOSTS) {
+      try {
+        const json = await vsFetchJson(`${host}/search?q=${encodeURIComponent(query)}&filter=videos`, 4200);
+        const items = (json && json.items) || [];
+        const valid = items
+          .map((it) => {
+            if (!it || !it.url) return null;
+            const m = it.url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+            if (!m) return null;
+            return {
+              videoId: m[1],
+              title: it.title || query,
+              artist: it.uploaderName || "YouTube Full Song",
+              durationSec: Number(it.duration) || 240,
+              thumb: it.thumbnail || "",
+            };
+          })
+          .filter((x) => x && (x.durationSec === 0 || x.durationSec >= 75));
+        if (valid.length) return valid.slice(0, limit);
+      } catch {}
+    }
+    for (const host of VS_INVIDIOUS_HOSTS) {
+      try {
+        const items = await vsFetchJson(`${host}/api/v1/search?q=${encodeURIComponent(query)}&type=video`, 4200);
+        if (!Array.isArray(items)) continue;
+        const valid = items
+          .map((it) => {
+            if (!it || !it.videoId) return null;
+            const thumb = (it.videoThumbnails && it.videoThumbnails[0] && it.videoThumbnails[0].url) || "";
+            return {
+              videoId: it.videoId,
+              title: it.title || query,
+              artist: it.author || "YouTube Full Song",
+              durationSec: Number(it.lengthSeconds) || 240,
+              thumb,
+            };
+          })
+          .filter((x) => x && (x.durationSec === 0 || x.durationSec >= 75));
+        if (valid.length) return valid.slice(0, limit);
+      } catch {}
+    }
+    return [];
+  }
+
+  function openVsFullSongPlayer(item) {
+    vsActiveFullSong = item;
+    const box = $("vsFullSongBox");
+    const iframe = $("vsFullSongIframe");
+    const dur = Math.max(60, Number(item.durationSec) || 240);
+    $("vsFullSongTitle").textContent = item.titleEn && item.titleTe && item.titleEn !== item.titleTe
+      ? `${item.titleTe} (${item.titleEn})`
+      : item.title || item.titleTe || "Full Telugu Song";
+    const startSlider = $("vsFullTrimStart");
+    const endSlider = $("vsFullTrimEnd");
+    startSlider.max = String(Math.max(10, dur - 5));
+    endSlider.max = String(dur);
+    startSlider.value = "0";
+    endSlider.value = String(Math.min(dur, 45));
+    $("vsFullTrimStartLbl").textContent = fmtTime(0);
+    $("vsFullTrimEndLbl").textContent = fmtTime(Math.min(dur, 45));
+    $("vsFullTrimVal").textContent = `${fmtTime(0)} – ${fmtTime(Math.min(dur, 45))}`;
+
+    const q = encodeURIComponent(item.searchQuery || `${item.titleEn || item.title} Telugu song`);
+    iframe.src = item.videoId
+      ? `https://www.youtube.com/embed/${item.videoId}?rel=0&modestbranding=1&autoplay=1`
+      : `https://www.youtube.com/embed?listType=search&list=${q}&autoplay=1`;
+    box.hidden = false;
+  }
+
+  function renderVsSearchResults() {
+    $("vsDualTabs").hidden = false;
+    $("vsFullCount").textContent = String(vsFullResults.length);
+    $("vsClipCount").textContent = String(vsClipResults.length);
+
+    $("vsSearchResultsFull").innerHTML = vsFullResults.map((t, i) => `
+      <div class="vs-dual-card">
+        <div class="vs-dual-card-top">
+          ${
+            t.thumb
+              ? `<img class="vs-dual-thumb" src="${escHtml(t.thumb)}" alt="" loading="lazy" />`
+              : `<div class="vs-dual-thumb vs-dual-thumb--emoji">${t.emoji || "🎵"}</div>`
+          }
+          <div class="vs-dual-meta">
+            <span class="vs-badge-full">FULL SONG</span>
+            <strong>${escHtml(t.titleTe || t.title)}${t.titleEn && t.titleEn !== t.titleTe ? ` <small>(${escHtml(t.titleEn)})</small>` : ""}</strong>
+            <small>${escHtml(t.artist || "Telugu Song")} • ${escHtml(t.durationLabel || fmtTime(t.durationSec || 240))}</small>
+          </div>
+        </div>
+        <div class="vs-dual-actions">
+          <button type="button" class="vs-mini-pill" data-full-play="${i}">▶️ Play Full Song</button>
+          <button type="button" class="vs-mini-pill vs-mini-pill--green" data-full-select="${i}">✅ Select Full Song</button>
+        </div>
+      </div>`).join("");
+
+    $("vsSearchResultsClips").innerHTML = vsClipResults.length
+      ? vsClipResults.map((t, i) => `
+      <div class="vs-dual-card">
+        <div class="vs-dual-card-top">
+          ${
+            t.artworkUrl100
+              ? `<img class="vs-dual-thumb" src="${escHtml(t.artworkUrl100)}" alt="" loading="lazy" />`
+              : `<div class="vs-dual-thumb vs-dual-thumb--emoji">⚡</div>`
+          }
+          <div class="vs-dual-meta">
+            <span class="vs-badge-clip30">30 SEC</span>
+            <strong>${escHtml(t.trackName || "")}</strong>
+            <small>${escHtml(t.artistName || "")} • WhatsApp Status Ready</small>
+          </div>
+        </div>
+        <div class="vs-dual-actions">
+          <button type="button" class="vs-mini-pill" data-clip-preview="${i}">▶ Preview</button>
+          <button type="button" class="vs-mini-pill vs-mini-pill--amber" data-clip-use="${i}">✅ Use 30s Clip</button>
+        </div>
+      </div>`).join("")
+      : `<p class="vs-hint">No 30-second quick clips found. Use the <strong>🎵 Full Songs</strong> tab or upload your own MP3!</p>`;
+  }
+
   async function searchSongs() {
     const q = ($("vsSongSearchInput").value || "").trim();
-    const listEl = $("vsSearchResults");
     if (!q) return;
-    listEl.innerHTML = `<p class="vs-hint">Searching Telugu songs for "${q}"...</p>`;
-    try {
-      const resp = await fetch(
-        `https://itunes.apple.com/search?term=${encodeURIComponent(q + " telugu")}&country=IN&media=music&entity=song&limit=8`
-      );
-      const data = await resp.json();
-      const tracks = (data.results || []).filter((t) => t.previewUrl);
-      if (!tracks.length) {
-        listEl.innerHTML = `<p class="vs-hint">No previews found. Try uploading an MP3 from your device or picking a Built-In Melody!</p>`;
-        return;
-      }
-      listEl.innerHTML = tracks
-        .map(
-          (t, i) => `
-        <button type="button" class="vs-track-btn" data-search-idx="${i}">
-          <div class="vs-track-info">
-            <strong>${String(t.trackName || "").replace(/</g, "&lt;")}</strong>
-            <small>${String(t.artistName || "").replace(/</g, "&lt;")} • 30s Preview</small>
-          </div>
-          <span class="vs-track-tag">Use</span>
-        </button>`
-        )
-        .join("");
-      listEl._tracks = tracks;
-    } catch {
-      listEl.innerHTML = `<p class="vs-hint">Could not reach song search right now. Pick a Built-In Melody or upload your own MP3!</p>`;
+    stopVsClipPreview();
+    $("vsDualTabs").hidden = false;
+    $("vsSearchMeta").hidden = false;
+    $("vsSearchMeta").textContent = `Searching Full Songs & 30-Sec Quick Clips for "${q}"...`;
+    $("vsSearchResultsFull").innerHTML = `<p class="vs-hint">⏳ Searching full Telugu songs (3–5 mins)...</p>`;
+    $("vsSearchResultsClips").innerHTML = `<p class="vs-hint">⏳ Searching 30-second quick clips...</p>`;
+
+    // Match built-in curated library (window.CF_SING_SONGS from js/songs.js)
+    const ql = q.toLowerCase();
+    const curated = (window.CF_SING_SONGS || [])
+      .filter((s) => {
+        const hay = [s.titleTe, s.titleEn, s.title, s.movie, s.singer, ...(s.aliases || [])].join(" ").toLowerCase();
+        return hay.includes(ql);
+      })
+      .map((s) => ({
+        titleTe: s.titleTe || s.title,
+        titleEn: s.titleEn || "",
+        title: s.title,
+        artist: `${s.movie || ""}${s.singer ? " • " + s.singer : ""}`.trim(),
+        durationLabel: s.duration || "3–5 min",
+        durationSec: 240,
+        videoId: s.videoId || null,
+        searchQuery: s.searchQuery || `${s.titleEn || s.title} Telugu song`,
+        thumb: s.coverUrl || "",
+        emoji: s.coverEmoji || "🎵",
+      }));
+
+    // Run Full-Song YouTube search AND 30-Sec iTunes Search API in parallel!
+    const [ytHits, itunesData] = await Promise.all([
+      searchVsYouTube(`${q} telugu song`, 8),
+      vsFetchJson(`https://itunes.apple.com/search?term=${encodeURIComponent(q + " telugu")}&country=IN&media=music&entity=song&limit=15`, 5000).catch(() => ({ results: [] })),
+    ]);
+
+    vsFullResults = [
+      ...curated,
+      ...ytHits.map((v) => ({
+        titleTe: v.title,
+        titleEn: "",
+        title: v.title,
+        artist: v.artist,
+        durationLabel: v.durationSec ? fmtTime(v.durationSec) : "3–5 min",
+        durationSec: v.durationSec || 240,
+        videoId: v.videoId,
+        searchQuery: `${q} Telugu song`,
+        thumb: v.thumb,
+        emoji: "🎬",
+      })),
+    ];
+
+    if (!vsFullResults.length) {
+      vsFullResults.push({
+        titleTe: q,
+        titleEn: `${q} (Full Telugu Song)`,
+        title: `${q} — Full Telugu Song`,
+        artist: "YouTube Built-In Full Song Search",
+        durationLabel: "3–5 min",
+        durationSec: 240,
+        videoId: null,
+        searchQuery: `${q} Telugu song`,
+        thumb: "",
+        emoji: "🎬",
+      });
     }
+
+    vsClipResults = ((itunesData && itunesData.results) || []).filter((t) => t && t.previewUrl);
+    $("vsSearchMeta").textContent = `Found ${vsFullResults.length} Full Song(s) & ${vsClipResults.length} Quick 30-Sec Clip(s)!`;
+    applyVsDualTab("full");
+    renderVsSearchResults();
   }
 
   /* ==================== Init Event Wiring ==================== */
@@ -1645,33 +1856,92 @@
       }
     });
 
-    // Online Song Search -> Blob -> AudioBuffer
+    // Dual Song Search (Full Songs + 30-Sec Quick Clips -> Local Blob -> AudioBuffer)
     $("vsSongSearchBtn").addEventListener("click", searchSongs);
     $("vsSongSearchInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") searchSongs();
     });
-    $("vsSearchResults").addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-search-idx]");
-      if (!btn) return;
-      const track = ($("vsSearchResults")._tracks || [])[Number(btn.dataset.searchIdx)];
-      if (!track || !track.previewUrl) return;
-      btn.querySelector(".vs-track-tag").textContent = "Loading...";
-      try {
-        const resp = await fetch(track.previewUrl);
-        const arr = await resp.arrayBuffer();
-        const ctx = ensureAudioCtx();
-        const buf = await ctx.decodeAudioData(arr);
-        stopTestAudio();
-        state.musicBuffer = buf;
-        state.musicName = track.trackName;
-        state.musicTrackId = "";
-        state.trimStart = 0;
-        state.trimEnd = buf.duration;
-        updateMusicUI();
-        btn.querySelector(".vs-track-tag").textContent = "✓ Loaded";
-      } catch {
-        btn.querySelector(".vs-track-tag").textContent = "Blocked";
-        alert("This online song preview blocked download in the browser. Please use a Built-In Melody or upload your MP3 file so your HD video always has sound!");
+    document.querySelectorAll("[data-vs-stab]").forEach((btn) => {
+      btn.addEventListener("click", () => applyVsDualTab(btn.dataset.vsStab));
+    });
+    $("vsSearchResultsFull").addEventListener("click", (e) => {
+      const pBtn = e.target.closest("[data-full-play]");
+      const sBtn = e.target.closest("[data-full-select]");
+      const idx = pBtn ? Number(pBtn.dataset.fullPlay) : sBtn ? Number(sBtn.dataset.fullSelect) : -1;
+      if (idx < 0 || !vsFullResults[idx]) return;
+      stopVsClipPreview();
+      openVsFullSongPlayer(vsFullResults[idx]);
+    });
+    $("vsFullSongClose").addEventListener("click", () => {
+      $("vsFullSongIframe").src = "";
+      $("vsFullSongBox").hidden = true;
+    });
+    $("vsFullTrimStart").addEventListener("input", () => {
+      const s = Number($("vsFullTrimStart").value);
+      const e = Number($("vsFullTrimEnd").value);
+      if (s >= e - 3) $("vsFullTrimStart").value = String(Math.max(0, e - 3));
+      const sv = Number($("vsFullTrimStart").value);
+      $("vsFullTrimStartLbl").textContent = fmtTime(sv);
+      $("vsFullTrimVal").textContent = `${fmtTime(sv)} – ${fmtTime(Number($("vsFullTrimEnd").value))}`;
+      if (vsActiveFullSong && vsActiveFullSong.videoId) {
+        $("vsFullSongIframe").src = `https://www.youtube.com/embed/${vsActiveFullSong.videoId}?rel=0&modestbranding=1&start=${Math.floor(sv)}&autoplay=1`;
+      }
+    });
+    $("vsFullTrimEnd").addEventListener("input", () => {
+      const s = Number($("vsFullTrimStart").value);
+      const e = Number($("vsFullTrimEnd").value);
+      if (e <= s + 3) $("vsFullTrimEnd").value = String(s + 3);
+      const ev = Number($("vsFullTrimEnd").value);
+      $("vsFullTrimEndLbl").textContent = fmtTime(ev);
+      $("vsFullTrimVal").textContent = `${fmtTime(Number($("vsFullTrimStart").value))} – ${fmtTime(ev)}`;
+    });
+
+    $("vsSearchResultsClips").addEventListener("click", async (e) => {
+      const pBtn = e.target.closest("[data-clip-preview]");
+      const uBtn = e.target.closest("[data-clip-use]");
+      if (pBtn) {
+        const track = vsClipResults[Number(pBtn.dataset.clipPreview)];
+        if (!track || !track.previewUrl) return;
+        if (vsClipPreviewBtn === pBtn) { stopVsClipPreview(); return; }
+        stopVsClipPreview();
+        const aud = new Audio(track.previewUrl);
+        aud.play().catch(() => {});
+        aud.onended = stopVsClipPreview;
+        vsClipPreviewAudio = aud;
+        vsClipPreviewBtn = pBtn;
+        pBtn.textContent = "⏹ Stop";
+        return;
+      }
+      if (uBtn) {
+        const track = vsClipResults[Number(uBtn.dataset.clipUse)];
+        if (!track || !track.previewUrl) return;
+        stopVsClipPreview();
+        uBtn.textContent = "⏳ Loading...";
+        uBtn.disabled = true;
+        try {
+          // Convert direct audio URL -> local Blob URL so export NEVER hits CORS silence!
+          const resp = await fetch(track.previewUrl);
+          if (!resp.ok) throw new Error("Fetch failed");
+          const blob = await resp.blob();
+          const localBlobUrl = URL.createObjectURL(blob);
+          const arr = await blob.arrayBuffer();
+          const ctx = ensureAudioCtx();
+          const buf = await ctx.decodeAudioData(arr);
+          stopTestAudio();
+          state.musicBuffer = buf;
+          state.musicBlobUrl = localBlobUrl;
+          state.musicName = `${track.trackName} (30s Clip)`;
+          state.musicTrackId = "";
+          state.trimStart = 0;
+          state.trimEnd = buf.duration;
+          updateMusicUI();
+          uBtn.textContent = "✓ Ready in Video!";
+        } catch {
+          uBtn.textContent = "Blocked";
+          alert("This 30-second clip blocked download in the browser. Please tap Upload My MP3 or pick a Built-In Melody so your HD video exports with guaranteed sound!");
+        } finally {
+          uBtn.disabled = false;
+        }
       }
     });
 

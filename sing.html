@@ -87,10 +87,20 @@
 
         <div id="apiResultsSection" hidden>
           <div class="section-head">
-            <h3>🌐 Search Results</h3>
+            <h3>🌐 Telugu Search Results</h3>
             <span class="section-meta" id="apiResultsMeta"></span>
           </div>
-          <div class="songs-grid" id="apiResultsGrid"></div>
+          <!-- Dual Search Results Tabs: Full Songs (3–5 Mins) + 30-Sec Quick Clips -->
+          <div class="dual-search-tabs" id="dualSearchTabs" role="tablist">
+            <button type="button" class="dual-tab active" data-stab="full" role="tab">
+              🎵 Full Songs (3–5 Mins) <span class="tab-count" id="fullSongsCount">0</span>
+            </button>
+            <button type="button" class="dual-tab" data-stab="clips" role="tab">
+              ⚡ 30-Sec Quick Clips <span class="tab-count" id="clipsSongsCount">0</span>
+            </button>
+          </div>
+          <div class="songs-grid" id="apiResultsGridFull"></div>
+          <div class="songs-grid" id="apiResultsGridClips" hidden></div>
         </div>
 
         <div id="customSongsSection" hidden>

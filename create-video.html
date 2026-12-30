@@ -175,10 +175,51 @@
                 </div>
                 <div class="vs-music-pane" data-mpane="search" hidden>
                   <div class="vs-search-row">
-                    <input type="text" id="vsSongSearchInput" class="vs-input" placeholder="Search Telugu song..." />
+                    <input type="text" id="vsSongSearchInput" class="vs-input" placeholder="Search Telugu song (English or తెలుగు)..." />
                     <button type="button" class="vs-btn-primary" id="vsSongSearchBtn">Search</button>
                   </div>
-                  <div class="vs-track-list" id="vsSearchResults"></div>
+                  <!-- Dual Search Results Tabs: Full Songs (3–5 Mins) + 30-Sec Quick Clips -->
+                  <div class="vs-dual-tabs" id="vsDualTabs" hidden role="tablist">
+                    <button type="button" class="vs-dual-tab active" data-vs-stab="full" role="tab">
+                      🎵 Full Songs (3–5 Mins) <span class="vs-tab-count" id="vsFullCount">0</span>
+                    </button>
+                    <button type="button" class="vs-dual-tab" data-vs-stab="clips" role="tab">
+                      ⚡ 30-Sec Clips <span class="vs-tab-count" id="vsClipCount">0</span>
+                    </button>
+                  </div>
+                  <p class="vs-hint" id="vsSearchMeta" hidden></p>
+                  <div class="vs-track-list" id="vsSearchResultsFull"></div>
+                  <div class="vs-track-list" id="vsSearchResultsClips" hidden></div>
+                  <!-- Inline Full-Song YouTube Preview Player & Trimmer Note (shown when a Full Song is selected) -->
+                  <div class="vs-fullsong-box" id="vsFullSongBox" hidden>
+                    <div class="vs-fullsong-head">
+                      <span class="vs-badge-full">FULL SONG</span>
+                      <strong id="vsFullSongTitle">Selected Full Song</strong>
+                      <button type="button" class="vs-fullsong-close" id="vsFullSongClose" aria-label="Close">✕</button>
+                    </div>
+                    <div class="vs-fullsong-iframe-wrap">
+                      <iframe id="vsFullSongIframe" title="Full Telugu Song" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <div class="vs-fullsong-trim">
+                      <div class="vs-trim-head">
+                        <span>✂️ Choose Full Song Part (Preview Range)</span>
+                        <span id="vsFullTrimVal">0:00 – 0:45</span>
+                      </div>
+                      <div class="vs-trim-sliders">
+                        <div class="vs-trim-item">
+                          <label for="vsFullTrimStart"><span>Start</span><span id="vsFullTrimStartLbl">0:00</span></label>
+                          <input type="range" id="vsFullTrimStart" min="0" max="240" step="1" value="0" />
+                        </div>
+                        <div class="vs-trim-item">
+                          <label for="vsFullTrimEnd"><span>End</span><span id="vsFullTrimEndLbl">0:45</span></label>
+                          <input type="range" id="vsFullTrimEnd" min="5" max="300" step="1" value="45" />
+                        </div>
+                      </div>
+                    </div>
+                    <p class="vs-fullsong-note">
+                      💡 <strong>Want this exact full song baked into your downloaded MP4 video?</strong> Browsers can't extract audio from YouTube directly. Tap <strong>Upload My MP3</strong> to bake a full offline MP3 into the export, or pick a <strong>⚡ 30-Sec Clip</strong> for instant automatic export!
+                    </p>
+                  </div>
                 </div>
                 <div class="vs-trim-box" id="vsTrimBox" hidden>
                   <div class="vs-trim-head">
@@ -395,6 +436,7 @@
       </div>
     </div>
 
+    <script src="js/songs.js"></script>
     <script src="js/video-studio.js"></script>
     <script src="js/admin-lock.js" defer></script>
     <script src="js/mobile-nav.js" defer></script>

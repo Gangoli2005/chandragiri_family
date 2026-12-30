@@ -1158,6 +1158,197 @@ button { cursor: pointer; }
   font-size: 0.96rem;
 }
 
+/* ==================== Dual Telugu Song Search (Full Songs + 30-Sec Clips) ==================== */
+.vs-dual-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+.vs-dual-tabs[hidden] { display: none !important; }
+@media (max-width: 480px) {
+  .vs-dual-tabs { grid-template-columns: 1fr; }
+}
+.vs-dual-tab {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--vs-line);
+  background: var(--vs-surface);
+  color: var(--vs-navy);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.vs-dual-tab.active[data-vs-stab="full"] {
+  background: #15803d;
+  border-color: #15803d;
+  color: #fff;
+}
+.vs-dual-tab.active[data-vs-stab="clips"] {
+  background: #d97706;
+  border-color: #d97706;
+  color: #fff;
+}
+.vs-tab-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  background: rgba(15, 23, 42, 0.12);
+}
+.vs-dual-tab.active .vs-tab-count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+.vs-dual-card {
+  border: 1.5px solid var(--vs-line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vs-dual-card-top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.vs-dual-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--vs-surface);
+}
+.vs-dual-thumb--emoji {
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  background: linear-gradient(135deg, #15803d, #0f4c5c);
+  color: #fff;
+}
+.vs-dual-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vs-dual-meta strong {
+  font-size: 0.84rem;
+  color: var(--vs-navy);
+  line-height: 1.3;
+  word-break: break-word;
+}
+.vs-dual-meta small {
+  font-size: 0.72rem;
+  color: var(--vs-muted);
+}
+.vs-badge-full {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.vs-badge-clip30 {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.vs-dual-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.vs-mini-pill {
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--vs-line);
+  background: var(--vs-surface);
+  color: var(--vs-navy);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.vs-mini-pill--green {
+  background: #15803d;
+  border-color: #15803d;
+  color: #fff;
+}
+.vs-mini-pill--amber {
+  background: #d97706;
+  border-color: #d97706;
+  color: #fff;
+}
+.vs-track-list[hidden] { display: none !important; }
+.vs-fullsong-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vs-fullsong-box[hidden] { display: none !important; }
+.vs-fullsong-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vs-fullsong-head strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.86rem;
+  color: #14532d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vs-fullsong-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #86efac;
+  background: #fff;
+  color: #166534;
+  font-weight: 700;
+}
+.vs-fullsong-iframe-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f172a;
+}
+.vs-fullsong-iframe-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.vs-fullsong-note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #166534;
+  line-height: 1.45;
+}
+
 /* Mobile Pinned Top Preview */
 @media (max-width: 960px) {
   .vs-studio {
