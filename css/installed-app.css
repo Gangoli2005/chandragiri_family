@@ -685,24 +685,316 @@ body.is-installed-app .lyrics-box {
   border: 2px solid var(--app-gold) !important;
 }
 
-/* ==================== App-Only Updates: Hide Singing + Duplicate List ==================== */
+/* ==================== App-Only Updates: Clean Home + Hide Singing ==================== */
 body.is-installed-app .qc-sing,
 body.is-installed-app a[href*="sing.html"],
 body.is-installed-app .cf-rollcall-section,
-body.is-installed-app .cf-highlights-section {
+body.is-installed-app .cf-highlights-section,
+body.is-installed-app .cf-quick-section,
+body.is-installed-app .meta-ribbon,
+body.is-installed-app .fam-featured-card,
+body.is-installed-app .family-grid,
+body.is-installed-app #homeView .families-section {
   display: none !important;
 }
-body.is-installed-app .cf-quick-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 8px !important;
+
+/* Expandable "Our 6 Family Branches" inside ☰ Slide-Out Drawer */
+body.is-installed-app .cf-ad-branches {
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px solid #e6dec8;
+  overflow: hidden;
 }
-body.is-installed-app .cf-quick-card {
-  padding: 12px 10px !important;
-  min-height: 92px !important;
-  align-items: center !important;
-  text-align: center !important;
+body.is-installed-app .cf-ad-branches summary {
+  border: none !important;
+  cursor: pointer;
+  list-style: none;
 }
-body.is-installed-app .cf-quick-card p { display: none !important; }
+body.is-installed-app .cf-ad-branch-list {
+  display: grid;
+  gap: 4px;
+  padding: 0 8px 10px;
+}
+body.is-installed-app .cf-ad-branch-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #f0e8d8;
+  background: #faf7f2;
+  color: #0f4c5c;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+body.is-installed-app .cf-ad-branch-btn span {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #576574;
+}
+body.is-installed-app .cf-ad-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1.5px solid #e6dec8;
+}
+body.is-installed-app .cf-ad-admin-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid #e6dec8;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.is-installed-app .cf-ad-admin-btn.is-unlocked {
+  background: #065f46;
+  border-color: #065f46;
+  color: #ffffff;
+}
+
+/* Full-Bleed Elders Heritage Banner Card (Gold & Emerald Filigree) */
+body.is-installed-app .cf-af-heritage-banner {
+  border-radius: 24px;
+  background: linear-gradient(145deg, #0f4c5c 0%, #14532d 52%, #7c2d12 100%);
+  border: 2.5px solid #d97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25), 0 14px 32px rgba(15, 76, 92, 0.22);
+  padding: 6px;
+  cursor: pointer;
+}
+body.is-installed-app .cf-af-heritage-overlay {
+  border: 1.5px dashed rgba(253, 230, 138, 0.65);
+  border-radius: 18px;
+  padding: 20px 14px;
+  text-align: center;
+  color: #ffffff;
+}
+body.is-installed-app .cf-af-heritage-pill {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(253, 230, 138, 0.18);
+  border: 1px solid #fde68a;
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+body.is-installed-app .cf-af-heritage-avatars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+body.is-installed-app .cf-af-heritage-pic {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  aspect-ratio: 1 / 1;
+  border: 3px solid #fde68a;
+  margin: 0 -10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+}
+body.is-installed-app .cf-af-heritage-pic.is-center {
+  width: 82px;
+  height: 82px;
+  z-index: 2;
+  border-color: #ffffff;
+}
+body.is-installed-app .cf-af-heritage-overlay h4 {
+  margin: 0 0 3px;
+  font-size: 1rem;
+  color: #fde68a;
+}
+body.is-installed-app .cf-af-heritage-overlay p {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  color: #f8fafc;
+}
+
+/* Instagram / Editorial Polaroid Story Cards (6 Family Branches) */
+body.is-installed-app .cf-af-polaroid-card {
+  background: #ffffff;
+  border: 1.5px solid #e6dec8;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(15, 76, 92, 0.08);
+}
+body.is-installed-app .cf-af-pol-banner {
+  background: linear-gradient(135deg, #0f4c5c 0%, #1a6c82 55%, #d97706 100%);
+  padding: 20px 14px 16px;
+}
+body.is-installed-app .cf-af-pol-body {
+  padding: 14px 14px 16px;
+  text-align: center;
+}
+body.is-installed-app .cf-af-pol-te {
+  margin: 0 0 2px;
+  font-family: "Noto Sans Telugu", "Poppins", sans-serif;
+  font-size: 1.02rem;
+  color: #1e293b;
+}
+body.is-installed-app .cf-af-child-badges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+body.is-installed-app .cf-af-child-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 14px;
+  border: 1px solid #e6dec8;
+  background: #faf7f2;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+body.is-installed-app .cf-af-child-mini img,
+body.is-installed-app .cf-af-cm-init {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  flex-shrink: 0;
+  border: 2px solid #d97706;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: #0f4c5c;
+}
+body.is-installed-app .cf-af-child-mini span { min-width: 0; display: flex; flex-direction: column; }
+body.is-installed-app .cf-af-child-mini strong { font-size: 0.74rem; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.is-installed-app .cf-af-child-mini small { font-size: 0.65rem; color: #576574; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.is-installed-app .cf-af-album-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 42px;
+  border: none;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #7c2d12;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.is-installed-app .cf-af-album-btn--dark {
+  background: #0f4c5c;
+  color: #ffffff;
+}
+
+/* Branch Showcase Album Modal (works in App & Browser!) */
+.cf-branch-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  padding: 14px;
+}
+.cf-branch-modal-backdrop[hidden] { display: none !important; }
+.cf-branch-modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #faf7f2;
+  border: 2px solid #d97706;
+  border-radius: 24px;
+  padding: 20px 16px;
+  position: relative;
+}
+.cf-branch-modal h3 { margin: 0 34px 14px 0; color: #0f4c5c; font-size: 1.08rem; }
+.cf-bm-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #e6dec8;
+  background: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cf-bm-people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.cf-bm-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 78px;
+  cursor: pointer;
+}
+.cf-bm-person img,
+.cf-bm-init {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 2.5px solid #d97706;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #fff;
+  background: #0f4c5c;
+  margin-bottom: 4px;
+}
+.cf-bm-person strong { font-size: 0.72rem; color: #1e293b; }
+.cf-bm-person small { font-size: 0.64rem; color: #576574; }
+.cf-bm-album-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #0f4c5c;
+}
+.cf-bm-add-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  background: #0f4c5c;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cf-bm-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.cf-bm-gallery img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
 
 /* ==================== Smooth Slide-Out Left ☰ Hamburger Drawer ==================== */
 body.is-installed-app .cf-app-drawer-backdrop {

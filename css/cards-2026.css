@@ -1,0 +1,191 @@
+/**
+ * Chandragiri Family — 2026 Modern Bento Greeting Cards & Wishes Styles
+ * Glassmorphism, subtle 3D tilt-hover, ambient portrait glow, floating micro-particles,
+ * animated Audio Waveform Voice-Wish Player, & inline "✍️ Add Your Wish" drawer!
+ */
+
+.sp-section {
+  max-width: 1240px !important;
+  margin: 18px auto 34px !important;
+  padding: 0 16px !important;
+}
+
+/* 2026 Frosted-Glass Bento Category Filter Bar */
+.sp-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 8px;
+  margin: 0 auto 22px;
+  max-width: fit-content;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  box-shadow: 0 10px 28px rgba(30, 41, 59, 0.08);
+}
+.sp-fpill {
+  min-height: 40px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #334155;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.2s ease;
+}
+.sp-fpill:hover { transform: translateY(-2px) scale(1.03); background: rgba(254, 243, 199, 0.65); }
+.sp-fpill.active {
+  background: linear-gradient(135deg, #0f4c5c, #d97706);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(15, 76, 92, 0.24);
+}
+
+/* Modern Asymmetric Split Bento Cards Grid */
+.sp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  gap: 20px;
+  perspective: 1200px;
+}
+@media (max-width: 580px) { .sp-grid { grid-template-columns: 1fr; } }
+
+.sp-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44% 56%;
+  border-radius: 26px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(217, 119, 6, 0.28);
+  box-shadow: 0 14px 36px rgba(30, 41, 59, 0.09);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  transform-style: preserve-3d;
+}
+.sp-card:hover {
+  transform: translateY(-6px) rotateX(1.2deg) rotateY(-1deg);
+  box-shadow: 0 22px 48px rgba(15, 76, 92, 0.16);
+}
+@media (max-width: 580px) {
+  .sp-card { grid-template-columns: 1fr; }
+}
+
+.sp-left {
+  position: relative;
+  min-height: 250px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0f4c5c, #d97706);
+}
+.sp-left::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 25% 20%, rgba(253, 230, 138, 0.28), transparent 60%);
+  pointer-events: none;
+}
+.sp-left img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.55s ease;
+}
+.sp-card:hover .sp-left img { transform: scale(1.06); }
+
+/* Floating Micro-Particle Sparkle Accent */
+.sp-particle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 1.15rem;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+  animation: spFloat 3.2s ease-in-out infinite;
+  z-index: 2;
+}
+@keyframes spFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(10deg); }
+}
+
+/* Right Editorial Body */
+.sp-right {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.sp-right h3 {
+  font-family: "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+/* Animated Audio Waveform Voice-Wish Player */
+.sp-wave-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #d97706, #f59e0b) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+.sp-wave-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.sp-wave-bars span {
+  width: 2.5px;
+  height: 5px;
+  border-radius: 2px;
+  background: #ffffff;
+  animation: spWave 0.75s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.sp-wave-bars span:nth-child(2) { height: 11px; animation-delay: 0.16s; }
+.sp-wave-bars span:nth-child(3) { height: 8px; animation-delay: 0.32s; }
+.sp-wave-btn.is-speaking .sp-wave-bars span { animation-play-state: running; }
+@keyframes spWave {
+  from { transform: scaleY(0.4); }
+  to { transform: scaleY(1.2); }
+}
+
+/* Inline "✍️ Add Your Wish" Drawer on Each Card */
+.sp-wish-drawer {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(250, 247, 242, 0.96);
+  border: 1px solid #e6dec8;
+}
+.sp-wish-drawer[hidden] { display: none !important; }
+.sp-wish-row { display: flex; gap: 6px; }
+.sp-wish-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #dfd3c2;
+  font: inherit;
+  font-size: 0.8rem;
+}
+.sp-wish-row button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: #0f4c5c;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sp-wish-ok { margin: 6px 0 0; font-size: 0.74rem; font-weight: 700; color: #065f46; }

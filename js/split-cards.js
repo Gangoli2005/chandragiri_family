@@ -111,12 +111,13 @@
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function speakWish(card) {
+  function speakWish(card, btnEl) {
     if (!("speechSynthesis" in window)) {
       alert("Voice wishes are not supported on this browser.");
       return;
     }
     window.speechSynthesis.cancel();
+    document.querySelectorAll(".sp-wave-btn.is-speaking").forEach((x) => x.classList.remove("is-speaking"));
     const u = new SpeechSynthesisUtterance(
       card.type === "birthday"
         ? `Wish you many more happy returns of the day, ${card.name}!`
@@ -126,6 +127,11 @@
     );
     u.lang = "en-IN";
     u.rate = 0.94;
+    if (btnEl) {
+      btnEl.classList.add("is-speaking");
+      u.onend = () => btnEl.classList.remove("is-speaking");
+      u.onerror = () => btnEl.classList.remove("is-speaking");
+    }
     window.speechSynthesis.speak(u);
   }
 
@@ -256,6 +262,7 @@
           return `
             <article class="sp-card sp-card--${c.type}">
               <div class="sp-left">
+                <span class="sp-particle" aria-hidden="true">${c.type === "birthday" ? "🎉" : c.type === "anniversary" ? "💐" : c.type === "festival" ? "🪔" : "✨"}</span>
                 <img src="${escapeHtml(c.photo)}" alt="${escapeHtml(c.name)}" loading="lazy" />
                 <span class="sp-photo-badge">${escapeHtml(c.type === "birthday" ? "🎂 Happy Birthday" : c.type === "anniversary" ? "💍 Love Forever" : c.type === "festival" ? "🪔 శుభ పండుగ" : "🎊 Royal Blessing")}</span>
               </div>
@@ -267,9 +274,20 @@
                 <p>${escapeHtml(c.message)}</p>
                 <span class="sp-date">📅 ${escapeHtml(c.date)}</span>
                 <div class="sp-actions">
-                  ${c.type === "birthday" ? `<button type="button" class="btn btn-gold sp-btn" data-sp-speak="${origIdx}">🔊 Play Voice Wish</button>` : ""}
-                  <button type="button" class="btn btn-wa sp-btn" data-sp-wish="${origIdx}">💬 WhatsApp / SMS</button>
-                  <button type="button" class="btn btn-primary sp-btn" data-sp-dl="${origIdx}">⬇️ Download Card</button>
+                  <button type="button" class="btn sp-btn sp-wave-btn" data-sp-speak="${origIdx}">
+                    <span class="sp-wave-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                    🔊 Play Wish
+                  </button>
+                  <button type="button" class="btn btn-gold sp-btn" data-sp-toggle-wish="${origIdx}">✍️ Add Wish</button>
+                  <button type="button" class="btn btn-wa sp-btn" data-sp-wish="${origIdx}">📲 WhatsApp</button>
+                  <button type="button" class="btn btn-primary sp-btn" data-sp-dl="${origIdx}">⬇️ PNG</button>
+                </div>
+                <div class="sp-wish-drawer" id="spWishDrawer-${origIdx}" hidden>
+                  <div class="sp-wish-row">
+                    <input type="text" id="spWishInput-${origIdx}" placeholder="Write a warm wish for ${escapeHtml(c.name)}..." />
+                    <button type="button" data-sp-post-wish="${origIdx}">Send ✨</button>
+                  </div>
+                  <p class="sp-wish-ok" id="spWishOk-${origIdx}" hidden>✅ Posted to Family Guestbook!</p>
                 </div>
               </div>
             </article>`;
@@ -287,9 +305,45 @@
 
     grid.addEventListener("click", (e) => {
       const sp = e.target.closest("[data-sp-speak]");
+      const tw = e.target.closest("[data-sp-toggle-wish]");
+      const pw = e.target.closest("[data-sp-post-wish]");
       const ws = e.target.closest("[data-sp-wish]");
       const dl = e.target.closest("[data-sp-dl]");
-      if (sp) speakWish(cards[Number(sp.getAttribute("data-sp-speak"))]);
+      if (sp) speakWish(cards[Number(sp.getAttribute("data-sp-speak"))], sp);
+      if (tw) {
+        const idx = tw.getAttribute("data-sp-toggle-wish");
+        const dr = document.getElementById(`spWishDrawer-${idx}`);
+        if (dr) dr.hidden = !dr.hidden;
+      }
+      if (pw) {
+        const idx = Number(pw.getAttribute("data-sp-post-wish"));
+        const c = cards[idx];
+        const inp = document.getElementById(`spWishInput-${idx}`);
+        const ok = document.getElementById(`spWishOk-${idx}`);
+        const text = (inp && inp.value.trim()) || "";
+        if (c && text) {
+          try {
+            const KEY = "cf_family_guestbook_v1";
+            const arr = JSON.parse(localStorage.getItem(KEY) || "[]");
+            arr.unshift({
+              name: `Wish for ${c.name}`,
+              msg: escapeHtml(text),
+              date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+            });
+            localStorage.setItem(KEY, JSON.stringify(arr.slice(0, 60)));
+          } catch {}
+          inp.value = "";
+          if (ok) ok.hidden = false;
+          if (window.CF_PWA && window.CF_PWA.notifyFamily) {
+            window.CF_PWA.notifyFamily({
+              type: "wish",
+              title: "💌 New Family Wish Posted!",
+              message: `Someone sent warm celebration wishes to ${c.name}!`,
+              url: "/cards.html",
+            });
+          }
+        }
+      }
       if (ws && window.CF_WISH_SENDER) {
         const c = cards[Number(ws.getAttribute("data-sp-wish"))];
         if (c) {

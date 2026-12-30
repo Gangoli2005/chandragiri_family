@@ -577,6 +577,10 @@ window.CF_MEMBER_PHOTOS = (function () {
   }
 
   function openPhotoUploader(memberId, memberName) {
+    if (window.CF_ADMIN && !window.CF_ADMIN.isUnlocked()) {
+      alert("🔒 Photo editing is locked. Tap 'Admin Edit Mode' and enter the Admin PIN to update portraits.");
+      return;
+    }
     activeMember = { id: memberId, name: memberName || "Family Member" };
     const m = ensureModal();
     m.querySelector("#cfCropMemberName").textContent = `${activeMember.name} — Drag to center face inside circle`;

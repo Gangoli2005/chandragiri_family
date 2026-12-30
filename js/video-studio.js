@@ -677,7 +677,7 @@
     $("vsScrubber").value = String(Math.min(total, state.playhead));
     $("vsTimeCur").textContent = fmtTime(state.playhead);
     $("vsTimeTot").textContent = fmtTime(total);
-    $("vsPlayBtn").textContent = state.isPlaying ? "⏸" : "▶️";
+    $("vsPlayBtn").textContent = state.isPlaying ? "⏸ Pause Video" : "▶️ Watch Full Video";
   }
 
   /* ==================== Playback Loop ==================== */
@@ -1109,11 +1109,14 @@
       }
     });
 
-    // Card 2: Celebration Styles + Title
+    // Card 2: Celebration Styles + Auto-Select Matching Telugu Melody!
     document.querySelectorAll(".vs-style-card").forEach((card) => {
       card.addEventListener("click", () => {
         state.styleId = card.dataset.styleId;
         document.querySelectorAll(".vs-style-card").forEach((c) => c.classList.toggle("active", c === card));
+        if (card.dataset.autoTrack) {
+          selectBuiltinTrack(card.dataset.autoTrack);
+        }
         renderPreview();
       });
     });

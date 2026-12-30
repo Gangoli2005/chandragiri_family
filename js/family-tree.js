@@ -636,27 +636,25 @@
       treeSection.insertAdjacentElement("afterend", wrap);
     }
 
-    const eldersHtml = treeData.elders
-      .map((m) => {
-        const pic = getMemberPhoto(m);
-        return `
-        <article class="cf-af-elder-card" data-member-id="${escapeHtml(m.id)}">
-          <span class="cf-mini-avatar-wrap" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}">
-            ${
-              pic
-                ? `<img class="cf-af-elder-pic" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
-                : `<span class="cf-af-elder-pic cf-gt-initials">${escapeHtml(initials(m.nameEn))}</span>`
-            }
-            <button type="button" class="cf-gt-cam" data-upload-member="${escapeHtml(m.id)}" data-upload-name="${escapeHtml(m.nameEn)}">📷</button>
-          </span>
-          <div class="cf-af-elder-info">
-            <span class="cf-af-badge">${m.remembrance ? "🕯️ In Loving Memory" : "🙏 Family Blessing"}</span>
-            <h4>${escapeHtml(m.nameTe)}</h4>
-            <p>${escapeHtml(m.nameEn)}</p>
+    const eldersHtml = `
+      <article class="cf-af-heritage-banner" data-open-branch-modal="elders">
+        <div class="cf-af-heritage-overlay">
+          <span class="cf-af-heritage-pill">🙏 పెద్దల ఆశీస్సులు • Elders Heritage</span>
+          <div class="cf-af-heritage-avatars">
+            ${treeData.elders
+              .map((m) => {
+                const pic = getMemberPhoto(m);
+                return pic
+                  ? `<img class="cf-af-heritage-pic ${m.isRootCenter ? "is-center" : ""}" src="${escapeHtml(pic)}" alt="${escapeHtml(m.nameEn)}" loading="lazy" />`
+                  : `<span class="cf-af-heritage-pic cf-gt-initials ${m.isRootCenter ? "is-center" : ""}">${escapeHtml(initials(m.nameEn))}</span>`;
+              })
+              .join("")}
           </div>
-        </article>`;
-      })
-      .join("");
+          <h4>మాణిక్యం బాయుడు • గుణసుందరమ్మ • గౌరమ్మ</h4>
+          <p>Manikam Boyudu, Gunasundaramma &amp; Gowramma</p>
+          <button type="button" class="cf-af-album-btn" data-open-branch-modal="elders">📸 View Elders Heritage</button>
+        </div>
+      </article>`;
 
     const couplesHtml = treeData.branches
       .map((b) => {
@@ -664,47 +662,33 @@
         const pic1 = getMemberPhoto(p1);
         const pic2 = getMemberPhoto(p2);
         return `
-        <article class="cf-af-couple-card">
-          <div class="cf-af-duo-row">
-            <span class="cf-af-duo-person" data-member-id="${escapeHtml(p1.id)}">
-              ${pic1 ? `<img class="cf-af-duo-pic" src="${escapeHtml(pic1)}" alt="${escapeHtml(p1.nameEn)}" loading="lazy" />` : `<span class="cf-af-duo-pic cf-gt-initials">${escapeHtml(initials(p1.nameEn))}</span>`}
-              <small>${escapeHtml(p1.nameTe)}</small>
-            </span>
-            <span class="cf-af-heart" aria-hidden="true">❤️</span>
-            <span class="cf-af-duo-person" data-member-id="${escapeHtml(p2.id)}">
-              ${pic2 ? `<img class="cf-af-duo-pic" src="${escapeHtml(pic2)}" alt="${escapeHtml(p2.nameEn)}" loading="lazy" />` : `<span class="cf-af-duo-pic cf-gt-initials">${escapeHtml(initials(p2.nameEn))}</span>`}
-              <small>${escapeHtml(p2.nameTe)}</small>
-            </span>
+        <article class="cf-af-polaroid-card">
+          <div class="cf-af-pol-banner">
+            <div class="cf-af-duo-row">
+              <span class="cf-af-duo-person" data-member-id="${escapeHtml(p1.id)}">
+                ${pic1 ? `<img class="cf-af-duo-pic" src="${escapeHtml(pic1)}" alt="${escapeHtml(p1.nameEn)}" loading="lazy" />` : `<span class="cf-af-duo-pic cf-gt-initials">${escapeHtml(initials(p1.nameEn))}</span>`}
+              </span>
+              <span class="cf-af-heart" aria-hidden="true">❤️</span>
+              <span class="cf-af-duo-person" data-member-id="${escapeHtml(p2.id)}">
+                ${pic2 ? `<img class="cf-af-duo-pic" src="${escapeHtml(pic2)}" alt="${escapeHtml(p2.nameEn)}" loading="lazy" />` : `<span class="cf-af-duo-pic cf-gt-initials">${escapeHtml(initials(p2.nameEn))}</span>`}
+              </span>
+            </div>
           </div>
-          <div class="cf-af-couple-title">${escapeHtml(p1.nameEn)} &amp; ${escapeHtml(p2.nameEn)}</div>
-          <div class="cf-af-kids-pills">
-            ${b.children
-              .map(
-                (c) => `<button type="button" class="cf-af-kid-pill" data-member-id="${escapeHtml(c.id)}">${escapeHtml(c.nameTe)} (${escapeHtml(c.nameEn)})</button>`
-              )
-              .join("")}
-          </div>
-        </article>`;
-      })
-      .join("");
-
-    const kidsHtml = treeData.branches
-      .flatMap((b) => b.children)
-      .map((c, i) => {
-        const pic = getMemberPhoto(c);
-        const accentCls = i % 2 === 0 ? "is-emerald" : "is-coral";
-        return `
-        <article class="cf-af-kid-tile">
-          <div class="cf-af-kid-photo-wrap" data-member-id="${escapeHtml(c.id)}">
-            ${pic ? `<img class="cf-af-kid-photo" src="${escapeHtml(pic)}" alt="${escapeHtml(c.nameEn)}" loading="lazy" />` : `<div class="cf-af-kid-photo cf-af-kid-initials">${escapeHtml(initials(c.nameEn))}</div>`}
-            <button type="button" class="cf-gt-cam" data-upload-member="${escapeHtml(c.id)}" data-upload-name="${escapeHtml(c.nameEn)}">📷</button>
-          </div>
-          <span class="cf-af-kid-tag ${accentCls}">${escapeHtml(c.dateLabel)}</span>
-          <h4>${escapeHtml(c.nameTe)}</h4>
-          <span class="cf-af-kid-en">${escapeHtml(c.nameEn)}</span>
-          <div class="cf-af-kid-btns">
-            <button type="button" class="cf-af-btn" data-member-id="${escapeHtml(c.id)}">View</button>
-            <button type="button" class="cf-af-btn cf-af-btn--wish" data-send-wish="${escapeHtml(c.id)}">Wish</button>
+          <div class="cf-af-pol-body">
+            <h4 class="cf-af-pol-te">${escapeHtml(p1.nameTe)} &amp; ${escapeHtml(p2.nameTe)}</h4>
+            <div class="cf-af-couple-title">${escapeHtml(p1.nameEn)} &amp; ${escapeHtml(p2.nameEn)} Family</div>
+            <div class="cf-af-child-badges">
+              ${b.children
+                .map((c) => {
+                  const cPic = getMemberPhoto(c);
+                  return `<button type="button" class="cf-af-child-mini" data-member-id="${escapeHtml(c.id)}">
+                    ${cPic ? `<img src="${escapeHtml(cPic)}" alt="${escapeHtml(c.nameEn)}" />` : `<span class="cf-af-cm-init">${escapeHtml(initials(c.nameEn))}</span>`}
+                    <span><strong>${escapeHtml(c.nameTe)}</strong><small>${escapeHtml(c.nameEn)}</small></span>
+                  </button>`;
+                })
+                .join("")}
+            </div>
+            <button type="button" class="cf-af-album-btn cf-af-album-btn--dark" data-open-branch-modal="${escapeHtml(b.id)}">📸 Open Family Album</button>
           </div>
         </article>`;
       })
@@ -712,18 +696,96 @@
 
     wrap.innerHTML = `
       <div class="cf-af-block">
-        <h3 class="cf-af-heading">🙏 Royal Elders &amp; Founders</h3>
-        <div class="cf-af-elders-list">${eldersHtml}</div>
+        ${eldersHtml}
       </div>
       <div class="cf-af-block">
-        <h3 class="cf-af-heading">💍 Our 6 Family Couples</h3>
+        <h3 class="cf-af-heading">👨‍👩‍👧‍👦 Our 6 Family Branch Albums</h3>
         <div class="cf-af-couples-list">${couplesHtml}</div>
       </div>
-      <div class="cf-af-block">
-        <h3 class="cf-af-heading">🎂 Children &amp; Youth</h3>
-        <div class="cf-af-kids-grid">${kidsHtml}</div>
+    `;
+  }
+
+  function openBranchShowcase(branchId, treeData) {
+    let modal = document.getElementById("cfBranchShowcaseModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "cfBranchShowcaseModal";
+      modal.className = "cf-branch-modal-backdrop";
+      modal.hidden = true;
+      document.body.appendChild(modal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal || e.target.closest("#cfCloseBranchBtn")) modal.hidden = true;
+      });
+    }
+
+    const isElders = branchId === "elders";
+    const branch = treeData.branches.find((b) => b.id === branchId);
+    const title = isElders
+      ? "Elders Heritage — Manikam Boyudu, Gunasundaramma & Gowramma"
+      : branch
+      ? `${branch.parents[0].nameEn} & ${branch.parents[1].nameEn} Family`
+      : "Family Album";
+
+    const people = isElders ? treeData.elders : branch ? [...branch.parents, ...branch.children] : [];
+    const peopleHtml = people
+      .map((p) => {
+        const pic = getMemberPhoto(p);
+        return `
+        <div class="cf-bm-person" data-member-id="${escapeHtml(p.id)}">
+          ${pic ? `<img src="${escapeHtml(pic)}" alt="${escapeHtml(p.nameEn)}" />` : `<span class="cf-bm-init">${escapeHtml(initials(p.nameEn))}</span>`}
+          <strong>${escapeHtml(p.nameTe)}</strong>
+          <small>${escapeHtml(p.nameEn)}</small>
+        </div>`;
+      })
+      .join("");
+
+    modal.innerHTML = `
+      <div class="cf-branch-modal">
+        <button type="button" class="cf-bm-close" id="cfCloseBranchBtn" aria-label="Close">✕</button>
+        <h3>${escapeHtml(title)}</h3>
+        <div class="cf-bm-people">${peopleHtml}</div>
+        <div class="cf-bm-album-head">
+          <strong>📸 Family Branch Photos</strong>
+          <button type="button" class="cf-admin-only cf-bm-add-btn" id="cfBmAddPhotoBtn">➕ Add Family Photo</button>
+        </div>
+        <div class="cf-bm-gallery" id="cfBmGallery"><p style="color:#64748b;font-size:0.84rem;">Loading family photos...</p></div>
       </div>
     `;
+    modal.hidden = false;
+
+    const addBtn = modal.querySelector("#cfBmAddPhotoBtn");
+    if (addBtn) {
+      addBtn.addEventListener("click", () => {
+        modal.hidden = true;
+        const orig = document.getElementById("headerUploadBtn");
+        if (orig) orig.click();
+      });
+    }
+
+    // Fetch live photos tagged with this family branch from Supabase
+    const galEl = modal.querySelector("#cfBmGallery");
+    const cfg = window.CF_CLOUD_CONFIG || {};
+    const targetFam = isElders ? "all-together" : branchId;
+    if (cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase) {
+      try {
+        const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+        sb.from(cfg.tableName || "family_media")
+          .select("media_url,thumb_url,caption,type")
+          .eq("family_id", targetFam)
+          .order("created_at", { ascending: false })
+          .limit(30)
+          .then(({ data }) => {
+            const imgs = (data || []).filter((r) => r.type === "image");
+            galEl.innerHTML = imgs.length
+              ? imgs.map((r) => `<a href="${escapeHtml(r.media_url)}" target="_blank" rel="noopener"><img src="${escapeHtml(r.thumb_url || r.media_url)}" alt="${escapeHtml(r.caption || "")}" loading="lazy" /></a>`).join("")
+              : `<p style="color:#64748b;font-size:0.84rem;grid-column:1/-1;">No gallery photos added to this family branch yet.</p>`;
+          });
+      } catch {
+        galEl.innerHTML = `<p style="color:#64748b;font-size:0.84rem;grid-column:1/-1;">Could not load gallery right now.</p>`;
+      }
+    } else {
+      galEl.innerHTML = `<p style="color:#64748b;font-size:0.84rem;grid-column:1/-1;">Open the Photo Gallery tab to view all family memories.</p>`;
+    }
   }
 
   function initTree() {
@@ -739,6 +801,13 @@
     renderHomeHighlights(data);
     renderRollCall(data);
     renderAppFamilyCards(treeData);
+    window.CF_OPEN_BRANCH = (bid) => openBranchShowcase(bid, treeData);
+
+    // Auto-open branch album if navigated from a subpage drawer link
+    const initBranch = new URLSearchParams(location.search).get("branch");
+    if (initBranch) {
+      setTimeout(() => openBranchShowcase(initBranch, treeData), 250);
+    }
 
     const treeContainer = document.getElementById("familyTreeContainer");
     const searchInput = document.getElementById("familyTreeSearch");
@@ -776,6 +845,9 @@
           <div class="cf-gt-toolbar">
             <button type="button" class="cf-gt-tool-btn ${fullTreeMode ? "active" : ""}" id="cfToggleFullTreeBtn">
               ${fullTreeMode ? "📐 Fit to Screen" : "🔍 View Full Tree"}
+            </button>
+            <button type="button" class="cf-gt-admin-btn ${window.CF_ADMIN && window.CF_ADMIN.isUnlocked() ? "is-unlocked" : ""}" data-cf-admin-toggle>
+              ${window.CF_ADMIN && window.CF_ADMIN.isUnlocked() ? "💾 Save & Lock Admin Mode" : "🔒 Admin Edit Mode"}
             </button>
             ${
               fullTreeMode
@@ -914,8 +986,18 @@
     }
 
     document.addEventListener("click", (e) => {
+      const openBranchBtn = e.target.closest("[data-open-branch-modal]");
+      if (openBranchBtn) {
+        e.stopPropagation();
+        openBranchShowcase(openBranchBtn.getAttribute("data-open-branch-modal"), treeData);
+        return;
+      }
       const uploadTrigger = e.target.closest("[data-upload-member]");
       if (uploadTrigger && window.CF_MEMBER_PHOTOS) {
+        // Admin-Only Lock: when locked, tapping a circle opens the clean View-Only Profile modal!
+        if (window.CF_ADMIN && !window.CF_ADMIN.isUnlocked()) {
+          return;
+        }
         e.stopPropagation();
         e.preventDefault();
         window.CF_MEMBER_PHOTOS.openPhotoUploader(

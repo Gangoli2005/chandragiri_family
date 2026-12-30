@@ -91,12 +91,26 @@
         </div>
         <nav class="cf-ad-links">
           <a class="cf-ad-link ${info.key === "home" ? "is-active" : ""}" href="index.html?mode=app">🏠 Home (Family Tree)</a>
-          <a class="cf-ad-link ${info.key === "family" ? "is-active" : ""}" href="${isHome ? "#cfAppFamilyCards" : "index.html?mode=app#cfAppFamilyCards"}">👨‍👩‍👧‍👦 Family Members</a>
+          <details class="cf-ad-branches" open>
+            <summary class="cf-ad-link">👨‍👩‍👧‍👦 Our 6 Family Branches</summary>
+            <div class="cf-ad-branch-list">
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="kalyani-seenu">1. Kalyani &amp; Seenu <span>Jayashankar, Ramcharan</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="radha-balaji">2. Radha &amp; Balaji <span>Divyasree, Gangoli</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="kanaka-subramanyam">3. Kanaka &amp; Subramanyam <span>Yaswanth, Rakshitha</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="venky-kalavathi">4. Venkatesh &amp; Kalavathi <span>Puneeth, Mahi</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="nandini-anandh">5. Nandhini &amp; Anandh <span>Dhanush, Madhav</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="kumari-ashok">6. Kumari &amp; Ashok <span>Yuvan, Koushal</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="elders">🙏 Elders Heritage <span>Manikam, Gunasundaramma, Gowramma</span></button>
+            </div>
+          </details>
           <a class="cf-ad-link ${info.key === "events" ? "is-active" : ""}" href="events.html?mode=app">🎉 Events &amp; Celebrations</a>
           <a class="cf-ad-link cf-ad-link--highlight ${info.key === "cards" ? "is-active" : ""}" href="cards.html?mode=app">💌 Greeting Cards &amp; Wishes</a>
           <a class="cf-ad-link ${info.key === "video" ? "is-active" : ""}" href="create-video.html?mode=app">🎬 Family Video Maker</a>
           <a class="cf-ad-link" href="${isHome ? "#familiesSection" : "index.html?mode=app#familiesSection"}">📸 Photo Gallery</a>
         </nav>
+        <div class="cf-ad-footer">
+          <button type="button" class="cf-ad-admin-btn" data-cf-admin-toggle>🔒 Admin Edit Mode</button>
+        </div>
       </aside>
     `;
     document.body.appendChild(drawerWrap);
@@ -112,6 +126,17 @@
     top.querySelector("#cfAppMenuBtn").addEventListener("click", openDrawer);
     drawerWrap.querySelector("#cfAppDrawerClose").addEventListener("click", closeDrawer);
     drawerWrap.addEventListener("click", (e) => {
+      const brBtn = e.target.closest("[data-open-branch]");
+      if (brBtn) {
+        const bid = brBtn.getAttribute("data-open-branch");
+        closeDrawer();
+        if (window.CF_OPEN_BRANCH) {
+          window.CF_OPEN_BRANCH(bid);
+        } else {
+          location.href = `index.html?mode=app&branch=${encodeURIComponent(bid)}`;
+        }
+        return;
+      }
       if (e.target === drawerWrap || e.target.closest("a.cf-ad-link")) closeDrawer();
     });
 

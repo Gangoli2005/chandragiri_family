@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Family Video Studio — చంద్రగిరి కుటుంబం</title>
+    <title>Family Video Maker — చంద్రగిరి కుటుంబం</title>
     <meta name="theme-color" content="#7c2d12" />
     <link rel="manifest" href="manifest.json" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -30,7 +30,7 @@
       <div class="cf-nav-inner">
         <a class="cf-brand" href="index.html">
           <span class="cf-brand-icon">🎬</span>
-          <span><strong>చంద్రగిరి కుటుంబం</strong><small>Family Video Studio</small></span>
+          <span><strong>చంద్రగిరి కుటుంబం</strong><small>Family Video Maker</small></span>
         </a>
         <button type="button" class="cf-menu-toggle" data-cf-menu-toggle="vsNavLinks" aria-label="Toggle menu">☰</button>
         <nav class="cf-nav-links" id="vsNavLinks">
@@ -47,17 +47,152 @@
 
     <main class="vs-main">
       <section class="vs-header">
-        <h1>🎬 Family Video Maker (కుటుంబ వీడియో స్టూడియో)</h1>
-        <p>Turn your family photos &amp; clips into a beautiful HD celebration video with music in 3 simple steps!</p>
+        <h1>🎬 Make a Family Video in 3 Easy Taps</h1>
+        <p>ఫోటోలు ఎంచుకోండి • వేడుక &amp; పాట ఎంచుకోండి • వీడియో సేవ్ చేయండి — చాలా సులభం!</p>
       </section>
 
       <div class="vs-studio">
-        <!-- LEFT SIDE: Always-Visible Live TV / Phone Preview -->
-        <section class="vs-preview-col" aria-label="Live Video Preview">
+        <!-- Step 1 & Step 2 on Right / Stacked; Large Friendly Preview on Left -->
+        <section class="vs-steps-col" aria-label="Easy 3-Step Video Guide">
+          <!-- STEP 1: Select Your Photos -->
+          <article class="vs-card">
+            <div class="vs-card-head">
+              <div class="vs-step-title">
+                <span class="vs-step-num">1</span>
+                <div>
+                  <h2>Select Your Photos</h2>
+                  <small>ఫోటోలు ఎంచుకోండి</small>
+                </div>
+              </div>
+              <button type="button" class="vs-clear-btn" id="vsClearMediaBtn" hidden>Clear All</button>
+            </div>
+
+            <input type="file" id="vsFileInput" accept="image/*,video/*" multiple hidden />
+            <button type="button" class="vs-giant-green-btn" id="vsDropzone">
+              📸 Tap Here to Pick Photos from Gallery
+            </button>
+            <p class="vs-hint" style="text-align:center;font-size:0.88rem;">ఫోన్ నుండి మీకు నచ్చిన ఫోటోలను ఎంచుకోండి. మేమే అందంగా వీడియో చేస్తాము!</p>
+
+            <div class="vs-media-grid" id="vsMediaGrid"></div>
+          </article>
+
+          <!-- STEP 2: Pick Occasion & Song -->
+          <article class="vs-card">
+            <div class="vs-card-head">
+              <div class="vs-step-title">
+                <span class="vs-step-num">2</span>
+                <div>
+                  <h2>Pick Occasion &amp; Song</h2>
+                  <small>వేడుక &amp; పాట ఎంచుకోండి</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="vs-occasion-grid">
+              <button type="button" class="vs-style-card vs-occ-btn active" data-style-id="birthday" data-auto-track="birthday">
+                <span class="vs-style-icon">🎂</span>
+                <strong>Birthday</strong>
+                <span>పుట్టినరోజు పాట &amp; కన్ఫెట్టి</span>
+              </button>
+              <button type="button" class="vs-style-card vs-occ-btn" data-style-id="wedding" data-auto-track="wedding">
+                <span class="vs-style-icon">💍</span>
+                <strong>Wedding / Anniversary</strong>
+                <span>పెళ్లి రోజు &amp; పూల వర్షం</span>
+              </button>
+              <button type="button" class="vs-style-card vs-occ-btn" data-style-id="festival" data-auto-track="festival">
+                <span class="vs-style-icon">🪔</span>
+                <strong>Festival</strong>
+                <span>పండుగ &amp; దీపాల వెలుగులు</span>
+              </button>
+              <button type="button" class="vs-style-card vs-occ-btn" data-style-id="memories" data-auto-track="memories">
+                <span class="vs-style-icon">❤️</span>
+                <strong>Family Love</strong>
+                <span>మధుర కుటుంబ జ్ఞాపకాలు</span>
+              </button>
+            </div>
+
+            <div class="vs-field">
+              <label for="vsTitleInput">Title Shown at Start (మీ వీడియో పేరు)</label>
+              <input
+                type="text"
+                id="vsTitleInput"
+                class="vs-input"
+                value="Chandragiri Family Memories"
+                placeholder="e.g. Happy Birthday Radhamma!"
+                style="font-size:1rem;min-height:48px;"
+              />
+            </div>
+
+            <!-- Optional "Pick Another Song" Drawer (Closed by Default so Grandma never sees clutter!) -->
+            <details class="vs-more-music" style="margin-top:14px;">
+              <summary class="vs-pick-song-btn">🎵 Pick Another Song (వేరే పాట కావాలా?)</summary>
+              <div style="margin-top:12px;">
+                <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+                  <button type="button" class="vs-btn-gold" id="vsTestMusicBtn">🔊 Listen to Song</button>
+                </div>
+                <div class="vs-music-tabs" role="tablist">
+                  <button type="button" class="vs-mtab active" data-mtab="builtin">🎶 Built-In Songs</button>
+                  <button type="button" class="vs-mtab" data-mtab="upload">📁 Upload My MP3</button>
+                  <button type="button" class="vs-mtab" data-mtab="search">🔍 Search Song</button>
+                </div>
+                <div class="vs-music-pane" data-mpane="builtin">
+                  <div class="vs-track-list" id="vsBuiltinList"></div>
+                </div>
+                <div class="vs-music-pane" data-mpane="upload" hidden>
+                  <input type="file" id="vsMp3Input" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" hidden />
+                  <button type="button" class="vs-upload-mp3-btn" id="vsUploadMp3Btn">📁 Tap to Pick MP3 Song from Phone</button>
+                </div>
+                <div class="vs-music-pane" data-mpane="search" hidden>
+                  <div class="vs-search-row">
+                    <input type="text" id="vsSongSearchInput" class="vs-input" placeholder="Search Telugu song..." />
+                    <button type="button" class="vs-btn-primary" id="vsSongSearchBtn">Search</button>
+                  </div>
+                  <div class="vs-track-list" id="vsSearchResults"></div>
+                </div>
+                <div class="vs-trim-box" id="vsTrimBox" hidden>
+                  <div class="vs-trim-head">
+                    <span>✂️ Choose Song Part</span>
+                    <span id="vsTrimDurVal">Clip: 24s</span>
+                  </div>
+                  <div class="vs-trim-sliders">
+                    <div class="vs-trim-item">
+                      <label for="vsTrimStart"><span>Start</span><span id="vsTrimStartVal">0:00</span></label>
+                      <input type="range" id="vsTrimStart" min="0" max="24" step="1" value="0" />
+                    </div>
+                    <div class="vs-trim-item">
+                      <label for="vsTrimEnd"><span>End</span><span id="vsTrimEndVal">0:24</span></label>
+                      <input type="range" id="vsTrimEnd" min="1" max="24" step="1" value="24" />
+                    </div>
+                  </div>
+                </div>
+                <div class="vs-lyrics-toggle-row">
+                  <label class="vs-switch-label" for="vsLyricsToggle">
+                    <input type="checkbox" id="vsLyricsToggle" />
+                    <span>📝 Show Lyrics on Video</span>
+                  </label>
+                </div>
+                <div id="vsLyricsBox" hidden style="margin-top:8px;">
+                  <textarea id="vsLyricsInput" class="vs-textarea" rows="3" placeholder="Paste Telugu or English lyrics..."></textarea>
+                </div>
+              </div>
+            </details>
+          </article>
+        </section>
+
+        <!-- STEP 3: Watch & Save Video (Big Friendly Screen + Giant Buttons) -->
+        <section class="vs-preview-col" aria-label="Step 3 Watch and Save Video">
           <div class="vs-preview-card">
+            <div class="vs-step-title" style="margin-bottom:12px;">
+              <span class="vs-step-num">3</span>
+              <div>
+                <h2 style="font-size:1.2rem;">Watch &amp; Save Video</h2>
+                <small>వీడియో చూడండి &amp; సేవ్ చేయండి</small>
+              </div>
+            </div>
+
             <div class="vs-ratio-bar">
-              <button type="button" class="vs-ratio-btn active" data-aspect="16:9">📺 16:9 Wide TV</button>
-              <button type="button" class="vs-ratio-btn" data-aspect="9:16">📱 9:16 WhatsApp Status</button>
+              <button type="button" class="vs-ratio-btn active" data-aspect="16:9">📺 Wide TV</button>
+              <button type="button" class="vs-ratio-btn" data-aspect="9:16">📱 Phone Status</button>
             </div>
 
             <div class="vs-screen-shell">
@@ -65,41 +200,38 @@
                 <canvas id="vsPreviewCanvas" width="960" height="540"></canvas>
                 <div class="vs-empty-overlay" id="vsEmptyOverlay">
                   <div class="vs-empty-icon">🎞️</div>
-                  <h3>Your Family Video Appears Here</h3>
-                  <p>Tap Step 1 to add photos or videos, or watch a quick sample demo first!</p>
-                  <button type="button" class="vs-demo-btn" id="vsDemoBtn">👀 Watch 10-Sec Sample Demo</button>
+                  <h3>Your Video Will Play Here!</h3>
+                  <p>First tap the big green button to pick photos, or watch a quick sample!</p>
+                  <button type="button" class="vs-demo-btn" id="vsDemoBtn">👀 Watch 10-Sec Sample</button>
                 </div>
               </div>
             </div>
 
-            <!-- Big Center Play/Pause + Simple Scrubber -->
-            <div class="vs-transport">
-              <button type="button" class="vs-play-btn" id="vsPlayBtn" aria-label="Play or Pause preview">▶️</button>
-              <div class="vs-scrubber-wrap">
-                <input type="range" class="vs-scrubber" id="vsScrubber" min="0" max="1" step="0.1" value="0" aria-label="Timeline scrubber" />
-                <div class="vs-time-row">
-                  <span id="vsTimeCur">0:00</span>
-                  <span id="vsTimeTot">0:00</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Guaranteed Music Ready Badge -->
             <div class="vs-music-badge is-none" id="vsMusicBadge">
-              <span id="vsMusicBadgeText">🎵 Preparing built-in celebration melody...</span>
+              <span id="vsMusicBadgeText">🎵 Song Ready automatically!</span>
             </div>
 
-            <!-- Primary Save Video CTA + Progress Bar -->
-            <div class="vs-export-bar">
-              <div class="vs-quality-row">
-                <button type="button" class="vs-q-pill active" data-q="1080">1080p Full HD (Best)</button>
-                <button type="button" class="vs-q-pill" data-q="720">720p HD (Faster)</button>
+            <div class="vs-transport">
+              <button type="button" class="vs-giant-watch-btn" id="vsPlayBtn">▶️ Watch Full Video</button>
+            </div>
+            <div class="vs-scrubber-wrap" style="margin-top:8px;">
+              <input type="range" class="vs-scrubber" id="vsScrubber" min="0" max="1" step="0.1" value="0" aria-label="Video progress" />
+              <div class="vs-time-row">
+                <span id="vsTimeCur">0:00</span>
+                <span id="vsTimeTot">0:00</span>
               </div>
-              <button type="button" class="vs-save-btn" id="vsSaveBtn">⬇️ Save Video to Phone / PC (HD)</button>
+            </div>
+
+            <div class="vs-export-bar">
+              <div class="vs-quality-row" hidden>
+                <button type="button" class="vs-q-pill active" data-q="1080">1080p HD</button>
+                <button type="button" class="vs-q-pill" data-q="720">720p Fast</button>
+              </div>
+              <button type="button" class="vs-save-btn vs-giant-save-btn" id="vsSaveBtn">⬇️ Save Video to Phone</button>
               <div class="vs-progress-box" id="vsProgressBox" hidden>
                 <div class="vs-progress-top">
-                  <span id="vsProgressLabel">Creating Your Family Video... 0%</span>
-                  <button type="button" class="vs-cancel-btn" id="vsCancelExportBtn">Cancel</button>
+                  <span id="vsProgressLabel">Making Your Family Video... 0%</span>
+                  <button type="button" class="vs-cancel-btn" id="vsCancelExportBtn">Stop</button>
                 </div>
                 <div class="vs-progress-track">
                   <div class="vs-progress-fill" id="vsProgressFill"></div>
@@ -107,169 +239,6 @@
               </div>
             </div>
           </div>
-        </section>
-
-        <!-- RIGHT SIDE: 3 Simple Visual Action Cards -->
-        <section class="vs-steps-col" aria-label="3 Simple Video Creation Steps">
-          <!-- CARD 1: Add Photos & Videos -->
-          <article class="vs-card">
-            <div class="vs-card-head">
-              <div class="vs-step-title">
-                <span class="vs-step-num">1</span>
-                <div>
-                  <h2>📸 Add Photos &amp; Videos</h2>
-                  <small>ఫోటోలు &amp; వీడియోలు</small>
-                </div>
-              </div>
-              <button type="button" class="vs-clear-btn" id="vsClearMediaBtn" hidden>Clear All</button>
-            </div>
-
-            <input type="file" id="vsFileInput" accept="image/*,video/*" multiple hidden />
-            <button type="button" class="vs-dropzone" id="vsDropzone">
-              <span style="font-size:1.9rem;">➕</span>
-              <strong>+ Tap Here to Select Photos or Videos</strong>
-              <span>Vertical phone photos automatically get a soft blurred background (no black bars!)</span>
-            </button>
-
-            <div class="vs-media-grid" id="vsMediaGrid"></div>
-          </article>
-
-          <!-- CARD 2: Pick a Celebration Style -->
-          <article class="vs-card">
-            <div class="vs-card-head">
-              <div class="vs-step-title">
-                <span class="vs-step-num">2</span>
-                <div>
-                  <h2>✨ Pick a Celebration Style</h2>
-                  <small>స్టైల్ ఎంచుకోండి</small>
-                </div>
-              </div>
-            </div>
-
-            <div class="vs-style-grid">
-              <button type="button" class="vs-style-card active" data-style-id="birthday">
-                <span class="vs-style-icon">🎂</span>
-                <strong>Birthday Celebration</strong>
-                <span>Vibrant colors + Confetti &amp; Balloons + Fun Zooms</span>
-              </button>
-              <button type="button" class="vs-style-card" data-style-id="wedding">
-                <span class="vs-style-icon">💍</span>
-                <strong>Wedding &amp; Couple</strong>
-                <span>Warm golden glow + Falling petals + Smooth fades</span>
-              </button>
-              <button type="button" class="vs-style-card" data-style-id="festival">
-                <span class="vs-style-icon">🪔</span>
-                <strong>Festival &amp; Traditional</strong>
-                <span>Festive sparkles + Gentle photo motion</span>
-              </button>
-              <button type="button" class="vs-style-card" data-style-id="memories">
-                <span class="vs-style-icon">🎞️</span>
-                <strong>Sweet Memories</strong>
-                <span>Soft warm tone + Classic cross-fades</span>
-              </button>
-              <button type="button" class="vs-style-card" data-style-id="automix">
-                <span class="vs-style-icon">🎬</span>
-                <strong>Dynamic Auto-Mix</strong>
-                <span>Mixes zooms, slides &amp; dissolves automatically</span>
-              </button>
-            </div>
-
-            <div class="vs-field">
-              <label for="vsTitleInput">Title on Video (Optional)</label>
-              <input
-                type="text"
-                id="vsTitleInput"
-                class="vs-input"
-                value="Chandragiri Family Memories"
-                placeholder="e.g. Happy Birthday Radhamma! or Chandragiri Family Memories"
-              />
-            </div>
-          </article>
-
-          <!-- CARD 3: Add Music & Lyrics -->
-          <article class="vs-card">
-            <div class="vs-card-head">
-              <div class="vs-step-title">
-                <span class="vs-step-num">3</span>
-                <div>
-                  <h2>🎵 Add Music &amp; Lyrics</h2>
-                  <small>పాట &amp; లిరిక్స్</small>
-                </div>
-              </div>
-              <button type="button" class="vs-btn-gold" id="vsTestMusicBtn">🔊 Test Music</button>
-            </div>
-
-            <div class="vs-music-tabs" role="tablist">
-              <button type="button" class="vs-mtab active" data-mtab="builtin">🎶 Built-In Melodies</button>
-              <button type="button" class="vs-mtab" data-mtab="upload">📁 Upload MP3</button>
-              <button type="button" class="vs-mtab" data-mtab="search">🔍 Search Song</button>
-            </div>
-
-            <!-- Tab 1: Built-In Melodies (Zero CORS, Always Exported!) -->
-            <div class="vs-music-pane" data-mpane="builtin">
-              <div class="vs-track-list" id="vsBuiltinList"></div>
-            </div>
-
-            <!-- Tab 2: Upload MP3 from Device -->
-            <div class="vs-music-pane" data-mpane="upload" hidden>
-              <input type="file" id="vsMp3Input" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" hidden />
-              <button type="button" class="vs-upload-mp3-btn" id="vsUploadMp3Btn">
-                📁 Tap to Upload Song MP3 from Phone / PC
-              </button>
-              <p class="vs-hint">Uploaded songs stay 100% private in your browser and always include clear sound in the HD download.</p>
-            </div>
-
-            <!-- Tab 3: Search Song -->
-            <div class="vs-music-pane" data-mpane="search" hidden>
-              <div class="vs-search-row">
-                <input
-                  type="text"
-                  id="vsSongSearchInput"
-                  class="vs-input"
-                  placeholder="Type a Telugu song name (e.g. Samajavaragamana)"
-                />
-                <button type="button" class="vs-btn-primary" id="vsSongSearchBtn">Search</button>
-              </div>
-              <div class="vs-track-list" id="vsSearchResults">
-                <p class="vs-hint">Search returns quick 30-second previews. For full songs, use <strong>Upload MP3</strong> or a <strong>Built-In Melody</strong>.</p>
-              </div>
-            </div>
-
-            <!-- Simple Start-End Trim Sliders -->
-            <div class="vs-trim-box" id="vsTrimBox" hidden>
-              <div class="vs-trim-head">
-                <span>✂️ Trim Song Clip</span>
-                <span id="vsTrimDurVal">Clip: 24s</span>
-              </div>
-              <div class="vs-trim-sliders">
-                <div class="vs-trim-item">
-                  <label for="vsTrimStart"><span>Start</span><span id="vsTrimStartVal">0:00</span></label>
-                  <input type="range" id="vsTrimStart" min="0" max="24" step="1" value="0" />
-                </div>
-                <div class="vs-trim-item">
-                  <label for="vsTrimEnd"><span>End</span><span id="vsTrimEndVal">0:24</span></label>
-                  <input type="range" id="vsTrimEnd" min="1" max="24" step="1" value="24" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Optional Lyrics ON/OFF Switch -->
-            <div class="vs-lyrics-toggle-row">
-              <label class="vs-switch-label" for="vsLyricsToggle">
-                <input type="checkbox" id="vsLyricsToggle" />
-                <span>📝 Show Lyrics on Video</span>
-              </label>
-            </div>
-            <div id="vsLyricsBox" hidden style="margin-top:8px;">
-              <textarea
-                id="vsLyricsInput"
-                class="vs-textarea"
-                rows="4"
-                placeholder="Paste Telugu or English lyrics here (one line per sentence, or [00:05] timed lines)..."
-              ></textarea>
-              <p class="vs-hint">Lyrics appear smoothly at the bottom of your video inside a crisp readable banner.</p>
-            </div>
-          </article>
         </section>
       </div>
     </main>
@@ -287,6 +256,7 @@
     </footer>
 
     <script src="js/video-studio.js"></script>
+    <script src="js/admin-lock.js" defer></script>
     <script src="js/mobile-nav.js" defer></script>
     <script src="js/pwa.js" defer></script>
   </body>
