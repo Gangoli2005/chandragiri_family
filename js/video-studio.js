@@ -226,28 +226,62 @@
     renderMediaGrid();
   }
 
-  function totalDuration() {
-    if (!state.items.length) return 0;
-    return state.items.reduce((sum, it) => {
-      if (it && it.kind === "video") recalcVideoDuration(it);
-      const d = Number(it && it.duration);
-      return sum + (Number.isFinite(d) && d > 0 ? d : state.photoSpeed);
-    }, 0);
+  function buildTimelineSegments() {
+    let cursor = 0;
+    const segments = state.items.map((item, index) => {
+      const isVid = item && item.kind === "video";
+      if (isVid) recalcVideoDuration(item);
+      const dur = isVid
+        ? Math.max(
+            0.5,
+            ((Number(item.trimEnd) || Number(item.rawDuration) || Number(item.duration) || 4) -
+              (Number(item.trimStart) || 0)) /
+              (Number(item.speed) || 1)
+          )
+        : Math.max(0.5, Number((item && item.duration) || state.photoSpeed || 4));
+      const seg = { index, item, start: cursor, end: cursor + dur, duration: dur };
+      cursor += dur;
+      return seg;
+    });
+    return { segments, totalDuration: cursor };
   }
 
-  function getSlideInfoAtTime(t) {
-    const total = totalDuration();
-    const clampedT = Math.max(0, Math.min(Math.max(0, total - 0.001), t));
-    let acc = 0;
-    for (let i = 0; i < state.items.length; i++) {
-      const dRaw = Number(state.items[i].duration);
-      const d = Number.isFinite(dRaw) && dRaw > 0 ? dRaw : 4;
-      if (clampedT < acc + d || i === state.items.length - 1) {
-        return { index: i, item: state.items[i], localT: clampedT - acc, duration: d, startAt: acc };
-      }
-      acc += d;
+  function totalDuration() {
+    if (!state.items.length) return 0;
+    return buildTimelineSegments().totalDuration;
+  }
+
+  function getSlideInfoAtTime(t, prebuiltSegments) {
+    const built = prebuiltSegments ? { segments: prebuiltSegments, totalDuration: prebuiltSegments.length ? prebuiltSegments[prebuiltSegments.length - 1].end : 0 } : buildTimelineSegments();
+    const { segments, totalDuration: total } = built;
+    if (!segments.length) {
+      return { index: 0, item: null, localT: 0, duration: state.photoSpeed || 4, startAt: 0 };
     }
-    return { index: 0, item: state.items[0], localT: 0, duration: 4, startAt: 0 };
+    const clampedT = Math.max(0, Math.min(Math.max(0, total - 0.001), t));
+    const seg =
+      segments.find((s) => clampedT >= s.start && clampedT < s.end) ||
+      segments[segments.length - 1];
+    return {
+      index: seg.index,
+      item: seg.item,
+      localT: Math.max(0, clampedT - seg.start),
+      duration: seg.duration,
+      startAt: seg.start,
+    };
+  }
+
+  function updateSaveButtonLabel() {
+    const btn = $("vsSaveBtn");
+    if (!btn || state.isExporting) return;
+    if (!state.items.length) {
+      btn.textContent = "⬇️ Save Full HD Video";
+      return;
+    }
+    const { totalDuration: tot } = buildTimelineSegments();
+    const allPhotos = state.items.every((it) => it.kind === "image");
+    const count = state.items.length;
+    const noun = allPhotos ? (count === 1 ? "Photo" : "Photos") : (count === 1 ? "Item" : "Items");
+    btn.textContent = `⬇️ Save Full HD Video (${fmtTime(tot)} — ${count} ${noun})`;
   }
 
   function ensureAudioCtx() {
@@ -613,17 +647,30 @@
 
   function roundRectPath(ctx, x, y, w, h, r) {
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(x, y, w, h, r);
+      return;
+    }
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
   }
 
-  function drawFrame(ctx, W, H, t) {
+  function drawFrame(ctx, W, H, t, prebuiltSegments) {
     ctx.fillStyle = "#18110e";
     ctx.fillRect(0, 0, W, H);
     if (!state.items.length) return;
 
-    const total = totalDuration();
+    const total = prebuiltSegments && prebuiltSegments.length
+      ? prebuiltSegments[prebuiltSegments.length - 1].end
+      : totalDuration();
     const clampedT = Math.max(0, Math.min(Math.max(0, total - 0.001), t));
-    const slide = getSlideInfoAtTime(clampedT);
+    const slide = getSlideInfoAtTime(clampedT, prebuiltSegments);
+    if (!slide.item) return;
     const idx = slide.index;
     const localT = slide.localT;
     const curItem = slide.item;
@@ -774,6 +821,7 @@
     $("vsTimeCur").textContent = fmtTime(state.playhead);
     $("vsTimeTot").textContent = total > 0 ? `Total Video Length: ${fmtTime(total)}` : "0:00";
     $("vsPlayBtn").textContent = state.isPlaying ? "⏸ Pause Video" : "▶️ Watch Full Video";
+    updateSaveButtonLabel();
   }
 
   /* ==================== Playback Loop ==================== */
@@ -1200,7 +1248,7 @@
     }
     await ctx.resume();
 
-    // Recalculate true duration across ALL photos & trimmed/slow-mo video clips!
+    // 1. Build explicit cumulative timelineSegments across ALL uploaded photos & video clips!
     state.items.forEach((it) => {
       if (it.kind === "video") {
         recalcVideoDuration(it);
@@ -1211,24 +1259,28 @@
         }
       }
     });
-    const totalDurationSeconds = totalDuration();
-    if (!Number.isFinite(totalDurationSeconds) || totalDurationSeconds <= 0) {
+    const { segments: timelineSegments, totalDuration: totalDurationSeconds } = buildTimelineSegments();
+    if (!timelineSegments.length || !Number.isFinite(totalDurationSeconds) || totalDurationSeconds <= 0) {
       alert("Could not determine total video length. Please try adding your photos again.");
       return;
     }
 
+    const fps = 30;
+    const totalFrames = Math.max(1, Math.ceil(totalDurationSeconds * fps));
+    const allPhotos = state.items.every((it) => it.kind === "image");
+
     const isVert = state.aspect === "9:16";
-    // Use crisp 720p on mobile phones so MediaRecorder never chokes after the first slide!
+    // Use crisp 720p on mobile phones so MediaRecorder never chokes after Slide 1!
     const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent || "") || window.innerWidth < 768;
     const is1080 = state.quality === "1080" && !isMobile;
     const W = isVert ? (is1080 ? 1080 : 720) : (is1080 ? 1920 : 1280);
     const H = isVert ? (is1080 ? 1920 : 1280) : (is1080 ? 1080 : 720);
 
-    // Attach export canvas cleanly offscreen in DOM so mobile browsers never throttle captureStream!
+    // Keep export canvas live in DOM (never opacity:0 or left:-9999px which mobile browsers freeze!)
     const exportCanvas = document.createElement("canvas");
     exportCanvas.width = W;
     exportCanvas.height = H;
-    exportCanvas.style.cssText = "position:fixed;left:-9999px;top:0;width:16px;height:16px;pointer-events:none;opacity:0;";
+    exportCanvas.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;z-index:-1;pointer-events:none;opacity:0.01;";
     document.body.appendChild(exportCanvas);
     const ectx = exportCanvas.getContext("2d");
 
@@ -1236,10 +1288,12 @@
     const pvCtx = pvCanvas ? pvCanvas.getContext("2d") : null;
 
     // Warm-draw frame 0 BEFORE starting MediaRecorder
-    drawFrame(ectx, W, H, 0);
+    drawFrame(ectx, W, H, 0, timelineSegments);
 
-    const canvasStream = exportCanvas.captureStream(30);
+    const canvasStream = exportCanvas.captureStream(fps);
+    const canvasTrack = canvasStream.getVideoTracks()[0] || null;
     const audioDest = ctx.createMediaStreamDestination();
+    // Loop background music continuously across the ENTIRE totalDurationSeconds!
     const audioSeg = startAudioSegment(ctx, audioDest, 0, totalDurationSeconds, 0.85);
 
     const audioTracks = audioDest.stream.getAudioTracks();
@@ -1258,6 +1312,7 @@
       recorder = new MediaRecorder(combined);
     }
 
+    // Collect every 250ms chunk cleanly — assemble Blob ONLY inside onstop after full timeline!
     const recordedChunks = [];
     recorder.ondataavailable = (ev) => {
       if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
@@ -1269,75 +1324,110 @@
     $("vsPlayBtn").disabled = true;
     $("vsProgressBox").hidden = false;
     $("vsProgressFill").style.width = "0%";
-    $("vsProgressLabel").textContent = `Saving Full Video (${fmtTime(totalDurationSeconds)})... 0%`;
+    $("vsProgressLabel").textContent = `Saving ${allPhotos ? "Photo" : "Slide"} 1 of ${timelineSegments.length} (0:00 / ${fmtTime(totalDurationSeconds)})...`;
 
-    const donePromise = new Promise((resolve) => {
-      recorder.onstop = () => resolve();
+    console.info("[VideoMaker Export] Starting", {
+      items: timelineSegments.length,
+      totalDurationSeconds,
+      totalFrames,
+      fps,
+      resolution: `${W}x${H}`,
+      mime: recorder.mimeType || mime || "default",
     });
 
-    recorder.start(500);
-    const exportStartTime = performance.now();
+    const finalResultPromise = new Promise((resolve) => {
+      recorder.onstop = () => {
+        const finalMime = recorder.mimeType || mime || "video/webm";
+        const ext = finalMime.includes("mp4") ? "mp4" : "webm";
+        const blob = recordedChunks.length ? new Blob(recordedChunks, { type: finalMime }) : null;
+        resolve({ blob, ext });
+      };
+    });
+
+    // Start MediaRecorder with 250ms timeslice so mobile browsers flush continuously!
+    recorder.start(250);
+
+    let currentFrame = 0;
     let exportStopped = false;
+    let tickBusy = false;
+    let intervalId = 0;
 
     const finishRecording = () => {
       if (exportStopped) return;
       exportStopped = true;
-      clearInterval(timerId);
+      clearInterval(intervalId);
       try {
         if (recorder.state === "recording") recorder.requestData();
       } catch {}
+      // Flush final buffered frame, then stop ONLY because full timeline finished (or user cancelled)
       setTimeout(() => {
         try {
           if (recorder.state !== "inactive") recorder.stop();
         } catch {}
-      }, 220);
+      }, 250);
     };
 
-    const renderStep = () => {
-      if (exportStopped) return;
+    const advanceOneFrame = () => {
+      if (exportStopped || tickBusy) return;
       if (state.exportCancelled) {
         finishRecording();
         return;
       }
+      tickBusy = true;
+      try {
+        const currentTime = Math.min(totalDurationSeconds, currentFrame / fps);
+        const activeSeg =
+          timelineSegments.find((s) => currentTime >= s.start && currentTime < s.end) ||
+          timelineSegments[timelineSegments.length - 1];
+        const slideNum = activeSeg ? activeSeg.index + 1 : 1;
+        const pct = Math.min(100, Math.round((currentTime / totalDurationSeconds) * 100));
+        const itemLabel = allPhotos
+          ? "Photo"
+          : activeSeg && activeSeg.item && activeSeg.item.kind === "video"
+          ? "Clip"
+          : "Photo";
 
-      const elapsed = (performance.now() - exportStartTime) / 1000;
-      const safeT = Math.min(elapsed, Math.max(0, totalDurationSeconds - 0.01));
-      const slideInfo = getSlideInfoAtTime(safeT);
-      const pct = Math.min(100, Math.round((elapsed / totalDurationSeconds) * 100));
+        $("vsProgressFill").style.width = `${pct}%`;
+        $("vsProgressLabel").textContent = `Saving ${itemLabel} ${slideNum} of ${timelineSegments.length} (${fmtTime(currentTime)} / ${fmtTime(totalDurationSeconds)})...`;
 
-      $("vsProgressFill").style.width = `${pct}%`;
-      $("vsProgressLabel").textContent = `Saving Full Video (${fmtTime(totalDurationSeconds)}) — Slide ${slideInfo.index + 1}/${state.items.length} • ${pct}%`;
+        // Render active segment frame onto export canvas, force track frame push, mirror to preview!
+        drawFrame(ectx, W, H, currentTime, timelineSegments);
+        if (canvasTrack && typeof canvasTrack.requestFrame === "function") {
+          try { canvasTrack.requestFrame(); } catch {}
+        }
+        if (pvCtx && pvCanvas) {
+          pvCtx.drawImage(exportCanvas, 0, 0, pvCanvas.width, pvCanvas.height);
+        }
 
-      // Single-pass draw onto export canvas, then instant mirror copy to preview!
-      drawFrame(ectx, W, H, safeT);
-      if (pvCtx && pvCanvas) {
-        pvCtx.drawImage(exportCanvas, 0, 0, pvCanvas.width, pvCanvas.height);
-      }
-      state.playhead = safeT;
-      $("vsScrubber").max = String(totalDurationSeconds);
-      $("vsScrubber").value = String(safeT);
-      $("vsTimeCur").textContent = fmtTime(safeT);
-      $("vsTimeTot").textContent = fmtTime(totalDurationSeconds);
+        state.playhead = currentTime;
+        $("vsScrubber").max = String(totalDurationSeconds);
+        $("vsScrubber").value = String(currentTime);
+        $("vsTimeCur").textContent = fmtTime(currentTime);
+        $("vsTimeTot").textContent = fmtTime(totalDurationSeconds);
 
-      if (elapsed >= totalDurationSeconds) {
-        finishRecording();
-      } else {
-        requestAnimationFrame(renderStep);
+        currentFrame += 1;
+        if (currentFrame >= totalFrames) {
+          $("vsProgressFill").style.width = "100%";
+          $("vsProgressLabel").textContent = `Finalizing Full Video (${fmtTime(totalDurationSeconds)})...`;
+          finishRecording();
+        }
+      } catch (err) {
+        console.error("[VideoMaker Export] Frame render error (continuing):", err);
+        currentFrame += 1;
+        if (currentFrame >= totalFrames) finishRecording();
+      } finally {
+        tickBusy = false;
       }
     };
 
-    // Dual driver: requestAnimationFrame + 33ms fallback interval so mobile throttling never stalls!
-    const timerId = setInterval(() => {
-      if (exportStopped) return;
-      const elapsed = (performance.now() - exportStartTime) / 1000;
-      if (elapsed >= totalDurationSeconds) {
-        finishRecording();
-      }
-    }, 100);
-    requestAnimationFrame(renderStep);
+    // Master deterministic frame clock (33ms interval @ 30fps) — immune to mobile rAF throttling!
+    intervalId = setInterval(() => {
+      advanceOneFrame();
+    }, Math.round(1000 / fps));
+    requestAnimationFrame(advanceOneFrame);
 
-    await donePromise;
-    clearInterval(timerId);
+    const { blob, ext } = await finalResultPromise;
+    clearInterval(intervalId);
     exportCanvas.remove();
 
     if (audioSeg && audioSeg.src) {
@@ -1351,11 +1441,8 @@
     state.playhead = 0;
     renderPreview();
 
-    if (state.exportCancelled || !recordedChunks.length) return;
+    if (state.exportCancelled || !blob) return;
 
-    const finalMime = recorder.mimeType || mime || "video/webm";
-    const ext = finalMime.includes("mp4") ? "mp4" : "webm";
-    const blob = new Blob(recordedChunks, { type: finalMime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
