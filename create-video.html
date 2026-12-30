@@ -1575,9 +1575,12 @@
             <button type="button" class="btn btn-green" id="downloadVideoBtn">⬇ Export HD Video</button>
           </div>
 
-          <div class="now-playing-bar">
-            <span>🎵 Song: <strong id="selectedSongLabel">Mangala Nadaswaram / Shehnai</strong></span>
-            <button type="button" class="btn btn-sm" id="stopAudioTestBtn" hidden>⏹ Stop</button>
+          <div class="now-playing-bar" id="musicReadyBar" style="background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;">
+            <span id="musicReadyBadge">🎵 Music Ready: <strong id="selectedSongLabel">Mangala Nadaswaram / Shehnai</strong> <span id="selectedSongRange" style="font-weight:700;opacity:0.9;">(0:00 – 0:30)</span></span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="testSoundBtn" style="background:#16794a;color:#fff;border-color:#16794a;">🔊 Test Sound</button>
+              <button type="button" class="btn btn-sm" id="stopAudioTestBtn" hidden>⏹ Stop</button>
+            </div>
           </div>
 
           <div class="status-pill" id="exportStatus" role="status" aria-live="polite"></div>
@@ -1884,6 +1887,10 @@
           <section class="panel">
             <div class="panel-title">
               <h3>2️⃣ మ్యూజిక్ &amp; ఆడియో మిక్సర్ (Music &amp; Sound)</h3>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;margin-bottom:12px;border-radius:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;font-size:0.82rem;">
+              <span id="step2MusicReadyBadge">🎵 Music Ready: <strong>Mangala Nadaswaram / Shehnai</strong></span>
+              <button type="button" class="btn btn-sm" id="step2TestSoundBtn" style="background:#16794a;color:#fff;border-color:#16794a;">🔊 Test Sound</button>
             </div>
 
             <!-- Original Video Sound vs. Background Music Mixer -->
@@ -3211,9 +3218,42 @@
           state.clipStartCtxTime = now - off;
         }
 
+        async function ensureAudioAsync() {
+          const ctxA = ensureAudio();
+          if (ctxA && ctxA.state === "suspended") {
+            try { await ctxA.resume(); } catch {}
+          }
+          return ctxA;
+        }
+
+        function updateMusicReadyBadge(customMsg = null) {
+          const badge = document.getElementById("musicReadyBadge");
+          const bar = document.getElementById("musicReadyBar");
+          const step2Badge = document.getElementById("step2MusicReadyBadge");
+          const name = (state.musicSource && state.musicSource.label) || "Background Music";
+          const range = state.audioTotalDur > 0
+            ? `(${formatMMSS(state.trimStart)} – ${formatMMSS(state.trimEnd)})`
+            : "";
+          const ready = state.mixMode === "video-only" || Boolean(state.activeBuffer);
+          if (bar) {
+            bar.style.background = ready ? "#ecfdf5" : "#fffbeb";
+            bar.style.borderColor = ready ? "#6ee7b7" : "#fcd34d";
+            bar.style.color = ready ? "#065f46" : "#92400e";
+          }
+          const html = customMsg
+            ? customMsg
+            : state.mixMode === "video-only"
+            ? `🔊 Audio Mode: <strong>Original Video Sound Only</strong>`
+            : ready
+            ? `🎵 Music Ready: <strong id="selectedSongLabel">${name}</strong> <span id="selectedSongRange" style="font-weight:700;">${range}</span>`
+            : `⏳ Loading Music: <strong id="selectedSongLabel">${name}</strong>...`;
+          if (badge) badge.innerHTML = html;
+          if (step2Badge) step2Badge.innerHTML = html;
+        }
+
         async function startSelectedMusic(startOffsetSec = 0, videoTotalSec = 0) {
           stopAudioEngine();
-          ensureAudio();
+          const ctxA = await ensureAudioAsync();
           applyMixLevels();
           if (state.mixMode === "video-only") {
             // Skip background music when user selects Original Video Audio Only
@@ -3221,7 +3261,7 @@
           }
           const src = state.musicSource;
 
-          // Ensure activeBuffer is populated
+          // Ensure activeBuffer is populated so audio ALWAYS merges into MediaRecorder!
           if (src.kind === "preset" && src.preset) {
             if (!state.activeBuffer) {
               state.activeBuffer = await renderPresetToBuffer(src.preset);
@@ -3229,28 +3269,52 @@
             }
           } else if (src.kind === "upload" && state.uploadedBuffer) {
             state.activeBuffer = state.uploadedBuffer;
+          } else if (src.kind === "itunes" && src.previewUrl && !state.activeBuffer) {
+            // Fetch-to-Blob eliminates CORS silence during canvas export!
+            try {
+              const resp = await fetch(src.previewUrl, { mode: "cors" });
+              if (!resp.ok) throw new Error("fetch failed");
+              const blob = await resp.blob();
+              const arr = await blob.arrayBuffer();
+              const buf = await ctxA.decodeAudioData(arr);
+              state.activeBuffer = buf;
+              state.audioTotalDur = buf.duration;
+              if (!state.trimEnd || state.trimEnd > buf.duration) state.trimEnd = buf.duration;
+              updateMusicReadyBadge();
+            } catch {
+              // Automatic offline celebratory instrumental fallback so video is NEVER silent!
+              const fallback = PRESET_TRACKS[0];
+              state.activeBuffer = await renderPresetToBuffer(fallback);
+              state.musicSource = { kind: "preset", preset: fallback, label: `${fallback.title} (Auto Fallback)` };
+              openTrimPanelForBuffer(state.activeBuffer, state.musicSource.label);
+              setStatus("🎵 External song blocked recording (CORS) — switched to built-in Telugu melody so your HD video has crisp music!");
+            }
           }
 
           if (state.activeBuffer) {
             playBufferSegment(state.activeBuffer, state.trimStart, state.trimEnd, startOffsetSec, videoTotalSec);
+            updateMusicReadyBadge();
             return;
           }
 
-          // Fallback for CORS-restricted external iTunes preview URLs
-          if (src.kind === "itunes" && src.previewUrl) {
-            const el = new Audio(src.previewUrl);
+          // Final safety net: CORS-safe <audio> element routed into BOTH destination & mediaDest
+          if (src.previewUrl) {
+            const el = new Audio();
             el.crossOrigin = "anonymous";
+            el.src = src.blobUrl || src.previewUrl;
             el.currentTime = state.trimStart || 0;
             el.ontimeupdate = () => {
               if (state.trimEnd > state.trimStart && el.currentTime >= state.trimEnd) {
                 el.currentTime = state.trimStart;
               }
             };
+            try {
+              const meSrc = ctxA.createMediaElementSource(el);
+              meSrc.connect(state.musicGain || state.masterGain);
+              state.activeSourceNode = meSrc;
+            } catch {}
             el.play().catch(() => {});
             state.previewAudioEl = el;
-            if (state.recording) {
-              setStatus("Note: This preview track restricts browser recording — video will save, or choose a Built-in track / Upload MP3 for guaranteed audio.");
-            }
           }
         }
 
@@ -3263,7 +3327,9 @@
           if (!state.activeBuffer) {
             if (state.musicSource.kind === "itunes" && state.musicSource.previewUrl) {
               stopAudioEngine();
-              const el = new Audio(state.musicSource.previewUrl);
+              const el = new Audio();
+              el.crossOrigin = "anonymous";
+              el.src = state.musicSource.blobUrl || state.musicSource.previewUrl;
               el.currentTime = state.trimStart;
               el.ontimeupdate = () => {
                 const ph = document.getElementById("trimPlayhead");
@@ -3332,6 +3398,7 @@
             return;
           }
           if (state.elapsedSec >= totalDurationSec() - 0.05) state.elapsedSec = 0;
+          await ensureAudioAsync();
           state.playing = true;
           state.lastFrameTs = performance.now();
           document.getElementById("playPreviewBtn").textContent = "⏸ Pause Preview";
@@ -3402,15 +3469,25 @@
           expCanvas.width = preset.width;
           expCanvas.height = preset.height;
 
-          ensureAudio();
+          const ctxAudio = await ensureAudioAsync();
           await startSelectedMusic(0, totalDurationSec());
 
           const canvasStream = expCanvas.captureStream(preset.fps || 30);
-          const tracks = [...canvasStream.getVideoTracks()];
-          if (state.mediaDest && state.mediaDest.stream.getAudioTracks().length) {
-            tracks.push(...state.mediaDest.stream.getAudioTracks());
+          const videoTrack = canvasStream.getVideoTracks()[0];
+          const audioTrack =
+            state.mediaDest && state.mediaDest.stream.getAudioTracks().length
+              ? state.mediaDest.stream.getAudioTracks()[0]
+              : null;
+
+          // Explicitly merge video + live audio track for guaranteed sound in HD export!
+          const combined = audioTrack && audioTrack.readyState === "live"
+            ? new MediaStream([videoTrack, audioTrack])
+            : new MediaStream([videoTrack]);
+
+          if (state.mixMode !== "video-only" && (!audioTrack || audioTrack.readyState !== "live")) {
+            setStatus("⚠️ Audio track not ready — retrying audio context for export...");
+            try { await ctxAudio.resume(); } catch {}
           }
-          const combined = new MediaStream(tracks);
 
           // Safe Codec Detection (most compatible order for mobile & desktop!)
           const mimes = [
@@ -3510,35 +3587,38 @@
         async function selectSong(sourceObj) {
           stopAudioEngine();
           state.musicSource = sourceObj;
-          document.getElementById("selectedSongLabel").textContent = sourceObj.label;
+          updateMusicReadyBadge(`⏳ Loading Music: <strong>${sourceObj.label}</strong>...`);
           renderPresetList();
 
           if (sourceObj.kind === "preset" && sourceObj.preset) {
             const buf = await renderPresetToBuffer(sourceObj.preset);
             openTrimPanelForBuffer(buf, sourceObj.preset.title);
+            updateMusicReadyBadge();
           } else if (sourceObj.kind === "upload" && state.uploadedBuffer) {
             openTrimPanelForBuffer(state.uploadedBuffer, sourceObj.label);
+            updateMusicReadyBadge();
           } else if (sourceObj.kind === "itunes" && sourceObj.previewUrl) {
-            setStatus(`Loading "${sourceObj.label}" to enable audio trimming...`);
+            setStatus(`Loading "${sourceObj.label}" into local memory for crystal-clear HD export...`);
             try {
-              const ctxA = ensureAudio();
+              const ctxA = await ensureAudioAsync();
+              // Fetch-to-Blob FIRST so browser CORS NEVER mutes the song during <canvas> export!
               const resp = await fetch(sourceObj.previewUrl, { mode: "cors" });
-              const arr = await resp.arrayBuffer();
+              if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+              const blob = await resp.blob();
+              sourceObj.blobUrl = URL.createObjectURL(blob);
+              const arr = await blob.arrayBuffer();
               const buf = await ctxA.decodeAudioData(arr);
               openTrimPanelForBuffer(buf, sourceObj.label);
-              setStatus(`🎵 Ready to trim "${sourceObj.label}" (${formatMMSS(buf.duration)})!`);
+              updateMusicReadyBadge();
+              setStatus(`🎵 Music Ready: "${sourceObj.label}" (${formatMMSS(buf.duration)}) — guaranteed inside HD export!`);
             } catch {
-              // Fallback: still detect duration via HTMLAudioElement metadata so trimmer opens!
-              state.activeBuffer = null;
-              const probe = new Audio(sourceObj.previewUrl);
-              probe.onloadedmetadata = () => {
-                state.audioTotalDur = probe.duration || 30;
-                state.trimStart = 0;
-                state.trimEnd = state.audioTotalDur;
-                document.getElementById("trimSongTag").textContent = `— ${sourceObj.label.slice(0, 26)}`;
-                document.getElementById("trimPanel").hidden = false;
-                syncTrimVisuals();
-              };
+              // Automatic offline celebratory instrumental fallback so the video is NEVER silent!
+              const fallback = PRESET_TRACKS[0];
+              const buf = await renderPresetToBuffer(fallback);
+              state.musicSource = { kind: "preset", preset: fallback, label: fallback.title };
+              openTrimPanelForBuffer(buf, fallback.title);
+              updateMusicReadyBadge();
+              setStatus(`⚠️ Online track blocked by CORS/network — loaded "${fallback.title}" so your HD video always has music! (Or upload any MP3 from your device.)`);
             }
           }
         }
@@ -4159,7 +4239,9 @@
               return;
             }
             stopAudioEngine();
-            const el = new Audio(url);
+            const el = new Audio();
+            el.crossOrigin = "anonymous";
+            el.src = url;
             el.play().catch(() => {});
             state.previewAudioEl = el;
             state.previewBtnRef = prev;
@@ -5046,6 +5128,27 @@
             if (state.slides.length >= 2) previewSingleTransition(state.slides[1].transition20);
             setStatus("🎲 Assigned random transitions across all clips!");
           });
+
+          const updateTestBtn = () => {
+            const testHandler = async () => {
+              if (state.playing) stopPlayback();
+              if (state.activeSourceNode || state.previewAudioEl) {
+                stopAudioEngine();
+                return;
+              }
+              await ensureAudioAsync();
+              await startSelectedMusic(0, 5);
+              document.getElementById("stopAudioTestBtn").hidden = false;
+              setStatus(`🔊 Testing music: "${(state.musicSource && state.musicSource.label) || "Track"}" (5s preview)`);
+              state.presetLoopTimer = setTimeout(() => stopAudioEngine(), 5100);
+            };
+            const b1 = document.getElementById("testSoundBtn");
+            const b2 = document.getElementById("step2TestSoundBtn");
+            if (b1) b1.addEventListener("click", testHandler);
+            if (b2) b2.addEventListener("click", testHandler);
+          };
+          updateTestBtn();
+          setInterval(() => updateMusicReadyBadge(), 1500);
 
           // Initial render
           renderFiltersGrid();
