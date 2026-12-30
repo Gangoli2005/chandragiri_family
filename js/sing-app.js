@@ -1,7 +1,7 @@
 /**
  * Chandragiri Family Singing Studio v2 — Full-Length Telugu Karaoke Engine
  *  - Telugu script + English bilingual UI & search
- *  - Multi-source full-song loader (JioSaavn wrapper -> Piped audio -> YouTube Karaoke embed -> iTunes fallback)
+ *  - Full-length song loader (Saavn MP3 -> Piped API -> YouTube IFrame Karaoke — NO 30s previews!)
  *  - Automatic LRCLIB synced lyrics ([MM:SS.xx] LRC parser + auto-scroll speed slider)
  *  - Real-time Web Audio Vocal Remover (ChannelSplitter(2) + inverted Right phase + 150Hz bass boost)
  *  - Studio Mixer (Voice/Music 0-150%, Convolver reverb presets, Bluetooth sync offset, Vocal Remover %)
@@ -191,16 +191,16 @@
 
   function songCardHtml(song, group) {
     let badgeCls = "badge-full";
-    let badgeTxt = "Full 3–5 min + Karaoke";
+    let badgeTxt = "Full Song • Karaoke Ready";
     if (song.sourceType === "synth") {
       badgeCls = "badge-synth";
       badgeTxt = "Instrumental • Full Mix";
     } else if (song.sourceType === "custom") {
       badgeCls = "badge-custom";
       badgeTxt = "My Full MP3 • Vocal Remover";
-    } else if (song.sourceType === "itunes") {
-      badgeCls = "badge-api";
-      badgeTxt = "30s Preview + YT Karaoke";
+    } else if (song.sourceType === "youtube") {
+      badgeCls = "badge-yt";
+      badgeTxt = "Full 3–5 min • YouTube Karaoke";
     }
 
     const teLine = song.titleTe || song.title;
@@ -282,7 +282,7 @@
     return null;
   }
 
-  /* ==================== Multi-Source Full-Song Search (Saavn -> Piped -> iTunes) ==================== */
+  /* ==================== Multi-Source Full-Length Search (Saavn -> Piped -> YouTube Karaoke) ==================== */
   async function fetchFullSongFromSaavn(query) {
     const endpoints = [
       `https://saavn.dev/api/search/songs?query=${encodeURIComponent(query)}&limit=10`,
@@ -328,24 +328,47 @@
     return [];
   }
 
-  async function searchPipedKaraokeVideoId(query) {
-    const pipedHosts = ["https://pipedapi.kavin.rocks", "https://pipedapi.adminforge.de"];
-    for (const host of pipedHosts) {
+  /* ==================== Multi-Source FULL-LENGTH Search (NO 30s Previews!) ==================== */
+  const PIPED_HOSTS = [
+    "https://pipedapi.kavin.rocks",
+    "https://pipedapi.adminforge.de",
+    "https://pipedapi.tokhmi.xyz",
+    "https://api.piped.projectsegfau.lt",
+  ];
+
+  async function searchPipedVideos(query, limit = 12) {
+    for (const host of PIPED_HOSTS) {
       try {
         const json = await fetchJsonWithTimeout(
-          `${host}/search?q=${encodeURIComponent(query + " telugu karaoke with lyrics")}&filter=videos`,
-          4000
+          `${host}/search?q=${encodeURIComponent(query)}&filter=videos`,
+          4200
         );
-        const item = (json && json.items || []).find((it) => it && it.url && it.url.includes("v="));
-        if (item) {
-          const m = item.url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
-          if (m) return m[1];
-        }
+        const items = (json && json.items) || [];
+        const valid = items
+          .map((it) => {
+            if (!it || !it.url) return null;
+            const m = it.url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+            if (!m) return null;
+            return {
+              videoId: m[1],
+              title: it.title || query,
+              uploader: it.uploaderName || "YouTube Karaoke",
+              durationSec: Number(it.duration) || 0,
+              thumb: it.thumbnail || "",
+            };
+          })
+          .filter((x) => x && (x.durationSec === 0 || x.durationSec >= 75)); // never pick short clips!
+        if (valid.length) return valid.slice(0, limit);
       } catch {
-        // continue fallback
+        // try next Piped instance
       }
     }
-    return null;
+    return [];
+  }
+
+  async function searchPipedKaraokeVideo(query) {
+    const hits = await searchPipedVideos(`${query} telugu karaoke with lyrics`, 5);
+    return hits[0] || null;
   }
 
   async function performMultiSourceSearch(rawQuery) {
@@ -358,50 +381,60 @@
     }
 
     $("apiResultsSection").hidden = false;
-    $("apiResultsMeta").textContent = `Searching full Telugu songs for "${query}"...`;
-    $("apiResultsGrid").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">⏳ పూర్తి తెలుగు పాటల కోసం వెతుకుతున్నాము...</div>`;
+    $("apiResultsMeta").textContent = `Searching full-length Telugu songs & karaoke for "${query}"...`;
+    $("apiResultsGrid").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">⏳ పూర్తి తెలుగు పాటలు మరియు కరోకే ట్రాక్‌ల కోసం వెతుకుతున్నాము...</div>`;
 
-    // 1. Primary: Full-Length Saavn API wrapper
-    let results = await fetchFullSongFromSaavn(query + " telugu");
+    // 1. Primary: Full-Length Saavn MP3 streams (NO 30s previews!)
+    let results = await fetchFullSongFromSaavn(`${query} telugu`);
     let sourceMsg = `${results.length} Full-Length Telugu Song(s) found!`;
 
-    // 2. Fallback: iTunes Search API (always includes YouTube Full Karaoke tab inside stage!)
+    // 2. Full-Length YouTube Karaoke videos via Piped API (3–5 min complete tracks!)
     if (!results.length) {
-      try {
-        const itJson = await fetchJsonWithTimeout(
-          `https://itunes.apple.com/search?term=${encodeURIComponent(query + " telugu")}&media=music&entity=song&country=IN&limit=20`,
-          5000
-        );
-        results = ((itJson && itJson.results) || [])
-          .filter((t) => t.previewUrl)
-          .map((t) => ({
-            id: `itunes-${t.trackId}`,
-            titleTe: t.trackName,
-            titleEn: t.trackName,
-            title: t.trackName,
-            movie: t.collectionName || "Telugu Hit",
-            singer: t.artistName || "Telugu Artist",
-            duration: t.trackTimeMillis ? fmtTime(t.trackTimeMillis / 1000) : "0:30",
-            coverUrl: (t.artworkUrl100 || "").replace("100x100bb", "300x300bb"),
-            previewUrl: t.previewUrl,
-            searchQuery: `${t.trackName} ${t.artistName || ""} telugu`,
-            sourceType: "itunes",
-            lyrics: [],
-          }));
-        sourceMsg = results.length
-          ? `${results.length} match(es) — Tap Sing for Full YouTube Karaoke Track (4 min) or 30s Preview!`
-          : `No live matches for "${query}".`;
-      } catch {
-        results = [];
-        sourceMsg = "Live search offline — try Featured songs or Upload Full MP3.";
+      const ytHits = await searchPipedVideos(`${query} telugu karaoke song`, 12);
+      if (ytHits.length) {
+        results = ytHits.map((v) => ({
+          id: `yt-${v.videoId}`,
+          titleTe: v.title,
+          titleEn: v.title,
+          title: v.title,
+          movie: "Full YouTube Karaoke Track",
+          singer: v.uploader,
+          duration: v.durationSec ? fmtTime(v.durationSec) : "Full",
+          durationSec: v.durationSec || 240,
+          coverUrl: v.thumb,
+          videoId: v.videoId,
+          searchQuery: `${query} telugu karaoke`,
+          sourceType: "youtube",
+          lyrics: [],
+        }));
+        sourceMsg = `${results.length} Full-Length Telugu Karaoke Video(s) found!`;
       }
+    }
+
+    // 3. Guaranteed Full-Length YouTube Search Embed card (NEVER falls back to 30s preview!)
+    if (!results.length) {
+      results = [
+        {
+          id: `yt-search-${Date.now()}`,
+          titleTe: query,
+          titleEn: `${query} (Telugu Karaoke)`,
+          title: `${query} — Full Telugu Karaoke`,
+          movie: "YouTube Full-Length Search Player",
+          singer: "Complete 3–5 min Track",
+          duration: "Full Song",
+          coverEmoji: "🎬",
+          coverGradient: "linear-gradient(135deg, #b91c1c 0%, #f59e0b 100%)",
+          searchQuery: `${query} telugu karaoke with lyrics`,
+          sourceType: "youtube",
+          lyrics: [],
+        },
+      ];
+      sourceMsg = `Direct API busy — created Full-Length YouTube Karaoke player for "${query}"!`;
     }
 
     state.apiSongs = results;
     $("apiResultsMeta").textContent = sourceMsg;
-    $("apiResultsGrid").innerHTML = results.length
-      ? results.map((s) => songCardHtml(s, "api")).join("")
-      : `<div class="empty-box" style="grid-column:1/-1;">No matching songs found. Try typing in English or uploading your own MP3!</div>`;
+    $("apiResultsGrid").innerHTML = results.map((s) => songCardHtml(s, "api")).join("");
   }
 
   function stopSongCardPreview() {
@@ -431,11 +464,42 @@
     return out;
   }
 
+  /* ==================== Strict Telugu-Only LRCLIB Lyrics Fetcher ==================== */
+  const HAS_TELUGU_SCRIPT = /[\u0C00-\u0C7F]/;
+  const HAS_TAMIL_SCRIPT = /[\u0B80-\u0BFF]/;
+
+  function isTamilEntry(entry) {
+    if (!entry) return true;
+    const text = `${entry.syncedLyrics || ""} ${entry.plainLyrics || ""}`;
+    if (HAS_TAMIL_SCRIPT.test(text)) return true; // Strictly REJECT Tamil Unicode!
+    const meta = `${entry.trackName || ""} ${entry.albumName || ""} ${entry.artistName || ""}`.toLowerCase();
+    if (/\btamil\b/.test(meta) && !/\btelugu\b/.test(meta)) return true;
+    return false;
+  }
+
+  function isTeluguFriendlyMatch(entry, movieLower, artistLower) {
+    const meta = `${entry.trackName || ""} ${entry.albumName || ""} ${entry.artistName || ""}`.toLowerCase();
+    if (meta.includes("telugu")) return true;
+    if (movieLower && movieLower.length >= 4 && meta.includes(movieLower)) return true;
+    if (artistLower && artistLower.length >= 4 && meta.includes(artistLower)) return true;
+    return false;
+  }
+
   async function autoFetchLyricsForSong(song) {
     const badge = $("lyricsSourceBadge");
+    const qTitle = (song.titleEn || song.title || "").replace(/\([^)]*\)/g, "").trim();
+    const movieClean = (song.movie || "").replace(/Telugu|Full|Karaoke|Track|Hit|Classics/gi, "").trim();
+    const qArtist = (song.singer || "").split(/[,•]/)[0].trim();
+
+    // Update one-tap Google Telugu Lyrics helper button URL!
+    const gBtn = $("googleTeluguLyricsBtn");
+    if (gBtn) {
+      gBtn.href = `https://www.google.com/search?q=${encodeURIComponent((qTitle || song.titleTe || "song") + " telugu lyrics")}`;
+    }
+
     if (song.sourceType === "synth" && song.lyrics && song.lyrics.length) {
       state.activeLyrics = song.lyrics.map((l) => ({ time: null, te: l.te, en: l.en || "" }));
-      badge.textContent = "✨ Built-in Telugu + English Synced Lyrics";
+      badge.textContent = "✨ Built-in Telugu + English Lyrics";
       renderStageLyrics();
       return;
     }
@@ -446,49 +510,69 @@
       return;
     }
 
-    const qTitle = (song.titleEn || song.title || "").replace(/\([^)]*\)/g, "").trim();
-    const qArtist = (song.singer || "").split(/[,•]/)[0].trim();
-    badge.textContent = "🔍 Fetching synced lyrics from LRCLIB...";
+    badge.textContent = "🔍 Searching strictly Telugu lyrics (blocking Tamil versions)...";
 
-    let hit = null;
-    try {
-      if (qTitle && qArtist) {
-        const exact = await fetchJsonWithTimeout(
-          `https://lrclib.net/api/get?track_name=${encodeURIComponent(qTitle)}&artist_name=${encodeURIComponent(qArtist)}`,
-          4200
-        );
-        if (exact && (exact.syncedLyrics || exact.plainLyrics)) hit = exact;
-      }
-    } catch {
-      // try search fallback
-    }
+    const queries = [];
+    if (qTitle && movieClean) queries.push(`${qTitle} ${movieClean} telugu`);
+    if (qTitle) queries.push(`${qTitle} telugu`);
+    if (qTitle && qArtist) queries.push(`${qTitle} ${qArtist}`);
 
-    if (!hit && qTitle) {
+    const collected = [];
+    const seenIds = new Set();
+    for (const q of queries) {
       try {
         const arr = await fetchJsonWithTimeout(
-          `https://lrclib.net/api/search?q=${encodeURIComponent(qTitle + " telugu")}`,
+          `https://lrclib.net/api/search?q=${encodeURIComponent(q)}`,
           4500
         );
-        if (Array.isArray(arr) && arr.length) {
-          hit = arr.find((x) => x.syncedLyrics) || arr.find((x) => x.plainLyrics) || null;
+        if (Array.isArray(arr)) {
+          for (const item of arr) {
+            if (!item || seenIds.has(item.id)) continue;
+            seenIds.add(item.id);
+            if (!isTamilEntry(item)) collected.push(item);
+          }
         }
       } catch {
-        // ignore network error
+        // continue to next query
       }
+      if (collected.some((x) => HAS_TELUGU_SCRIPT.test(x.syncedLyrics || ""))) break;
+    }
+
+    const movieLower = movieClean.toLowerCase();
+    const artistLower = qArtist.toLowerCase();
+
+    // Priority 1: Telugu Unicode script synced LRC
+    let hit = collected.find((x) => x.syncedLyrics && HAS_TELUGU_SCRIPT.test(x.syncedLyrics));
+    let modeLabel = "Telugu Script • Synced LRC";
+
+    // Priority 2: Telugu Unicode script plain lyrics
+    if (!hit) {
+      hit = collected.find((x) => x.plainLyrics && HAS_TELUGU_SCRIPT.test(x.plainLyrics));
+      modeLabel = "Telugu Script • Auto-Scroll";
+    }
+    // Priority 3: English-transliterated synced LRC matching Telugu film/singer (zero Tamil!)
+    if (!hit) {
+      hit = collected.find((x) => x.syncedLyrics && isTeluguFriendlyMatch(x, movieLower, artistLower));
+      modeLabel = "Telugu Song (English Script) • Synced LRC";
+    }
+    // Priority 4: English-transliterated plain matching Telugu film/singer (zero Tamil!)
+    if (!hit) {
+      hit = collected.find((x) => x.plainLyrics && isTeluguFriendlyMatch(x, movieLower, artistLower));
+      modeLabel = "Telugu Song (English Script) • Auto-Scroll";
     }
 
     if (hit && hit.syncedLyrics) {
       state.activeLyrics = parseLrcLyrics(hit.syncedLyrics);
-      badge.textContent = `✅ Auto-Synced LRC Lyrics Loaded (${state.activeLyrics.length} lines • LRCLIB)`;
+      badge.textContent = `✅ ${modeLabel} (${state.activeLyrics.length} lines • Tamil blocked)`;
     } else if (hit && hit.plainLyrics) {
       state.activeLyrics = parseLrcLyrics(hit.plainLyrics);
-      badge.textContent = `📝 Lyrics Loaded (${state.activeLyrics.length} lines — use Scroll Speed!)`;
+      badge.textContent = `📝 ${modeLabel} (${state.activeLyrics.length} lines • use Scroll Speed)`;
     } else {
       state.activeLyrics = [
-        { time: null, te: `🎶 ${song.titleTe || song.title}`, en: "No auto-synced lyrics found in LRCLIB for this track." },
-        { time: null, te: "✏️ పై 'Paste / Edit Lyrics' నొక్కి తెలుగు లేదా ఇంగ్లీష్ లిరిక్స్ పేస్ట్ చేయండి!", en: "Tap 'Paste / Edit Lyrics' above to paste lyrics or watch the Karaoke video tab." },
+        { time: null, te: `🎶 ${song.titleTe || song.title}`, en: "No verified Telugu lyrics in LRCLIB (Tamil versions were automatically blocked)." },
+        { time: null, te: "🔍 పై 'Search Google Telugu Lyrics ↗' నొక్కి తెలుగు లిరిక్స్ కాపీ చేసి పేస్ట్ చేయండి!", en: "Tap 'Search Google Telugu Lyrics ↗' then 'Paste / Edit Lyrics' — or sing directly with the Karaoke video above!" },
       ];
-      badge.textContent = "ℹ️ Not in LRCLIB — paste lyrics or switch to Karaoke Video tab";
+      badge.textContent = "🛡️ No verified Telugu lyrics in LRCLIB (Tamil skipped)";
     }
     state.activeLineIdx = -1;
     renderStageLyrics();
@@ -679,16 +763,87 @@
     return await off.startRendering();
   }
 
-  /* ==================== Open Singing Stage (Dual Mode + LRCLIB!) ==================== */
+  /* ==================== YouTube IFrame Player API + Full-Length Stage Loader ==================== */
+  let ytPlayerInstance = null;
+  let ytTimePollTimer = null;
+
+  function destroyYtPlayer() {
+    if (ytTimePollTimer) { clearInterval(ytTimePollTimer); ytTimePollTimer = null; }
+    if (ytPlayerInstance && typeof ytPlayerInstance.destroy === "function") {
+      try { ytPlayerInstance.destroy(); } catch {}
+      ytPlayerInstance = null;
+    }
+    const mount = $("youtubePlayerMount");
+    if (mount) mount.innerHTML = "";
+  }
+
   async function loadYouTubeKaraokeEmbed(song) {
-    const q = encodeURIComponent(`${song.titleEn || song.title} telugu karaoke with lyrics`);
+    const queryText = `${song.titleEn || song.title} telugu karaoke with lyrics`;
+    const q = encodeURIComponent(queryText);
     $("openYtSearchLink").href = `https://www.youtube.com/results?search_query=${q}`;
-    const iframe = $("youtubeKaraokeIframe");
-    iframe.src = "about:blank";
-    const vidId = await searchPipedKaraokeVideoId(song.titleEn || song.title);
-    iframe.src = vidId
-      ? `https://www.youtube.com/embed/${vidId}?rel=0&modestbranding=1`
-      : `https://www.youtube.com/embed?listType=search&list=${q}`;
+
+    destroyYtPlayer();
+    const mount = $("youtubePlayerMount");
+    const fallbackIframe = $("youtubeKaraokeIframe");
+    fallbackIframe.hidden = true;
+    mount.hidden = false;
+
+    let videoId = song.videoId || null;
+    if (!videoId) {
+      const hit = await searchPipedKaraokeVideo(song.titleEn || song.title);
+      if (hit) {
+        videoId = hit.videoId;
+        if (hit.durationSec) {
+          state.activeDuration = hit.durationSec;
+          $("stageTimeLabel").textContent = `0:00 / ${fmtTime(state.activeDuration)}`;
+        }
+      }
+    }
+
+    if (videoId && window.YT && typeof window.YT.Player === "function") {
+      $("ytModeCaption").textContent = `🎬 Full Telugu Karaoke loaded (${state.activeDuration ? fmtTime(state.activeDuration) : "3–5 min"})! Play above & record below.`;
+      ytPlayerInstance = new window.YT.Player("youtubePlayerMount", {
+        videoId,
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+        events: {
+          onReady: (ev) => {
+            const dur = ev.target.getDuration && ev.target.getDuration();
+            if (dur && dur > 30) {
+              state.activeDuration = dur;
+              $("stageTimeLabel").textContent = `0:00 / ${fmtTime(dur)}`;
+              $("ytModeCaption").textContent = `🎬 Full Telugu Karaoke ready (${fmtTime(dur)})! Play above & tap పాడండి / Record.`;
+            }
+          },
+        },
+      });
+      ytTimePollTimer = setInterval(() => {
+        if (!ytPlayerInstance || !ytPlayerInstance.getCurrentTime) return;
+        try {
+          const cur = ytPlayerInstance.getCurrentTime() || 0;
+          const dur = (ytPlayerInstance.getDuration && ytPlayerInstance.getDuration()) || state.activeDuration || 240;
+          if (dur > 30) state.activeDuration = dur;
+          if (!state.isRecording && cur > 0.2) {
+            $("stageProgFill").style.width = `${Math.min(100, (cur / dur) * 100).toFixed(1)}%`;
+            $("stageTimeLabel").textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+            const hasTimes = state.activeLyrics.some((l) => l.time !== null && !isNaN(l.time));
+            if (hasTimes) {
+              let idx = 0;
+              for (let i = 0; i < state.activeLyrics.length; i++) {
+                if (state.activeLyrics[i].time !== null && state.activeLyrics[i].time <= cur) idx = i;
+              }
+              highlightStageLine(idx);
+            }
+          }
+        } catch {}
+      }, 400);
+    } else {
+      mount.hidden = true;
+      fallbackIframe.hidden = false;
+      fallbackIframe.src = videoId
+        ? `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`
+        : `https://www.youtube.com/embed?listType=search&list=${q}`;
+      $("ytModeCaption").textContent = "🎬 Full-Length YouTube Karaoke Search Player ready (plays complete 3–5 min track)!";
+    }
   }
 
   function applyStageModeUI(mode) {
@@ -701,9 +856,10 @@
 
     if (isYt && state.activeSong) {
       loadYouTubeKaraokeEmbed(state.activeSong);
-      setStageStatus("🎬 Full Telugu Karaoke video ready! Play the video above & tap <strong>పాడండి / Record</strong> to record your voice.");
+      setStageStatus("🎤 Full-Length Telugu Karaoke Track active (NO 30s previews)! Play above & tap <strong>పాడండి / Record</strong>.");
       $("startRecordBtn").disabled = false;
     } else if (!isYt && state.activeSourceLabel) {
+      destroyYtPlayer();
       setStageStatus(state.activeSourceLabel);
     }
   }
@@ -711,6 +867,7 @@
   async function openSingingStage(song) {
     stopAllStageAudio();
     stopMixPreview();
+    destroyYtPlayer();
     state.activeSong = song;
     state.activeMusicBuffer = null;
     state.activeMusicFallbackUrl = "";
@@ -719,6 +876,7 @@
     state.vocalBlob = null;
     state.vocalBuffer = null;
     state.activeSourceLabel = "";
+    state.activeDuration = song.durationSec || 240;
 
     const stThumb = $("stageThumb");
     if (song.coverUrl) {
@@ -733,7 +891,7 @@
       : song.titleTe || song.title;
     $("stageSongSub").textContent = `${song.movie || ""}${song.singer ? " • " + song.singer : ""}`;
     $("stageProgFill").style.width = "0%";
-    $("stageTimeLabel").textContent = "0:00 / --:--";
+    $("stageTimeLabel").textContent = `0:00 / ${song.duration || "--:--"}`;
     $("startRecordBtn").disabled = true;
     $("pauseResumeBtn").disabled = true;
     $("restartSongBtn").disabled = true;
@@ -741,18 +899,16 @@
     $("stageDiscardBtn").disabled = true;
     $("pasteLyricsDrawer").hidden = true;
 
-    // Reset Vocal Remover cleanly (leave OFF for pure synth instrumentals)
     state.vocalRemoverOn = song.sourceType === "custom" || song.sourceType === "full-stream";
     state.vrStrength = state.vocalRemoverOn ? 85 : 0;
     updateVocalRemoverUI();
 
-    applyStageModeUI("vocal-remover");
     renderStageLyrics();
     drawIdleVisualizer();
     showView("stageView");
-    setStageStatus("⏳ Loading full Telugu track & auto-synced lyrics...");
+    setStageStatus("⏳ Loading full-length Telugu track & Telugu-only lyrics...");
 
-    // Kick off LRCLIB auto-fetch in parallel so lyrics appear immediately!
+    // Start strict Telugu-only LRCLIB auto-fetch in parallel
     autoFetchLyricsForSong(song);
 
     try {
@@ -761,79 +917,40 @@
         state.activeMusicBuffer = await renderSynthToBuffer(song.synth);
         state.activeDuration = state.activeMusicBuffer.duration;
         state.activeSourceLabel = "🎶 Built-in instrumental ready (no vocals!). Tap <strong>పాడండి / Record</strong>.";
+        applyStageModeUI("vocal-remover");
       } else if (song.sourceType === "custom" && song.blob) {
         const arr = await song.blob.arrayBuffer();
         state.activeMusicBuffer = await ctx.decodeAudioData(arr.slice(0));
         state.activeDuration = state.activeMusicBuffer.duration;
         state.activeSourceLabel = `📂 Full song loaded (${fmtTime(state.activeDuration)})! Toggle <strong>Vocal Remover</strong> & sing.`;
-      } else {
-        // Resolve full-length stream (Saavn -> existing fullStreamUrl -> iTunes fallback)
-        let streamUrl = song.fullStreamUrl || "";
-        let isFull = Boolean(song.fullStreamUrl);
-        if (!streamUrl && song.searchQuery) {
-          const hits = await fetchFullSongFromSaavn(song.searchQuery);
-          if (hits.length) {
-            streamUrl = hits[0].fullStreamUrl;
-            isFull = true;
-            if (!song.coverUrl && hits[0].coverUrl) {
-              song.coverUrl = hits[0].coverUrl;
-              stThumb.innerHTML = `<img src="${escapeHtml(song.coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />`;
-            }
-          }
-        }
-        if (!streamUrl && song.previewUrl) {
-          streamUrl = song.previewUrl;
-        }
-        if (!streamUrl && song.searchQuery) {
-          try {
-            const it = await fetchJsonWithTimeout(
-              `https://itunes.apple.com/search?term=${encodeURIComponent(song.searchQuery)}&media=music&entity=song&country=IN&limit=3`,
-              4500
-            );
-            const t = (it.results || []).find((x) => x.previewUrl);
-            if (t) {
-              streamUrl = t.previewUrl;
-              if (!song.coverUrl && t.artworkUrl100) {
-                song.coverUrl = t.artworkUrl100.replace("100x100bb", "300x300bb");
-                stThumb.innerHTML = `<img src="${escapeHtml(song.coverUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />`;
-              }
-            }
-          } catch {}
-        }
-
-        if (!streamUrl) {
-          // No direct MP3 stream reachable — switch cleanly to Full YouTube Karaoke Track!
-          state.activeDuration = 240;
-          state.activeSourceLabel = "🎬 Direct MP3 unavailable — switched to Full 4-Min YouTube Karaoke Track!";
-          applyStageModeUI("youtube-karaoke");
-          $("stageTimeLabel").textContent = "0:00 / ~4:00";
-          $("startRecordBtn").disabled = false;
-          return;
-        }
-
+        applyStageModeUI("vocal-remover");
+      } else if (song.sourceType === "full-stream" && song.fullStreamUrl) {
         try {
-          const r = await fetch(streamUrl, { mode: "cors" });
+          const r = await fetch(song.fullStreamUrl, { mode: "cors" });
           if (!r.ok) throw new Error("CORS");
           const arr = await r.arrayBuffer();
           state.activeMusicBuffer = await ctx.decodeAudioData(arr.slice(0));
           state.activeDuration = state.activeMusicBuffer.duration;
-          state.activeSourceLabel = isFull
-            ? `🎧 Full ${fmtTime(state.activeDuration)} song ready with real-time <strong>Vocal Remover</strong>!`
-            : `🎵 30s preview loaded (tap <strong>Karaoke Track</strong> tab above for full 4-min video!).`;
+          state.activeSourceLabel = `🎧 Full ${fmtTime(state.activeDuration)} song ready with real-time <strong>Vocal Remover</strong>!`;
+          applyStageModeUI("vocal-remover");
         } catch {
-          state.activeMusicFallbackUrl = streamUrl;
-          state.activeDuration = isFull ? 220 : 30;
-          state.activeSourceLabel = isFull
-            ? `🎧 Full song stream ready! (For best Vocal Remover cancellation, upload MP3 from device.)`
-            : `🎵 30s preview ready — switch to <strong>Karaoke Track (Full 4 Min)</strong> tab above for full length!`;
+          state.activeMusicFallbackUrl = song.fullStreamUrl;
+          state.activeSourceLabel = "🎧 Full-length song stream ready! (For best Vocal Remover cancellation, upload MP3 from device or switch to Karaoke Video tab.)";
+          applyStageModeUI("vocal-remover");
         }
+      } else {
+        // Commercial Telugu movie hits / YouTube songs -> ALWAYS load FULL 3-5 min YouTube Karaoke Track (NO 30s previews ever!)
+        state.activeSourceLabel = "🎵 Tip: Upload a local full MP3 file to use the real-time Web Audio Vocal Remover, or sing with the full 3–5 min YouTube Karaoke tab!";
+        applyStageModeUI("youtube-karaoke");
+        $("stageTimeLabel").textContent = `0:00 / ${song.duration || "~4:00"}`;
+        $("startRecordBtn").disabled = false;
+        return;
       }
 
       setStageStatus(state.activeSourceLabel);
       $("stageTimeLabel").textContent = `0:00 / ${fmtTime(state.activeDuration)}`;
       $("startRecordBtn").disabled = false;
     } catch {
-      state.activeDuration = 240;
       applyStageModeUI("youtube-karaoke");
       $("startRecordBtn").disabled = false;
     }

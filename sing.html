@@ -125,10 +125,10 @@
             <button type="button" class="btn btn-sm" id="backToLibraryBtn">← పాటల లిస్ట్‌కి వెళ్ళండి</button>
           </div>
 
-          <!-- Dual Mode Switcher: Full Song + Vocal Remover vs Full YouTube Karaoke Track (No Vocals) -->
+          <!-- Dual Mode Switcher: Full Telugu Karaoke Track vs Full Original Song + Vocal Remover -->
           <div class="source-mode-tabs" role="tablist" aria-label="Backing Track Mode">
-            <button type="button" class="source-mode-btn active" id="modeVocalRemoverBtn">🎧 Full Song + Vocal Remover</button>
-            <button type="button" class="source-mode-btn" id="modeKaraokeYtBtn">🎬 Karaoke Track (No Vocals — Full 4 Min)</button>
+            <button type="button" class="source-mode-btn active" id="modeKaraokeYtBtn">🎤 Telugu Karaoke Track (Full Song, No Vocals)</button>
+            <button type="button" class="source-mode-btn" id="modeVocalRemoverBtn">🎵 Full Original Song (With Vocal Remover)</button>
           </div>
 
           <div class="headphone-tip">
@@ -143,16 +143,20 @@
           <!-- Optional Full-Length YouTube Karaoke Embed (shown in Karaoke Track mode) -->
           <div id="youtubeKaraokeWrap" hidden>
             <div class="youtube-embed-box">
+              <div id="youtubePlayerMount" style="width:100%;height:100%;"></div>
               <iframe
                 id="youtubeKaraokeIframe"
                 title="Telugu Karaoke Full Track"
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowfullscreen
+                hidden
               ></iframe>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:0.78rem;color:var(--muted);">
-              <span>🎬 Full Telugu karaoke video loaded! Play it above &amp; tap <strong>Start Singing / Record</strong> below to record your voice.</span>
-              <a id="openYtSearchLink" href="https://www.youtube.com" target="_blank" rel="noopener" class="btn btn-sm">Open on YouTube ↗</a>
+              <span id="ytModeCaption">🎬 Full 3–5 min Telugu track loaded! Press play above &amp; tap <strong>పాడండి / Record</strong> below.</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <a id="openYtSearchLink" href="https://www.youtube.com" target="_blank" rel="noopener" class="btn btn-sm">Open on YouTube ↗</a>
+              </div>
             </div>
           </div>
 
@@ -189,7 +193,8 @@
               English Transliteration
             </label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm" id="refetchLyricsBtn">🔄 Auto-Fetch Lyrics</button>
+              <button type="button" class="btn btn-sm" id="refetchLyricsBtn">🔄 Telugu Lyrics</button>
+              <a class="btn btn-sm" id="googleTeluguLyricsBtn" href="https://www.google.com/search?q=telugu+lyrics" target="_blank" rel="noopener">🔍 Search Google Telugu Lyrics ↗</a>
               <button type="button" class="btn btn-sm" id="togglePasteLyricsBtn">✏️ Paste / Edit Lyrics</button>
               <button type="button" class="btn btn-sm" id="manualNextLineBtn">Next Line ↓</button>
             </div>
@@ -300,6 +305,7 @@
 
     <div class="countdown-overlay" id="countdownOverlay" hidden>3</div>
 
+    <script src="https://www.youtube.com/iframe_api" async></script>
     <script src="js/songs.js"></script>
     <script src="js/sing-app.js"></script>
   </body>
