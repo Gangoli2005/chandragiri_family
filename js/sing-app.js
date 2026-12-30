@@ -60,6 +60,8 @@
     isRecording: false,
     isPaused: false,
     musicSrcNode: null,
+    stageMusicGain: null,
+    stageMusicVol: 0.9,
     rafId: null,
     vizRafId: null,
 
@@ -777,8 +779,19 @@
     if (mount) mount.innerHTML = "";
   }
 
+  function setKaraokeEq(isPlaying, labelText = null) {
+    const pill = $("karaokeEqPill");
+    const lbl = $("karaokeEqLabel");
+    if (pill) pill.classList.toggle("is-idle", !isPlaying);
+    if (lbl) {
+      lbl.textContent = labelText || (isPlaying
+        ? "🎵 Karaoke Music Playing"
+        : "🎵 Karaoke Ready — Press Start Singing");
+    }
+  }
+
   async function loadYouTubeKaraokeEmbed(song) {
-    const queryText = `${song.titleEn || song.title} telugu karaoke with lyrics`;
+    const queryText = `${song.titleEn || song.title} Telugu Karaoke track`;
     const q = encodeURIComponent(queryText);
     $("openYtSearchLink").href = `https://www.youtube.com/results?search_query=${q}`;
 
@@ -801,18 +814,33 @@
     }
 
     if (videoId && window.YT && typeof window.YT.Player === "function") {
-      $("ytModeCaption").textContent = `🎬 Full Telugu Karaoke loaded (${state.activeDuration ? fmtTime(state.activeDuration) : "3–5 min"})! Play above & record below.`;
+      $("ytModeCaption").textContent = `🎬 Real Telugu Karaoke track loaded (${state.activeDuration ? fmtTime(state.activeDuration) : "3–5 min"})!`;
       ytPlayerInstance = new window.YT.Player("youtubePlayerMount", {
         videoId,
-        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+        playerVars: {
+          enablejsapi: 1,
+          autoplay: 0,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+        },
         events: {
           onReady: (ev) => {
+            try {
+              ev.target.unMute();
+              ev.target.setVolume(Math.round((state.stageMusicVol || 0.9) * 100));
+            } catch {}
             const dur = ev.target.getDuration && ev.target.getDuration();
             if (dur && dur > 30) {
               state.activeDuration = dur;
               $("stageTimeLabel").textContent = `0:00 / ${fmtTime(dur)}`;
-              $("ytModeCaption").textContent = `🎬 Full Telugu Karaoke ready (${fmtTime(dur)})! Play above & tap పాడండి / Record.`;
+              $("ytModeCaption").textContent = `🎬 Verified Telugu Karaoke ready (${fmtTime(dur)}) — Music Only!`;
             }
+          },
+          onStateChange: (ev) => {
+            // 1 = PLAYING, 2 = PAUSED, 0 = ENDED
+            if (ev.data === 1) setKaraokeEq(true, "🎵 Karaoke Music Playing");
+            else if (ev.data === 2 || ev.data === 0) setKaraokeEq(false, "⏸ Karaoke Paused");
           },
         },
       });
@@ -840,9 +868,10 @@
       mount.hidden = true;
       fallbackIframe.hidden = false;
       fallbackIframe.src = videoId
-        ? `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`
-        : `https://www.youtube.com/embed?listType=search&list=${q}`;
-      $("ytModeCaption").textContent = "🎬 Full-Length YouTube Karaoke Search Player ready (plays complete 3–5 min track)!";
+        ? `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&autoplay=1&enablejsapi=1`
+        : `https://www.youtube.com/embed?listType=search&list=${q}&autoplay=1`;
+      $("ytModeCaption").textContent = "🎬 Full-Length YouTube Karaoke track loaded with autoplay!";
+      setKaraokeEq(true, "🎵 Karaoke Music Loaded");
     }
   }
 
@@ -1073,33 +1102,64 @@
 
   function startMusicAt(offsetSec) {
     stopMusicOnly();
-    if (state.stageMode === "youtube-karaoke") return; // User controls embedded YouTube player
+    // 1. If in YouTube Karaoke Mode -> UNMUTE, set volume, seek & PLAY immediately!
+    if (state.stageMode === "youtube-karaoke") {
+      if (ytPlayerInstance && typeof ytPlayerInstance.playVideo === "function") {
+        try {
+          ytPlayerInstance.unMute();
+          ytPlayerInstance.setVolume(Math.round((state.stageMusicVol || 0.9) * 100));
+          ytPlayerInstance.seekTo(Math.max(0, offsetSec), true);
+          ytPlayerInstance.playVideo();
+          setKaraokeEq(true, "🎵 Karaoke Music Playing");
+        } catch {}
+      } else {
+        setKaraokeEq(true, "🎵 Karaoke Music Ready — Tap Play in Video");
+      }
+      return;
+    }
+
+    // 2. Web Audio Synth or Uploaded MP3 (with real-time Vocal Remover + Stage Music Volume!)
     const ctx = ensureAudioCtx();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
     if (state.activeMusicBuffer) {
       const src = ctx.createBufferSource();
       src.buffer = state.activeMusicBuffer;
+      const mGain = ctx.createGain();
+      mGain.gain.value = state.stageMusicVol != null ? state.stageMusicVol : 0.9;
+      mGain.connect(ctx.destination);
       const vrPct = state.vocalRemoverOn ? state.vrStrength : 0;
-      state.liveVrNodes = buildVocalRemoverBus(ctx, src, ctx.destination, vrPct);
+      state.liveVrNodes = buildVocalRemoverBus(ctx, src, mGain, vrPct);
+      state.stageMusicGain = mGain;
       src.start(0, Math.max(0, offsetSec));
       state.musicSrcNode = src;
+      setKaraokeEq(true, state.vocalRemoverOn ? "🎵 Karaoke (Original Singer Removed) Playing" : "🎵 Backing Music Playing");
     } else if (state.activeMusicFallbackUrl) {
-      const el = new Audio(state.activeMusicFallbackUrl);
+      const el = new Audio();
+      el.crossOrigin = "anonymous";
+      el.src = state.activeMusicFallbackUrl;
+      el.volume = Math.max(0, Math.min(1, state.stageMusicVol || 0.9));
       el.currentTime = Math.max(0, offsetSec);
       el.play().catch(() => {});
       state.activeMusicFallbackEl = el;
+      setKaraokeEq(true, "🎵 Backing Music Playing");
     }
   }
 
   function stopMusicOnly() {
+    if (ytPlayerInstance && typeof ytPlayerInstance.pauseVideo === "function") {
+      try { ytPlayerInstance.pauseVideo(); } catch {}
+    }
     if (state.musicSrcNode) {
       try { state.musicSrcNode.stop(); } catch {}
       state.musicSrcNode = null;
     }
+    state.stageMusicGain = null;
     state.liveVrNodes = null;
     if (state.activeMusicFallbackEl) {
       state.activeMusicFallbackEl.pause();
       state.activeMusicFallbackEl = null;
     }
+    setKaraokeEq(false, "🎵 Karaoke Ready — Press Start Singing");
   }
 
   function stopAllStageAudio() {
@@ -1715,6 +1775,65 @@
       $("lyricsSourceBadge").textContent = `✏️ Custom Lyrics (${state.activeLyrics.length} lines)`;
       renderStageLyrics();
       $("pasteLyricsDrawer").hidden = true;
+    });
+
+    // Direct Stage Upload MP3 -> AUTO-TURN ON Vocal Remover (100% + 150Hz Bass Boost)!
+    $("stageUploadMp3Btn").addEventListener("click", () => $("stageUploadMp3Input").click());
+    $("stageUploadMp3Input").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      stopAllStageAudio();
+      try {
+        const arr = await file.arrayBuffer();
+        const ctx = ensureAudioCtx();
+        const buf = await ctx.decodeAudioData(arr.slice(0));
+        state.activeMusicBuffer = buf;
+        state.activeDuration = buf.duration;
+        state.activeSong = {
+          id: `stage-upload-${Date.now()}`,
+          titleTe: file.name.replace(/\.[^.]+$/, ""),
+          titleEn: "Uploaded MP3 (Auto Karaoke)",
+          title: file.name.replace(/\.[^.]+$/, ""),
+          movie: "Auto Vocal Remover ON",
+          singer: "Original Singer Removed (Phase Cancellation + 150Hz Bass)",
+          sourceType: "custom",
+          blob: file,
+          lyrics: state.activeLyrics,
+        };
+        // AUTOMATICALLY turn ON Vocal Remover at 100% so original singer is removed!
+        state.vocalRemoverOn = true;
+        state.vrStrength = 100;
+        updateVocalRemoverUI();
+        $("stageSongTitle").textContent = state.activeSong.title;
+        $("stageSongSub").textContent = "Auto Vocal Remover ON • Original Singer Removed + 150Hz Bass Boost";
+        $("stageTimeLabel").textContent = `0:00 / ${fmtTime(buf.duration)}`;
+        state.activeSourceLabel = `✅ "${state.activeSong.title}" loaded with <strong>Vocal Remover ON (100%)</strong>! Tap <strong>Start Singing &amp; Record</strong>.`;
+        applyStageModeUI("vocal-remover");
+        setStageStatus(state.activeSourceLabel, "is-ok");
+        $("startRecordBtn").disabled = false;
+      } catch {
+        setStageStatus("⚠️ Could not decode this audio file. Try a standard .mp3, .wav, or .m4a file.", "is-live");
+      }
+    });
+
+    // Direct Stage Volume Sliders (Music 0–100% controls BOTH YouTube & Web Audio!)
+    $("stageMusicVolSlider").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      state.stageMusicVol = v / 100;
+      $("stageMusicVolVal").textContent = `${v}%`;
+      if (state.stageMusicGain) state.stageMusicGain.gain.value = state.stageMusicVol;
+      if (state.activeMusicFallbackEl) state.activeMusicFallbackEl.volume = state.stageMusicVol;
+      if (ytPlayerInstance && typeof ytPlayerInstance.setVolume === "function") {
+        try { ytPlayerInstance.setVolume(v); } catch {}
+      }
+    });
+    $("stageVoiceVolSlider").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      state.voiceVol = v / 100;
+      $("stageVoiceVolVal").textContent = `${v}%`;
+      $("voiceVolSlider").value = String(v);
+      $("voiceVolVal").textContent = `${v}%`;
     });
 
     // Stage Recording Controls

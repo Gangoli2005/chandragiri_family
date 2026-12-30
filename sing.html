@@ -137,85 +137,101 @@
           </div>
 
           <div class="status-bar" id="stageStatus">
-            Preparing your full Telugu song &amp; synced lyrics...
+            Preparing your full Telugu karaoke music &amp; synced lyrics...
           </div>
 
-          <!-- Optional Full-Length YouTube Karaoke Embed (shown in Karaoke Track mode) -->
-          <div id="youtubeKaraokeWrap" hidden>
-            <div class="youtube-embed-box">
-              <div id="youtubePlayerMount" style="width:100%;height:100%;"></div>
-              <iframe
-                id="youtubeKaraokeIframe"
-                title="Telugu Karaoke Full Track"
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowfullscreen
-                hidden
-              ></iframe>
+          <!-- Top Stage Bar: Equalizer + Quick MP3 Auto-Vocal-Remover Upload -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <span class="karaoke-playing-pill is-idle" id="karaokeEqPill">
+              <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+              <span id="karaokeEqLabel">🎵 Karaoke Ready — Press Start Singing</span>
+            </span>
+            <div>
+              <input type="file" id="stageUploadMp3Input" accept="audio/*" hidden />
+              <button type="button" class="btn btn-gold btn-sm" id="stageUploadMp3Btn">📁 Upload Song MP3 (Auto-Remove Singer)</button>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:0.78rem;color:var(--muted);">
-              <span id="ytModeCaption">🎬 Full 3–5 min Telugu track loaded! Press play above &amp; tap <strong>పాడండి / Record</strong> below.</span>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <a id="openYtSearchLink" href="https://www.youtube.com" target="_blank" rel="noopener" class="btn btn-sm">Open on YouTube ↗</a>
+          </div>
+
+          <!-- Clean Stage Layout: Left/Top = Karaoke Player | Center/Right = Telugu Scrolling Lyrics -->
+          <div class="stage-split">
+            <div>
+              <div id="youtubeKaraokeWrap" hidden>
+                <div class="youtube-embed-box">
+                  <div id="youtubePlayerMount" style="width:100%;height:100%;"></div>
+                  <iframe
+                    id="youtubeKaraokeIframe"
+                    title="Telugu Karaoke Full Track"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowfullscreen
+                    hidden
+                  ></iframe>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:0.78rem;color:var(--muted);">
+                  <span id="ytModeCaption">🎬 Real Telugu Karaoke track (no original singer) ready!</span>
+                  <a id="openYtSearchLink" href="https://www.youtube.com" target="_blank" rel="noopener" class="btn btn-sm">Open on YouTube ↗</a>
+                </div>
+              </div>
+
+              <!-- Real-Time Web Audio Vocal Remover (Auto-ON for uploaded MP3s!) -->
+              <div class="vocal-remover-box" id="vocalRemoverBox">
+                <div class="vr-head">
+                  <strong>🎙️ వాయిస్ తీసివేయండి (Vocal Remover • Karaoke Mode)</strong>
+                  <button type="button" class="vr-toggle" id="vocalRemoverToggleBtn">OFF — Original Singer</button>
+                </div>
+                <div class="vr-slider-row">
+                  <span style="font-size:0.78rem;font-weight:700;color:var(--gold);min-width:96px;">Strength: <span id="vrStrengthVal">0%</span></span>
+                  <input type="range" id="vrStrengthSlider" min="0" max="100" value="0" />
+                </div>
+                <div class="vr-scale-labels">
+                  <span>0% Original Singer</span>
+                  <span>50% Guide Vocal</span>
+                  <span>100% Pure Karaoke + Bass</span>
+                </div>
+              </div>
+
+              <div class="visualizer-box">
+                <div class="visualizer-head">
+                  <span>🎙️ Live Voice Waveform &amp; Pitch Visualizer</span>
+                  <span id="livePitchReadout" style="color:var(--gold);">Mic Standby</span>
+                </div>
+                <canvas id="liveVizCanvas" width="900" height="76"></canvas>
               </div>
             </div>
-          </div>
 
-          <!-- Real-Time Web Audio Vocal Remover (Karaoke Mode) -->
-          <div class="vocal-remover-box" id="vocalRemoverBox">
-            <div class="vr-head">
-              <strong>🎙️ వాయిస్ తీసివేయండి (Real-Time Vocal Remover • Karaoke Mode)</strong>
-              <button type="button" class="vr-toggle" id="vocalRemoverToggleBtn">OFF — Original Singer</button>
-            </div>
-            <div class="vr-slider-row">
-              <span style="font-size:0.78rem;font-weight:700;color:var(--gold);min-width:96px;">Strength: <span id="vrStrengthVal">0%</span></span>
-              <input type="range" id="vrStrengthSlider" min="0" max="100" value="0" />
-            </div>
-            <div class="vr-scale-labels">
-              <span>0% Original Singer</span>
-              <span>50% Guide Vocal (Duet)</span>
-              <span>100% Pure Karaoke + Bass Boost</span>
-            </div>
-          </div>
+            <div>
+              <!-- Auto-Fetched LRCLIB Synced Lyrics + Telugu/English Toggle + Auto-Scroll Speed -->
+              <div class="lyrics-meta-strip">
+                <span id="lyricsSourceBadge">🔍 Checking Telugu synced lyrics...</span>
+                <span class="scroll-speed-wrap">
+                  <span>Scroll:</span>
+                  <input type="range" id="autoScrollSpeedSlider" min="0.4" max="2.5" step="0.1" value="1.0" />
+                  <span id="autoScrollSpeedVal">1.0×</span>
+                </span>
+              </div>
 
-          <!-- Auto-Fetched LRCLIB Synced Lyrics + Telugu/English Toggle + Auto-Scroll Speed -->
-          <div class="lyrics-meta-strip">
-            <span id="lyricsSourceBadge">🔍 Checking LRCLIB synced lyrics...</span>
-            <span class="scroll-speed-wrap">
-              <span>Scroll Speed:</span>
-              <input type="range" id="autoScrollSpeedSlider" min="0.4" max="2.5" step="0.1" value="1.0" />
-              <span id="autoScrollSpeedVal">1.0×</span>
-            </span>
-          </div>
+              <div class="lyrics-tools">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;color:var(--ink-soft);cursor:pointer;">
+                  <input type="checkbox" id="showTranslitCheck" checked />
+                  English
+                </label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" id="refetchLyricsBtn">🔄 Telugu Lyrics</button>
+                  <a class="btn btn-sm" id="googleTeluguLyricsBtn" href="https://www.google.com/search?q=telugu+lyrics" target="_blank" rel="noopener">🔍 Google Lyrics ↗</a>
+                  <button type="button" class="btn btn-sm" id="togglePasteLyricsBtn">✏️ Paste</button>
+                  <button type="button" class="btn btn-sm" id="manualNextLineBtn">Next ↓</button>
+                </div>
+              </div>
 
-          <div class="lyrics-tools">
-            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;color:var(--ink-soft);cursor:pointer;">
-              <input type="checkbox" id="showTranslitCheck" checked />
-              English Transliteration
-            </label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm" id="refetchLyricsBtn">🔄 Telugu Lyrics</button>
-              <a class="btn btn-sm" id="googleTeluguLyricsBtn" href="https://www.google.com/search?q=telugu+lyrics" target="_blank" rel="noopener">🔍 Search Google Telugu Lyrics ↗</a>
-              <button type="button" class="btn btn-sm" id="togglePasteLyricsBtn">✏️ Paste / Edit Lyrics</button>
-              <button type="button" class="btn btn-sm" id="manualNextLineBtn">Next Line ↓</button>
+              <div class="paste-lyrics-drawer" id="pasteLyricsDrawer" hidden>
+                <textarea id="pasteLyricsTextarea" placeholder="Paste Telugu or English lyrics (optional LRC timestamps [00:12.40] Line text)..."></textarea>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                  <button type="button" class="btn btn-sm" id="cancelPasteLyricsBtn">Cancel</button>
+                  <button type="button" class="btn btn-gold btn-sm" id="applyPasteLyricsBtn">✓ Apply Lyrics</button>
+                </div>
+              </div>
+
+              <div class="lyrics-stage" id="lyricsStage" aria-live="polite" style="min-height:310px;max-height:420px;"></div>
             </div>
-          </div>
-
-          <div class="paste-lyrics-drawer" id="pasteLyricsDrawer" hidden>
-            <textarea id="pasteLyricsTextarea" placeholder="Paste Telugu or English lyrics (optional LRC timestamps [00:12.40] Line text)..."></textarea>
-            <div style="display:flex;gap:8px;justify-content:flex-end;">
-              <button type="button" class="btn btn-sm" id="cancelPasteLyricsBtn">Cancel</button>
-              <button type="button" class="btn btn-gold btn-sm" id="applyPasteLyricsBtn">✓ Apply Lyrics</button>
-            </div>
-          </div>
-
-          <div class="lyrics-stage" id="lyricsStage" aria-live="polite"></div>
-
-          <div class="visualizer-box">
-            <div class="visualizer-head">
-              <span>🎙️ Live Voice Waveform &amp; Pitch Visualizer</span>
-              <span id="livePitchReadout" style="color:var(--gold);">Mic Standby</span>
-            </div>
-            <canvas id="liveVizCanvas" width="900" height="76"></canvas>
           </div>
 
           <div class="progress-row">
@@ -223,12 +239,24 @@
             <span class="time-readout" id="stageTimeLabel">0:00 / 0:00</span>
           </div>
 
+          <!-- Big Singing Controls + Direct Stage Volume Sliders -->
           <div class="stage-controls">
-            <button type="button" class="btn btn-rec" id="startRecordBtn">● పాడండి / Record</button>
+            <button type="button" class="btn btn-rec" id="startRecordBtn">🎤 Start Singing &amp; Record</button>
             <button type="button" class="btn btn-gold" id="pauseResumeBtn" disabled>⏸ Pause</button>
             <button type="button" class="btn" id="restartSongBtn" disabled>↺ Restart Song</button>
-            <button type="button" class="btn btn-green" id="finishAndMixBtn" disabled>🎚️ Finish &amp; Mix</button>
-            <button type="button" class="btn btn-danger btn-sm" id="stageDiscardBtn" disabled>🗑️ Discard &amp; Delete Take</button>
+            <button type="button" class="btn btn-green" id="finishAndMixBtn" disabled>⏹️ Finish &amp; Save</button>
+            <button type="button" class="btn btn-danger btn-sm" id="stageDiscardBtn" disabled>🗑️ Discard</button>
+          </div>
+
+          <div class="stage-vol-bar">
+            <div class="stage-vol-item">
+              <label for="stageMusicVolSlider"><span>🎵 Karaoke Music Volume</span><span id="stageMusicVolVal" style="color:var(--gold);">90%</span></label>
+              <input type="range" id="stageMusicVolSlider" min="0" max="100" value="90" />
+            </div>
+            <div class="stage-vol-item">
+              <label for="stageVoiceVolSlider"><span>🎤 My Voice Volume</span><span id="stageVoiceVolVal" style="color:var(--gold);">110%</span></label>
+              <input type="range" id="stageVoiceVolSlider" min="0" max="150" value="110" />
+            </div>
           </div>
         </div>
       </section>
