@@ -1226,6 +1226,7 @@
     const muteBtn = $("welcomeMuteBtn");
     const progressFill = $("welcomeProgressFill");
     const errorEnterBtn = $("welcomeErrorEnterBtn");
+    const skipBtn = $("welcomeSkipBtn");
     const replayBtn = $("replayWelcomeBtn");
 
     if (!overlay || !video || !titleStage || !videoStage) {
@@ -1383,6 +1384,7 @@
     });
 
     if (errorEnterBtn) errorEnterBtn.addEventListener("click", openMainWebsite);
+    if (skipBtn) skipBtn.addEventListener("click", openMainWebsite);
     if (replayBtn) replayBtn.addEventListener("click", startIntro);
     video.addEventListener("click", () => {
       if (video.paused && !revealed && stage2Started) tryPlayWithSound();

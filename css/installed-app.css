@@ -10,7 +10,8 @@
 
 /* Hide App Chrome outside installed app mode */
 .cf-app-topbar,
-.cf-app-tabbar {
+.cf-app-tabbar,
+.welcome-skip-btn {
   display: none !important;
 }
 
@@ -287,11 +288,52 @@ body.is-installed-app .hero-bg {
   inset: 0 !important;
   height: 100% !important;
 }
+/* Hide bottom tab bar & install banner WHILE welcome intro video is playing so nothing overlaps Skip/Enter! */
+body.is-installed-app.intro-active .cf-app-tabbar,
+body.is-installed-app.intro-active .cf-mobile-bottom-nav,
+body.is-installed-app.intro-active .cf-install-banner,
+body.is-installed-app.intro-active .preview-celebration-btn {
+  display: none !important;
+}
+body.is-installed-app .welcome-intro {
+  z-index: 950 !important;
+}
+body.is-installed-app .welcome-skip-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 24px;
+  margin: 0 auto calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: 999px;
+  border: 1.5px solid #fde68a;
+  background: rgba(15, 76, 92, 0.92);
+  color: #ffffff;
+  font-family: "Poppins", "Noto Sans Telugu", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  position: relative;
+  z-index: 10;
+}
+body.is-installed-app .welcome-error-btn {
+  position: relative !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+  margin: 0 auto calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 10 !important;
+}
 body.is-installed-app .welcome-video-stage {
   padding-top: calc(76px + env(safe-area-inset-top, 0px)) !important;
-  padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)) !important;
   overflow-y: auto !important;
-  align-items: flex-start !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start !important;
 }
 body.is-installed-app .welcome-split {
   width: 100% !important;

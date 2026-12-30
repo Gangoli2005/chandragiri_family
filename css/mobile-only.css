@@ -111,6 +111,13 @@
     padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
+  /* Hide bottom nav & install banner while welcome intro video plays so buttons never overlap */
+  body.intro-active .cf-mobile-bottom-nav,
+  body.intro-active .cf-install-banner,
+  body.intro-active .preview-celebration-btn {
+    display: none !important;
+  }
+
   /* Replace top desktop navbars with one sleek 56px Native Mobile App Header */
   header.cf-nav-bar,
   header.site-header {
