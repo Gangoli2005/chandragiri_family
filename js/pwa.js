@@ -165,11 +165,17 @@ window.CF_PWA = (function () {
   function updatePushBadges(isActive) {
     document.querySelectorAll("[data-cf-enable-push]").forEach((b) => {
       if (isActive) {
-        b.textContent = "🔔 Family Alerts Active";
-        b.style.background = "#ecfdf5";
-        b.style.borderColor = "#10b981";
-        b.style.color = "#065f46";
-        b.title = "You'll be notified whenever anyone posts or on celebration days!";
+        if (b.classList.contains("cf-atb-icon-btn")) {
+          b.textContent = "🔔";
+          b.classList.add("is-alerts-active");
+          b.title = "Family Alerts Active — You'll be notified when anyone posts!";
+        } else {
+          b.textContent = "🔔 Family Alerts Active";
+          b.style.background = "#ecfdf5";
+          b.style.borderColor = "#10b981";
+          b.style.color = "#065f46";
+          b.title = "You'll be notified whenever anyone posts or on celebration days!";
+        }
       }
     });
     const statusPill = document.getElementById("cfPushStatusBadge");
