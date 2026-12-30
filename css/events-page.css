@@ -1,0 +1,549 @@
+/**
+ * Chandragiri Family — Events & Celebrations Page Styles
+ * Warm ivory (#FFFDF9), deep maroon (#7C2D12), navy (#1E293B), festive gold (#D97706)
+ * Distinct modern designs for Birthdays, Anniversaries, Festivals & Ceremonies!
+ */
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--cf-bg, #fffdf9);
+  color: var(--cf-navy, #1e293b);
+  font-family: var(--cf-font, "Poppins", "Noto Sans Telugu", sans-serif);
+  line-height: 1.58;
+}
+
+.ev-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px 52px;
+}
+
+/* Header Row */
+.ev-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.ev-top-title h1 {
+  margin: 0 0 3px;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  color: var(--cf-maroon, #7c2d12);
+  line-height: 1.3;
+}
+.ev-top-title p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--cf-muted, #64748b);
+}
+.ev-add-btn {
+  min-height: 44px;
+  padding: 9px 20px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c2d12, #d97706);
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(124, 45, 18, 0.22);
+  white-space: nowrap;
+}
+.ev-add-btn:hover { transform: translateY(-1px); }
+
+/* Live Preview Celebration Banner (when tapping Preview on any card) */
+.ev-live-banner {
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #7c2d12, #b45309);
+  color: #fff;
+  border: 2px solid #fde68a;
+  box-shadow: 0 10px 26px rgba(124, 45, 18, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+}
+.ev-live-banner[hidden] { display: none !important; }
+.ev-live-banner--birthday { background: linear-gradient(120deg, #9d174d, #ea580c); }
+.ev-live-banner--anniversary { background: linear-gradient(120deg, #881337, #be185d); }
+.ev-live-banner--festival { background: linear-gradient(120deg, #9a3412, #d97706); }
+.ev-live-banner--ceremony { background: linear-gradient(120deg, #065f46, #0d9488); }
+.ev-live-copy strong { display: block; font-size: 1.05rem; color: #fde68a; }
+.ev-live-copy span { font-size: 0.84rem; color: #fffaf0; }
+.ev-live-close {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #fde68a;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Featured "Coming Up Next" Spotlight Banner */
+.ev-spotlight {
+  border-radius: 24px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #fff6e0 0%, #ffffff 55%, #fff1f2 100%);
+  border: 2px solid #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.14), 0 14px 32px rgba(124, 45, 18, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.ev-spot-media {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ev-spot-photo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 2.5px #d97706, 0 8px 18px rgba(124, 45, 18, 0.18);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #7c2d12, #d97706);
+}
+.ev-spot-duo-heart {
+  margin: 0 -8px;
+  z-index: 2;
+  font-size: 1.15rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+}
+.ev-spot-body {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.ev-spot-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+.ev-pill-next {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #7c2d12;
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ev-pill-countdown {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #9a3412;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid #f59e0b;
+}
+.ev-spot-body h2 {
+  margin: 0;
+  font-family: "Noto Sans Telugu", "Poppins", sans-serif;
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  color: #1e293b;
+  line-height: 1.3;
+}
+.ev-spot-sub {
+  margin: 2px 0 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #7c2d12;
+}
+.ev-spot-msg {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #475569;
+}
+.ev-spot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Shared Small Pill Buttons */
+.ev-btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #eadfcf;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.ev-btn:hover { transform: translateY(-1px); }
+.ev-btn--maroon { background: #7c2d12; border-color: #7c2d12; color: #fff; }
+.ev-btn--gold { background: #fef3c7; border-color: #f59e0b; color: #7c2d12; }
+.ev-btn--wa { background: #1f8a4c; border-color: #1f8a4c; color: #fff; }
+.ev-btn--rose { background: #be123c; border-color: #be123c; color: #fff; }
+.ev-btn--emerald { background: #047857; border-color: #047857; color: #fff; }
+.ev-btn--ghost { background: rgba(255, 255, 255, 0.85); color: #475569; padding: 6px 10px; }
+.ev-btn--bell.is-on { background: #fef3c7; border-color: #d97706; color: #7c2d12; }
+.ev-btn--del { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; padding: 6px 10px; }
+
+/* Filter Bar */
+.ev-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #eadfcf;
+  box-shadow: 0 4px 12px rgba(30, 41, 59, 0.04);
+  margin-bottom: 18px;
+}
+.ev-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-fpill {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #eadfcf;
+  background: #faf4ea;
+  color: #1e293b;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ev-fpill.active {
+  background: #7c2d12;
+  border-color: #7c2d12;
+  color: #fff;
+}
+
+/* Timeline Group Headings */
+.ev-group { margin-bottom: 26px; }
+.ev-group-title {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #7c2d12;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #f5e6cf;
+}
+.ev-group-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #7c2d12;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Card Grid */
+.ev-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+/* Base Medium-Sized Sleek Event Card */
+.ev-card {
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(30, 41, 59, 0.06);
+  border: 1.5px solid #eadfcf;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  position: relative;
+}
+.ev-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(124, 45, 18, 0.11); }
+.ev-card.is-today { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3), 0 10px 24px rgba(124, 45, 18, 0.14); }
+.ev-card-accent { height: 7px; width: 100%; }
+.ev-card-body {
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.ev-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ev-type-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #7c2d12;
+}
+.ev-cd-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #b45309;
+  white-space: nowrap;
+}
+.ev-person-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ev-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  flex-shrink: 0;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px #f59e0b, 0 4px 12px rgba(124, 45, 18, 0.15);
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #c2410c, #f59e0b);
+}
+.ev-duo-wrap {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ev-duo-wrap .ev-avatar {
+  width: 56px;
+  height: 56px;
+  font-size: 0.96rem;
+  box-shadow: 0 0 0 2px #fb7185, 0 4px 10px rgba(190, 24, 93, 0.15);
+  background: linear-gradient(135deg, #9f1239, #fb7185);
+}
+.ev-duo-heart {
+  margin: 0 -6px;
+  z-index: 2;
+  font-size: 0.95rem;
+}
+.ev-info { min-width: 0; flex: 1; }
+.ev-info h3 {
+  margin: 0;
+  font-family: "Noto Sans Telugu", "Poppins", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+}
+.ev-info .ev-en {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #7c2d12;
+}
+.ev-info .ev-meta {
+  display: block;
+  font-size: 0.74rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+.ev-greeting {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #475569;
+  line-height: 1.45;
+}
+.ev-actions {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* 🎂 1. Birthday Card Design (Warm Peach & Gold) */
+.ev-card--birthday {
+  background: linear-gradient(180deg, #fff6ed 0%, #ffffff 56%);
+  border-color: #fdba74;
+}
+.ev-card--birthday .ev-card-accent {
+  background: linear-gradient(90deg, #f97316, #f59e0b, #fb7185);
+}
+.ev-card--birthday .ev-type-badge { background: #ffedd5; color: #9a3412; }
+
+/* 💍 2. Anniversary Card Design (Rose-Gold & Ivory) */
+.ev-card--anniversary {
+  background: linear-gradient(180deg, #fff1f2 0%, #fffdf9 60%);
+  border-color: #fda4af;
+}
+.ev-card--anniversary .ev-card-accent {
+  background: linear-gradient(90deg, #be123c, #fb7185, #d97706);
+}
+.ev-card--anniversary .ev-type-badge { background: #ffe4e6; color: #9f1239; }
+
+/* 🪔 3. Festival Card Design (Traditional Marigold & Maroon) */
+.ev-card--festival {
+  background: linear-gradient(155deg, #fff8eb 0%, #ffffff 70%);
+  border: 2px solid #d97706;
+}
+.ev-card--festival .ev-card-accent {
+  background: linear-gradient(90deg, #7c2d12, #ea580c, #f59e0b, #7c2d12);
+}
+.ev-card--festival .ev-type-badge { background: #7c2d12; color: #fde68a; }
+.ev-fest-corner {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 1.05rem;
+  opacity: 0.9;
+}
+
+/* 🎊 4. Ceremony & Milestone Card Design (Royal Emerald & Gold Invitation) */
+.ev-card--ceremony {
+  background: linear-gradient(160deg, #ecfdf5 0%, #fffdf9 70%);
+  border: 2px solid #10b981;
+}
+.ev-card--ceremony .ev-card-accent {
+  background: linear-gradient(90deg, #065f46, #10b981, #d97706);
+}
+.ev-card--ceremony .ev-type-badge { background: #d1fae5; color: #065f46; }
+.ev-cer-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid #10b981;
+}
+
+/* 🕯️ Remembrance Card */
+.ev-card--remembrance {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+.ev-card--remembrance .ev-card-accent { background: linear-gradient(90deg, #334155, #64748b); }
+.ev-card--remembrance .ev-type-badge { background: #e2e8f0; color: #334155; }
+
+/* Add Event Modal */
+.ev-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.ev-modal-backdrop[hidden] { display: none !important; }
+.ev-modal {
+  width: 100%;
+  max-width: 480px;
+  background: #fffdf9;
+  border-radius: 22px;
+  padding: 22px;
+  border: 2px solid #e5c37e;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  position: relative;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.ev-modal h3 { margin: 0 0 4px; color: #7c2d12; }
+.ev-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #eadfcf;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+.ev-form-field {
+  margin-top: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ev-form-field label { font-size: 0.78rem; font-weight: 700; color: #7c2d12; }
+.ev-form-field input,
+.ev-form-field select,
+.ev-form-field textarea {
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #eadfcf;
+  background: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+/* Guestbook */
+.guestbook {
+  margin-top: 32px;
+  background: #fff;
+  border: 1.5px solid var(--cf-gold-border, #e5c37e);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: var(--cf-shadow, 0 8px 24px rgba(30, 41, 59, 0.06));
+}
+.guestbook h2 { margin: 0 0 4px; color: var(--cf-maroon, #7c2d12); font-size: 1.2rem; }
+.gb-form { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 16px; }
+.gb-form input {
+  flex: 1 1 200px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #eadfcf;
+  font: inherit;
+  font-size: 0.88rem;
+}
+.gb-btn {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  background: #7c2d12;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gb-list { display: grid; gap: 10px; }
+.gb-item {
+  background: #faf4ea;
+  border-radius: 14px;
+  padding: 12px 16px;
+  border: 1px solid #eadfcf;
+}
+.gb-item strong { color: #7c2d12; }
+.gb-item small { color: #64748b; margin-left: 8px; }
