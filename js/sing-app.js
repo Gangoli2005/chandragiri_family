@@ -363,73 +363,25 @@
     return [];
   }
 
-  /* ==================== Multi-Source FULL-LENGTH Search (NO 30s Previews!) ==================== */
-  const PIPED_HOSTS = [
-    "https://pipedapi.kavin.rocks",
-    "https://pipedapi.adminforge.de",
-    "https://pipedapi.tokhmi.xyz",
-    "https://api.piped.projectsegfau.lt",
-  ];
-
-  const INVIDIOUS_HOSTS = [
-    "https://inv.nadeko.net",
-    "https://vid.puffyan.us",
-  ];
-
-  async function searchPipedVideos(query, limit = 12) {
-    for (const host of PIPED_HOSTS) {
-      try {
-        const json = await fetchJsonWithTimeout(
-          `${host}/search?q=${encodeURIComponent(query)}&filter=videos`,
-          4200
-        );
-        const items = (json && json.items) || [];
-        const valid = items
-          .map((it) => {
-            if (!it || !it.url) return null;
-            const m = it.url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
-            if (!m) return null;
-            return {
-              videoId: m[1],
-              title: it.title || query,
-              uploader: it.uploaderName || "YouTube Karaoke",
-              durationSec: Number(it.duration) || 0,
-              thumb: it.thumbnail || "",
-            };
-          })
-          .filter((x) => x && (x.durationSec === 0 || x.durationSec >= 75)); // never pick short clips!
-        if (valid.length) return valid.slice(0, limit);
-      } catch {
-        // try next Piped instance
-      }
+  /* ==================== Verified Full-Length YouTube Search API (/api/search-songs) ==================== */
+  async function searchVerifiedYouTube(query, mode = "karaoke") {
+    try {
+      const json = await fetchJsonWithTimeout(
+        `/api/search-songs?q=${encodeURIComponent(query)}&mode=${encodeURIComponent(mode)}`,
+        9500
+      );
+      const items = (json && json.results) || [];
+      return items.map((v) => ({
+        videoId: v.videoId,
+        title: v.title || query,
+        uploader: v.channel || "YouTube",
+        durationSec: Number(v.durationSec) || 240,
+        durationLabel: v.durationLabel || fmtTime(Number(v.durationSec) || 240),
+        thumb: v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
+      }));
+    } catch {
+      return [];
     }
-    // Fallback to Invidious public search instances
-    for (const host of INVIDIOUS_HOSTS) {
-      try {
-        const items = await fetchJsonWithTimeout(
-          `${host}/api/v1/search?q=${encodeURIComponent(query)}&type=video`,
-          4200
-        );
-        if (!Array.isArray(items)) continue;
-        const valid = items
-          .map((it) => {
-            if (!it || !it.videoId) return null;
-            const thumb = (it.videoThumbnails && it.videoThumbnails[0] && it.videoThumbnails[0].url) || "";
-            return {
-              videoId: it.videoId,
-              title: it.title || query,
-              uploader: it.author || "YouTube Karaoke",
-              durationSec: Number(it.lengthSeconds) || 0,
-              thumb,
-            };
-          })
-          .filter((x) => x && (x.durationSec === 0 || x.durationSec >= 75));
-        if (valid.length) return valid.slice(0, limit);
-      } catch {
-        // continue
-      }
-    }
-    return [];
   }
 
   async function searchItunesClips(query, limit = 15) {
@@ -461,8 +413,10 @@
   }
 
   async function searchPipedKaraokeVideo(query) {
-    const hits = await searchPipedVideos(`${query} telugu karaoke with lyrics`, 5);
-    return hits[0] || null;
+    const hits = await searchVerifiedYouTube(query, "karaoke");
+    if (hits.length) return hits[0];
+    const songHits = await searchVerifiedYouTube(query, "song");
+    return songHits[0] || null;
   }
 
   async function performMultiSourceSearch(rawQuery) {
@@ -476,7 +430,7 @@
     }
 
     $("apiResultsSection").hidden = false;
-    $("apiResultsMeta").textContent = `Searching Full Songs & 30-Sec Quick Clips for "${query}"...`;
+    $("apiResultsMeta").textContent = `Searching verified Full Songs & 30-Sec Quick Clips for "${query}"...`;
     $("apiResultsGridFull").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">⏳ పూర్తి తెలుగు పాటలు (3–5 నిమిషాలు) వెతుకుతున్నాము...</div>`;
     $("apiResultsGridClips").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">⏳ 30-సెకన్ల త్వరిత క్లిప్స్ వెతుకుతున్నాము...</div>`;
 
@@ -491,24 +445,27 @@
       })
       .map((s) => ({ ...s, id: `curated-hit-${s.id}` }));
 
-    // Run Tab 1 (Full Songs: Saavn + Piped/Invidious) AND Tab 2 (30-Sec iTunes Clips) in parallel!
-    const [saavnHits, ytHits, clipHits] = await Promise.all([
-      fetchFullSongFromSaavn(`${query} telugu`),
-      searchPipedVideos(`${query} telugu song`, 10),
+    // Run verified Full Karaoke + Full Song search (/api/search-songs) AND 30-Sec iTunes Clips in parallel!
+    const [karaokeHits, fullSongHits, clipHits] = await Promise.all([
+      searchVerifiedYouTube(query, "karaoke"),
+      searchVerifiedYouTube(query, "song"),
       searchItunesClips(query, 15),
     ]);
 
-    let fullList = [...curatedHits, ...saavnHits];
-    if (ytHits.length) {
-      ytHits.forEach((v) => {
+    const seenIds = new Set(curatedHits.map((s) => s.videoId).filter(Boolean));
+    let fullList = [...curatedHits];
+    const addYtHits = (list, label) => {
+      list.forEach((v) => {
+        if (!v.videoId || seenIds.has(v.videoId)) return;
+        seenIds.add(v.videoId);
         fullList.push({
           id: `yt-${v.videoId}`,
           titleTe: v.title,
           titleEn: v.title,
           title: v.title,
-          movie: "Full YouTube Track",
+          movie: label,
           singer: v.uploader,
-          duration: v.durationSec ? fmtTime(v.durationSec) : "3–5 min",
+          duration: v.durationLabel || fmtTime(v.durationSec || 240),
           durationSec: v.durationSec || 240,
           coverUrl: v.thumb,
           videoId: v.videoId,
@@ -517,16 +474,17 @@
           lyrics: [],
         });
       });
-    }
+    };
+    addYtHits(karaokeHits, "Verified Telugu Karaoke • Full Track");
+    addYtHits(fullSongHits, "Verified Full Telugu Song");
 
-    // Guaranteed YouTube built-in search embed fallback so Tab 1 always has a playable full song!
     if (!fullList.length) {
       fullList.push({
         id: `yt-search-${Date.now()}`,
         titleTe: query,
-        titleEn: `${query} (Full Telugu Song)`,
+        titleEn: `${query} (Open on YouTube)`,
         title: `${query} — Full Telugu Song`,
-        movie: "YouTube Built-In Full Search Player",
+        movie: "Tap Open YouTube ↗ for full playback",
         singer: "Complete 3–5 min Track",
         duration: "3–5 min",
         coverEmoji: "🎬",
@@ -947,6 +905,10 @@
             if (ev.data === 1) setKaraokeEq(true, "🎵 Karaoke Music Playing");
             else if (ev.data === 2 || ev.data === 0) setKaraokeEq(false, "⏸ Karaoke Paused");
           },
+          onError: () => {
+            setKaraokeEq(false, "⚠️ Video restricted — tap Open YouTube ↗");
+            $("ytModeCaption").innerHTML = `⚠️ This video blocked embedding on this network. <a href="https://www.youtube.com/watch?v=${videoId}" target="_blank" rel="noopener" style="color:#b91c1c;font-weight:700;">Open Full Song on YouTube ↗</a> or pick another song!`;
+          },
         },
       });
       ytTimePollTimer = setInterval(() => {
@@ -969,14 +931,17 @@
           }
         } catch {}
       }, 400);
-    } else {
+    } else if (videoId) {
       mount.hidden = true;
       fallbackIframe.hidden = false;
-      fallbackIframe.src = videoId
-        ? `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&autoplay=1&enablejsapi=1`
-        : `https://www.youtube.com/embed?listType=search&list=${q}&autoplay=1`;
-      $("ytModeCaption").textContent = "🎬 Full-Length YouTube Karaoke track loaded with autoplay!";
+      fallbackIframe.src = `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&autoplay=1&enablejsapi=1`;
+      $("ytModeCaption").innerHTML = `🎬 Verified Telugu Karaoke loaded! <a href="https://www.youtube.com/watch?v=${videoId}" target="_blank" rel="noopener">Open YouTube ↗</a>`;
       setKaraokeEq(true, "🎵 Karaoke Music Loaded");
+    } else {
+      mount.hidden = true;
+      fallbackIframe.hidden = true;
+      $("ytModeCaption").innerHTML = `⚠️ Could not auto-load embed right now. <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener" style="color:#15803d;font-weight:700;">Open Full Song on YouTube ↗</a> or upload an MP3!`;
+      setKaraokeEq(false, "🎵 Tap Open YouTube ↗ or Upload MP3");
     }
   }
 

@@ -1772,17 +1772,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  /* ==================== Dual Telugu Song Search (Full Songs + 30-Sec Quick Clips) ==================== */
-  const VS_PIPED_HOSTS = [
-    "https://pipedapi.kavin.rocks",
-    "https://pipedapi.adminforge.de",
-    "https://pipedapi.tokhmi.xyz",
-    "https://api.piped.projectsegfau.lt",
-  ];
-  const VS_INVIDIOUS_HOSTS = [
-    "https://inv.nadeko.net",
-    "https://vid.puffyan.us",
-  ];
+  /* ==================== Dual Telugu Song Search (Verified /api/search-songs + 30-Sec Quick Clips) ==================== */
   let vsClipPreviewAudio = null;
   let vsClipPreviewBtn = null;
   let vsSearchTab = "full";
@@ -1794,7 +1784,7 @@
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  async function vsFetchJson(url, timeoutMs = 4500) {
+  async function vsFetchJson(url, timeoutMs = 8000) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
@@ -1826,55 +1816,28 @@
     $("vsSearchResultsClips").hidden = vsSearchTab !== "clips";
   }
 
-  async function searchVsYouTube(query, limit = 8) {
-    for (const host of VS_PIPED_HOSTS) {
-      try {
-        const json = await vsFetchJson(`${host}/search?q=${encodeURIComponent(query)}&filter=videos`, 4200);
-        const items = (json && json.items) || [];
-        const valid = items
-          .map((it) => {
-            if (!it || !it.url) return null;
-            const m = it.url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
-            if (!m) return null;
-            return {
-              videoId: m[1],
-              title: it.title || query,
-              artist: it.uploaderName || "YouTube Full Song",
-              durationSec: Number(it.duration) || 240,
-              thumb: it.thumbnail || "",
-            };
-          })
-          .filter((x) => x && (x.durationSec === 0 || x.durationSec >= 75));
-        if (valid.length) return valid.slice(0, limit);
-      } catch {}
+  async function searchVsYouTube(query) {
+    try {
+      const data = await vsFetchJson(`/api/search-songs?q=${encodeURIComponent(query)}&mode=song`, 9500);
+      const list = (data && data.results) || [];
+      return list.map((v) => ({
+        videoId: v.videoId,
+        title: v.title || query,
+        artist: v.channel || "YouTube Full Song",
+        durationSec: Number(v.durationSec) || 240,
+        durationLabel: v.durationLabel || fmtTime(Number(v.durationSec) || 240),
+        thumb: v.thumb || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
+      }));
+    } catch {
+      return [];
     }
-    for (const host of VS_INVIDIOUS_HOSTS) {
-      try {
-        const items = await vsFetchJson(`${host}/api/v1/search?q=${encodeURIComponent(query)}&type=video`, 4200);
-        if (!Array.isArray(items)) continue;
-        const valid = items
-          .map((it) => {
-            if (!it || !it.videoId) return null;
-            const thumb = (it.videoThumbnails && it.videoThumbnails[0] && it.videoThumbnails[0].url) || "";
-            return {
-              videoId: it.videoId,
-              title: it.title || query,
-              artist: it.author || "YouTube Full Song",
-              durationSec: Number(it.lengthSeconds) || 240,
-              thumb,
-            };
-          })
-          .filter((x) => x && (x.durationSec === 0 || x.durationSec >= 75));
-        if (valid.length) return valid.slice(0, limit);
-      } catch {}
-    }
-    return [];
   }
 
   function openVsFullSongPlayer(item) {
     vsActiveFullSong = item;
     const box = $("vsFullSongBox");
     const iframe = $("vsFullSongIframe");
+    const ytLink = $("vsFullSongOpenYt");
     const dur = Math.max(60, Number(item.durationSec) || 240);
     $("vsFullSongTitle").textContent = item.titleEn && item.titleTe && item.titleEn !== item.titleTe
       ? `${item.titleTe} (${item.titleEn})`
@@ -1890,10 +1853,18 @@
     $("vsFullTrimVal").textContent = `${fmtTime(0)} – ${fmtTime(Math.min(dur, 45))}`;
 
     const q = encodeURIComponent(item.searchQuery || `${item.titleEn || item.title} Telugu song`);
-    iframe.src = item.videoId
-      ? `https://www.youtube.com/embed/${item.videoId}?rel=0&modestbranding=1&autoplay=1`
-      : `https://www.youtube.com/embed?listType=search&list=${q}&autoplay=1`;
-    box.hidden = false;
+    if (ytLink) {
+      ytLink.href = item.videoId
+        ? `https://www.youtube.com/watch?v=${item.videoId}`
+        : `https://www.youtube.com/results?search_query=${q}`;
+    }
+    if (item.videoId) {
+      iframe.src = `https://www.youtube.com/embed/${item.videoId}?rel=0&modestbranding=1&autoplay=1`;
+      box.hidden = false;
+    } else {
+      window.open(`https://www.youtube.com/results?search_query=${q}`, "_blank", "noopener");
+      box.hidden = true;
+    }
   }
 
   function renderVsSearchResults() {
@@ -1999,9 +1970,9 @@
     if (!vsFullResults.length) {
       vsFullResults.push({
         titleTe: q,
-        titleEn: `${q} (Full Telugu Song)`,
+        titleEn: `${q} (Open on YouTube)`,
         title: `${q} — Full Telugu Song`,
-        artist: "YouTube Built-In Full Song Search",
+        artist: "Opens verified full song directly on YouTube",
         durationLabel: "3–5 min",
         durationSec: 240,
         videoId: null,
