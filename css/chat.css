@@ -15,16 +15,61 @@ html, body.cf-chat-page {
 
 .chat-shell,
 .chat-page-container {
-  display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 1280px;
+  max-width: 920px;
   height: calc(100dvh - 64px);
   margin: 0 auto;
   background: #fffdf9;
   border-left: 1px solid #eadfcf;
   border-right: 1px solid #eadfcf;
   overflow: hidden;
+}
+.chat-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #efe7da;
+}
+.chat-me-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 104px;
+  min-height: 34px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 230, 138, 0.7);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.chat-me-chip-av {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #d97706;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.chat-me-chip-av img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.chat-me-chip-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Full-screen flex lock in Installed Mobile App mode (hides global topbar & bottom nav) */
@@ -104,13 +149,12 @@ body.is-installed-app .chat-back-btn { display: grid; place-items: center; }
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
   text-decoration: none;
-  display: none;
+  display: grid;
   place-items: center;
   font-size: 1.15rem;
   font-weight: 700;
   flex-shrink: 0;
 }
-body.is-installed-app .chat-sb-home-btn { display: grid; }
 .chat-sb-head h2 { margin: 0; font-size: 1.04rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-sb-head small { display: block; font-size: 0.72rem; color: #fde68a; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-me-btn {
@@ -619,9 +663,12 @@ body.is-installed-app .chat-sb-home-btn { display: grid; }
 
 /* Narrow 360px phone protection — zero button clipping or overflow */
 @media (max-width: 400px) {
-  .chat-room-head { gap: 6px; padding-left: 8px; padding-right: 8px; }
-  .chat-call-btn { width: 38px; height: 38px; font-size: 1.02rem; }
-  .chat-room-avatar { width: 36px; height: 36px; }
+  .chat-room-head { gap: 5px; padding-left: 6px; padding-right: 6px; }
+  .chat-sb-home-btn { width: 32px; height: 32px; font-size: 1rem; }
+  .chat-room-avatar { width: 32px; height: 32px; font-size: 0.95rem; }
+  .chat-me-chip { max-width: 82px; padding: 2px 6px 2px 2px; font-size: 0.64rem; }
+  .chat-me-chip-av { width: 22px; height: 22px; }
+  .chat-call-btn { width: 36px; height: 36px; font-size: 0.98rem; }
   .chat-icon-btn { width: 38px; height: 38px; font-size: 1.05rem; }
   .chat-send-btn { width: 40px; height: 40px; font-size: 1rem; }
   .chat-rec-bar { gap: 6px; padding: 8px 8px max(8px, env(safe-area-inset-bottom, 0px)); }

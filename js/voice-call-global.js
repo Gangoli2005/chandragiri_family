@@ -126,6 +126,7 @@
       .cf-vc-grid[data-count="1"]{grid-template-columns:1fr;grid-template-rows:1fr;}
       .cf-vc-grid[data-count="2"]{grid-template-columns:1fr;grid-template-rows:1fr 1fr;}
       .cf-vc-grid[data-count="3"],.cf-vc-grid[data-count="4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;}
+      .cf-vc-grid[data-count="many"]{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(32dvh,1fr);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:112px;}
       @media (min-width:769px){.cf-vc-grid[data-count="2"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr;}}
       .cf-vc-tile{position:relative;width:100%;height:100%;background:#0f2027;overflow:hidden;display:grid;place-items:center;}
       .cf-vc-tile video{width:100%;height:100%;object-fit:cover;display:block;}
@@ -388,8 +389,8 @@
       if (oldSelfTile) oldSelfTile.remove();
     }
 
-    const totalTiles = Math.max(1, Math.min(4, (isGroup && isVideoActive ? 1 : 0) + remoteCount));
-    grid.setAttribute("data-count", String(totalTiles));
+    const totalTiles = Math.max(1, (isGroup && isVideoActive ? 1 : 0) + remoteCount);
+    grid.setAttribute("data-count", totalTiles >= 5 ? "many" : String(totalTiles));
   }
 
   function showOverlay(mode, label, photo, subText) {
@@ -597,6 +598,7 @@
       if (!payload || payload.from === state.peerId) return;
       if (state.status !== "idle") return;
       const me = getMe();
+      if (me.id && payload.callerId && payload.callerId === me.id && payload.targetId === "everyone") return;
       const isForMe = payload.targetId === "everyone" || !payload.targetId || payload.targetId === me.id;
       if (!isForMe) return;
 
@@ -646,10 +648,29 @@
       stopRingtone();
       try {
         await ensureMedia(state.callType);
+        const me = getMe();
         if (state.peerId > payload.from) {
           await createOffer(payload.from, payload.name, payload.photo);
         } else {
           getOrCreatePeer(payload.from, payload.name, payload.photo);
+          // Notify newcomer so they send us an offer immediately (guarantees N-peer mesh!)
+          sendSignal("peer_here", {
+            to: payload.from,
+            callId: state.callId,
+            name: me.nameEn || "Family",
+            photo: me.id ? getMemberPhoto(me.id) : "",
+          });
+        }
+      } catch {}
+    });
+
+    ch.on("broadcast", { event: "peer_here" }, async ({ payload }) => {
+      if (!payload || payload.to !== state.peerId || payload.callId !== state.callId) return;
+      if (state.status !== "active" && state.status !== "outgoing") return;
+      try {
+        await ensureMedia(state.callType);
+        if (!state.peers.has(payload.from) || state.peerId > payload.from) {
+          await createOffer(payload.from, payload.name, payload.photo);
         }
       } catch {}
     });

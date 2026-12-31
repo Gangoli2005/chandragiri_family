@@ -108,6 +108,23 @@
     return `<div class="${cls}">${esc(ch)}</div>`;
   }
 
+  function updateMeChip() {
+    const badge = $("chatMeBadge");
+    const av = $("chatMeChipAv");
+    if (!state.me) {
+      if (badge) badge.textContent = "Who?";
+      if (av) av.textContent = "👤";
+      return;
+    }
+    if (badge) badge.textContent = state.me.nameEn || "Me";
+    if (av) {
+      const photo = getMemberPhoto(state.me.id);
+      av.innerHTML = photo
+        ? `<img src="${esc(photo)}" alt="" />`
+        : esc(String(state.me.nameEn || "M").charAt(0).toUpperCase());
+    }
+  }
+
   function loadMe() {
     try {
       const raw = localStorage.getItem(ME_KEY);
@@ -116,10 +133,9 @@
         if (parsed && parsed.id) state.me = parsed;
       }
     } catch {}
+    updateMeChip();
     if (!state.me) {
       $("chatMeModal").hidden = false;
-    } else {
-      $("chatMeBadge").textContent = `${state.me.nameEn} (${state.me.nameTe || "You"})`;
     }
   }
 
@@ -129,9 +145,8 @@
       localStorage.setItem(ME_KEY, JSON.stringify(member));
       localStorage.setItem("cf_caller_name", member.nameEn);
     } catch {}
-    $("chatMeBadge").textContent = `${member.nameEn} (${member.nameTe || "You"})`;
+    updateMeChip();
     $("chatMeModal").hidden = true;
-    renderRoomList();
     renderMessages();
   }
 
@@ -258,63 +273,13 @@
   }
 
   function renderRoomList() {
-    const q = ($("chatMemberSearch").value || "").trim().toLowerCase();
-    const grpLast = lastMsgForRoom("everyone");
-    let html = `
-      <button type="button" class="chat-room-item is-group ${state.activeRoom === "everyone" ? "active" : ""}" data-room="everyone">
-        <div class="chat-item-av">👨‍👩‍👧‍👦</div>
-        <div class="chat-item-body">
-          <div class="chat-item-top">
-            <strong>Everyone (Family Group)</strong>
-            <small>${grpLast ? fmtTimeShort(grpLast.ts) : ""}</small>
-          </div>
-          <div class="chat-item-prev">${grpLast ? esc(grpLast.kind === "voice" ? "🎤 Voice note" : grpLast.kind === "card" ? "🖼️ Greeting card" : grpLast.text) : "Group chat for all 27 members"}</div>
-        </div>
-      </button>`;
-
-    const meId = state.me ? state.me.id : "";
-    const members = state.roster.filter((m) => {
-      if (m.id === meId) return false;
-      if (!q) return true;
-      return `${m.nameEn} ${m.nameTe} ${m.branch}`.toLowerCase().includes(q);
-    });
-
-    html += members.map((m) => {
-      const rid = dmRoomId(meId || "guest", m.id);
-      const last = lastMsgForRoom(rid);
-      return `
-        <button type="button" class="chat-room-item ${state.activeRoom === rid ? "active" : ""}" data-room="${esc(rid)}" data-target-id="${esc(m.id)}">
-          ${avatarHtml(m.id, m.nameEn, "chat-item-av")}
-          <div class="chat-item-body">
-            <div class="chat-item-top">
-              <strong>${esc(m.nameEn)}</strong>
-              <small>${last ? fmtTimeShort(last.ts) : ""}</small>
-            </div>
-            <div class="chat-item-prev">${last ? esc(last.kind === "voice" ? "🎤 Voice note" : last.kind === "card" ? "🖼️ Greeting card" : last.text) : `${esc(m.nameTe)} • ${esc(m.branch)}`}</div>
-          </div>
-        </button>`;
-    }).join("");
-
-    $("chatRoomList").innerHTML = html;
+    // Single "Entire Family" chat room — no individual 1-on-1 list!
   }
 
-  function openRoom(roomId, targetMember) {
-    state.activeRoom = roomId;
-    state.activeTarget = targetMember || null;
-    if (roomId === "everyone") {
-      $("chatRoomAvatar").innerHTML = "👨‍👩‍👧‍👦";
-      $("chatRoomTitle").textContent = "Everyone (Family Group)";
-      $("chatRoomSub").textContent = "Tap 📞 to call the whole family!";
-    } else if (targetMember) {
-      const photo = getMemberPhoto(targetMember.id);
-      $("chatRoomAvatar").innerHTML = photo
-        ? `<img src="${esc(photo)}" alt="" />`
-        : esc(targetMember.nameEn.charAt(0).toUpperCase());
-      $("chatRoomTitle").textContent = `${targetMember.nameEn} (${targetMember.nameTe})`;
-      $("chatRoomSub").textContent = `${targetMember.branch} • Direct Chat`;
-    }
+  function openRoom() {
+    state.activeRoom = "everyone";
+    state.activeTarget = null;
     $("chatShell").classList.add("is-in-room");
-    renderRoomList();
     renderMessages();
   }
 
@@ -549,7 +514,6 @@
     };
     bootCloud();
 
-    $("chatMemberSearch").addEventListener("input", renderRoomList);
     $("chatSwitchMeBtn").addEventListener("click", () => { renderMeGrid(); $("chatMeModal").hidden = false; });
     $("chatMeClose").addEventListener("click", () => { $("chatMeModal").hidden = true; });
     $("chatMeBackdrop").addEventListener("click", () => { $("chatMeModal").hidden = true; });
@@ -560,15 +524,6 @@
       if (member) saveMe(member);
     });
 
-    $("chatRoomList").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-room]");
-      if (!btn) return;
-      const rid = btn.dataset.room;
-      const target = btn.dataset.targetId ? state.roster.find((m) => m.id === btn.dataset.targetId) : null;
-      openRoom(rid, target);
-    });
-    $("chatBackBtn").addEventListener("click", () => { $("chatShell").classList.remove("is-in-room"); });
-
     $("chatInputBar").addEventListener("submit", (e) => {
       e.preventDefault();
       const text = ($("chatTextInput").value || "").trim();
@@ -577,46 +532,29 @@
       sendMessage({ kind: "text", text });
     });
 
-    // Voice Call trigger in top header (works for both 1-on-1 & Everyone group!)
+    // Voice Call trigger in top header — rings the Entire Family!
     $("chatVoiceCallBtn").addEventListener("click", () => {
+      if (!state.me) { renderMeGrid(); $("chatMeModal").hidden = false; return; }
       if (!window.CF_VOICE_CALL) {
         alert("Voice calling is loading — please try again in 1 second!");
         return;
       }
-      if (state.activeRoom === "everyone") {
-        window.CF_VOICE_CALL.startCall({ targetId: "everyone", targetName: "Everyone (Family Group)", roomId: "everyone" });
-      } else if (state.activeTarget) {
-        window.CF_VOICE_CALL.startCall({
-          targetId: state.activeTarget.id,
-          targetName: state.activeTarget.nameEn,
-          targetPhoto: getMemberPhoto(state.activeTarget.id),
-          roomId: state.activeRoom,
-        });
-      }
+      window.CF_VOICE_CALL.startCall({ targetId: "everyone", targetName: "Entire Family", roomId: "everyone", callType: "voice" });
     });
     const vidCallBtn = $("chatVideoCallBtn");
     if (vidCallBtn) {
       vidCallBtn.addEventListener("click", () => {
+        if (!state.me) { renderMeGrid(); $("chatMeModal").hidden = false; return; }
         if (!window.CF_VOICE_CALL) {
           alert("Video calling is loading — please try again in 1 second!");
           return;
         }
-        if (state.activeRoom === "everyone") {
-          window.CF_VOICE_CALL.startCall({
-            targetId: "everyone",
-            targetName: "Everyone (Family Group)",
-            roomId: "everyone",
-            callType: "video",
-          });
-        } else if (state.activeTarget) {
-          window.CF_VOICE_CALL.startCall({
-            targetId: state.activeTarget.id,
-            targetName: state.activeTarget.nameEn,
-            targetPhoto: getMemberPhoto(state.activeTarget.id),
-            roomId: state.activeRoom,
-            callType: "video",
-          });
-        }
+        window.CF_VOICE_CALL.startCall({
+          targetId: "everyone",
+          targetName: "Entire Family",
+          roomId: "everyone",
+          callType: "video",
+        });
       });
     }
 
@@ -768,22 +706,8 @@
       generateAndSendWishCard(w, "custom");
     });
 
-    // Support direct ?dm=<memberId> links from family tree cards!
-    const dmTarget = new URLSearchParams(location.search).get("dm");
-    if (dmTarget) {
-      const m = state.roster.find((x) => x.id === dmTarget);
-      if (m) openRoom(dmRoomId(state.me ? state.me.id : "guest", m.id), m);
-    }
-
-    document.querySelectorAll("[data-cf-menu-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const nav = document.getElementById(btn.getAttribute("data-cf-menu-toggle"));
-        if (nav) nav.classList.toggle("is-open");
-      });
-    });
-
     if (window.CF_MEMBER_PHOTOS && typeof window.CF_MEMBER_PHOTOS.onChange === "function") {
-      window.CF_MEMBER_PHOTOS.onChange(() => { renderRoomList(); renderMessages(); });
+      window.CF_MEMBER_PHOTOS.onChange(() => { updateMeChip(); renderMeGrid(); renderMessages(); });
     }
   }
 

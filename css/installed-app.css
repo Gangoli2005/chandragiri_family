@@ -1008,7 +1008,7 @@ body.is-installed-app .cf-app-drawer-backdrop {
   display: flex !important;
   position: fixed;
   inset: 0;
-  z-index: 1100;
+  z-index: 9999;
   background: rgba(15, 23, 42, 0.52);
   backdrop-filter: blur(4px);
   opacity: 0;
@@ -1017,6 +1017,9 @@ body.is-installed-app .cf-app-drawer-backdrop {
 body.is-installed-app .cf-app-drawer-backdrop[hidden] { display: none !important; }
 body.is-installed-app .cf-app-drawer-backdrop.is-open { opacity: 1; }
 body.is-installed-app .cf-app-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
   width: min(84vw, 320px);
   height: 100dvh;
   max-height: 100dvh;
@@ -1027,9 +1030,10 @@ body.is-installed-app .cf-app-drawer {
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   overflow: hidden;
   touch-action: pan-y;
+  z-index: 9999;
 }
 body.is-installed-app .cf-app-drawer-backdrop.is-open .cf-app-drawer { transform: translateX(0); }
 body.is-installed-app .cf-ad-head {
@@ -1057,15 +1061,15 @@ body.is-installed-app .cf-ad-close {
 body.is-installed-app .cf-ad-links {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  flex: 1;
+  gap: 10px;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-y;
   padding-right: 2px;
-  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 }
 body.is-installed-app .cf-ad-footer {
   flex-shrink: 0;
@@ -1076,8 +1080,8 @@ body.is-installed-app .cf-ad-link {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 46px;
-  padding: 10px 14px;
+  min-height: 44px;
+  padding: 12px 16px;
   border-radius: 14px;
   background: #ffffff;
   border: 1.5px solid #e6dec8;

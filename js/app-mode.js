@@ -94,7 +94,14 @@
         </div>
         <nav class="cf-ad-links">
           <a class="cf-ad-link ${info.key === "home" ? "is-active" : ""}" href="index.html?mode=app">🏠 Home (Family Tree)</a>
-          <details class="cf-ad-branches" open>
+          <a class="cf-ad-link ${info.key === "events" ? "is-active" : ""}" href="events.html?mode=app">🎉 Events &amp; Celebrations</a>
+          <a class="cf-ad-link cf-ad-link--highlight ${info.key === "cards" ? "is-active" : ""}" href="cards.html?mode=app">💌 Greeting Cards &amp; Wishes</a>
+          <a class="cf-ad-link ${info.key === "video" ? "is-active" : ""}" href="create-video.html?mode=app">🎬 Video Maker</a>
+          <a class="cf-ad-link ${info.key === "reels" ? "is-active" : ""}" href="reels.html?mode=app">🎞️ Family Reels</a>
+          <a class="cf-ad-link ${info.key === "chat" ? "is-active" : ""}" href="chat.html?mode=app">💬 Family Chat &amp; Calls</a>
+          <a class="cf-ad-link ${info.key === "call" ? "is-active" : ""}" href="call.html?mode=app">📹 Video Call Room</a>
+          <a class="cf-ad-link" href="${isHome ? "#familiesSection" : "index.html?mode=app#familiesSection"}">📸 Photo Gallery</a>
+          <details class="cf-ad-branches">
             <summary class="cf-ad-link">👨‍👩‍👧‍👦 Our 6 Family Branches</summary>
             <div class="cf-ad-branch-list">
               <button type="button" class="cf-ad-branch-btn" data-open-branch="kalyani-seenu">1. Kalyani &amp; Seenu <span>Jayashankar, Ramcharan</span></button>
@@ -106,13 +113,6 @@
               <button type="button" class="cf-ad-branch-btn" data-open-branch="elders">🙏 Elders Heritage <span>Manikam, Gunasundaramma, Gowramma</span></button>
             </div>
           </details>
-          <a class="cf-ad-link ${info.key === "chat" ? "is-active" : ""}" href="chat.html?mode=app">💬 Family Chat &amp; Voice Calls</a>
-          <a class="cf-ad-link ${info.key === "reels" ? "is-active" : ""}" href="reels.html?mode=app">🎞️ Family Reels &amp; Templates</a>
-          <a class="cf-ad-link ${info.key === "events" ? "is-active" : ""}" href="events.html?mode=app">🎉 Events &amp; Celebrations</a>
-          <a class="cf-ad-link cf-ad-link--highlight ${info.key === "cards" ? "is-active" : ""}" href="cards.html?mode=app">💌 Greeting Cards &amp; Wishes</a>
-          <a class="cf-ad-link ${info.key === "call" ? "is-active" : ""}" href="call.html?mode=app">📹 Family Video Call (వీడియో కాల్)</a>
-          <a class="cf-ad-link ${info.key === "video" ? "is-active" : ""}" href="create-video.html?mode=app">🎬 Family Video Maker</a>
-          <a class="cf-ad-link" href="${isHome ? "#familiesSection" : "index.html?mode=app#familiesSection"}">📸 Photo Gallery</a>
         </nav>
         <div class="cf-ad-footer">
           <button type="button" class="cf-ad-admin-btn" data-cf-admin-toggle>🔒 Admin Edit Mode</button>

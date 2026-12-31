@@ -53,6 +53,10 @@
     speedIdx: 0,
     timerIdx: 0,
     durIdx: 0,
+    zoomLevel: 1.0,
+    hwZoomCaps: null,
+    pinchStartDist: 0,
+    pinchStartZoom: 1.0,
     // Sound attached to camera
     sound: null, // { name, artist, audioUrl, musicTrackId, trimStart, trimEnd, sourceReelId }
     audioCtx: null,
@@ -175,7 +179,9 @@
       return false;
     }
     const attempts = [
-      { video: { facingMode: state.facingMode, aspectRatio: { ideal: 9 / 16 }, width: { ideal: 720 }, height: { ideal: 1280 } }, audio: true },
+      // Request wider native sensor resolution first so faces aren't tightly over-cropped!
+      { video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true },
+      { video: { facingMode: state.facingMode, aspectRatio: { ideal: 4 / 3 } }, audio: true },
       { video: { facingMode: state.facingMode }, audio: true },
       { video: { facingMode: state.facingMode }, audio: false },
     ];
@@ -191,11 +197,42 @@
       return false;
     }
     state.stream = stream;
+    state.hwZoomCaps = null;
+    const vTrack = stream.getVideoTracks()[0];
+    if (vTrack && typeof vTrack.getCapabilities === "function") {
+      try {
+        const caps = vTrack.getCapabilities();
+        if (caps && caps.zoom && typeof caps.zoom.max === "number" && caps.zoom.max > caps.zoom.min) {
+          state.hwZoomCaps = { min: caps.zoom.min, max: caps.zoom.max };
+        }
+      } catch {}
+    }
+    setZoom(state.zoomLevel);
     video.srcObject = stream;
     video.muted = true;
     try { await video.play(); } catch {}
     startCanvasLoop();
     return true;
+  }
+
+  function setZoom(raw) {
+    const z = Math.max(0.85, Math.min(3.0, Number(raw) || 1.0));
+    state.zoomLevel = z;
+    const slider = $("rcZoomSlider");
+    const valEl = $("rcZoomVal");
+    if (slider) slider.value = String(z.toFixed(2));
+    if (valEl) valEl.textContent = `${z.toFixed(z === 0.85 ? 2 : 1)}x`;
+    document.querySelectorAll("[data-rc-zoom]").forEach((b) => {
+      b.classList.toggle("active", Math.abs(Number(b.dataset.rcZoom) - z) < 0.08);
+    });
+    // Use hardware zoom when supported (for zoom >= 1.0)
+    if (state.stream && state.hwZoomCaps && z >= 1.0) {
+      const vt = state.stream.getVideoTracks()[0];
+      if (vt && typeof vt.applyConstraints === "function") {
+        const hw = Math.max(state.hwZoomCaps.min, Math.min(state.hwZoomCaps.max, z));
+        vt.applyConstraints({ advanced: [{ zoom: hw }] }).catch(() => {});
+      }
+    }
   }
 
   function stopCameraStream() {
@@ -230,25 +267,46 @@
       ctx.filter = filter.css || "none";
 
       if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
-        // Cover-crop camera feed cleanly into 9:16 portrait canvas
         const vw = video.videoWidth;
         const vh = video.videoHeight;
         const targetRatio = cw / ch;
         const srcRatio = vw / vh;
-        let sx = 0, sy = 0, sw = vw, sh = vh;
-        if (srcRatio > targetRatio) {
-          sw = vh * targetRatio;
-          sx = (vw - sw) / 2;
-        } else {
-          sh = vw / targetRatio;
-          sy = (vh - sh) / 2;
-        }
+        const z = state.zoomLevel || 1.0;
 
         if (state.facingMode === "user") {
           ctx.translate(cw, 0);
           ctx.scale(-1, 1);
         }
-        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+
+        if (z < 1.0) {
+          // Wide-angle fit mode: subtle blurred backdrop fill + uncropped wider frame!
+          ctx.save();
+          ctx.filter = `blur(18px) brightness(0.55) ${filter.css && filter.css !== "none" ? filter.css : ""}`.trim();
+          let bsw = vw, bsh = vh, bsx = 0, bsy = 0;
+          if (srcRatio > targetRatio) { bsw = vh * targetRatio; bsx = (vw - bsw) / 2; }
+          else { bsh = vw / targetRatio; bsy = (vh - bsh) / 2; }
+          ctx.drawImage(video, bsx, bsy, bsw, bsh, 0, 0, cw, ch);
+          ctx.restore();
+
+          // Fit wider uncropped subject centered on canvas
+          const fitScale = z / 0.85;
+          const dw = cw * Math.min(1, fitScale);
+          const dh = Math.min(ch, dw / srcRatio);
+          const dx = (cw - dw) / 2;
+          const dy = (ch - dh) / 2;
+          ctx.drawImage(video, 0, 0, vw, vh, dx, dy, dw, dh);
+        } else {
+          // Software canvas zoom (smooth fallback when hardware zoom isn't active or beyond sensor range)
+          const canvasZoom = state.hwZoomCaps ? Math.max(1, z / state.hwZoomCaps.max) : z;
+          let baseSw = vw, baseSh = vh;
+          if (srcRatio > targetRatio) baseSw = vh * targetRatio;
+          else baseSh = vw / targetRatio;
+          const sw = baseSw / canvasZoom;
+          const sh = baseSh / canvasZoom;
+          const sx = (vw - sw) / 2;
+          const sy = (vh - sh) / 2;
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+        }
       }
       ctx.restore();
 
@@ -777,6 +835,34 @@
       state.filterIdx = Number(chip.dataset.rcFilter) || 0;
       document.querySelectorAll("[data-rc-filter]").forEach((b) => b.classList.toggle("active", b === chip));
     });
+
+    // Zoom Quick Pills + Range Slider + Two-Finger Pinch-to-Zoom on canvas
+    $("rcZoomBar")?.addEventListener("click", (e) => {
+      const pill = e.target.closest("[data-rc-zoom]");
+      if (!pill) return;
+      setZoom(Number(pill.dataset.rcZoom));
+    });
+    $("rcZoomSlider")?.addEventListener("input", (e) => {
+      setZoom(Number(e.target.value));
+    });
+    const canvas = $("rcCanvas");
+    if (canvas) {
+      const touchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      canvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          state.pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+          state.pinchStartZoom = state.zoomLevel;
+        }
+      }, { passive: true });
+      canvas.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && state.pinchStartDist > 10) {
+          e.preventDefault();
+          const d = touchDist(e.touches[0], e.touches[1]);
+          setZoom(state.pinchStartZoom * (d / state.pinchStartDist));
+        }
+      }, { passive: false });
+      canvas.addEventListener("touchend", () => { state.pinchStartDist = 0; }, { passive: true });
+    }
 
     // Shutter: Tap to toggle Start/Pause OR Press-and-Hold to record segment
     const shutter = $("rcShutterBtn");

@@ -39,36 +39,22 @@
       </div>
     </header>
 
-    <main class="chat-shell chat-page-container" id="chatShell">
-      <!-- Rooms Sidebar (Group + 1-on-1 Direct Chats) -->
-      <aside class="chat-sidebar" id="chatSidebar">
-        <div class="chat-sb-head">
-          <div class="chat-sb-title-wrap">
-            <a class="chat-sb-home-btn" id="chatHomeBtn" href="index.html" aria-label="Back to Home" title="Home">←</a>
-            <div>
-              <h2>💬 Family Chats</h2>
-              <small id="chatMeBadge">Tap to choose your name</small>
-            </div>
-          </div>
-          <button type="button" class="chat-me-btn" id="chatSwitchMeBtn">👤 Me</button>
-        </div>
-        <div class="chat-search-box">
-          <input type="search" id="chatMemberSearch" placeholder="Search family member…" />
-        </div>
-        <div class="chat-room-list" id="chatRoomList"></div>
-      </aside>
-
-      <!-- Active Conversation Panel -->
+    <main class="chat-shell chat-page-container is-in-room" id="chatShell">
+      <!-- Single "Entire Family" Conversation Panel (No 1-on-1 list!) -->
       <section class="chat-main" id="chatMain">
         <header class="chat-room-head">
-          <button type="button" class="chat-back-btn" id="chatBackBtn" aria-label="Back to chats">←</button>
+          <a class="chat-sb-home-btn" id="chatHomeBtn" href="index.html" aria-label="Back to Home" title="Home">←</a>
           <div class="chat-room-avatar" id="chatRoomAvatar">👨‍👩‍👧‍👦</div>
           <div class="chat-room-meta">
-            <strong id="chatRoomTitle">Everyone (Family Group)</strong>
-            <small id="chatRoomSub">All 27 Chandragiri members</small>
+            <strong id="chatRoomTitle">Entire Family (చంద్రగిరి కుటుంబం)</strong>
+            <small id="chatRoomSub">Everyone together • Tap 📞 or 📹 to call all!</small>
           </div>
-          <button type="button" class="chat-call-btn" id="chatVoiceCallBtn" aria-label="Start Voice Call" title="Voice Call">📞</button>
-          <button type="button" class="chat-call-btn chat-video-call-btn" id="chatVideoCallBtn" aria-label="Start Video Call" title="Video Call">📹</button>
+          <button type="button" class="chat-me-chip" id="chatSwitchMeBtn" title="Switch who you are">
+            <span class="chat-me-chip-av" id="chatMeChipAv">👤</span>
+            <span class="chat-me-chip-name" id="chatMeBadge">Who?</span>
+          </button>
+          <button type="button" class="chat-call-btn" id="chatVoiceCallBtn" aria-label="Start Family Voice Call" title="Group Voice Call">📞</button>
+          <button type="button" class="chat-call-btn chat-video-call-btn" id="chatVideoCallBtn" aria-label="Start Family Video Call" title="Group Video Call">📹</button>
         </header>
 
         <div class="chat-messages" id="chatMessages"></div>

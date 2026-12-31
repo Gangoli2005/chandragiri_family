@@ -567,7 +567,50 @@ body.is-installed-app .reel-mute-pill { top: 118px; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+.rc-zoom-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: calc(100% - 24px);
+  max-width: 380px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.rc-zoom-pill {
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.rc-zoom-pill.active {
+  background: #fde68a;
+  border-color: #fde68a;
+  color: #0f4c5c;
+}
+.rc-zoom-slider {
+  flex: 1;
+  min-width: 60px;
+  accent-color: #fde68a;
+  height: 4px;
+}
+.rc-zoom-val {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fde68a;
+  min-width: 32px;
+  text-align: right;
+  flex-shrink: 0;
 }
 .rc-filter-carousel {
   display: flex;
