@@ -841,10 +841,12 @@
       name: me.nameEn || "Family",
       photo: me.id ? getMemberPhoto(me.id) : "",
     });
-    if (state.peerId > state.pendingIncoming.from) {
-      await createOffer(state.pendingIncoming.from, state.remoteLabel, state.remotePhoto);
-    } else {
-      getOrCreatePeer(state.pendingIncoming.from, state.remoteLabel, state.remotePhoto);
+    if (state.pendingIncoming.from) {
+      if (state.peerId > state.pendingIncoming.from) {
+        await createOffer(state.pendingIncoming.from, state.remoteLabel, state.remotePhoto);
+      } else {
+        getOrCreatePeer(state.pendingIncoming.from, state.remoteLabel, state.remotePhoto);
+      }
     }
     startCallTimer();
   }
@@ -987,9 +989,39 @@
     } catch {}
   }
 
+  function checkLaunchIncomingCall() {
+    try {
+      const qs = new URLSearchParams(location.search);
+      if (qs.get("incomingCall") === "true" || qs.get("answer") === "1") {
+        const callType = qs.get("callType") === "video" ? "video" : "voice";
+        const roomId = qs.get("roomId") || "everyone";
+        const callId = qs.get("callId") || `c_${Date.now()}`;
+        const callerName = qs.get("callerName") || "Chandragiri Family";
+        const callerPhoto = qs.get("callerPhoto") || "";
+        state.status = "incoming";
+        state.callType = callType;
+        state.roomId = roomId;
+        state.callId = callId;
+        state.remoteLabel = callerName;
+        state.remotePhoto = callerPhoto;
+        state.pendingIncoming = { from: "", targetId: "everyone", callId, roomId, callType, callerName, callerPhoto };
+        showOverlay(
+          "incoming",
+          callerName,
+          callerPhoto,
+          callType === "video"
+            ? "Incoming Family Video Call… (వీడియో కాల్)"
+            : "Incoming Family Voice Call… (వాయిస్ కాల్)"
+        );
+        startRingtone();
+      }
+    } catch {}
+  }
+
   function boot() {
     injectStylesAndDOM();
     registerDeviceToken();
+    checkLaunchIncomingCall();
     let tries = 0;
     const connect = () => {
       if (getSupabase()) {

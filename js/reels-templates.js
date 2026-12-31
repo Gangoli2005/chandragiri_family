@@ -489,8 +489,15 @@
     $("rtOpenMusicPickerBtn")?.addEventListener("click", () => {
       if (window.CF_REELS_MUSIC_PICKER) {
         window.CF_REELS_MUSIC_PICKER.open((picked) => {
-          state.customAudioUrl = picked.audioUrl;
-          state.customAudioName = picked.name;
+          if (picked.audioUrl) {
+            state.customAudioUrl = picked.audioUrl;
+            state.customAudioName = picked.name;
+          } else {
+            state.customAudioUrl = "";
+            state.trackId = picked.musicTrackId || state.trackId;
+            const sel = $("rtMusicSelect");
+            if (sel) sel.value = state.trackId;
+          }
           $("rtStatus").textContent = `🎵 Selected song: ${picked.name}`;
           $("rtStatus").hidden = false;
           if (state.playing) startAudio(false);

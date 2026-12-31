@@ -1170,8 +1170,46 @@ body.is-installed-app .rt-gallery-view {
 }
 
 /* Multi-Language Music Picker Modal & Delete Reel Confirmation */
-.rmp-modal { z-index: 3600; }
-.rmp-sheet { max-height: 84vh; display: flex; flex-direction: column; }
+.rmp-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 100000 !important;
+}
+.rmp-sheet {
+  position: relative;
+  z-index: 100001;
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+}
+.rmp-quick-device-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 40px;
+  margin-bottom: 8px;
+  border: 1.5px dashed #d97706;
+  border-radius: 12px;
+  background: #fffbeb;
+  color: #7c2d12;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rmp-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #cbd5e1;
+  border-top-color: #0f4c5c;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 6px;
+  animation: cfSpinDisc 0.7s linear infinite;
+}
 .rmp-lang-row {
   display: flex;
   gap: 6px;
