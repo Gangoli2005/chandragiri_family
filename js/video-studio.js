@@ -1908,6 +1908,10 @@
           creatorName: activeTemplate ? activeTemplate.creatorName : creator,
           musicTrackId: state.musicTrackId || "festival",
           musicName: state.musicName || "Celebration Tune",
+          artist: creator,
+          audioUrl: videoUrl,
+          trimStart: Number(state.trimStart) || 0,
+          trimEnd: Number(state.trimEnd) || Math.round(exported.durationSec) || 24,
           styleId: state.styleId || "birthday",
           slots: state.items.map((it) => Number(Number(it.duration || 2).toFixed(1))),
         },
@@ -2522,7 +2526,7 @@
     // Publish to Reels Feed button
     if ($("vsPublishReelBtn")) $("vsPublishReelBtn").addEventListener("click", publishVideoToReels);
 
-    // Template Mode detection (?template=...)
+    // Template Mode detection (?template=...) — Auto-loads exact reel song + timed slots!
     const tplParam = new URLSearchParams(location.search).get("template");
     if (tplParam) {
       try {
@@ -2533,12 +2537,45 @@
             state.styleId = activeTemplate.styleId;
             document.querySelectorAll(".vs-style-card").forEach((c) => c.classList.toggle("active", c.dataset.styleId === state.styleId));
           }
-          if (activeTemplate.musicTrackId) selectBuiltinTrack(activeTemplate.musicTrackId);
           // Switch to 9:16 vertical phone reels aspect automatically!
           state.aspect = "9:16";
           document.querySelectorAll(".vs-ratio-btn").forEach((b) => b.classList.toggle("active", b.dataset.aspect === "9:16"));
           $("vsScreenInner").classList.add("is-vertical");
           renderTemplateSlotsUI();
+
+          // Carry over & lock the original reel's exact song (audioUrl first, fallback to musicTrackId)!
+          (async () => {
+            let loadedFromUrl = false;
+            if (activeTemplate.audioUrl && /^https?:\/\//i.test(activeTemplate.audioUrl)) {
+              try {
+                $("vsTplMeta").textContent = `⏳ Loading original reel song: ${activeTemplate.musicName || "Original Audio"}…`;
+                const resp = await fetch(activeTemplate.audioUrl, { mode: "cors" });
+                if (resp.ok) {
+                  const arr = await resp.arrayBuffer();
+                  const ctx = ensureAudioCtx();
+                  const buf = await ctx.decodeAudioData(arr);
+                  state.musicBuffer = buf;
+                  state.musicName = activeTemplate.musicName || "Original Reel Song";
+                  state.musicTrackId = activeTemplate.musicTrackId || "";
+                  state.trimStart = Math.max(0, Math.min(buf.duration - 1, Number(activeTemplate.trimStart) || 0));
+                  const desiredEnd = Number(activeTemplate.trimEnd) > state.trimStart + 0.5 ? Number(activeTemplate.trimEnd) : buf.duration;
+                  state.trimEnd = Math.min(buf.duration, desiredEnd);
+                  updateMusicUI();
+                  loadedFromUrl = true;
+                }
+              } catch {
+                loadedFromUrl = false;
+              }
+            }
+            if (!loadedFromUrl) {
+              await selectBuiltinTrack(activeTemplate.musicTrackId || "birthday");
+              if (activeTemplate.musicName) {
+                state.musicName = activeTemplate.musicName;
+                updateMusicUI();
+              }
+            }
+            $("vsTplMeta").textContent = `🔒 Song Locked: ${state.musicName || "Original Song"} (${fmtTime(state.trimStart)}–${fmtTime(state.trimEnd)}) • Tap slots to add photos/videos!`;
+          })();
         }
       } catch {}
     } else {

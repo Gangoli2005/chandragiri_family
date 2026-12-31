@@ -254,6 +254,12 @@
     const payload = Object.assign({}, r.template, {
       sourceReelId: r.id,
       creatorName: r.template.creatorName || r.creatorName || "Chandragiri Family",
+      // Carry over exact audio source (audioUrl or reel videoUrl fallback) + trim points!
+      audioUrl: r.template.audioUrl || (r.kind === "video" && r.videoUrl ? r.videoUrl : ""),
+      artist: r.template.artist || r.creatorName || "Chandragiri Family",
+      musicName: r.template.musicName || (r.creatorName ? `${r.creatorName}'s Reel Audio` : "Original Reel Song"),
+      trimStart: Number(r.template.trimStart) || 0,
+      trimEnd: Number(r.template.trimEnd) || 0,
     });
     try {
       sessionStorage.setItem("cf_active_template", JSON.stringify(payload));
@@ -321,6 +327,10 @@
         creatorName: creator,
         musicTrackId,
         musicName: trackNames[musicTrackId] || "Celebration Tune",
+        artist: creator,
+        audioUrl: videoUrl,
+        trimStart: 0,
+        trimEnd: 24,
         styleId: musicTrackId === "carnatic" ? "festival" : musicTrackId,
         slots: [1.5, 2.0, 1.5, 2.5],
       },

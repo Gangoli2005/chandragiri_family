@@ -2,7 +2,7 @@
 <html lang="te">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <title>Family Chat &amp; Voice Calls — చంద్రగిరి కుటుంబం</title>
     <meta name="theme-color" content="#0F4C5C" />
     <link rel="manifest" href="manifest.json" />
@@ -83,7 +83,7 @@
         <!-- Normal Chat Input Bar -->
         <form class="chat-input-bar" id="chatInputBar">
           <button type="button" class="chat-icon-btn chat-wish-trigger" id="chatWishBtn" title="Send Wishes or Photo Card">🎉</button>
-          <input type="text" id="chatTextInput" placeholder="Message family… (సందేశం రాయండి)" autocomplete="off" />
+          <input type="text" id="chatTextInput" inputmode="text" enterkeyhint="send" placeholder="Message family… (సందేశం రాయండి)" autocomplete="off" />
           <button type="button" class="chat-icon-btn chat-mic-btn" id="chatMicBtn" aria-label="Record Voice Note" title="Tap or Hold to Record">🎤</button>
           <button type="submit" class="chat-send-btn" id="chatSendBtn" aria-label="Send">➤</button>
         </form>

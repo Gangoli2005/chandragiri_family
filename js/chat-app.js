@@ -52,6 +52,9 @@
     recCancelled: false,
     playingAudio: null,
     playingBtn: null,
+    playingGain: null,
+    voiceAudioCtx: null,
+    speakerLoud: true,
   };
 
   function getCfg() {
@@ -333,6 +336,7 @@
             <button type="button" class="chat-vp-btn" data-play-voice="${esc(m.audioUrl)}" data-voice-dur="${Number(m.durationSec) || 0}">▶</button>
             <div class="chat-vp-track"><div class="chat-vp-fill"></div></div>
             <span class="chat-vp-dur">${fmtDur(m.durationSec || 0)}</span>
+            <button type="button" class="chat-vp-spk ${state.speakerLoud ? "is-loud" : ""}" data-toggle-voice-spk title="Speaker / Earpiece">${state.speakerLoud ? "🔊" : "🔈"}</button>
           </div>`;
       } else if (m.kind === "card" && m.imageUrl) {
         inner = `${m.text ? `<p class="chat-text">${esc(m.text)}</p>` : ""}<img class="chat-card-img" src="${esc(m.imageUrl)}" alt="Greeting Card" loading="lazy" />`;
@@ -596,8 +600,23 @@
     $("chatRecCancelBtn").addEventListener("click", () => stopVoiceRecord(true));
     $("chatRecSendBtn").addEventListener("click", () => stopVoiceRecord(false));
 
-    // Play / Pause Voice Notes inside chat bubbles
+    // Play / Pause Voice Notes + Loudspeaker / Earpiece Toggle
     $("chatMessages").addEventListener("click", (e) => {
+      const spkBtn = e.target.closest("[data-toggle-voice-spk]");
+      if (spkBtn) {
+        state.speakerLoud = !state.speakerLoud;
+        document.querySelectorAll("[data-toggle-voice-spk]").forEach((b) => {
+          b.textContent = state.speakerLoud ? "🔊" : "🔈";
+          b.classList.toggle("is-loud", state.speakerLoud);
+        });
+        if (state.playingGain) {
+          state.playingGain.gain.value = state.speakerLoud ? 2.0 : 0.65;
+        }
+        if (state.playingAudio) {
+          state.playingAudio.volume = state.speakerLoud ? 1.0 : 0.45;
+        }
+        return;
+      }
       const btn = e.target.closest("[data-play-voice]");
       if (!btn) return;
       const url = btn.dataset.playVoice;
@@ -605,6 +624,7 @@
       if (state.playingBtn === btn && state.playingAudio) {
         state.playingAudio.pause();
         state.playingAudio = null;
+        state.playingGain = null;
         btn.textContent = "▶";
         state.playingBtn = null;
         return;
@@ -614,6 +634,23 @@
         if (state.playingBtn) state.playingBtn.textContent = "▶";
       }
       const audio = new Audio(url);
+      if (/^https?:\/\//i.test(url)) audio.crossOrigin = "anonymous";
+      audio.volume = state.speakerLoud ? 1.0 : 0.45;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          if (!state.voiceAudioCtx) state.voiceAudioCtx = new AC();
+          if (state.voiceAudioCtx.state === "suspended") state.voiceAudioCtx.resume().catch(() => {});
+          const srcNode = state.voiceAudioCtx.createMediaElementSource(audio);
+          const gainNode = state.voiceAudioCtx.createGain();
+          gainNode.gain.value = state.speakerLoud ? 2.0 : 0.65;
+          srcNode.connect(gainNode);
+          gainNode.connect(state.voiceAudioCtx.destination);
+          state.playingGain = gainNode;
+        }
+      } catch {
+        state.playingGain = null;
+      }
       state.playingAudio = audio;
       state.playingBtn = btn;
       btn.textContent = "⏸";
@@ -624,10 +661,42 @@
         btn.textContent = "▶";
         if (fill) fill.style.width = "0%";
         state.playingAudio = null;
+        state.playingGain = null;
         state.playingBtn = null;
       };
       audio.play().catch(() => { btn.textContent = "▶"; });
     });
+
+    // Keep Chat Input Bar directly above phone's on-screen keyboard!
+    const textInput = $("chatTextInput");
+    const syncKeyboardState = () => {
+      const vv = window.visualViewport;
+      const isFocused = document.activeElement === textInput;
+      if (vv) {
+        const kbOpen = window.innerHeight - vv.height > 120;
+        document.body.classList.toggle("chat-kb-open", kbOpen || isFocused);
+        if (kbOpen) {
+          const shell = $("chatShell");
+          if (shell) shell.style.height = `${Math.max(220, vv.height - 58)}px`;
+        } else {
+          const shell = $("chatShell");
+          if (shell) shell.style.height = "";
+        }
+      } else {
+        document.body.classList.toggle("chat-kb-open", isFocused);
+      }
+      const box = $("chatMessages");
+      if (box) box.scrollTop = box.scrollHeight;
+    };
+    textInput.addEventListener("focus", () => setTimeout(syncKeyboardState, 120));
+    textInput.addEventListener("blur", () => setTimeout(() => {
+      document.body.classList.remove("chat-kb-open");
+      const shell = $("chatShell");
+      if (shell) shell.style.height = "";
+    }, 150));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncKeyboardState);
+    }
 
     // Wishes Drawer
     $("chatWishBtn").addEventListener("click", () => { renderWishOptions(); $("chatWishModal").hidden = false; });

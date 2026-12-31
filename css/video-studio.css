@@ -26,8 +26,10 @@
 
 * { box-sizing: border-box; }
 
-body {
+html, body {
   margin: 0;
+  max-width: 100vw;
+  overflow-x: hidden;
   background: var(--vs-bg);
   color: var(--vs-navy);
   font-family: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
@@ -40,8 +42,9 @@ button { cursor: pointer; }
 
 .vs-main {
   max-width: 1280px;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 20px 16px 56px;
+  padding: 20px 16px calc(92px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Friendly Compact Page Title */

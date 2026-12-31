@@ -286,6 +286,22 @@
     pc.ontrack = (ev) => {
       if (ev.streams && ev.streams[0]) {
         audioEl.srcObject = ev.streams[0];
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!state.ringCtx) state.ringCtx = new AC();
+            if (state.ringCtx.state === "suspended") state.ringCtx.resume().catch(() => {});
+            const srcNode = state.ringCtx.createMediaStreamSource(ev.streams[0]);
+            const gainNode = state.ringCtx.createGain();
+            gainNode.gain.value = state.speakerOn ? 1.85 : 0.55;
+            srcNode.connect(gainNode);
+            gainNode.connect(state.ringCtx.destination);
+            audioEl._boostGain = gainNode;
+            audioEl.muted = true; // Output via Web Audio boost so loudspeaker stays loud & echo-free
+          }
+        } catch {
+          audioEl.muted = false;
+        }
         audioEl.play().catch(() => {});
       }
     };
@@ -564,8 +580,14 @@
   function toggleSpeaker() {
     state.speakerOn = !state.speakerOn;
     state.peers.forEach(({ audioEl }) => {
-      if (audioEl) audioEl.volume = state.speakerOn ? 1.0 : 0.45;
+      if (!audioEl) return;
+      audioEl.volume = state.speakerOn ? 1.0 : 0.42;
+      if (audioEl._boostGain) {
+        audioEl._boostGain.gain.value = state.speakerOn ? 1.85 : 0.55;
+      }
     });
+    const sLbl = document.getElementById("cfVcSpeakerLbl");
+    if (sLbl) sLbl.textContent = state.speakerOn ? "Speaker" : "Earpiece";
     syncCtrlUI();
   }
 
