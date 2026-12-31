@@ -486,6 +486,17 @@
       state.customAudioUrl = "";
       if (state.playing) startAudio(false);
     });
+    $("rtOpenMusicPickerBtn")?.addEventListener("click", () => {
+      if (window.CF_REELS_MUSIC_PICKER) {
+        window.CF_REELS_MUSIC_PICKER.open((picked) => {
+          state.customAudioUrl = picked.audioUrl;
+          state.customAudioName = picked.name;
+          $("rtStatus").textContent = `🎵 Selected song: ${picked.name}`;
+          $("rtStatus").hidden = false;
+          if (state.playing) startAudio(false);
+        });
+      }
+    });
     $("rtCustomAudioInput")?.addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;

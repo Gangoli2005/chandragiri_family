@@ -148,6 +148,9 @@
     updateMeChip();
     $("chatMeModal").hidden = true;
     renderMessages();
+    if (window.CF_VOICE_CALL && typeof window.CF_VOICE_CALL.registerDeviceToken === "function") {
+      window.CF_VOICE_CALL.registerDeviceToken();
+    }
   }
 
   function loadCachedMessages() {
@@ -218,8 +221,67 @@
         renderMessages();
       }
     });
+    ch.on("broadcast", { event: "delete_msg" }, ({ payload }) => {
+      if (!payload || !payload.id) return;
+      const target = state.messages.find((m) => m.id === payload.id);
+      if (target) {
+        target.deleted = true;
+        target.kind = "deleted";
+        target.text = "This message was deleted";
+        delete target.imageUrl;
+        delete target.videoUrl;
+        delete target.audioUrl;
+        persistLocalCache();
+        renderMessages();
+      }
+    });
     ch.subscribe();
     state.channel = ch;
+  }
+
+  async function deleteMessageForEveryone(msgId) {
+    const msg = state.messages.find((m) => m.id === msgId);
+    if (!msg) return;
+    const sb = getSupabase();
+    const bucket = getCfg().bucket;
+    // Remove attached files from Supabase Storage to keep cloud clean
+    if (sb) {
+      const marker = `/storage/v1/object/public/${bucket}/`;
+      const paths = [];
+      for (const u of [msg.imageUrl, msg.videoUrl, msg.audioUrl]) {
+        if (!u) continue;
+        const idx = String(u).indexOf(marker);
+        if (idx !== -1) {
+          paths.push(decodeURIComponent(String(u).slice(idx + marker.length).split("?")[0]));
+        }
+      }
+      if (paths.length) await sb.storage.from(bucket).remove(paths).catch(() => {});
+    }
+
+    msg.deleted = true;
+    msg.kind = "deleted";
+    msg.text = "This message was deleted";
+    delete msg.imageUrl;
+    delete msg.videoUrl;
+    delete msg.audioUrl;
+    persistLocalCache();
+    renderMessages();
+
+    if (state.channel) {
+      state.channel.send({ type: "broadcast", event: "delete_msg", payload: { id: msgId } }).catch(() => {});
+    }
+    if (sb) {
+      try {
+        const { data } = await sb.from(getCfg().metaTable).select("value").eq("key", META_KEY).maybeSingle();
+        const existing = data && Array.isArray(data.value) ? data.value : [];
+        const updated = existing.map((m) =>
+          m && m.id === msgId
+            ? { id: m.id, roomId: m.roomId, senderId: m.senderId, senderName: m.senderName, ts: m.ts, deleted: true, kind: "deleted", text: "This message was deleted" }
+            : m
+        );
+        await sb.from(getCfg().metaTable).upsert({ key: META_KEY, value: updated }, { onConflict: "key" });
+      } catch {}
+    }
   }
 
   async function sendMessage(msgData) {
@@ -295,7 +357,9 @@
     box.innerHTML = msgs.map((m) => {
       const isMe = m.senderId === meId;
       let inner = "";
-      if (m.kind === "voice" && m.audioUrl) {
+      if (m.deleted || m.kind === "deleted") {
+        inner = `<p class="chat-deleted-text">🚫 This message was deleted</p>`;
+      } else if (m.kind === "voice" && m.audioUrl) {
         inner = `
           <div class="chat-voice-bubble">
             <button type="button" class="chat-vp-btn" data-play-voice="${esc(m.audioUrl)}" data-voice-dur="${Number(m.durationSec) || 0}">▶</button>
@@ -303,18 +367,23 @@
             <span class="chat-vp-dur">${fmtDur(m.durationSec || 0)}</span>
             <button type="button" class="chat-vp-spk ${state.speakerLoud ? "is-loud" : ""}" data-toggle-voice-spk title="Speaker / Earpiece">${state.speakerLoud ? "🔊" : "🔈"}</button>
           </div>`;
+      } else if (m.kind === "photo" && m.imageUrl) {
+        inner = `<img class="chat-media-photo" data-open-lightbox="${esc(m.imageUrl)}" src="${esc(m.imageUrl)}" alt="Family Photo" loading="lazy" />${m.text ? `<p class="chat-text">${esc(m.text)}</p>` : ""}`;
+      } else if (m.kind === "video" && m.videoUrl) {
+        inner = `<video class="chat-media-video" src="${esc(m.videoUrl)}" controls playsinline preload="metadata"></video>${m.text ? `<p class="chat-text">${esc(m.text)}</p>` : ""}`;
       } else if (m.kind === "card" && m.imageUrl) {
-        inner = `${m.text ? `<p class="chat-text">${esc(m.text)}</p>` : ""}<img class="chat-card-img" src="${esc(m.imageUrl)}" alt="Greeting Card" loading="lazy" />`;
+        inner = `${m.text ? `<p class="chat-text">${esc(m.text)}</p>` : ""}<img class="chat-card-img" data-open-lightbox="${esc(m.imageUrl)}" src="${esc(m.imageUrl)}" alt="Greeting Card" loading="lazy" />`;
       } else {
         inner = `<p class="chat-text">${esc(m.text)}</p>`;
       }
+      const delHtml = m.deleted ? "" : `<button type="button" class="chat-msg-del-btn" data-del-msg="${esc(m.id)}" aria-label="Delete message" title="Delete for Everyone">⋮</button>`;
       return `
-        <div class="chat-row ${isMe ? "is-me" : "is-them"}">
+        <div class="chat-row ${isMe ? "is-me" : "is-them"}" data-msg-row="${esc(m.id)}">
           ${!isMe ? avatarHtml(m.senderId, m.senderName, "chat-msg-av") : ""}
           <div class="chat-bubble ${m.kind === "wish" || m.kind === "card" ? "is-wish" : ""}">
             ${!isMe && state.activeRoom === "everyone" ? `<span class="chat-sender">${esc(m.senderName)}</span>` : ""}
             ${inner}
-            <span class="chat-time">${fmtTimeShort(m.ts)}</span>
+            <div class="chat-msg-foot"><span class="chat-time">${fmtTimeShort(m.ts)}</span>${delHtml}</div>
           </div>
         </div>`;
     }).join("");
@@ -563,8 +632,123 @@
     $("chatRecCancelBtn").addEventListener("click", () => stopVoiceRecord(true));
     $("chatRecSendBtn").addEventListener("click", () => stopVoiceRecord(false));
 
-    // Play / Pause Voice Notes + Loudspeaker / Earpiece Toggle
+    // Photo & Video Attachment Picker + Preview + Cloud Upload
+    let pendingMediaFiles = [];
+    const closeMediaModal = () => {
+      pendingMediaFiles = [];
+      $("chatMediaModal").hidden = true;
+      $("chatMediaPreviewGrid").innerHTML = "";
+      $("chatMediaCaptionInput").value = "";
+      $("chatMediaProgress").hidden = true;
+    };
+    $("chatAttachBtn")?.addEventListener("click", () => {
+      if (!state.me) { renderMeGrid(); $("chatMeModal").hidden = false; return; }
+      $("chatMediaInput").click();
+    });
+    $("chatMediaInput")?.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 6);
+      e.target.value = "";
+      if (!files.length) return;
+      pendingMediaFiles = files;
+      $("chatMediaPreviewGrid").innerHTML = files.map((f) => {
+        const u = URL.createObjectURL(f);
+        return f.type.startsWith("video/")
+          ? `<div class="chat-media-thumb"><video src="${u}" muted playsinline></video></div>`
+          : `<div class="chat-media-thumb"><img src="${u}" alt="" /></div>`;
+      }).join("");
+      $("chatMediaModal").hidden = false;
+    });
+    $("chatMediaClose")?.addEventListener("click", closeMediaModal);
+    $("chatMediaCancelBtn")?.addEventListener("click", closeMediaModal);
+    $("chatMediaBackdrop")?.addEventListener("click", closeMediaModal);
+    $("chatMediaSendBtn")?.addEventListener("click", async () => {
+      if (!pendingMediaFiles.length || !state.me) return;
+      const files = pendingMediaFiles.slice();
+      const caption = ($("chatMediaCaptionInput").value || "").trim();
+      const prog = $("chatMediaProgress");
+      const sendBtn = $("chatMediaSendBtn");
+      sendBtn.disabled = true;
+      prog.hidden = false;
+      const sb = getSupabase();
+      const bucket = getCfg().bucket;
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const isVid = f.type.startsWith("video/");
+        prog.textContent = `⏳ Uploading ${i + 1} / ${files.length}…`;
+        let mediaUrl = "";
+        if (sb) {
+          try {
+            const ext = (f.name.split(".").pop() || (isVid ? "mp4" : "jpg")).toLowerCase();
+            const path = `chat-media/${isVid ? "vid" : "img"}_${Date.now()}_${i}.${ext}`;
+            const { error } = await sb.storage.from(bucket).upload(path, f, {
+              contentType: f.type || (isVid ? "video/mp4" : "image/jpeg"),
+              upsert: true,
+            });
+            if (!error) {
+              const { data } = sb.storage.from(bucket).getPublicUrl(path);
+              mediaUrl = (data && data.publicUrl) || "";
+            }
+          } catch {}
+        }
+        if (!mediaUrl) mediaUrl = URL.createObjectURL(f);
+        await sendMessage(isVid
+          ? { kind: "video", videoUrl: mediaUrl, text: i === 0 ? caption : "" }
+          : { kind: "photo", imageUrl: mediaUrl, text: i === 0 ? caption : "" }
+        );
+      }
+      sendBtn.disabled = false;
+      closeMediaModal();
+    });
+
+    // Delete for Everyone Confirmation Modal + Long-Press Support
+    let pendingDeleteMsgId = null;
+    const closeDelMsg = () => { pendingDeleteMsgId = null; $("chatDeleteModal").hidden = true; };
+    $("chatDeleteClose")?.addEventListener("click", closeDelMsg);
+    $("chatDeleteCancelBtn")?.addEventListener("click", closeDelMsg);
+    $("chatDeleteBackdrop")?.addEventListener("click", closeDelMsg);
+    $("chatDeleteConfirmBtn")?.addEventListener("click", async () => {
+      const id = pendingDeleteMsgId;
+      closeDelMsg();
+      if (id) await deleteMessageForEveryone(id);
+    });
+    let pressTimer = null;
+    $("chatMessages").addEventListener("touchstart", (e) => {
+      const row = e.target.closest("[data-msg-row]");
+      if (!row) return;
+      pressTimer = setTimeout(() => {
+        const msg = state.messages.find((m) => m.id === row.dataset.msgRow);
+        if (msg && !msg.deleted) {
+          pendingDeleteMsgId = msg.id;
+          $("chatDeleteModal").hidden = false;
+        }
+      }, 520);
+    }, { passive: true });
+    $("chatMessages").addEventListener("touchend", () => clearTimeout(pressTimer), { passive: true });
+    $("chatMessages").addEventListener("touchmove", () => clearTimeout(pressTimer), { passive: true });
+
+    // Lightbox for Photos
+    $("chatLightboxClose")?.addEventListener("click", () => { $("chatLightboxModal").hidden = true; });
+    $("chatLightboxModal")?.addEventListener("click", (e) => {
+      if (e.target === $("chatLightboxModal")) $("chatLightboxModal").hidden = true;
+    });
+
+    // Play / Pause Voice Notes + Loudspeaker / Earpiece Toggle + Delete Button + Photo Lightbox
     $("chatMessages").addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-del-msg]");
+      if (delBtn) {
+        pendingDeleteMsgId = delBtn.dataset.delMsg;
+        $("chatDeleteModal").hidden = false;
+        return;
+      }
+      const lbImg = e.target.closest("[data-open-lightbox]");
+      if (lbImg) {
+        const url = lbImg.dataset.openLightbox;
+        $("chatLightboxImg").src = url;
+        $("chatLightboxDlBtn").href = url;
+        $("chatLightboxModal").hidden = false;
+        return;
+      }
       const spkBtn = e.target.closest("[data-toggle-voice-spk]");
       if (spkBtn) {
         state.speakerLoud = !state.speakerLoud;

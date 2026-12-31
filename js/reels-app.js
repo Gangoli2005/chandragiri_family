@@ -241,6 +241,11 @@
               <span class="reel-act-icon">📤</span>
               <span>Share</span>
             </button>
+            ${!String(r.id).startsWith("tpl-") ? `
+            <button type="button" class="reel-act-btn reel-act-btn--del" data-delete-reel="${esc(r.id)}" title="Delete Reel">
+              <span class="reel-act-icon">🗑️</span>
+              <span>Delete</span>
+            </button>` : ""}
             <button type="button" class="reel-disc-rail-btn" data-open-sound="${esc(r.id)}" aria-label="Reel Sound">
               <span class="reel-disc-rail-inner">♪</span>
             </button>
@@ -587,6 +592,34 @@
       }
     });
 
+    let pendingDeleteReelId = null;
+    const closeDelModal = () => { pendingDeleteReelId = null; $("reelsDeleteModal").hidden = true; };
+    $("reelsDeleteClose")?.addEventListener("click", closeDelModal);
+    $("reelsDeleteCancelBtn")?.addEventListener("click", closeDelModal);
+    $("reelsDeleteBackdrop")?.addEventListener("click", closeDelModal);
+    $("reelsDeleteConfirmBtn")?.addEventListener("click", async () => {
+      if (!pendingDeleteReelId) return;
+      const targetId = pendingDeleteReelId;
+      const target = state.reels.find((x) => x.id === targetId);
+      closeDelModal();
+      // Remove uploaded video file from Supabase Storage to save space
+      const sb = getSupabase();
+      const bucket = getCfg().bucket;
+      if (sb && target && target.videoUrl) {
+        const marker = `/storage/v1/object/public/${bucket}/`;
+        const idx = String(target.videoUrl).indexOf(marker);
+        if (idx !== -1) {
+          const path = decodeURIComponent(String(target.videoUrl).slice(idx + marker.length).split("?")[0]);
+          if (path) await sb.storage.from(bucket).remove([path]).catch(() => {});
+        }
+      }
+      state.reels = state.reels.filter((x) => x.id !== targetId);
+      state.likedIds.delete(targetId);
+      saveLocal();
+      await pushToCloud();
+      renderFeed();
+    });
+
     $("reelsUploadClose").addEventListener("click", () => { $("reelsUploadModal").hidden = true; });
     $("reelsUploadBackdrop").addEventListener("click", () => { $("reelsUploadModal").hidden = true; });
     document.querySelectorAll("[data-utab]").forEach((btn) => {
@@ -649,6 +682,12 @@
         saveLocal();
         pushToCloud();
         renderFeed();
+        return;
+      }
+      const delBtn = e.target.closest("[data-delete-reel]");
+      if (delBtn) {
+        pendingDeleteReelId = delBtn.dataset.deleteReel;
+        $("reelsDeleteModal").hidden = false;
         return;
       }
       const cBtn = e.target.closest("[data-comment-reel]");

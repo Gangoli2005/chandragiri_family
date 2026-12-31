@@ -73,6 +73,8 @@
         <!-- Normal Chat Input Bar -->
         <form class="chat-input-bar" id="chatInputBar">
           <button type="button" class="chat-icon-btn chat-wish-trigger" id="chatWishBtn" title="Send Wishes or Photo Card">🎉</button>
+          <button type="button" class="chat-icon-btn chat-attach-btn" id="chatAttachBtn" aria-label="Attach photo or video" title="Send Photo or Video">📎</button>
+          <input type="file" id="chatMediaInput" accept="image/*,video/*" multiple hidden />
           <input type="text" id="chatTextInput" inputmode="text" enterkeyhint="send" placeholder="Message family… (సందేశం రాయండి)" autocomplete="off" />
           <button type="button" class="chat-icon-btn chat-mic-btn" id="chatMicBtn" aria-label="Record Voice Note" title="Tap or Hold to Record">🎤</button>
           <button type="submit" class="chat-send-btn" id="chatSendBtn" aria-label="Send">➤</button>
@@ -116,6 +118,47 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Media Preview & Upload Modal (Photos & Videos in Chat) -->
+    <div class="chat-modal" id="chatMediaModal" hidden>
+      <div class="chat-modal-backdrop" id="chatMediaBackdrop"></div>
+      <div class="chat-modal-sheet">
+        <div class="chat-modal-head">
+          <h3>📷 Send Photo / Video</h3>
+          <button type="button" class="chat-modal-close" id="chatMediaClose">✕</button>
+        </div>
+        <div class="chat-media-preview-grid" id="chatMediaPreviewGrid"></div>
+        <input type="text" id="chatMediaCaptionInput" class="chat-media-caption" placeholder="Add a caption (optional)…" />
+        <p class="chat-media-progress" id="chatMediaProgress" hidden></p>
+        <div class="chat-custom-wish-btns">
+          <button type="button" class="chat-pill-btn chat-pill-btn--ghost" id="chatMediaCancelBtn">Cancel</button>
+          <button type="button" class="chat-pill-btn chat-pill-btn--gold" id="chatMediaSendBtn">🚀 Send Media</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Message Confirmation Modal ("Delete for Everyone") -->
+    <div class="chat-modal" id="chatDeleteModal" hidden>
+      <div class="chat-modal-backdrop" id="chatDeleteBackdrop"></div>
+      <div class="chat-modal-sheet">
+        <div class="chat-modal-head">
+          <h3>🗑️ Delete message?</h3>
+          <button type="button" class="chat-modal-close" id="chatDeleteClose">✕</button>
+        </div>
+        <p class="chat-modal-sub">This removes the message and any attached photo, video, or voice note for everyone in the Entire Family chat.</p>
+        <div class="chat-custom-wish-btns">
+          <button type="button" class="chat-pill-btn chat-pill-btn--ghost" id="chatDeleteCancelBtn">Cancel</button>
+          <button type="button" class="chat-pill-btn chat-pill-btn--danger" id="chatDeleteConfirmBtn">Delete for Everyone</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Screen Photo Lightbox with Download -->
+    <div class="chat-lightbox" id="chatLightboxModal" hidden>
+      <button type="button" class="chat-lb-close" id="chatLightboxClose" aria-label="Close">✕</button>
+      <img id="chatLightboxImg" src="" alt="Family Photo" />
+      <a id="chatLightboxDlBtn" class="chat-lb-dl" href="#" download>⬇️ Download Photo</a>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>

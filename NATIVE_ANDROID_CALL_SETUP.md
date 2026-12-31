@@ -2,7 +2,13 @@
 
 Because mobile browsers/PWAs cannot legally wake a **locked Android screen** or play through **`AudioManager.STREAM_RING`** when the browser is closed, WhatsApp-style full-screen lock-screen ringing requires wrapping this web app in a **Capacitor Android APK** with **Firebase Cloud Messaging (FCM)** high-priority data push (`android.priority = "high"`, `ttl = 0`).
 
-Everything on the web/app side (Voice & Video calling, WebRTC audio/video, 15-second auto-timeout, Missed Call notifications, and `/api/notify-family` high-priority call metadata) is **already live**.
+Everything on the web/app side (Voice & Video calling, WebRTC audio/video, 15-second auto-timeout, Missed Call notifications, `/api/save-device-token`, and `/api/trigger-call` sending high-priority FCM HTTP v1 data-only messages + Web Push VAPID simultaneously) is **already live**.
+
+### Ready-Made Native Android Files Included in This Repo
+Copy these directly into your Capacitor Android Studio project (`android/app/src/main/`):
+- `android-native/FamilyFirebaseMessagingService.java` → `java/com/chandragiri/family/`
+- `android-native/IncomingCallActivity.java` → `java/com/chandragiri/family/`
+- `android-native/AndroidManifest.snippet.xml` → merge permissions, `<service>`, and `<activity>` into `AndroidManifest.xml`
 
 ## Quick Steps to Build the Native APK (Android Studio)
 

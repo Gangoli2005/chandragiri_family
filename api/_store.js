@@ -242,6 +242,39 @@ function lookupUploadedPortrait(portraitMap, nameEn, type, exactId) {
   return (exact && portraitMap[exact]) || "";
 }
 
+const DEVICES_META_KEY = "family_devices_v1";
+
+async function getDeviceTokens() {
+  try {
+    const { url, key } = getSupaConfig();
+    const resp = await fetch(`${url}/rest/v1/family_meta?key=eq.${DEVICES_META_KEY}&select=value`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!resp.ok) return [];
+    const rows = await resp.json();
+    const val = rows && rows[0] && rows[0].value;
+    return Array.isArray(val) ? val : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveDeviceTokens(tokens) {
+  const clean = (Array.isArray(tokens) ? tokens : []).filter((d) => d && d.token).slice(-120);
+  const { url, key } = getSupaConfig();
+  const resp = await fetch(`${url}/rest/v1/family_meta?on_conflict=key`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates",
+    },
+    body: JSON.stringify([{ key: DEVICES_META_KEY, value: clean }]),
+  });
+  return resp.ok;
+}
+
 module.exports = {
   SITE_URL,
   getISTDateParts,
@@ -250,5 +283,7 @@ module.exports = {
   lookupUploadedPortrait,
   getSubscriptions,
   saveSubscriptions,
+  getDeviceTokens,
+  saveDeviceTokens,
   resolveFullUrl,
 };

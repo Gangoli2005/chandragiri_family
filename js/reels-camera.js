@@ -901,6 +901,15 @@
   }
 
   function bindEvents() {
+    $("rcPickMusicBtn")?.addEventListener("click", () => {
+      if (state.isRecording) return;
+      if (window.CF_REELS_MUSIC_PICKER) {
+        window.CF_REELS_MUSIC_PICKER.open((picked) => {
+          state.sound = picked;
+          updateSoundBanner();
+        });
+      }
+    });
     $("rcCloseBtn")?.addEventListener("click", closeCamera);
     $("rcSoundClearBtn")?.addEventListener("click", (e) => {
       e.stopPropagation();

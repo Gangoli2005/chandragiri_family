@@ -86,6 +86,7 @@
             <option value="carnatic">🎵 Carnatic Celebration Flute</option>
           </select>
           <label class="rt-audio-upload-btn" for="rtCustomAudioInput" title="Pick custom MP3">🎵 MP3</label>
+          <button type="button" class="rt-audio-upload-btn rt-search-song-btn" id="rtOpenMusicPickerBtn" title="Search Songs">🔎 Song</button>
           <input type="file" id="rtCustomAudioInput" accept="audio/*" hidden />
         </div>
         <input type="text" id="rtCaptionInput" class="rt-input" placeholder="Caption for your reel (optional)…" />
@@ -170,6 +171,7 @@
           <span class="rc-sp-name" id="rcSoundName">Sound</span>
           <span class="rc-sp-x" id="rcSoundClearBtn" title="Remove sound">✕</span>
         </button>
+        <button type="button" class="rc-music-add-btn" id="rcPickMusicBtn" title="Add or change song">🎵 Music</button>
         <span class="rc-timer-badge" id="rcTimeBadge">0:00 / 0:15</span>
       </div>
 
@@ -339,11 +341,68 @@
       </div>
     </div>
 
+    <!-- Multi-Language Music Picker Modal (Device + Telugu, Tamil, Kannada, Hindi) -->
+    <div class="reels-modal rmp-modal" id="rmpModal" hidden>
+      <div class="reels-modal-backdrop" id="rmpBackdrop"></div>
+      <div class="reels-modal-sheet rmp-sheet">
+        <div class="reels-modal-head">
+          <h3>🎵 Choose Reel Music</h3>
+          <button type="button" class="reels-modal-close" id="rmpCloseBtn">✕</button>
+        </div>
+        <div class="reels-utabs">
+          <button type="button" class="reels-utab active" data-rmp-tab="search">🔎 Search Songs</button>
+          <button type="button" class="reels-utab" data-rmp-tab="device">📁 From Device</button>
+        </div>
+
+        <div id="rmpPaneSearch">
+          <div class="rmp-lang-row" id="rmpLangRow">
+            <button type="button" class="rmp-lang-chip active" data-rmp-lang="all">All</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="telugu">Telugu</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="tamil">Tamil</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="kannada">Kannada</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="hindi">Hindi</button>
+          </div>
+          <form class="rmp-search-form" id="rmpSearchForm">
+            <input type="search" id="rmpSearchInput" class="reels-input" placeholder="Search song or movie name…" />
+            <button type="submit" class="rmp-search-btn">Go</button>
+          </form>
+          <p class="rmp-hint" id="rmpStatus">Pick a language or type any song name (Telugu, Tamil, Kannada, Hindi).</p>
+          <div class="rmp-results" id="rmpResults"></div>
+        </div>
+
+        <div id="rmpPaneDevice" hidden>
+          <label class="rmp-device-drop" for="rmpDeviceInput">
+            <span class="rmp-dev-icon">📁</span>
+            <strong>Choose MP3 / M4A / WAV from Phone</strong>
+            <small>Select any full song saved on your device</small>
+          </label>
+          <input type="file" id="rmpDeviceInput" accept="audio/*" hidden />
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Reel Confirmation Modal -->
+    <div class="reels-modal" id="reelsDeleteModal" hidden>
+      <div class="reels-modal-backdrop" id="reelsDeleteBackdrop"></div>
+      <div class="reels-modal-sheet">
+        <div class="reels-modal-head">
+          <h3>🗑️ Delete this reel?</h3>
+          <button type="button" class="reels-modal-close" id="reelsDeleteClose">✕</button>
+        </div>
+        <p style="margin:0 0 14px;font-size:.86rem;color:#475569;">This will permanently remove the reel and its uploaded video from the Family Reels feed and cloud storage.</p>
+        <div class="rmp-del-btns">
+          <button type="button" class="reels-utab" id="reelsDeleteCancelBtn">Cancel</button>
+          <button type="button" class="reels-submit-btn rmp-del-confirm" id="reelsDeleteConfirmBtn">🗑️ Delete Reel</button>
+        </div>
+      </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/cloud-config.js" defer></script>
     <script src="js/family-roster.js" defer></script>
     <script src="js/member-photos.js" defer></script>
     <script src="js/voice-call-global.js" defer></script>
+    <script src="js/reels-music-picker.js" defer></script>
     <script src="js/reels-camera.js" defer></script>
     <script src="js/reels-templates.js" defer></script>
     <script src="js/reels-app.js" defer></script>

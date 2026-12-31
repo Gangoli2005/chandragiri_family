@@ -801,19 +801,17 @@
       }
     }, 15000);
 
-    fetch("/api/notify-family", {
+    // Trigger High-Priority Closed-App FCM Data-Only Call Wake-Up + Web Push VAPID broadcast!
+    fetch("/api/trigger-call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        type: "call",
         callType: state.callType,
-        authorName: callerName,
-        title: targetId === "everyone"
-          ? `${isVid ? "📹" : "📞"} ${callerName} is ${isVid ? "video " : ""}calling Everyone!`
-          : `${isVid ? "📹" : "📞"} ${callerName} is ${isVid ? "video " : ""}calling ${targetName}!`,
-        message: `Tap to answer the Chandragiri Family ${isVid ? "Video" : "Voice"} Call!`,
-        url: `/chat.html?mode=app&answer=1&callType=${state.callType}`,
-        priority: "high",
+        roomId,
+        callId: state.callId,
+        callerId: me.id || "",
+        callerName,
+        callerPhoto,
       }),
     }).catch(() => {});
   }
@@ -960,8 +958,38 @@
     hideOverlay();
   }
 
+  function registerDeviceToken() {
+    try {
+      const cap = window.Capacitor;
+      const pushPlugin = cap && cap.Plugins && cap.Plugins.PushNotifications;
+      if (!pushPlugin) return;
+      const me = getMe();
+      const platform = typeof cap.getPlatform === "function" ? cap.getPlatform() : "android";
+      pushPlugin.addListener("registration", (ev) => {
+        const token = ev && ev.value;
+        if (!token) return;
+        fetch("/api/save-device-token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token,
+            memberId: me.id || "",
+            memberName: me.nameEn || "Family Member",
+            platform,
+          }),
+        }).catch(() => {});
+      });
+      pushPlugin.requestPermissions().then((res) => {
+        if (res && res.receive === "granted") {
+          pushPlugin.register();
+        }
+      }).catch(() => {});
+    } catch {}
+  }
+
   function boot() {
     injectStylesAndDOM();
+    registerDeviceToken();
     let tries = 0;
     const connect = () => {
       if (getSupabase()) {
@@ -978,6 +1006,7 @@
     startCall,
     startVideoCall: (opts = {}) => startCall(Object.assign({}, opts, { callType: "video" })),
     endCall,
+    registerDeviceToken,
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
