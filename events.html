@@ -65,16 +65,30 @@
       <!-- Featured "Coming Up Next" Spotlight Banner -->
       <section class="ev-spotlight" id="evSpotlight" hidden aria-label="Next Big Family Celebration"></section>
 
-      <!-- Interactive Category Filter Bar -->
-      <div class="ev-filter-bar">
+      <!-- Interactive Sticky Category & Month Filter Bar -->
+      <div class="ev-filter-bar ev-sticky-glass">
         <div class="ev-pills" id="evFilters">
-          <button type="button" class="ev-fpill active" data-evf="all">✨ All Events</button>
-          <button type="button" class="ev-fpill" data-evf="birthday">🎂 Birthdays (పుట్టినరోజులు)</button>
-          <button type="button" class="ev-fpill" data-evf="anniversary">💍 Anniversaries (పెళ్లి రోజులు)</button>
-          <button type="button" class="ev-fpill" data-evf="festival">🪔 Festivals (పండుగలు)</button>
-          <button type="button" class="ev-fpill" data-evf="ceremony">🎊 Ceremonies (శుభకార్యాలు)</button>
+          <button type="button" class="ev-fpill active" data-evf="all">✨ All</button>
+          <button type="button" class="ev-fpill" data-evf="birthday">🎂 Birthdays</button>
+          <button type="button" class="ev-fpill" data-evf="anniversary">💍 Anniversaries</button>
+          <button type="button" class="ev-fpill" data-evf="festival">🪔 Festivals</button>
+          <button type="button" class="ev-fpill" data-evf="ceremony">🎊 Ceremonies</button>
         </div>
-        <a class="ev-btn ev-btn--gold" href="cards.html">🎨 Create Greeting Card</a>
+        <div class="ev-month-scroll" id="evMonthFilters" aria-label="Filter by month">
+          <button type="button" class="ev-mpill active" data-evm="0">All Months</button>
+          <button type="button" class="ev-mpill" data-evm="1">Jan</button>
+          <button type="button" class="ev-mpill" data-evm="2">Feb</button>
+          <button type="button" class="ev-mpill" data-evm="3">Mar</button>
+          <button type="button" class="ev-mpill" data-evm="4">Apr</button>
+          <button type="button" class="ev-mpill" data-evm="5">May</button>
+          <button type="button" class="ev-mpill" data-evm="6">Jun</button>
+          <button type="button" class="ev-mpill" data-evm="7">Jul</button>
+          <button type="button" class="ev-mpill" data-evm="8">Aug</button>
+          <button type="button" class="ev-mpill" data-evm="9">Sep</button>
+          <button type="button" class="ev-mpill" data-evm="10">Oct</button>
+          <button type="button" class="ev-mpill" data-evm="11">Nov</button>
+          <button type="button" class="ev-mpill" data-evm="12">Dec</button>
+        </div>
       </div>
 
       <!-- Timeline Groups (Happening Today / This Month -> Upcoming Months) -->

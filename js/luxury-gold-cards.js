@@ -819,6 +819,61 @@
       fSel.innerHTML = FESTIVALS.map((f, i) => `<option value="${i}">${f.label}</option>`).join("");
     }
 
+    // Populate template gallery carousel + category pills
+    const GALLERY_TEMPLATES = [
+      { id: "tpl-bday-gold", occ: "birthday", emoji: "🎈", title: "Gold Balloons", sub: "Champagne 3D", headline: "Happy Birthday", ribbon: "TO YOU" },
+      { id: "tpl-bday-royal", occ: "birthday", emoji: "🎂", title: "Birthday Wishes", sub: "Script + Cutout", headline: "Happy Birthday", ribbon: "BEST WISHES" },
+      { id: "tpl-anniv-hearts", occ: "anniversary", emoji: "💛", title: "Gold Hearts", sub: "Pearl & Rings", headline: "Happy Anniversary", ribbon: "FOREVER TOGETHER" },
+      { id: "tpl-anniv-bless", occ: "anniversary", emoji: "💍", title: "Golden Years", sub: "Luxury Rings", headline: "Happy Anniversary", ribbon: "WITH LOVE" },
+      { id: "tpl-fest-sankranti", occ: "festival", emoji: "🪔", title: "Sankranti Glow", sub: "Diya & Toran", headline: "Happy Sankranti", ribbon: "FESTIVE WISHES", te: "సంక్రాంతి శుభాకాంక్షలు!" },
+      { id: "tpl-fest-ugadi", occ: "festival", emoji: "🌸", title: "Ugadi Blessings", sub: "Marigold Arch", headline: "Happy Ugadi", ribbon: "NEW YEAR JOY", te: "ఉగాది శుభాకాంక్షలు!" },
+      { id: "tpl-fest-diwali", occ: "festival", emoji: "✨", title: "Diwali Lights", sub: "Warm Brass Diyas", headline: "Happy Diwali", ribbon: "FESTIVAL OF LIGHTS", te: "దీపావళి శుభాకాంక్షలు!" },
+      { id: "tpl-cer-lotus", occ: "ceremony", emoji: "🪷", title: "Golden Lotus", sub: "Elders' Blessing", headline: "Blessed Wishes", ribbon: "ELDERS' BLESSINGS", te: "శుభాశీస్సులు!" },
+    ];
+    let activeCat = "all";
+    let activeTplId = "tpl-bday-gold";
+    const renderCarousel = () => {
+      const box = $("lgcTplCarousel");
+      if (!box) return;
+      const items = GALLERY_TEMPLATES.filter((t) => activeCat === "all" || t.occ === activeCat);
+      box.innerHTML = items.map((t) => `
+        <button type="button" class="lgc-tpl-card ${t.id === activeTplId ? "active" : ""}" data-lgc-tpl="${t.id}">
+          <span class="lgc-tpl-emoji">${t.emoji}</span>
+          <strong>${t.title}</strong>
+          <small>${t.sub}</small>
+        </button>`).join("");
+    };
+    renderCarousel();
+    const catBar = $("lgcCatScroll");
+    if (catBar) {
+      catBar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-lgc-cat]");
+        if (!b) return;
+        activeCat = b.dataset.lgcCat;
+        catBar.querySelectorAll("[data-lgc-cat]").forEach((p) => p.classList.toggle("active", p === b));
+        renderCarousel();
+      });
+    }
+    const tplBar = $("lgcTplCarousel");
+    if (tplBar) {
+      tplBar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-lgc-tpl]");
+        if (!b) return;
+        const tpl = GALLERY_TEMPLATES.find((x) => x.id === b.dataset.lgcTpl);
+        if (!tpl) return;
+        activeTplId = tpl.id;
+        applyOccasionPreset(tpl.occ);
+        state.headline = tpl.headline;
+        state.ribbon = tpl.ribbon;
+        if (tpl.te) state.wishTe = tpl.te;
+        $("lgcHeadlineInput").value = state.headline;
+        $("lgcRibbonInput").value = state.ribbon;
+        $("lgcWishTeInput").value = state.wishTe;
+        renderCarousel();
+        drawCard();
+      });
+    }
+
     // Wire events
     document.querySelectorAll("[data-lgc-ratio]").forEach((btn) => {
       btn.addEventListener("click", () => {

@@ -167,7 +167,31 @@
     }));
   }
 
+  function playMelodyChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const notes = [261.63, 293.66, 329.63, 392.0, 523.25];
+      notes.forEach((hz, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = hz;
+        const t = ctx.currentTime + i * 0.16;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.14, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.6);
+      });
+    } catch {}
+  }
+
   function speakWish(ev) {
+    playMelodyChime();
     if (!("speechSynthesis" in window)) {
       alert("Voice wishes are not supported on this browser.");
       return;
@@ -252,22 +276,13 @@
         <p class="ev-spot-msg">${escapeHtml(next.message)}</p>
       </div>
       <div class="ev-spot-actions">
-        <button type="button" class="ev-btn ev-btn--gold" id="evSpotSpeakBtn">🔊 Play Wish</button>
-        <a class="ev-btn ev-btn--maroon" href="cards.html">💌 Send Greeting Card</a>
-        <button type="button" class="ev-btn ev-btn--wa" id="evSpotWaBtn">💬 WhatsApp / SMS</button>
+        <button type="button" class="ev-btn ev-btn--gold" id="evSpotSpeakBtn">🔊 Play Voice &amp; Music</button>
+        <a class="ev-btn ev-btn--maroon" href="cards.html">💌 Send Card Now</a>
+        <a class="ev-btn ev-btn--ghost" href="reels.html">🎬 Make Reel</a>
+        <a class="ev-btn ev-btn--wa" href="chat.html">💬 Wish in Chat</a>
       </div>
     `;
     el.querySelector("#evSpotSpeakBtn").addEventListener("click", () => speakWish(next));
-    el.querySelector("#evSpotWaBtn").addEventListener("click", () => {
-      if (window.CF_WISH_SENDER) {
-        window.CF_WISH_SENDER.open({
-          memberId: next.photoId || next.nameEn,
-          name: next.nameEn,
-          nameTe: next.nameTe,
-          type: next.kind,
-        });
-      }
-    });
   }
 
   function cardHtml(ev, reminders) {
@@ -347,12 +362,14 @@
           </div>
           ${bodyVisual}
           <p class="ev-greeting">${escapeHtml(ev.message)}</p>
-          <div class="ev-actions">
+          <div class="ev-actions ev-actions--vivid">
             ${
               isRem
                 ? ""
-                : `<button type="button" class="${wishBtnCls}" data-ev-wish="${escapeHtml(ev.uid)}">${wishBtnLabel}</button>
-                   <button type="button" class="ev-btn ev-btn--ghost" data-ev-preview="${escapeHtml(ev.uid)}" title="Preview Celebration Banner">👀 Preview</button>
+                : `<a class="ev-btn ev-btn--card" href="cards.html">🎨 Create Card</a>
+                   <a class="ev-btn ev-btn--reel" href="create-video.html">🎬 Make Reel</a>
+                   <a class="ev-btn ev-btn--chat" href="chat.html">💬 Chat Wish</a>
+                   <button type="button" class="${wishBtnCls}" data-ev-wish="${escapeHtml(ev.uid)}" title="${wishBtnLabel}">📲</button>
                    <button type="button" class="ev-btn ev-btn--ghost ev-btn--bell ${isOn ? "is-on" : ""}" data-ev-remind="${escapeHtml(ev.uid)}" title="Toggle Reminder">${isOn ? "🔔" : "🔕"}</button>`
             }
             ${ev.isCustom ? `<button type="button" class="ev-btn ev-btn--del" data-ev-del="${escapeHtml(ev.uid)}" title="Delete custom event">🗑️</button>` : ""}
@@ -363,6 +380,7 @@
 
   function init() {
     let activeFilter = "all";
+    let activeMonth = 0;
     let allEvents = buildAllEvents();
 
     function render() {
@@ -371,6 +389,7 @@
       const reminders = loadJson(REMINDER_KEY, {});
       const filtered = allEvents
         .filter((e) => activeFilter === "all" || e.kind === activeFilter)
+        .filter((e) => activeMonth === 0 || Number(e.month) === activeMonth)
         .sort((a, b) => a.days - b.days);
 
       const thisMonth = filtered.filter((e) => isThisMonth(e.month, e.day, e.year));
@@ -403,6 +422,16 @@
       document.querySelectorAll("#evFilters .ev-fpill").forEach((p) => p.classList.toggle("active", p === b));
       render();
     });
+    const mBar = document.getElementById("evMonthFilters");
+    if (mBar) {
+      mBar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-evm]");
+        if (!b) return;
+        activeMonth = Number(b.dataset.evm) || 0;
+        mBar.querySelectorAll("[data-evm]").forEach((p) => p.classList.toggle("active", p === b));
+        render();
+      });
+    }
 
     // Card button delegation
     document.getElementById("evGroupsWrap").addEventListener("click", (e) => {

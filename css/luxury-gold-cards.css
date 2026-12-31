@@ -270,6 +270,69 @@
   accent-color: #9e7b38;
 }
 
+/* Horizontal Scrollable Category Pills & Visual Template Carousel */
+.lgc-cat-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 2px 2px 10px;
+  margin-bottom: 6px;
+}
+.lgc-cat-scroll::-webkit-scrollbar { display: none; }
+.lgc-cat-pill {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #d5bc89;
+  background: #fff;
+  color: #5b4014;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lgc-cat-pill.active {
+  background: #7c2d12;
+  border-color: #7c2d12;
+  color: #fff;
+}
+.lgc-tpl-carousel {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 2px 2px 14px;
+  margin-bottom: 12px;
+}
+.lgc-tpl-carousel::-webkit-scrollbar { display: none; }
+.lgc-tpl-card {
+  flex: 0 0 116px;
+  border-radius: 16px;
+  border: 2px solid #e2cfa2;
+  background: linear-gradient(155deg, #e7d5ae, #c3a367);
+  padding: 10px 8px;
+  text-align: center;
+  color: #3f2b09;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.lgc-tpl-card.active {
+  border-color: #7c2d12;
+  box-shadow: 0 8px 18px rgba(124, 45, 18, 0.24);
+  transform: translateY(-2px);
+}
+.lgc-tpl-emoji { font-size: 1.65rem; line-height: 1.1; }
+.lgc-tpl-card strong { font-size: 0.72rem; line-height: 1.2; }
+.lgc-tpl-card small { font-size: 0.62rem; opacity: 0.85; font-weight: 600; }
+
 /* Installed Mobile App Overrides */
 body.is-installed-app .lgc-studio {
   border-color: var(--app-border) !important;

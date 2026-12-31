@@ -75,6 +75,10 @@ module.exports = async function handler(req, res) {
     badge: `${SITE_URL}/assets/icons/icon-192.png`,
     url: targetUrl,
     tag: `cf-${type}-${Date.now()}`,
+    requireInteraction: type === "call",
+    vibrate: type === "call" ? [400, 180, 400, 180, 400] : [200, 100, 200],
+    priority: body.priority === "high" || type === "call" ? "high" : "normal",
+    ttl: type === "call" ? 0 : 86400,
   };
 
   if (body.imageUrl && /^https?:\/\//i.test(String(body.imageUrl))) {

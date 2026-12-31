@@ -547,3 +547,112 @@ body {
 }
 .gb-item strong { color: #7c2d12; }
 .gb-item small { color: #64748b; margin-left: 8px; }
+
+/* ==================== Colorful Vibrant Redesign & Sticky Glass Filter Bar ==================== */
+.ev-sticky-glass {
+  position: sticky;
+  top: 58px;
+  z-index: 40;
+  background: rgba(255, 253, 249, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  border-radius: 18px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+.ev-month-scroll {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.ev-month-scroll::-webkit-scrollbar { display: none; }
+.ev-mpill {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #e2d5c1;
+  background: #fff;
+  color: #475569;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ev-mpill.active {
+  background: #0f4c5c;
+  border-color: #0f4c5c;
+  color: #fff;
+}
+
+/* Vibrant Spotlight Glow */
+.ev-spotlight {
+  background: linear-gradient(135deg, #fff1f2 0%, #fef3c7 52%, #ecfdf5 100%) !important;
+  border: 2px solid #f59e0b !important;
+  box-shadow: 0 14px 36px rgba(217, 119, 6, 0.22) !important;
+  animation: evSpotGlow 3.2s ease-in-out infinite alternate;
+}
+@keyframes evSpotGlow {
+  from { box-shadow: 0 12px 30px rgba(217, 119, 6, 0.18); }
+  to { box-shadow: 0 18px 42px rgba(225, 29, 116, 0.24); }
+}
+
+/* Rich Color-Coded Event Cards */
+.ev-card--birthday {
+  background: linear-gradient(155deg, #ffedd5 0%, #ffe4e6 55%, #ffffff 100%) !important;
+  border-color: #fb923c !important;
+}
+.ev-card--anniversary {
+  background: linear-gradient(155deg, #fce7f3 0%, #ede9fe 60%, #ffffff 100%) !important;
+  border-color: #c084fc !important;
+}
+.ev-card--anniversary .ev-card-accent {
+  background: linear-gradient(90deg, #db2777, #9333ea, #f59e0b) !important;
+}
+.ev-card--festival {
+  background: linear-gradient(155deg, #fef3c7 0%, #ffedd5 65%, #ffffff 100%) !important;
+  border-color: #f59e0b !important;
+}
+.ev-card--ceremony {
+  background: linear-gradient(155deg, #d1fae5 0%, #ccfbf1 65%, #ffffff 100%) !important;
+  border-color: #14b8a6 !important;
+}
+.ev-card--ceremony .ev-card-accent {
+  background: linear-gradient(90deg, #059669, #0d9488, #d97706) !important;
+}
+
+.ev-actions--vivid { gap: 5px; }
+.ev-btn--card {
+  background: linear-gradient(135deg, #d97706, #b45309) !important;
+  color: #fff !important;
+  text-decoration: none;
+  font-size: 0.72rem !important;
+  padding: 6px 10px !important;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.ev-btn--reel {
+  background: linear-gradient(135deg, #c13584, #e11d74) !important;
+  color: #fff !important;
+  text-decoration: none;
+  font-size: 0.72rem !important;
+  padding: 6px 10px !important;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.ev-btn--chat {
+  background: #0f4c5c !important;
+  color: #fff !important;
+  text-decoration: none;
+  font-size: 0.72rem !important;
+  padding: 6px 10px !important;
+  border-radius: 999px;
+  font-weight: 700;
+}

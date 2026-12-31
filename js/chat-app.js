@@ -594,6 +594,27 @@
         });
       }
     });
+    const vidCallBtn = $("chatVideoCallBtn");
+    if (vidCallBtn) {
+      vidCallBtn.addEventListener("click", () => {
+        if (state.me) {
+          fetch("/api/notify-family", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              type: "call",
+              authorName: state.me.nameEn,
+              title: state.activeTarget
+                ? `📹 ${state.me.nameEn} is video calling ${state.activeTarget.nameEn}!`
+                : `📹 ${state.me.nameEn} started a Family Video Call!`,
+              message: "Tap to join live Video Call right now!",
+              url: "/call.html?mode=app&join=1",
+              priority: "high",
+            }),
+          }).catch(() => {});
+        }
+      });
+    }
 
     // Voice Note Recording buttons
     $("chatMicBtn").addEventListener("click", startVoiceRecord);

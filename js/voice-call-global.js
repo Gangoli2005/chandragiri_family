@@ -24,6 +24,7 @@
     ringCtx: null,
     ringTimer: null,
     vibrateTimer: null,
+    missTimer: null,
     callTimer: null,
     callSeconds: 0,
     status: "idle", // idle | outgoing | incoming | active
@@ -213,6 +214,7 @@
   function stopRingtone() {
     if (state.ringTimer) { clearInterval(state.ringTimer); state.ringTimer = null; }
     if (state.vibrateTimer) { clearInterval(state.vibrateTimer); state.vibrateTimer = null; }
+    if (state.missTimer) { clearTimeout(state.missTimer); state.missTimer = null; }
     if (navigator.vibrate) {
       try { navigator.vibrate(0); } catch {}
     }
@@ -387,6 +389,14 @@
           : "Incoming Family Voice Call… (వాయిస్ కాల్)"
       );
       startRingtone();
+      // 15-second auto-timeout -> clear incoming screen cleanly if unanswered
+      state.missTimer = setTimeout(() => {
+        if (state.status === "incoming") {
+          state.status = "idle";
+          state.pendingIncoming = null;
+          hideOverlay();
+        }
+      }, 15000);
     });
 
     ch.on("broadcast", { event: "cancel" }, ({ payload }) => {
@@ -509,7 +519,26 @@
       callerPhoto,
     });
 
-    // Also fire push alert so phones with app closed get notified!
+    // 15-second auto-timeout -> Missed Call alert if nobody answers
+    state.missTimer = setTimeout(() => {
+      if (state.status === "outgoing") {
+        document.getElementById("cfVcSub").textContent = "No answer — Missed Call sent";
+        fetch("/api/notify-family", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "call",
+            authorName: callerName,
+            title: `Missed Call from ${callerName}`,
+            message: "Tap to open Family Chat & call back!",
+            url: "/chat.html?mode=app",
+          }),
+        }).catch(() => {});
+        setTimeout(endCall, 1200);
+      }
+    }, 15000);
+
+    // Also fire high-priority push alert so phones with app closed get notified!
     fetch("/api/notify-family", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -519,6 +548,7 @@
         title: targetId === "everyone" ? `📞 ${callerName} is calling Everyone!` : `📞 ${callerName} is calling ${targetName}!`,
         message: "Tap to answer the Chandragiri Family Voice Call!",
         url: "/chat.html?mode=app&answer=1",
+        priority: "high",
       }),
     }).catch(() => {});
   }
