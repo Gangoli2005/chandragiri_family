@@ -688,35 +688,48 @@
       audio.play().catch(() => { btn.textContent = "▶"; });
     });
 
-    // Keep Chat Input Bar directly above phone's on-screen keyboard!
+    // Keep Chat full-screen container docked cleanly above phone's on-screen keyboard!
     const textInput = $("chatTextInput");
+    const scrollToBottom = () => {
+      const box = $("chatMessages");
+      if (box) box.scrollTop = box.scrollHeight;
+    };
+    const isFullScreenChat = () =>
+      window.innerWidth <= 768 || document.body.classList.contains("is-installed-app");
     const syncKeyboardState = () => {
       const vv = window.visualViewport;
       const isFocused = document.activeElement === textInput;
+      const shell = $("chatShell");
       if (vv) {
         const kbOpen = window.innerHeight - vv.height > 120;
         document.body.classList.toggle("chat-kb-open", kbOpen || isFocused);
-        if (kbOpen) {
-          const shell = $("chatShell");
-          if (shell) shell.style.height = `${Math.max(220, vv.height - 58)}px`;
-        } else {
-          const shell = $("chatShell");
-          if (shell) shell.style.height = "";
+        if (shell && isFullScreenChat() && kbOpen) {
+          shell.style.top = `${Math.max(0, vv.offsetTop)}px`;
+          shell.style.height = `${Math.max(220, vv.height)}px`;
+        } else if (shell) {
+          shell.style.top = "";
+          shell.style.height = "";
         }
       } else {
         document.body.classList.toggle("chat-kb-open", isFocused);
       }
-      const box = $("chatMessages");
-      if (box) box.scrollTop = box.scrollHeight;
+      requestAnimationFrame(scrollToBottom);
     };
-    textInput.addEventListener("focus", () => setTimeout(syncKeyboardState, 120));
+    textInput.addEventListener("focus", () => {
+      setTimeout(syncKeyboardState, 100);
+      setTimeout(scrollToBottom, 300);
+    });
     textInput.addEventListener("blur", () => setTimeout(() => {
       document.body.classList.remove("chat-kb-open");
       const shell = $("chatShell");
-      if (shell) shell.style.height = "";
+      if (shell) {
+        shell.style.top = "";
+        shell.style.height = "";
+      }
     }, 150));
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", syncKeyboardState);
+      window.visualViewport.addEventListener("scroll", syncKeyboardState);
     }
 
     // Wishes Drawer

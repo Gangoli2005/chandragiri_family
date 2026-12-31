@@ -2,7 +2,7 @@
 <html lang="te">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Family Chat &amp; Voice Calls — చంద్రగిరి కుటుంబం</title>
     <meta name="theme-color" content="#0F4C5C" />
     <link rel="manifest" href="manifest.json" />
@@ -39,13 +39,16 @@
       </div>
     </header>
 
-    <main class="chat-shell" id="chatShell">
+    <main class="chat-shell chat-page-container" id="chatShell">
       <!-- Rooms Sidebar (Group + 1-on-1 Direct Chats) -->
       <aside class="chat-sidebar" id="chatSidebar">
         <div class="chat-sb-head">
-          <div>
-            <h2>💬 Family Chats</h2>
-            <small id="chatMeBadge">Tap to choose your name</small>
+          <div class="chat-sb-title-wrap">
+            <a class="chat-sb-home-btn" id="chatHomeBtn" href="index.html" aria-label="Back to Home" title="Home">←</a>
+            <div>
+              <h2>💬 Family Chats</h2>
+              <small id="chatMeBadge">Tap to choose your name</small>
+            </div>
           </div>
           <button type="button" class="chat-me-btn" id="chatSwitchMeBtn">👤 Me</button>
         </div>
