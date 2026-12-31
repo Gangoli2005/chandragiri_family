@@ -2,7 +2,7 @@
 <html lang="te">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Family Reels — చంద్రగిరి కుటుంబం</title>
     <meta name="theme-color" content="#0F4C5C" />
     <link rel="manifest" href="manifest.json" />
@@ -28,12 +28,141 @@
         <strong>🎞️ Reels</strong>
       </div>
       <div class="reels-tb-right">
-        <button type="button" class="reels-add-btn" id="reelsOpenUploadBtn">＋ Upload Reel</button>
+        <button type="button" class="reels-add-btn" id="reelsOpenUploadBtn">＋ Create</button>
       </div>
     </div>
 
     <!-- Vertical Full-Screen Snap-Scroll Feed -->
     <main class="reels-feed" id="reelsFeed" aria-label="Chandragiri Family Reels"></main>
+
+    <!-- Create Choice Sheet ("Record with Camera" vs "Upload from Gallery") -->
+    <div class="reels-modal" id="reelsCreateChoiceModal" hidden>
+      <div class="reels-modal-backdrop" id="reelsCreateChoiceBackdrop"></div>
+      <div class="reels-modal-sheet">
+        <div class="reels-modal-head">
+          <h3>✨ Create a Family Reel</h3>
+          <button type="button" class="reels-modal-close" id="reelsCreateChoiceClose">✕</button>
+        </div>
+        <div class="reels-create-choices">
+          <button type="button" class="reels-choice-card reels-choice-card--cam" id="reelsChoiceCameraBtn">
+            <span class="reels-choice-icon">🎥</span>
+            <span class="reels-choice-text">
+              <strong>Record with Camera</strong>
+              <small>Live filters, timer, speed &amp; synced music</small>
+            </span>
+          </button>
+          <button type="button" class="reels-choice-card reels-choice-card--up" id="reelsChoiceUploadBtn">
+            <span class="reels-choice-icon">📁</span>
+            <span class="reels-choice-text">
+              <strong>Upload from Gallery</strong>
+              <small>Pick a saved video or paste Instagram Reel link</small>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sound Preview Drawer ("Use This Sound") -->
+    <div class="reels-modal" id="reelsSoundModal" hidden>
+      <div class="reels-modal-backdrop" id="reelsSoundBackdrop"></div>
+      <div class="reels-modal-sheet reels-sound-sheet">
+        <div class="reels-modal-head">
+          <h3>🎵 Reel Sound</h3>
+          <button type="button" class="reels-modal-close" id="reelsSoundClose">✕</button>
+        </div>
+        <div class="reels-sound-hero">
+          <div class="reels-sound-disc-lg" id="reelsSoundDiscLg">🎵</div>
+          <div class="reels-sound-meta">
+            <strong id="reelsSoundTitle">Original Audio</strong>
+            <small id="reelsSoundArtist">Chandragiri Family</small>
+            <button type="button" class="reels-sound-preview-btn" id="reelsSoundPreviewBtn">▶️ Preview Sound</button>
+          </div>
+        </div>
+        <button type="button" class="reels-submit-btn reels-use-sound-cta" id="reelsUseSoundBtn">🎥 Use This Sound</button>
+      </div>
+    </div>
+
+    <!-- Full-Screen Instagram-Style Reels Camera (100dvh) -->
+    <section class="rc-overlay" id="reelsCameraOverlay" hidden aria-label="Reels Camera">
+      <!-- Segmented Top Progress Bar -->
+      <div class="rc-progress-wrap">
+        <div class="rc-progress-track" id="rcProgressTrack">
+          <div class="rc-progress-fill" id="rcProgressFill"></div>
+        </div>
+        <div class="rc-seg-marks" id="rcSegMarks"></div>
+      </div>
+
+      <!-- Hidden live <video> source fed into the filtered 9:16 <canvas> -->
+      <video id="rcSourceVideo" playsinline muted autoplay class="rc-hidden-video"></video>
+      <canvas id="rcCanvas" width="720" height="1280" class="rc-canvas"></canvas>
+
+      <!-- Countdown Overlay (3s / 10s) -->
+      <div class="rc-countdown" id="rcCountdown" hidden>3</div>
+
+      <!-- Top Camera Bar -->
+      <div class="rc-topbar">
+        <button type="button" class="rc-round-btn" id="rcCloseBtn" aria-label="Close Camera">✕</button>
+        <button type="button" class="rc-sound-pill" id="rcSoundBanner" hidden>
+          <span class="rc-sp-note">♪</span>
+          <span class="rc-sp-name" id="rcSoundName">Sound</span>
+          <span class="rc-sp-x" id="rcSoundClearBtn" title="Remove sound">✕</span>
+        </button>
+        <span class="rc-timer-badge" id="rcTimeBadge">0:00 / 0:15</span>
+      </div>
+
+      <!-- Right Side Vertical Controls Rail -->
+      <div class="rc-side-rail">
+        <button type="button" class="rc-rail-btn" id="rcFlipBtn" title="Flip Camera">
+          <span class="rc-rail-icon">🔄</span>
+          <small>Flip</small>
+        </button>
+        <button type="button" class="rc-rail-btn" id="rcSpeedBtn" title="Speed">
+          <span class="rc-rail-icon" id="rcSpeedVal">1x</span>
+          <small>Speed</small>
+        </button>
+        <button type="button" class="rc-rail-btn" id="rcTimerBtn" title="Countdown Timer">
+          <span class="rc-rail-icon" id="rcTimerVal">⏱️</span>
+          <small id="rcTimerLbl">Off</small>
+        </button>
+        <button type="button" class="rc-rail-btn" id="rcDurBtn" title="Max Length">
+          <span class="rc-rail-icon" id="rcDurVal">15s</span>
+          <small>Length</small>
+        </button>
+      </div>
+
+      <!-- Bottom Live Filter Carousel + Shutter Row -->
+      <div class="rc-bottom">
+        <div class="rc-filter-carousel" id="rcFilterCarousel" role="tablist" aria-label="Live Camera Filters"></div>
+        <div class="rc-shutter-row">
+          <button type="button" class="rc-sec-btn" id="rcRetakeBtn" hidden title="Restart recording">↺ Reset</button>
+          <button type="button" class="rc-shutter-btn" id="rcShutterBtn" aria-label="Tap or hold to record">
+            <span class="rc-shutter-inner"></span>
+          </button>
+          <button type="button" class="rc-next-btn" id="rcDoneBtn" hidden>Next ➜</button>
+        </div>
+        <p class="rc-hint" id="rcHint">Tap to record or hold • Tap again to pause</p>
+      </div>
+
+      <!-- Recorded Preview, Caption, Sticker, Download & Post Screen -->
+      <div class="rc-preview" id="rcPreviewScreen" hidden>
+        <video id="rcPreviewVideo" playsinline loop controls class="rc-preview-video"></video>
+        <div class="rc-sticker-badge" id="rcStickerPreview" hidden></div>
+        <div class="rc-preview-top">
+          <button type="button" class="rc-round-btn" id="rcPreviewBackBtn" aria-label="Back to camera">←</button>
+          <span class="rc-preview-tag" id="rcPreviewMeta">Recorded Reel</span>
+        </div>
+        <div class="rc-preview-sheet">
+          <input type="text" id="rcCreatorInput" class="rc-pv-input" placeholder="Your name (మీ పేరు)" />
+          <input type="text" id="rcCaptionInput" class="rc-pv-input" placeholder="Write a caption… (వివరణ రాయండి)" />
+          <input type="text" id="rcStickerInput" class="rc-pv-input" placeholder="✨ Optional text sticker on reel (e.g. Happy Birthday!)" />
+          <div class="rc-pv-actions">
+            <button type="button" class="rc-pv-btn rc-pv-btn--dl" id="rcDownloadBtn">⬇️ Download</button>
+            <button type="button" class="rc-pv-btn rc-pv-btn--post" id="rcPostBtn">🚀 Post Reel</button>
+          </div>
+          <p class="rc-pv-status" id="rcPreviewStatus" hidden></p>
+        </div>
+      </div>
+    </section>
 
     <!-- Upload Reel / Add Instagram Reel Modal -->
     <div class="reels-modal" id="reelsUploadModal" hidden>
@@ -109,6 +238,7 @@
     <script src="js/family-roster.js" defer></script>
     <script src="js/member-photos.js" defer></script>
     <script src="js/voice-call-global.js" defer></script>
+    <script src="js/reels-camera.js" defer></script>
     <script src="js/reels-app.js" defer></script>
     <script src="js/mobile-nav.js" defer></script>
     <script src="js/pwa.js" defer></script>

@@ -76,9 +76,26 @@
     likedIds: new Set(),
     muted: true,
     activeCommentReelId: null,
+    activeSoundCfg: null,
     sb: null,
     observer: null,
   };
+
+  function getSoundConfig(r) {
+    const tpl = r.template || {};
+    const audioUrl = tpl.audioUrl || (r.kind === "video" && r.videoUrl ? r.videoUrl : "");
+    const name = tpl.musicName || (r.kind === "instagram" ? "Instagram Reel Audio" : `Original Audio · ${r.creatorName || "Family"}`);
+    const artist = tpl.artist || r.creatorName || "Chandragiri Family";
+    return {
+      sourceReelId: r.id,
+      name,
+      artist,
+      audioUrl,
+      musicTrackId: tpl.musicTrackId || "festival",
+      trimStart: Number(tpl.trimStart) || 0,
+      trimEnd: Number(tpl.trimEnd) || 0,
+    };
+  }
 
   function getCfg() {
     const c = window.CF_CLOUD_CONFIG || {};
@@ -172,8 +189,9 @@
             <iframe src="https://www.instagram.com/reel/${esc(r.instaCode)}/embed/" allowfullscreen loading="lazy" scrolling="no" title="Instagram Reel"></iframe>
           </div>`;
       } else if (r.kind === "video" && r.videoUrl) {
+        const spd = Number(r.speed) && Number(r.speed) !== 1 ? ` data-reel-speed="${Number(r.speed)}"` : "";
         mediaHtml = `
-          <video class="reel-media-video" src="${esc(r.videoUrl)}" loop playsinline ${state.muted ? "muted" : ""} preload="metadata"></video>
+          <video class="reel-media-video" src="${esc(r.videoUrl)}"${spd} loop playsinline ${state.muted ? "muted" : ""} preload="metadata"></video>
           <button type="button" class="reel-mute-pill" data-toggle-mute aria-label="Mute or Unmute">${state.muted ? "🔇" : "🔊"}</button>`;
       } else {
         const slots = (r.template && r.template.slots) || [1.5, 2, 1.5, 2.5];
@@ -190,9 +208,11 @@
           </div>`;
       }
 
+      const sound = getSoundConfig(r);
       return `
         <article class="reel-slide" data-reel-id="${esc(r.id)}">
           ${mediaHtml}
+          ${r.stickerText ? `<div class="reel-sticker-overlay">${esc(r.stickerText)}</div>` : ""}
           <div class="reel-vignette"></div>
           <div class="reel-info-left">
             ${canTemplate ? `<button type="button" class="reel-use-template-btn" data-use-template="${esc(r.id)}">✨ Use Template (${r.template.slots.length} slots)</button>` : ""}
@@ -203,6 +223,10 @@
             </div>
             ${r.caption ? `<p class="reel-caption">${esc(r.caption)}</p>` : ""}
             ${r.templateCredit ? `<span class="reel-template-credit">✨ Template by ${esc(r.templateCredit)}</span>` : ""}
+            <button type="button" class="reel-sound-pill" data-open-sound="${esc(r.id)}" aria-label="Use this sound">
+              <span class="reel-sound-disc-sm">♪</span>
+              <span class="reel-sound-label">${esc(sound.name)}</span>
+            </button>
           </div>
           <div class="reel-actions-right">
             <button type="button" class="reel-act-btn ${isLiked ? "is-liked" : ""}" data-like-reel="${esc(r.id)}">
@@ -217,6 +241,9 @@
               <span class="reel-act-icon">📤</span>
               <span>Share</span>
             </button>
+            <button type="button" class="reel-disc-rail-btn" data-open-sound="${esc(r.id)}" aria-label="Reel Sound">
+              <span class="reel-disc-rail-inner">♪</span>
+            </button>
           </div>
         </article>`;
     }).join("");
@@ -230,6 +257,8 @@
             if (!vid) return;
             if (en.isIntersecting && en.intersectionRatio >= 0.6) {
               vid.muted = state.muted;
+              const spd = Number(vid.dataset.reelSpeed) || 1;
+              if (spd > 0) vid.playbackRate = spd;
               vid.play().catch(() => {});
             } else {
               vid.pause();
@@ -390,6 +419,88 @@
     $("reelsFeed").scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function pauseFeedVideos() {
+    document.querySelectorAll("video.reel-media-video").forEach((v) => { try { v.pause(); } catch {} });
+  }
+
+  function openSoundDrawer(reelId) {
+    const r = state.reels.find((x) => x.id === reelId);
+    if (!r) return;
+    pauseFeedVideos();
+    const sound = getSoundConfig(r);
+    state.activeSoundCfg = sound;
+    if (window.CF_REELS_CAMERA) window.CF_REELS_CAMERA.stopPreviewSound();
+    $("reelsSoundTitle").textContent = sound.name;
+    $("reelsSoundArtist").textContent = `${sound.artist}${sound.audioUrl ? " • Synced Audio" : " • Built-in Melody"}`;
+    $("reelsSoundModal").hidden = false;
+  }
+
+  function closeSoundDrawer() {
+    if (window.CF_REELS_CAMERA) window.CF_REELS_CAMERA.stopPreviewSound();
+    $("reelsSoundModal").hidden = true;
+  }
+
+  async function postCameraReel({ blob, mime, creatorName, caption, stickerText, durationSec, filterName, speed, sound }) {
+    const sb = getSupabase();
+    let videoUrl = "";
+    const ext = String(mime || "").includes("mp4") ? "mp4" : "webm";
+    if (sb) {
+      const path = `reels/cam_${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from(getCfg().bucket).upload(path, blob, {
+        contentType: mime || "video/webm",
+        upsert: true,
+      });
+      if (!error) {
+        const { data } = sb.storage.from(getCfg().bucket).getPublicUrl(path);
+        videoUrl = (data && data.publicUrl) || "";
+      }
+    }
+    if (!videoUrl) videoUrl = URL.createObjectURL(blob);
+
+    const soundMeta = sound || {};
+    const newReel = {
+      id: `cam_${Date.now()}`,
+      kind: "video",
+      videoUrl,
+      creatorName,
+      caption,
+      stickerText: stickerText || "",
+      speed: Number(speed) || 1,
+      filterName: filterName || "Normal",
+      likes: 0,
+      comments: [],
+      createdAt: Date.now(),
+      template: {
+        name: soundMeta.name || `${creatorName}'s Original Reel`,
+        creatorName,
+        musicTrackId: soundMeta.musicTrackId || "festival",
+        musicName: soundMeta.name || `Original Audio · ${creatorName}`,
+        artist: soundMeta.artist || creatorName,
+        audioUrl: soundMeta.audioUrl || videoUrl,
+        trimStart: Number(soundMeta.trimStart) || 0,
+        trimEnd: Number(soundMeta.trimEnd) || durationSec || 15,
+        styleId: "festival",
+        slots: [1.5, 2.0, 1.5, 2.5],
+      },
+    };
+    state.reels.unshift(newReel);
+    saveLocal();
+    await pushToCloud();
+    renderFeed();
+    $("reelsFeed").scrollTo({ top: 0, behavior: "smooth" });
+    fetch("/api/notify-family", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "event",
+        authorName: creatorName,
+        title: `🎥 ${creatorName} recorded a new Family Reel!`,
+        message: caption || "Tap to watch & try this sound!",
+        url: "/reels.html?mode=app",
+      }),
+    }).catch(() => {});
+  }
+
   function openComments(reelId) {
     state.activeCommentReelId = reelId;
     const r = state.reels.find((x) => x.id === reelId);
@@ -416,7 +527,37 @@
     };
     sync();
 
-    $("reelsOpenUploadBtn").addEventListener("click", () => { $("reelsUploadModal").hidden = false; });
+    // Top-right Create (+) button opens choice sheet ("Record with Camera" vs "Upload from Gallery")
+    $("reelsOpenUploadBtn").addEventListener("click", () => { $("reelsCreateChoiceModal").hidden = false; });
+    $("reelsCreateChoiceClose")?.addEventListener("click", () => { $("reelsCreateChoiceModal").hidden = true; });
+    $("reelsCreateChoiceBackdrop")?.addEventListener("click", () => { $("reelsCreateChoiceModal").hidden = true; });
+    $("reelsChoiceUploadBtn")?.addEventListener("click", () => {
+      $("reelsCreateChoiceModal").hidden = true;
+      $("reelsUploadModal").hidden = false;
+    });
+    $("reelsChoiceCameraBtn")?.addEventListener("click", () => {
+      $("reelsCreateChoiceModal").hidden = true;
+      pauseFeedVideos();
+      if (window.CF_REELS_CAMERA) window.CF_REELS_CAMERA.open(null);
+    });
+
+    // Sound Preview Drawer ("Use This Sound")
+    $("reelsSoundClose")?.addEventListener("click", closeSoundDrawer);
+    $("reelsSoundBackdrop")?.addEventListener("click", closeSoundDrawer);
+    $("reelsSoundPreviewBtn")?.addEventListener("click", () => {
+      if (window.CF_REELS_CAMERA && state.activeSoundCfg) {
+        window.CF_REELS_CAMERA.togglePreviewSound(state.activeSoundCfg);
+      }
+    });
+    $("reelsUseSoundBtn")?.addEventListener("click", () => {
+      const cfg = state.activeSoundCfg;
+      closeSoundDrawer();
+      if (window.CF_REELS_CAMERA) window.CF_REELS_CAMERA.open(cfg);
+    });
+    if (window.CF_REELS_CAMERA) {
+      window.CF_REELS_CAMERA.setPostHandler(postCameraReel);
+    }
+
     $("reelsUploadClose").addEventListener("click", () => { $("reelsUploadModal").hidden = true; });
     $("reelsUploadBackdrop").addEventListener("click", () => { $("reelsUploadModal").hidden = true; });
     document.querySelectorAll("[data-utab]").forEach((btn) => {
@@ -452,6 +593,11 @@
     $("reelsFeed").addEventListener("click", (e) => {
       if (e.target.closest("[data-toggle-mute]") || e.target.matches("video.reel-media-video")) {
         toggleMuteAll();
+        return;
+      }
+      const soundBtn = e.target.closest("[data-open-sound]");
+      if (soundBtn) {
+        openSoundDrawer(soundBtn.dataset.openSound);
         return;
       }
       const tplBtn = e.target.closest("[data-use-template]");
