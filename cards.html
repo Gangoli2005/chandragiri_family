@@ -20,6 +20,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/family-theme.css" />
+    <link rel="stylesheet" href="css/luxury-gold-cards.css" />
     <link rel="stylesheet" href="css/cards-2026.css" />
     <link rel="stylesheet" href="css/mobile-only.css" />
     <link rel="stylesheet" href="css/installed-app.css" />
@@ -440,6 +441,97 @@
         <div class="hero" id="cardsPageHero"></div>
       </div>
 
+      <!-- Luxury Champagne-Gold Card Studio (9:16 WhatsApp Status & 16:10 Card + AI Cutout!) -->
+      <section class="lgc-studio" id="luxuryGoldCardStudio" aria-label="Luxury Champagne-Gold Card Studio">
+        <div class="lgc-head">
+          <span class="lgc-badge">✨ New Luxury Champagne-Gold Edition</span>
+          <h2>Champagne-Gold Cards &amp; 9:16 WhatsApp Status</h2>
+          <p>Warm champagne-gold (#DFC798 → #C3A367), 3D glossy gold accents, automatic background-free cutout portrait &amp; elegant script wishes!</p>
+        </div>
+
+        <div class="lgc-ratio-bar" role="tablist">
+          <button type="button" class="lgc-ratio-btn active" data-lgc-ratio="9:16">📱 WhatsApp Status (9:16 • 1080×1920)</button>
+          <button type="button" class="lgc-ratio-btn" data-lgc-ratio="16:10">🖼️ Standard Card (16:10 • Landscape)</button>
+        </div>
+
+        <div class="lgc-grid">
+          <!-- High-Res Live Card Preview + Export Buttons -->
+          <div class="lgc-preview-col">
+            <div class="lgc-canvas-frame is-vertical" id="lgcCanvasFrame">
+              <canvas id="lgcCanvas" width="1080" height="1920"></canvas>
+            </div>
+            <div class="lgc-export-row">
+              <button type="button" class="lgc-dl-btn" id="lgcDownloadBtn">⬇️ Download for WhatsApp Status</button>
+              <button type="button" class="lgc-wa-btn" id="lgcShareWaBtn">💬 Share directly to WhatsApp</button>
+            </div>
+          </div>
+
+          <!-- Simple Controls -->
+          <div class="lgc-controls">
+            <div class="lgc-occ-pills" role="group" aria-label="Card Occasion">
+              <button type="button" class="lgc-occ-btn active" data-lgc-occ="birthday">🎂 Birthday</button>
+              <button type="button" class="lgc-occ-btn" data-lgc-occ="anniversary">💍 Anniversary</button>
+              <button type="button" class="lgc-occ-btn" data-lgc-occ="festival">🪔 Festival</button>
+              <button type="button" class="lgc-occ-btn" data-lgc-occ="ceremony">🙏 Ceremony / Elders</button>
+            </div>
+
+            <div class="lgc-field" id="lgcFestivalRow" hidden>
+              <label for="lgcFestivalSelect">Festival Theme</label>
+              <select id="lgcFestivalSelect"></select>
+            </div>
+
+            <div class="lgc-field">
+              <label for="lgcMemberSelect">Choose Family Member (Synced Portrait)</label>
+              <select id="lgcMemberSelect"></select>
+            </div>
+
+            <div class="lgc-photo-panel">
+              <div class="lgc-photo-btns">
+                <input type="file" id="lgcFileInput" accept="image/*" hidden />
+                <button type="button" class="lgc-act-btn" id="lgcUploadBtn">📸 Upload Photo</button>
+                <button type="button" class="lgc-act-btn lgc-act-btn--ai" id="lgcBgToggleBtn">✨ Remove Background (ON)</button>
+              </div>
+              <p class="lgc-bg-status" id="lgcBgStatus">AI cutout automatically removes photo background for seamless blending.</p>
+              <div class="lgc-sliders">
+                <div class="lgc-slider-item">
+                  <label for="lgcZoom"><span>Zoom</span><span id="lgcZoomVal">1.0×</span></label>
+                  <input type="range" id="lgcZoom" min="0.7" max="2.2" step="0.05" value="1" />
+                </div>
+                <div class="lgc-slider-item">
+                  <label for="lgcPosX"><span>Left / Right</span><span id="lgcPosXVal">0%</span></label>
+                  <input type="range" id="lgcPosX" min="-35" max="35" step="1" value="0" />
+                </div>
+                <div class="lgc-slider-item">
+                  <label for="lgcPosY"><span>Up / Down</span><span id="lgcPosYVal">0%</span></label>
+                  <input type="range" id="lgcPosY" min="-35" max="35" step="1" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="lgc-field">
+              <label for="lgcHeadlineInput">Script Headline</label>
+              <input type="text" id="lgcHeadlineInput" value="Happy Birthday" />
+            </div>
+            <div class="lgc-field">
+              <label for="lgcRibbonInput">Ribbon Subtitle</label>
+              <input type="text" id="lgcRibbonInput" value="TO YOU" />
+            </div>
+            <div class="lgc-field">
+              <label for="lgcNameInput">Name on Card</label>
+              <input type="text" id="lgcNameInput" value="Gangoli" />
+            </div>
+            <div class="lgc-field">
+              <label for="lgcWishTeInput">Telugu Wish (తెలుగు శుభాకాంక్ష)</label>
+              <input type="text" id="lgcWishTeInput" value="పుట్టినరోజు శుభాకాంక్షలు!" />
+            </div>
+            <div class="lgc-field">
+              <label for="lgcWishInput">Custom Message</label>
+              <textarea id="lgcWishInput">May your day sparkle with joy, laughter, good health &amp; endless blessings!</textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Trendy Occasion-Specific Split Cards Showcase -->
       <section class="sp-section" aria-label="Trendy Celebration Split Cards">
         <div class="intro" style="margin-bottom:14px;">
@@ -578,7 +670,9 @@
     <script src="js/celebrations.js"></script>
     <script src="js/events.js"></script>
     <script src="js/cloud-config.js"></script>
+    <script src="js/family-roster.js"></script>
     <script src="js/member-photos.js"></script>
+    <script src="js/luxury-gold-cards.js" defer></script>
     <script src="js/admin-lock.js" defer></script>
     <script src="js/wish-sender.js"></script>
     <script>
