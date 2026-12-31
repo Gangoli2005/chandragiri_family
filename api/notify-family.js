@@ -68,6 +68,7 @@ module.exports = async function handler(req, res) {
 
   const payloadObj = {
     type,
+    callType: body.callType === "video" ? "video" : (body.callType === "voice" ? "voice" : undefined),
     authorName: String(body.authorName || "").slice(0, 60),
     title,
     body: message,

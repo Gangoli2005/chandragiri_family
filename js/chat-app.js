@@ -597,21 +597,25 @@
     const vidCallBtn = $("chatVideoCallBtn");
     if (vidCallBtn) {
       vidCallBtn.addEventListener("click", () => {
-        if (state.me) {
-          fetch("/api/notify-family", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              type: "call",
-              authorName: state.me.nameEn,
-              title: state.activeTarget
-                ? `📹 ${state.me.nameEn} is video calling ${state.activeTarget.nameEn}!`
-                : `📹 ${state.me.nameEn} started a Family Video Call!`,
-              message: "Tap to join live Video Call right now!",
-              url: "/call.html?mode=app&join=1",
-              priority: "high",
-            }),
-          }).catch(() => {});
+        if (!window.CF_VOICE_CALL) {
+          alert("Video calling is loading — please try again in 1 second!");
+          return;
+        }
+        if (state.activeRoom === "everyone") {
+          window.CF_VOICE_CALL.startCall({
+            targetId: "everyone",
+            targetName: "Everyone (Family Group)",
+            roomId: "everyone",
+            callType: "video",
+          });
+        } else if (state.activeTarget) {
+          window.CF_VOICE_CALL.startCall({
+            targetId: state.activeTarget.id,
+            targetName: state.activeTarget.nameEn,
+            targetPhoto: getMemberPhoto(state.activeTarget.id),
+            roomId: state.activeRoom,
+            callType: "video",
+          });
         }
       });
     }
