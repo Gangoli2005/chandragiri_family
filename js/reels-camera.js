@@ -64,6 +64,12 @@
     beautySharp: true,
     comparingRaw: false,
     smoothCanvas: null,
+    glowSprite: null,
+    vignetteSprite: null,
+    sparkleSprite: null,
+    soundStartOffset: 0,
+    pausedElapsed: 0,
+    frameCount: 0,
     // Sound attached to camera
     sound: null, // { name, artist, audioUrl, musicTrackId, trimStart, trimEnd, sourceReelId }
     audioCtx: null,
@@ -186,9 +192,8 @@
       return false;
     }
     const attempts = [
-      // Request crisp Full HD capture first with wider sensor framing!
-      { video: { facingMode: state.facingMode, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: true },
-      { video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true },
+      // Crisp 720p @ 30fps native wide capture for zero-lag mobile recording!
+      { video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: true },
       { video: { facingMode: state.facingMode, aspectRatio: { ideal: 4 / 3 } }, audio: true },
       { video: { facingMode: state.facingMode }, audio: true },
       { video: { facingMode: state.facingMode }, audio: false },
@@ -256,34 +261,86 @@
     if (video) video.srcObject = null;
   }
 
+  function ensureSprites() {
+    if (!state.smoothCanvas) {
+      state.smoothCanvas = document.createElement("canvas");
+      state.smoothCanvas.width = 180;
+      state.smoothCanvas.height = 320;
+    }
+    if (!state.glowSprite) {
+      const c = document.createElement("canvas");
+      c.width = 90; c.height = 160;
+      const gctx = c.getContext("2d");
+      const g = gctx.createRadialGradient(45, 67, 8, 45, 72, 98);
+      g.addColorStop(0, "rgba(255, 232, 205, 0.28)");
+      g.addColorStop(0.55, "rgba(253, 212, 165, 0.14)");
+      g.addColorStop(1, "rgba(253, 212, 165, 0)");
+      gctx.fillStyle = g; gctx.fillRect(0, 0, 90, 160);
+      state.glowSprite = c;
+    }
+    if (!state.vignetteSprite) {
+      const c = document.createElement("canvas");
+      c.width = 90; c.height = 160;
+      const vctx = c.getContext("2d");
+      const g = vctx.createRadialGradient(45, 72, 22, 45, 80, 102);
+      g.addColorStop(0, "rgba(255, 244, 214, 0.08)");
+      g.addColorStop(1, "rgba(124, 45, 18, 0.28)");
+      vctx.fillStyle = g; vctx.fillRect(0, 0, 90, 160);
+      state.vignetteSprite = c;
+    }
+    if (!state.sparkleSprite) {
+      const c = document.createElement("canvas");
+      c.width = 48; c.height = 48;
+      const sp = c.getContext("2d");
+      const g = sp.createRadialGradient(24, 24, 0, 24, 24, 24);
+      g.addColorStop(0, "rgba(255, 249, 196, 0.95)");
+      g.addColorStop(0.45, "rgba(245, 158, 11, 0.5)");
+      g.addColorStop(1, "rgba(245, 158, 11, 0)");
+      sp.fillStyle = g; sp.beginPath(); sp.arc(24, 24, 24, 0, Math.PI * 2); sp.fill();
+      state.sparkleSprite = c;
+    }
+  }
+
   function startCanvasLoop() {
     if (state.rafId) cancelAnimationFrame(state.rafId);
     const canvas = $("rcCanvas");
     const video = $("rcSourceVideo");
     if (!canvas || !video) return;
-    const ctx = canvas.getContext("2d");
+    ensureSprites();
+    const ctx = canvas.getContext("2d", { alpha: false });
+    ctx.imageSmoothingQuality = "medium";
     const cw = canvas.width;
     const ch = canvas.height;
+    const sctx = state.smoothCanvas.getContext("2d");
 
     const renderFrame = (nowMs) => {
       if (!state.isOpen) return;
+      state.frameCount++;
+
+      // Lock elapsed progress directly to the song's audio clock when playing!
+      if (state.isRecording && state.soundEl && !state.soundEl.paused) {
+        const songElapsed = Math.max(0, state.soundEl.currentTime - state.soundStartOffset);
+        state.elapsedSec = Math.min(currentMaxDur(), songElapsed);
+        if (state.frameCount % 3 === 0) updateProgressUI();
+        if (state.elapsedSec >= currentMaxDur()) {
+          finishRecording();
+          return;
+        }
+      }
+
       ctx.save();
       ctx.fillStyle = "#0b0d10";
       ctx.fillRect(0, 0, cw, ch);
 
       const filter = currentFilter();
       const bAmt = state.comparingRaw ? 0 : Math.max(0, Math.min(1, state.beautyLevel / 100));
-      const filterParts = [];
-      if (filter.css && filter.css !== "none") filterParts.push(filter.css);
+      let cssFilter = filter.css && filter.css !== "none" ? filter.css : "";
       if (bAmt > 0 && state.beautyGlow) {
-        const bright = (1 + 0.13 * bAmt).toFixed(2);
-        const cont = (1 + 0.06 * bAmt).toFixed(2);
-        const sat = (1 + 0.11 * bAmt).toFixed(2);
-        filterParts.push(`brightness(${bright}) contrast(${cont}) saturate(${sat})`);
+        cssFilter = `${cssFilter} brightness(${(1 + 0.12 * bAmt).toFixed(2)}) contrast(${(1 + 0.06 * bAmt).toFixed(2)}) saturate(${(1 + 0.1 * bAmt).toFixed(2)})`.trim();
       } else if (bAmt > 0 && state.beautySharp) {
-        filterParts.push(`contrast(${(1 + 0.06 * bAmt).toFixed(2)})`);
+        cssFilter = `${cssFilter} contrast(${(1 + 0.06 * bAmt).toFixed(2)})`.trim();
       }
-      ctx.filter = filterParts.length ? filterParts.join(" ") : "none";
+      ctx.filter = cssFilter || "none";
 
       if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
         const vw = video.videoWidth;
@@ -298,105 +355,65 @@
         }
 
         if (z < 1.0) {
-          // Wide-angle fit mode: subtle blurred backdrop fill + uncropped wider frame!
           ctx.save();
-          ctx.filter = `blur(18px) brightness(0.55) ${filter.css && filter.css !== "none" ? filter.css : ""}`.trim();
+          ctx.filter = `blur(10px) brightness(0.55) ${cssFilter}`.trim();
           let bsw = vw, bsh = vh, bsx = 0, bsy = 0;
           if (srcRatio > targetRatio) { bsw = vh * targetRatio; bsx = (vw - bsw) / 2; }
           else { bsh = vw / targetRatio; bsy = (vh - bsh) / 2; }
           ctx.drawImage(video, bsx, bsy, bsw, bsh, 0, 0, cw, ch);
           ctx.restore();
 
-          // Fit wider uncropped subject centered on canvas
           const fitScale = z / 0.85;
           const dw = cw * Math.min(1, fitScale);
           const dh = Math.min(ch, dw / srcRatio);
-          const dx = (cw - dw) / 2;
-          const dy = (ch - dh) / 2;
-          ctx.drawImage(video, 0, 0, vw, vh, dx, dy, dw, dh);
+          ctx.drawImage(video, 0, 0, vw, vh, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
         } else {
-          // Software canvas zoom (smooth fallback when hardware zoom isn't active or beyond sensor range)
           const canvasZoom = state.hwZoomCaps ? Math.max(1, z / state.hwZoomCaps.max) : z;
           let baseSw = vw, baseSh = vh;
           if (srcRatio > targetRatio) baseSw = vh * targetRatio;
           else baseSh = vw / targetRatio;
           const sw = baseSw / canvasZoom;
           const sh = baseSh / canvasZoom;
-          const sx = (vw - sw) / 2;
-          const sy = (vh - sh) / 2;
-          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+          ctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, cw, ch);
         }
       }
       ctx.restore();
 
-      // Multi-pass HD Face Beauty: downsampled soft skin-mask blend + warm glow bloom
+      // Zero-lag GPU-accelerated Beauty Pass: 180×320 blurred buffer + pre-baked glow sprite!
       if (bAmt > 0 && video.readyState >= 2) {
         if (state.beautySmooth) {
-          if (!state.smoothCanvas) {
-            state.smoothCanvas = document.createElement("canvas");
-            state.smoothCanvas.width = 180;
-            state.smoothCanvas.height = 320;
-          }
-          const sc = state.smoothCanvas;
-          const sctx = sc.getContext("2d");
-          sctx.save();
-          sctx.filter = `blur(${(2.4 + 2.8 * bAmt).toFixed(1)}px) brightness(${(1.02 + 0.04 * bAmt).toFixed(2)})`;
-          sctx.drawImage(canvas, 0, 0, sc.width, sc.height);
-          sctx.restore();
-
+          sctx.filter = `blur(${(2.0 + 2.0 * bAmt).toFixed(1)}px)`;
+          sctx.drawImage(canvas, 0, 0, 180, 320);
+          sctx.filter = "none";
           ctx.save();
-          // Softly blend downsampled skin blur over pores/blemishes while keeping crisp underlying detail
-          ctx.globalAlpha = 0.18 + 0.34 * bAmt;
-          ctx.drawImage(sc, 0, 0, cw, ch);
+          ctx.globalAlpha = 0.25 + 0.1 * bAmt; // Crisp 0.25–0.35 instant skin smoothing
+          ctx.drawImage(state.smoothCanvas, 0, 0, cw, ch);
           ctx.restore();
         }
-        if (state.beautyGlow) {
-          // Anti-dullness soft warm peach/gold radiant highlight bloom (screen blend)
+        if (state.beautyGlow && state.glowSprite) {
           ctx.save();
           ctx.globalCompositeOperation = "screen";
-          const glow = ctx.createRadialGradient(cw / 2, ch * 0.42, cw * 0.08, cw / 2, ch * 0.45, ch * 0.62);
-          glow.addColorStop(0, `rgba(255, 232, 205, ${(0.08 + 0.12 * bAmt).toFixed(2)})`);
-          glow.addColorStop(0.55, `rgba(253, 212, 165, ${(0.04 + 0.06 * bAmt).toFixed(2)})`);
-          glow.addColorStop(1, "rgba(253, 212, 165, 0)");
-          ctx.fillStyle = glow;
-          ctx.fillRect(0, 0, cw, ch);
-          ctx.restore();
-        }
-        if (state.beautySharp) {
-          // Subtle clarity overlay keeps eyes, brows, hair & lips crisp & HD-sharp
-          ctx.save();
-          ctx.globalCompositeOperation = "soft-light";
-          ctx.globalAlpha = 0.14 * bAmt;
-          ctx.drawImage(canvas, 0, 0, cw, ch);
+          ctx.globalAlpha = 0.45 + 0.55 * bAmt;
+          ctx.drawImage(state.glowSprite, 0, 0, cw, ch);
           ctx.restore();
         }
       }
 
-      // Extra soft beauty warm glow vignette
-      if (filter.extra === "vignette") {
-        const g = ctx.createRadialGradient(cw / 2, ch * 0.45, cw * 0.25, cw / 2, ch / 2, ch * 0.65);
-        g.addColorStop(0, "rgba(255, 244, 214, 0.08)");
-        g.addColorStop(1, "rgba(124, 45, 18, 0.28)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, cw, ch);
+      if (filter.extra === "vignette" && state.vignetteSprite) {
+        ctx.drawImage(state.vignetteSprite, 0, 0, cw, ch);
       }
 
-      // Extra live golden bokeh & sparkle particles baked right into recorded video!
-      if (filter.extra === "sparkle") {
-        const t = nowMs / 1000;
+      // Pre-baked sparkle sprites (zero per-frame gradient allocations, locked to audio clock!)
+      if (filter.extra === "sparkle" && state.sparkleSprite) {
+        const t = state.soundEl && !state.soundEl.paused ? state.soundEl.currentTime : nowMs / 1000;
         ctx.save();
-        for (const p of SPARKLES) {
+        for (let i = 0; i < SPARKLES.length; i += 2) {
+          const p = SPARKLES[i];
           const px = ((p.x + Math.sin(t * 0.6 + p.phase) * 0.04 + 1) % 1) * cw;
           const py = ((p.y - t * p.speed + 10) % 1) * ch;
-          const alpha = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.8 + p.phase));
-          const grad = ctx.createRadialGradient(px, py, 0, px, py, p.r * 2.2);
-          grad.addColorStop(0, `rgba(255, 249, 196, ${alpha.toFixed(2)})`);
-          grad.addColorStop(0.5, `rgba(245, 158, 11, ${(alpha * 0.5).toFixed(2)})`);
-          grad.addColorStop(1, "rgba(245, 158, 11, 0)");
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(px, py, p.r * 2.2, 0, Math.PI * 2);
-          ctx.fill();
+          const size = p.r * 4.2;
+          ctx.globalAlpha = 0.35 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2.8 + p.phase));
+          ctx.drawImage(state.sparkleSprite, px - size / 2, py - size / 2, size, size);
         }
         ctx.restore();
       }
@@ -591,7 +608,24 @@
     }
   }
 
-  /* ==================== Multi-Clip Recording Controller ==================== */
+  /* ==================== Multi-Clip Recording Controller (Audio-Clock Locked!) ==================== */
+  async function waitForSongPlaying(audioEl) {
+    if (!audioEl) return;
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        audioEl.removeEventListener("playing", finish);
+        clearTimeout(t);
+        resolve();
+      };
+      const t = setTimeout(finish, 600);
+      audioEl.addEventListener("playing", finish, { once: true });
+      audioEl.play().catch(finish);
+    });
+  }
+
   async function beginOrResumeRecording() {
     if (state.elapsedSec >= currentMaxDur()) return;
     const shutter = $("rcShutterBtn");
@@ -601,6 +635,11 @@
       const canvas = $("rcCanvas");
       if (!canvas) return;
       const audioTrack = await prepareRecordingAudio();
+      state.soundStartOffset = Number(state.sound && state.sound.trimStart) || 0;
+      if (state.soundEl) {
+        state.soundEl.currentTime = state.soundStartOffset;
+        await waitForSongPlaying(state.soundEl); // Wait for audio.onplaying -> exact t = 0 sync!
+      }
       const canvasStream = canvas.captureStream(30);
       const tracks = [...canvasStream.getVideoTracks()];
       if (audioTrack) tracks.push(audioTrack);
@@ -609,7 +648,7 @@
       state.recordedChunks = [];
       state.recordedMime = mime || "video/webm";
       state.recorder = mime
-        ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 6_000_000 })
+        ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 3_500_000 })
         : new MediaRecorder(combined);
       state.recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) state.recordedChunks.push(ev.data);
@@ -617,6 +656,7 @@
       state.recorder.onstop = handleRecorderStopped;
       state.recorder.start(200);
     } else if (state.recorder.state === "paused") {
+      if (state.soundEl) await waitForSongPlaying(state.soundEl);
       try { state.recorder.resume(); } catch {}
     }
 
@@ -626,21 +666,21 @@
     state.lastTickMs = performance.now();
     if (shutter) shutter.classList.add("is-recording");
     if (hint) hint.textContent = "Recording… Tap shutter to pause";
-    startSoundPlayback();
+    if (!state.soundEl) startSoundPlayback();
     updateProgressUI();
 
+    // Fallback progress tick only when no <audio> clock is active
     clearInterval(state.recTickTimer);
-    state.recTickTimer = setInterval(() => {
-      if (!state.isRecording) return;
-      const now = performance.now();
-      const delta = (now - state.lastTickMs) / 1000;
-      state.lastTickMs = now;
-      state.elapsedSec = Math.min(currentMaxDur(), state.elapsedSec + delta);
-      updateProgressUI();
-      if (state.elapsedSec >= currentMaxDur()) {
-        finishRecording();
-      }
-    }, 80);
+    if (!state.soundEl) {
+      state.recTickTimer = setInterval(() => {
+        if (!state.isRecording) return;
+        const now = performance.now();
+        state.elapsedSec = Math.min(currentMaxDur(), state.elapsedSec + (now - state.lastTickMs) / 1000);
+        state.lastTickMs = now;
+        updateProgressUI();
+        if (state.elapsedSec >= currentMaxDur()) finishRecording();
+      }, 100);
+    }
   }
 
   function pauseRecording() {

@@ -1008,7 +1008,7 @@ body.is-installed-app .cf-app-drawer-backdrop {
   display: flex !important;
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 99999;
   background: rgba(15, 23, 42, 0.52);
   backdrop-filter: blur(4px);
   opacity: 0;
@@ -1020,11 +1020,13 @@ body.is-installed-app .cf-app-drawer {
   position: fixed;
   top: 0;
   left: 0;
-  width: min(84vw, 320px);
+  bottom: 0;
+  width: 280px;
+  max-width: 82vw;
   height: 100dvh;
   max-height: 100dvh;
   background: #faf7f2;
-  padding: max(18px, env(safe-area-inset-top, 0px)) 16px max(12px, env(safe-area-inset-bottom, 0px));
+  padding: max(18px, env(safe-area-inset-top, 0px)) 14px max(12px, env(safe-area-inset-bottom, 0px));
   box-shadow: 10px 0 36px rgba(15, 23, 42, 0.28);
   transform: translateX(-100%);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1033,7 +1035,7 @@ body.is-installed-app .cf-app-drawer {
   gap: 10px;
   overflow: hidden;
   touch-action: pan-y;
-  z-index: 9999;
+  z-index: 99999;
 }
 body.is-installed-app .cf-app-drawer-backdrop.is-open .cf-app-drawer { transform: translateX(0); }
 body.is-installed-app .cf-ad-head {
@@ -1061,7 +1063,7 @@ body.is-installed-app .cf-ad-close {
 body.is-installed-app .cf-ad-links {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -1069,7 +1071,30 @@ body.is-installed-app .cf-ad-links {
   overscroll-behavior: contain;
   touch-action: pan-y;
   padding-right: 2px;
-  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+}
+body.is-installed-app .cf-ad-branch-summary {
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+}
+body.is-installed-app .cf-ad-branch-summary::-webkit-details-marker { display: none; }
+body.is-installed-app .cf-ad-chevron {
+  font-size: 0.76rem;
+  color: #0f4c5c;
+  transition: transform 0.2s ease;
+}
+body.is-installed-app .cf-ad-branches[open] .cf-ad-chevron {
+  transform: rotate(180deg);
+}
+body.is-installed-app .cf-ad-branch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 2px 4px 6px;
 }
 body.is-installed-app .cf-ad-footer {
   flex-shrink: 0;

@@ -102,7 +102,10 @@
           <a class="cf-ad-link ${info.key === "call" ? "is-active" : ""}" href="call.html?mode=app">📹 Video Call Room</a>
           <a class="cf-ad-link" href="${isHome ? "#familiesSection" : "index.html?mode=app#familiesSection"}">📸 Photo Gallery</a>
           <details class="cf-ad-branches">
-            <summary class="cf-ad-link">👨‍👩‍👧‍👦 Our 6 Family Branches</summary>
+            <summary class="cf-ad-link cf-ad-branch-summary">
+              <span>👨‍👩‍👧‍👦 Family Branches (6)</span>
+              <span class="cf-ad-chevron" aria-hidden="true">▼</span>
+            </summary>
             <div class="cf-ad-branch-list">
               <button type="button" class="cf-ad-branch-btn" data-open-branch="kalyani-seenu">1. Kalyani &amp; Seenu <span>Jayashankar, Ramcharan</span></button>
               <button type="button" class="cf-ad-branch-btn" data-open-branch="radha-balaji">2. Radha &amp; Balaji <span>Divyasree, Gangoli</span></button>
