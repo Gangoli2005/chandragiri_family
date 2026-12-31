@@ -1,0 +1,486 @@
+/**
+ * Chandragiri Family Reels Feed — Vertical Snap Scroll + Instagram Embeds + "Use Template"
+ * - Syncs all reels, likes, comments & reusable templates in Supabase `family_meta` (`cf_reels_v1`)
+ * - Uploads direct family videos to Supabase Storage `family-media/reels/...`
+ * - Supports pasting any public Instagram Reel URL (official embed player)
+ * - Every family reel saves beat-synced slot durations + music track + style as a reusable template!
+ */
+(function () {
+  "use strict";
+
+  const META_KEY = "cf_reels_v1";
+  const LOCAL_KEY = "cf_reels_cache_v1";
+  const LIKED_KEY = "cf_reels_liked_v1";
+
+  const STARTER_REELS = [
+    {
+      id: "tpl-birthday-beat",
+      kind: "template-card",
+      creatorName: "Chandragiri Family",
+      caption: "🎂 Grand Birthday Beat Template! Tap Use Template to drop in 4 photos & make your reel in 10 seconds!",
+      cover: "assets/hero-banner.jpg",
+      likes: 12,
+      comments: [{ author: "Gangoli", text: "Loved using this for birthdays! 🥳" }],
+      createdAt: Date.now() - 86400000 * 3,
+      template: {
+        name: "Birthday Beat Sync",
+        creatorName: "Chandragiri Family",
+        musicTrackId: "birthday",
+        musicName: "Birthday Celebration Tune",
+        styleId: "birthday",
+        slots: [1.5, 2.0, 1.5, 2.5],
+      },
+    },
+    {
+      id: "tpl-wedding-petals",
+      kind: "template-card",
+      creatorName: "Radha & Balaji",
+      caption: "💍 Golden Wedding & Anniversary Reel Template — falling flower petals & Shubha Muhurtham music!",
+      cover: "assets/cover-radha-balaji.jpg",
+      likes: 9,
+      comments: [],
+      createdAt: Date.now() - 86400000 * 2,
+      template: {
+        name: "Wedding Golden Petals",
+        creatorName: "Radha & Balaji",
+        musicTrackId: "wedding",
+        musicName: "Shubha Muhurtham (Wedding)",
+        styleId: "wedding",
+        slots: [2.0, 2.5, 2.0, 3.0],
+      },
+    },
+    {
+      id: "tpl-festival-folk",
+      kind: "template-card",
+      creatorName: "Chandragiri Family",
+      caption: "🪔 Festive Sankranti & Family Reunion Reel Template — add your group photos & publish!",
+      cover: "assets/cover-all-together.jpg",
+      likes: 15,
+      comments: [],
+      createdAt: Date.now() - 86400000,
+      template: {
+        name: "Festival Sparkle Beat",
+        creatorName: "Chandragiri Family",
+        musicTrackId: "festival",
+        musicName: "Festive Temple Folk",
+        styleId: "festival",
+        slots: [1.5, 1.5, 2.0, 2.0],
+      },
+    },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    reels: [],
+    likedIds: new Set(),
+    muted: true,
+    activeCommentReelId: null,
+    sb: null,
+    observer: null,
+  };
+
+  function getCfg() {
+    const c = window.CF_CLOUD_CONFIG || {};
+    return {
+      url: (c.supabaseUrl || "").trim().replace(/\/+$/, ""),
+      key: (c.supabaseAnonKey || "").trim(),
+      bucket: (c.storageBucket || "family-media").trim(),
+      metaTable: (c.metaTableName || "family_meta").trim(),
+    };
+  }
+
+  function getSupabase() {
+    if (state.sb) return state.sb;
+    const cfg = getCfg();
+    if (!cfg.url || !cfg.key || !window.supabase || typeof window.supabase.createClient !== "function") return null;
+    state.sb = window.supabase.createClient(cfg.url, cfg.key);
+    return state.sb;
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function extractInstaCode(url) {
+    const m = String(url || "").match(/instagram\.com\/(?:reel|reels|p)\/([a-zA-Z0-9_-]+)/i);
+    return m ? m[1] : "";
+  }
+
+  function loadLocal() {
+    try {
+      const liked = JSON.parse(localStorage.getItem(LIKED_KEY) || "[]");
+      if (Array.isArray(liked)) state.likedIds = new Set(liked);
+    } catch {}
+    try {
+      const cached = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+      if (Array.isArray(cached) && cached.length) state.reels = cached;
+      else state.reels = STARTER_REELS.slice();
+    } catch {
+      state.reels = STARTER_REELS.slice();
+    }
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state.reels.slice(0, 60)));
+      localStorage.setItem(LIKED_KEY, JSON.stringify([...state.likedIds]));
+    } catch {}
+  }
+
+  async function pullFromCloud() {
+    const sb = getSupabase();
+    if (!sb) return;
+    try {
+      const { data } = await sb.from(getCfg().metaTable).select("value").eq("key", META_KEY).maybeSingle();
+      if (data && Array.isArray(data.value) && data.value.length) {
+        const byId = new Map();
+        [...data.value, ...STARTER_REELS].forEach((r) => { if (r && r.id) byId.set(r.id, r); });
+        state.reels = [...byId.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        saveLocal();
+        renderFeed();
+      }
+    } catch {}
+  }
+
+  async function pushToCloud() {
+    const sb = getSupabase();
+    if (!sb) return;
+    try {
+      const onlyCloud = state.reels.filter((r) => !String(r.id).startsWith("tpl-")).slice(0, 60);
+      await sb.from(getCfg().metaTable).upsert({ key: META_KEY, value: onlyCloud }, { onConflict: "key" });
+    } catch {}
+  }
+
+  function renderFeed() {
+    const feed = $("reelsFeed");
+    if (state.observer) {
+      state.observer.disconnect();
+      state.observer = null;
+    }
+
+    feed.innerHTML = state.reels.map((r) => {
+      const isLiked = state.likedIds.has(r.id);
+      const likeCount = Number(r.likes || 0) + (isLiked && !r._likedSeeded ? 0 : 0);
+      const commentCount = Array.isArray(r.comments) ? r.comments.length : 0;
+      const canTemplate = r.kind !== "instagram" && r.template && Array.isArray(r.template.slots) && r.template.slots.length > 0;
+
+      let mediaHtml = "";
+      if (r.kind === "instagram" && r.instaCode) {
+        mediaHtml = `
+          <div class="reel-insta-wrap">
+            <iframe src="https://www.instagram.com/reel/${esc(r.instaCode)}/embed/" allowfullscreen loading="lazy" scrolling="no" title="Instagram Reel"></iframe>
+          </div>`;
+      } else if (r.kind === "video" && r.videoUrl) {
+        mediaHtml = `
+          <video class="reel-media-video" src="${esc(r.videoUrl)}" loop playsinline ${state.muted ? "muted" : ""} preload="metadata"></video>
+          <button type="button" class="reel-mute-pill" data-toggle-mute aria-label="Mute or Unmute">${state.muted ? "🔇" : "🔊"}</button>`;
+      } else {
+        const slots = (r.template && r.template.slots) || [1.5, 2, 1.5, 2.5];
+        mediaHtml = `
+          <div class="reel-template-showcase">
+            ${r.cover ? `<img src="${esc(r.cover)}" alt="" />` : ""}
+            <div class="reel-ts-content">
+              <h3>✨ ${esc((r.template && r.template.name) || "Family Reel Template")}</h3>
+              <p>${slots.length} timed photo/video slots • ${esc((r.template && r.template.musicName) || "Celebration Music")}</p>
+              <div class="reel-slot-chips">
+                ${slots.map((s, idx) => `<span class="reel-slot-chip">Slot ${idx + 1}: ${s}s</span>`).join("")}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <article class="reel-slide" data-reel-id="${esc(r.id)}">
+          ${mediaHtml}
+          <div class="reel-vignette"></div>
+          <div class="reel-info-left">
+            ${canTemplate ? `<button type="button" class="reel-use-template-btn" data-use-template="${esc(r.id)}">✨ Use Template (${r.template.slots.length} slots)</button>` : ""}
+            <div class="reel-creator-row">
+              <div class="reel-creator-av">${esc(String(r.creatorName || "F").charAt(0).toUpperCase())}</div>
+              <span class="reel-creator-name">${esc(r.creatorName || "Chandragiri Family")}</span>
+              <span class="reel-source-tag">${r.kind === "instagram" ? "Instagram" : r.kind === "video" ? "Family Reel" : "Template"}</span>
+            </div>
+            ${r.caption ? `<p class="reel-caption">${esc(r.caption)}</p>` : ""}
+            ${r.templateCredit ? `<span class="reel-template-credit">✨ Template by ${esc(r.templateCredit)}</span>` : ""}
+          </div>
+          <div class="reel-actions-right">
+            <button type="button" class="reel-act-btn ${isLiked ? "is-liked" : ""}" data-like-reel="${esc(r.id)}">
+              <span class="reel-act-icon">${isLiked ? "❤️" : "🤍"}</span>
+              <span>${Math.max(0, likeCount)}</span>
+            </button>
+            <button type="button" class="reel-act-btn" data-comment-reel="${esc(r.id)}">
+              <span class="reel-act-icon">💬</span>
+              <span>${commentCount}</span>
+            </button>
+            <button type="button" class="reel-act-btn" data-share-reel="${esc(r.id)}">
+              <span class="reel-act-icon">📤</span>
+              <span>Share</span>
+            </button>
+          </div>
+        </article>`;
+    }).join("");
+
+    // Auto-play / pause videos smoothly as user swipes vertically
+    if ("IntersectionObserver" in window) {
+      state.observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            const vid = en.target.querySelector("video.reel-media-video");
+            if (!vid) return;
+            if (en.isIntersecting && en.intersectionRatio >= 0.6) {
+              vid.muted = state.muted;
+              vid.play().catch(() => {});
+            } else {
+              vid.pause();
+            }
+          });
+        },
+        { threshold: [0.6] }
+      );
+      feed.querySelectorAll(".reel-slide").forEach((s) => state.observer.observe(s));
+    }
+  }
+
+  function toggleMuteAll() {
+    state.muted = !state.muted;
+    document.querySelectorAll("video.reel-media-video").forEach((v) => { v.muted = state.muted; });
+    document.querySelectorAll("[data-toggle-mute]").forEach((b) => { b.textContent = state.muted ? "🔇" : "🔊"; });
+  }
+
+  function useTemplate(reelId) {
+    const r = state.reels.find((x) => x.id === reelId);
+    if (!r || !r.template) return;
+    const payload = Object.assign({}, r.template, {
+      sourceReelId: r.id,
+      creatorName: r.template.creatorName || r.creatorName || "Chandragiri Family",
+    });
+    try {
+      sessionStorage.setItem("cf_active_template", JSON.stringify(payload));
+    } catch {}
+    const modeSuffix = document.body.classList.contains("is-installed-app") ? "&mode=app" : "";
+    location.href = `create-video.html?template=${encodeURIComponent(r.id)}${modeSuffix}`;
+  }
+
+  async function postUploadedReel() {
+    const btn = $("reelsPostVideoBtn");
+    const status = $("reelsUploadStatus");
+    const file = $("reelVideoInput").files && $("reelVideoInput").files[0];
+    const creator = ($("reelCreatorInput").value || "").trim() || localStorage.getItem("cf_caller_name") || "Family Member";
+    const caption = ($("reelCaptionInput").value || "").trim();
+    const musicTrackId = $("reelMusicSelect").value || "festival";
+
+    if (!file) {
+      status.textContent = "⚠️ Please pick a video file first!";
+      status.hidden = false;
+      return;
+    }
+    try { localStorage.setItem("cf_caller_name", creator); } catch {}
+    btn.disabled = true;
+    status.textContent = "⏳ Uploading your Family Reel…";
+    status.hidden = false;
+
+    const sb = getSupabase();
+    let videoUrl = "";
+    if (sb) {
+      try {
+        const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
+        const path = `reels/reel_${Date.now()}.${ext}`;
+        const { error } = await sb.storage.from(getCfg().bucket).upload(path, file, {
+          contentType: file.type || "video/mp4",
+          upsert: true,
+        });
+        if (error) throw error;
+        const { data } = sb.storage.from(getCfg().bucket).getPublicUrl(path);
+        videoUrl = (data && data.publicUrl) || "";
+      } catch (err) {
+        status.textContent = `⚠️ Cloud upload failed (${err.message || "try smaller video"}). Showing locally.`;
+      }
+    }
+    if (!videoUrl) videoUrl = URL.createObjectURL(file);
+
+    const trackNames = {
+      birthday: "Birthday Celebration Tune",
+      wedding: "Shubha Muhurtham (Wedding)",
+      festival: "Festive Temple Folk",
+      memories: "Sweet Family Melody",
+      carnatic: "Carnatic Celebration Flute",
+    };
+
+    const newReel = {
+      id: `reel_${Date.now()}`,
+      kind: "video",
+      videoUrl,
+      creatorName: creator,
+      caption: caption || "New Chandragiri Family Reel! 🎉",
+      likes: 0,
+      comments: [],
+      createdAt: Date.now(),
+      template: {
+        name: `${creator}'s Reel Template`,
+        creatorName: creator,
+        musicTrackId,
+        musicName: trackNames[musicTrackId] || "Celebration Tune",
+        styleId: musicTrackId === "carnatic" ? "festival" : musicTrackId,
+        slots: [1.5, 2.0, 1.5, 2.5],
+      },
+    };
+
+    state.reels.unshift(newReel);
+    saveLocal();
+    await pushToCloud();
+    renderFeed();
+    $("reelsUploadModal").hidden = true;
+    btn.disabled = false;
+    status.hidden = true;
+    $("reelsFeed").scrollTo({ top: 0, behavior: "smooth" });
+    fetch("/api/notify-family", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "event",
+        authorName: creator,
+        title: `🎞️ ${creator} posted a new Family Reel!`,
+        message: caption || "Tap to watch & try the template!",
+        url: "/reels.html?mode=app",
+      }),
+    }).catch(() => {});
+  }
+
+  async function postInstagramReel() {
+    const url = ($("instaUrlInput").value || "").trim();
+    const creator = ($("instaCreatorInput").value || "").trim() || localStorage.getItem("cf_caller_name") || "Family Member";
+    const caption = ($("instaCaptionInput").value || "").trim();
+    const status = $("reelsUploadStatus");
+    const code = extractInstaCode(url);
+    if (!code) {
+      status.textContent = "⚠️ Paste a valid public Instagram Reel URL (instagram.com/reel/...).";
+      status.hidden = false;
+      return;
+    }
+    const newReel = {
+      id: `ig_${code}_${Date.now()}`,
+      kind: "instagram",
+      instaUrl: url,
+      instaCode: code,
+      creatorName: creator,
+      caption: caption || "Shared from Instagram 📸",
+      likes: 0,
+      comments: [],
+      createdAt: Date.now(),
+    };
+    state.reels.unshift(newReel);
+    saveLocal();
+    await pushToCloud();
+    renderFeed();
+    $("instaUrlInput").value = "";
+    $("instaCaptionInput").value = "";
+    $("reelsUploadModal").hidden = true;
+    status.hidden = true;
+    $("reelsFeed").scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openComments(reelId) {
+    state.activeCommentReelId = reelId;
+    const r = state.reels.find((x) => x.id === reelId);
+    const list = (r && Array.isArray(r.comments)) ? r.comments : [];
+    $("reelsCommentsList").innerHTML = list.length
+      ? list.map((c) => `<div class="reels-comment-item"><strong>${esc(c.author || "Family")}</strong>${esc(c.text)}</div>`).join("")
+      : `<p style="text-align:center;color:#64748b;font-size:.86rem;">No comments yet — be the first! 💬</p>`;
+    $("reelsCommentsModal").hidden = false;
+  }
+
+  function init() {
+    loadLocal();
+    const savedName = localStorage.getItem("cf_caller_name") || "";
+    if (savedName) {
+      $("reelCreatorInput").value = savedName;
+      $("instaCreatorInput").value = savedName;
+    }
+    renderFeed();
+
+    let tries = 0;
+    const sync = () => {
+      if (getSupabase()) pullFromCloud();
+      else if (tries < 12) { tries++; setTimeout(sync, 300); }
+    };
+    sync();
+
+    $("reelsOpenUploadBtn").addEventListener("click", () => { $("reelsUploadModal").hidden = false; });
+    $("reelsUploadClose").addEventListener("click", () => { $("reelsUploadModal").hidden = true; });
+    $("reelsUploadBackdrop").addEventListener("click", () => { $("reelsUploadModal").hidden = true; });
+    document.querySelectorAll("[data-utab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const isVid = btn.dataset.utab === "video";
+        document.querySelectorAll("[data-utab]").forEach((b) => b.classList.toggle("active", b === btn));
+        $("reelsPaneVideo").hidden = !isVid;
+        $("reelsPaneInsta").hidden = isVid;
+        $("reelsUploadStatus").hidden = true;
+      });
+    });
+    $("reelsPostVideoBtn").addEventListener("click", postUploadedReel);
+    $("reelsPostInstaBtn").addEventListener("click", postInstagramReel);
+
+    $("reelsCommentsClose").addEventListener("click", () => { $("reelsCommentsModal").hidden = true; });
+    $("reelsCommentsBackdrop").addEventListener("click", () => { $("reelsCommentsModal").hidden = true; });
+    $("reelsCommentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const txt = ($("reelsCommentInput").value || "").trim();
+      if (!txt || !state.activeCommentReelId) return;
+      const r = state.reels.find((x) => x.id === state.activeCommentReelId);
+      if (!r) return;
+      if (!Array.isArray(r.comments)) r.comments = [];
+      const author = localStorage.getItem("cf_caller_name") || "Family";
+      r.comments.push({ author, text: txt, ts: Date.now() });
+      $("reelsCommentInput").value = "";
+      saveLocal();
+      pushToCloud();
+      openComments(r.id);
+      renderFeed();
+    });
+
+    $("reelsFeed").addEventListener("click", (e) => {
+      if (e.target.closest("[data-toggle-mute]") || e.target.matches("video.reel-media-video")) {
+        toggleMuteAll();
+        return;
+      }
+      const tplBtn = e.target.closest("[data-use-template]");
+      if (tplBtn) {
+        useTemplate(tplBtn.dataset.useTemplate);
+        return;
+      }
+      const likeBtn = e.target.closest("[data-like-reel]");
+      if (likeBtn) {
+        const id = likeBtn.dataset.likeReel;
+        const r = state.reels.find((x) => x.id === id);
+        if (!r) return;
+        if (state.likedIds.has(id)) {
+          state.likedIds.delete(id);
+          r.likes = Math.max(0, Number(r.likes || 0) - 1);
+        } else {
+          state.likedIds.add(id);
+          r.likes = Number(r.likes || 0) + 1;
+        }
+        saveLocal();
+        pushToCloud();
+        renderFeed();
+        return;
+      }
+      const cBtn = e.target.closest("[data-comment-reel]");
+      if (cBtn) { openComments(cBtn.dataset.commentReel); return; }
+      const sBtn = e.target.closest("[data-share-reel]");
+      if (sBtn) {
+        const id = sBtn.dataset.shareReel;
+        const shareUrl = `${location.origin}/reels.html?id=${encodeURIComponent(id)}`;
+        if (navigator.share) {
+          navigator.share({ title: "Chandragiri Family Reel", url: shareUrl }).catch(() => {});
+        } else {
+          window.open(`https://wa.me/?text=${encodeURIComponent("Watch this Chandragiri Family Reel! " + shareUrl)}`, "_blank", "noopener");
+        }
+      }
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

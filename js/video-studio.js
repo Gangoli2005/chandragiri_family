@@ -1568,12 +1568,13 @@
     }
   }
 
-  async function exportHDVideo() {
+  async function exportHDVideo(options = {}) {
+    const skipDownload = Boolean(options && options.skipDownload);
     if (!state.items.length) {
       alert("Please add at least 1 photo or video first (or tap Watch 10-Sec Sample Demo)!");
-      return;
+      return null;
     }
-    if (state.isExporting) return;
+    if (state.isExporting) return null;
 
     pausePlay();
     stopTestAudio();
@@ -1759,17 +1760,182 @@
     });
 
     $("vsProgressFill").style.width = "100%";
-    $("vsProgressLabel").textContent = `✅ Ready! ${verifiedLabel} Full ${result.ext.toUpperCase()} Video saved to your device.`;
-    setTimeout(() => { $("vsProgressBox").hidden = true; }, 4500);
+    $("vsProgressLabel").textContent = `✅ Ready! ${verifiedLabel} Full ${result.ext.toUpperCase()} Video${skipDownload ? " — uploading to Reels…" : " saved to your device."}`;
+    if (!skipDownload) {
+      setTimeout(() => { $("vsProgressBox").hidden = true; }, 4500);
+      const url = URL.createObjectURL(result.blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Chandragiri_Family_${Math.round(totalDurationSeconds)}s.${result.ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+    return { blob: result.blob, ext: result.ext, durationSec: totalDurationSeconds };
+  }
 
-    const url = URL.createObjectURL(result.blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Chandragiri_Family_${Math.round(totalDurationSeconds)}s.${result.ext}`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  /* ==================== Instagram-Style Template Mode & Publish to Reels ==================== */
+  let activeTemplate = null;
+  let replaceSlotIdx = -1;
+
+  function renderTemplateSlotsUI() {
+    const banner = $("vsTemplateBanner");
+    if (!banner || !activeTemplate || !Array.isArray(activeTemplate.slots)) {
+      if (banner) banner.hidden = true;
+      return;
+    }
+    banner.hidden = false;
+    $("vsTplTitle").textContent = `✨ Using Template: ${activeTemplate.name || "Reel Template"}`;
+    $("vsTplMeta").textContent = `Template by ${activeTemplate.creatorName || "Chandragiri Family"} • ${activeTemplate.slots.length} timed slots • Tap any slot to fill or replace!`;
+    $("vsTplSlots").innerHTML = activeTemplate.slots.map((dur, i) => {
+      const it = state.items[i];
+      if (it) {
+        return `
+          <button type="button" class="vs-tpl-slot is-filled" data-tpl-slot="${i}">
+            ${it.kind === "video" ? `<video src="${it.src}" muted playsinline></video>` : `<img src="${it.src}" alt="" />`}
+            <span class="vs-tpl-slot-badge">Slot ${i + 1}: ${dur}s ✓</span>
+          </button>`;
+      }
+      return `
+        <button type="button" class="vs-tpl-slot" data-tpl-slot="${i}">
+          <span style="font-size:1.3rem;">＋</span>
+          <strong style="font-size:0.74rem;">Slot ${i + 1}</strong>
+          <small style="font-size:0.68rem;color:#fde68a;">${dur}s</small>
+        </button>`;
+    }).join("");
+  }
+
+  function applyTemplateSlotsToItems() {
+    if (!activeTemplate || !Array.isArray(activeTemplate.slots)) return;
+    state.items.forEach((it, idx) => {
+      if (idx < activeTemplate.slots.length) {
+        const slotDur = Number(activeTemplate.slots[idx]) || 2;
+        it.duration = slotDur;
+        if (it.kind === "video") {
+          it.trimStart = Number(it.trimStart) || 0;
+          it.trimEnd = Math.min(Number(it.rawDuration) || slotDur, it.trimStart + slotDur);
+          it.speed = 1.0;
+          recalcVideoDuration(it);
+        }
+      }
+    });
+    renderTemplateSlotsUI();
+  }
+
+  async function loadSingleFileForSlot(file, slotIdx) {
+    if (!file || !activeTemplate) return;
+    const url = URL.createObjectURL(file);
+    const slotDur = Number(activeTemplate.slots[slotIdx]) || 2;
+    const isVid = file.type.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(file.name || "");
+    let item = null;
+    if (isVid) {
+      const vid = document.createElement("video");
+      vid.src = url;
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = "auto";
+      await new Promise((res) => { vid.onloadedmetadata = res; vid.onerror = res; setTimeout(res, 2500); });
+      const rawDur = Number(vid.duration) > 0 ? Number(vid.duration) : slotDur;
+      item = { id: `v_${Date.now()}_${Math.random()}`, kind: "video", src: url, el: vid, rawDuration: rawDur, trimStart: 0, trimEnd: Math.min(rawDur, slotDur), speed: 1.0, muteOriginal: false, duration: slotDur, partLabel: `Slot ${slotIdx + 1}`, name: file.name };
+      recalcVideoDuration(item);
+    } else {
+      const img = new Image();
+      img.src = url;
+      await new Promise((res) => { img.onload = res; img.onerror = res; setTimeout(res, 2500); });
+      if (img.naturalWidth) {
+        item = { id: `i_${Date.now()}_${Math.random()}`, kind: "image", src: url, el: img, duration: slotDur, name: file.name };
+      }
+    }
+    if (!item) return;
+    if (slotIdx < state.items.length) state.items[slotIdx] = item;
+    else {
+      while (state.items.length < slotIdx) break;
+      state.items.push(item);
+    }
+    applyTemplateSlotsToItems();
+    renderMediaGrid();
+  }
+
+  async function publishVideoToReels() {
+    if (!state.items.length) {
+      alert("Please add at least 1 photo or video first!");
+      return;
+    }
+    const pubBtn = $("vsPublishReelBtn");
+    pubBtn.disabled = true;
+    try {
+      const exported = await exportHDVideo({ skipDownload: true });
+      if (!exported || !exported.blob) {
+        pubBtn.disabled = false;
+        return;
+      }
+      const cfg = window.CF_CLOUD_CONFIG || {};
+      const sb = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey
+        ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+        : null;
+      const creator = (localStorage.getItem("cf_caller_name") || "Chandragiri Family").trim();
+      const caption = ($("vsTitleInput").value || "").trim() || "Chandragiri Family Reel! 🎉";
+      let videoUrl = "";
+      if (sb) {
+        const path = `reels/vm_${Date.now()}.${exported.ext}`;
+        const { error } = await sb.storage.from(cfg.storageBucket || "family-media").upload(path, exported.blob, {
+          contentType: exported.blob.type || "video/mp4",
+          upsert: true,
+        });
+        if (!error) {
+          const { data } = sb.storage.from(cfg.storageBucket || "family-media").getPublicUrl(path);
+          videoUrl = (data && data.publicUrl) || "";
+        }
+      }
+      if (!videoUrl) {
+        alert("Could not upload reel to cloud right now. Your video can still be saved directly using Save Full HD Video!");
+        pubBtn.disabled = false;
+        return;
+      }
+      const newReel = {
+        id: `reel_${Date.now()}`,
+        kind: "video",
+        videoUrl,
+        creatorName: creator,
+        caption,
+        likes: 0,
+        comments: [],
+        createdAt: Date.now(),
+        templateCredit: activeTemplate ? activeTemplate.creatorName : "",
+        template: {
+          name: activeTemplate ? `${activeTemplate.name} Remix` : `${creator}'s Reel Template`,
+          creatorName: activeTemplate ? activeTemplate.creatorName : creator,
+          musicTrackId: state.musicTrackId || "festival",
+          musicName: state.musicName || "Celebration Tune",
+          styleId: state.styleId || "birthday",
+          slots: state.items.map((it) => Number(Number(it.duration || 2).toFixed(1))),
+        },
+      };
+      const metaTable = cfg.metaTableName || "family_meta";
+      const { data: existingRow } = await sb.from(metaTable).select("value").eq("key", "cf_reels_v1").maybeSingle();
+      const existing = existingRow && Array.isArray(existingRow.value) ? existingRow.value : [];
+      existing.unshift(newReel);
+      await sb.from(metaTable).upsert({ key: "cf_reels_v1", value: existing.slice(0, 60) }, { onConflict: "key" });
+
+      fetch("/api/notify-family", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "event",
+          authorName: creator,
+          title: `🎞️ ${creator} published a new Family Reel!`,
+          message: caption + (activeTemplate ? ` (Template by ${activeTemplate.creatorName})` : ""),
+          url: "/reels.html?mode=app",
+        }),
+      }).catch(() => {});
+
+      const modeQ = document.body.classList.contains("is-installed-app") ? "?mode=app" : "";
+      location.href = `reels.html${modeQ}`;
+    } catch {
+      alert("Publish failed — please try again.");
+      pubBtn.disabled = false;
+    }
   }
 
   /* ==================== Dual Telugu Song Search (Verified /api/search-songs + 30-Sec Quick Clips) ==================== */
@@ -2353,8 +2519,61 @@
       });
     });
 
-    // Pre-select default built-in celebration melody silently so export always has music ready!
-    selectBuiltinTrack("birthday");
+    // Publish to Reels Feed button
+    if ($("vsPublishReelBtn")) $("vsPublishReelBtn").addEventListener("click", publishVideoToReels);
+
+    // Template Mode detection (?template=...)
+    const tplParam = new URLSearchParams(location.search).get("template");
+    if (tplParam) {
+      try {
+        const rawTpl = sessionStorage.getItem("cf_active_template");
+        if (rawTpl) {
+          activeTemplate = JSON.parse(rawTpl);
+          if (activeTemplate.styleId && STYLES[activeTemplate.styleId]) {
+            state.styleId = activeTemplate.styleId;
+            document.querySelectorAll(".vs-style-card").forEach((c) => c.classList.toggle("active", c.dataset.styleId === state.styleId));
+          }
+          if (activeTemplate.musicTrackId) selectBuiltinTrack(activeTemplate.musicTrackId);
+          // Switch to 9:16 vertical phone reels aspect automatically!
+          state.aspect = "9:16";
+          document.querySelectorAll(".vs-ratio-btn").forEach((b) => b.classList.toggle("active", b.dataset.aspect === "9:16"));
+          $("vsScreenInner").classList.add("is-vertical");
+          renderTemplateSlotsUI();
+        }
+      } catch {}
+    } else {
+      // Pre-select default built-in celebration melody silently so export always has music ready!
+      selectBuiltinTrack("birthday");
+    }
+
+    if ($("vsTplExitBtn")) {
+      $("vsTplExitBtn").addEventListener("click", () => {
+        activeTemplate = null;
+        try { sessionStorage.removeItem("cf_active_template"); } catch {}
+        $("vsTemplateBanner").hidden = true;
+      });
+    }
+    if ($("vsTplSlots")) {
+      $("vsTplSlots").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tpl-slot]");
+        if (!btn) return;
+        replaceSlotIdx = Number(btn.dataset.tplSlot);
+        $("vsTplSlotInput").click();
+      });
+    }
+    if ($("vsTplSlotInput")) {
+      $("vsTplSlotInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (f && replaceSlotIdx >= 0) loadSingleFileForSlot(f, replaceSlotIdx);
+      });
+    }
+    if ($("vsFileInput")) {
+      $("vsFileInput").addEventListener("change", () => {
+        if (activeTemplate) setTimeout(applyTemplateSlotsToItems, 450);
+      });
+    }
+
     renderMediaGrid();
   }
 

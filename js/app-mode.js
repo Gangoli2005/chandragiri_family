@@ -38,6 +38,8 @@
     const p = (location.pathname || "").toLowerCase();
     if (p.endsWith("events.html")) return { key: "events", title: "Events & Celebrations", isSub: true };
     if (p.endsWith("cards.html")) return { key: "cards", title: "Greeting Cards", isSub: true };
+    if (p.endsWith("chat.html")) return { key: "chat", title: "Family Chat", isSub: true };
+    if (p.endsWith("reels.html")) return { key: "reels", title: "Family Reels", isSub: true };
     if (p.endsWith("create-video.html")) return { key: "video", title: "Video Maker", isSub: true };
     if (p.endsWith("call.html")) return { key: "call", title: "Family Video Call", isSub: true };
     if (p.endsWith("sing.html")) return { key: "sing", title: "Singing Studio", isSub: true };
@@ -50,7 +52,7 @@
     if (document.getElementById("cfAppTopBar")) return;
 
     const info = getPageInfo();
-    const isHome = !/(events|cards|create-video|sing|call)\.html$/i.test(location.pathname || "");
+    const isHome = !/(events|cards|create-video|sing|call|chat|reels)\.html$/i.test(location.pathname || "");
 
     // 1. Sleek 58px Deep Royal Emerald Native App Top Bar with ☰ Hamburger Drawer!
     const top = document.createElement("header");
@@ -104,6 +106,8 @@
               <button type="button" class="cf-ad-branch-btn" data-open-branch="elders">🙏 Elders Heritage <span>Manikam, Gunasundaramma, Gowramma</span></button>
             </div>
           </details>
+          <a class="cf-ad-link ${info.key === "chat" ? "is-active" : ""}" href="chat.html?mode=app">💬 Family Chat &amp; Voice Calls</a>
+          <a class="cf-ad-link ${info.key === "reels" ? "is-active" : ""}" href="reels.html?mode=app">🎞️ Family Reels &amp; Templates</a>
           <a class="cf-ad-link ${info.key === "events" ? "is-active" : ""}" href="events.html?mode=app">🎉 Events &amp; Celebrations</a>
           <a class="cf-ad-link cf-ad-link--highlight ${info.key === "cards" ? "is-active" : ""}" href="cards.html?mode=app">💌 Greeting Cards &amp; Wishes</a>
           <a class="cf-ad-link ${info.key === "call" ? "is-active" : ""}" href="call.html?mode=app">📹 Family Video Call (వీడియో కాల్)</a>
@@ -150,7 +154,7 @@
       });
     }
 
-    // 2. Fixed 64px Bottom Native App Tab Bar (4 Balanced Tabs — NO Singing!)
+    // 2. Fixed 64px Bottom Native App Tab Bar (5 Exact Balanced Tabs: Home | Chat | Cards | Video | Reels)
     const tabbar = document.createElement("nav");
     tabbar.id = "cfAppTabBar";
     tabbar.className = "cf-app-tabbar";
@@ -158,9 +162,10 @@
 
     const tabs = [
       { key: "home", icon: "🏠", label: "Home", href: "index.html?mode=app" },
-      { key: "family", icon: "👨‍👩‍👧‍👦", label: "Family", href: isHome ? "#cfAppFamilyCards" : "index.html?mode=app#cfAppFamilyCards" },
-      { key: "events", icon: "🎉", label: "Events", href: "events.html?mode=app" },
+      { key: "chat", icon: "💬", label: "Chat", href: "chat.html?mode=app" },
+      { key: "cards", icon: "💌", label: "Cards", href: "cards.html?mode=app" },
       { key: "video", icon: "🎬", label: "Video", href: "create-video.html?mode=app" },
+      { key: "reels", icon: "🎞️", label: "Reels", href: "reels.html?mode=app" },
     ];
 
     tabbar.innerHTML = tabs

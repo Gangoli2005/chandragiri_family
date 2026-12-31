@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="te">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Family Chat &amp; Voice Calls — చంద్రగిరి కుటుంబం</title>
+    <meta name="theme-color" content="#0F4C5C" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Chandragiri" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/family-theme.css" />
+    <link rel="stylesheet" href="css/chat.css" />
+    <link rel="stylesheet" href="css/mobile-only.css" />
+    <link rel="stylesheet" href="css/installed-app.css" />
+    <script src="js/app-mode.js"></script>
+  </head>
+  <body class="cf-chat-page">
+    <header class="cf-nav-bar">
+      <div class="cf-nav-inner">
+        <a class="cf-brand" href="index.html">
+          <span class="cf-brand-icon">💬</span>
+          <span><strong>చంద్రగిరి కుటుంబం</strong><small>Family Chat &amp; Calls</small></span>
+        </a>
+        <button type="button" class="cf-menu-toggle" data-cf-menu-toggle="chatNavLinks" aria-label="Toggle menu">☰</button>
+        <nav class="cf-nav-links" id="chatNavLinks">
+          <a class="cf-nav-link" href="index.html">🏠 Home</a>
+          <a class="cf-nav-link is-active" href="chat.html">💬 Chat</a>
+          <a class="cf-nav-link" href="reels.html">🎞️ Reels</a>
+          <a class="cf-nav-link" href="cards.html">🎉 Cards</a>
+          <a class="cf-nav-link" href="create-video.html">🎬 Video Maker</a>
+          <a class="cf-nav-link" href="call.html">📹 Video Call</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="chat-shell" id="chatShell">
+      <!-- Rooms Sidebar (Group + 1-on-1 Direct Chats) -->
+      <aside class="chat-sidebar" id="chatSidebar">
+        <div class="chat-sb-head">
+          <div>
+            <h2>💬 Family Chats</h2>
+            <small id="chatMeBadge">Tap to choose your name</small>
+          </div>
+          <button type="button" class="chat-me-btn" id="chatSwitchMeBtn">👤 Me</button>
+        </div>
+        <div class="chat-search-box">
+          <input type="search" id="chatMemberSearch" placeholder="Search family member…" />
+        </div>
+        <div class="chat-room-list" id="chatRoomList"></div>
+      </aside>
+
+      <!-- Active Conversation Panel -->
+      <section class="chat-main" id="chatMain">
+        <header class="chat-room-head">
+          <button type="button" class="chat-back-btn" id="chatBackBtn" aria-label="Back to chats">←</button>
+          <div class="chat-room-avatar" id="chatRoomAvatar">👨‍👩‍👧‍👦</div>
+          <div class="chat-room-meta">
+            <strong id="chatRoomTitle">Everyone (Family Group)</strong>
+            <small id="chatRoomSub">All 27 Chandragiri members</small>
+          </div>
+          <button type="button" class="chat-call-btn" id="chatVoiceCallBtn" aria-label="Start Voice Call" title="Voice Call">📞</button>
+        </header>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <!-- Live Voice Recording Strip -->
+        <div class="chat-rec-bar" id="chatRecBar" hidden>
+          <button type="button" class="chat-rec-cancel" id="chatRecCancelBtn" aria-label="Cancel recording">🗑️</button>
+          <span class="chat-rec-dot"></span>
+          <span class="chat-rec-time" id="chatRecTime">0:00</span>
+          <div class="chat-rec-wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <button type="button" class="chat-rec-send" id="chatRecSendBtn">Send ⬆️</button>
+        </div>
+
+        <!-- Normal Chat Input Bar -->
+        <form class="chat-input-bar" id="chatInputBar">
+          <button type="button" class="chat-icon-btn chat-wish-trigger" id="chatWishBtn" title="Send Wishes or Photo Card">🎉</button>
+          <input type="text" id="chatTextInput" placeholder="Message family… (సందేశం రాయండి)" autocomplete="off" />
+          <button type="button" class="chat-icon-btn chat-mic-btn" id="chatMicBtn" aria-label="Record Voice Note" title="Tap or Hold to Record">🎤</button>
+          <button type="submit" class="chat-send-btn" id="chatSendBtn" aria-label="Send">➤</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Who Are You? Identity Picker Modal -->
+    <div class="chat-modal" id="chatMeModal" hidden>
+      <div class="chat-modal-backdrop" id="chatMeBackdrop"></div>
+      <div class="chat-modal-sheet">
+        <div class="chat-modal-head">
+          <h3>👤 Who are you? (మీరు ఎవరు?)</h3>
+          <button type="button" class="chat-modal-close" id="chatMeClose">✕</button>
+        </div>
+        <p class="chat-modal-sub">Pick your name once so your family sees your photo &amp; messages cleanly!</p>
+        <div class="chat-me-grid" id="chatMeGrid"></div>
+      </div>
+    </div>
+
+    <!-- Quick Send Wishes / Photo Card Drawer -->
+    <div class="chat-modal" id="chatWishModal" hidden>
+      <div class="chat-modal-backdrop" id="chatWishBackdrop"></div>
+      <div class="chat-modal-sheet">
+        <div class="chat-modal-head">
+          <h3>🎉 Send Wishes (శుభాకాంక్షలు)</h3>
+          <button type="button" class="chat-modal-close" id="chatWishClose">✕</button>
+        </div>
+        <div class="chat-wish-tabs">
+          <button type="button" class="chat-wtab active" data-wtab="birthday">🎂 Birthday</button>
+          <button type="button" class="chat-wtab" data-wtab="anniversary">💍 Anniversary</button>
+          <button type="button" class="chat-wtab" data-wtab="festival">🪔 Festival</button>
+          <button type="button" class="chat-wtab" data-wtab="custom">✍️ Custom</button>
+        </div>
+        <div class="chat-wish-list" id="chatWishList"></div>
+        <div class="chat-custom-wish" id="chatCustomWishBox" hidden>
+          <textarea id="chatCustomWishInput" rows="3" placeholder="Write your heartfelt wish in Telugu or English…"></textarea>
+          <div class="chat-custom-wish-btns">
+            <button type="button" class="chat-pill-btn" id="chatSendCustomTextBtn">Send Wish Text</button>
+            <button type="button" class="chat-pill-btn chat-pill-btn--gold" id="chatSendCustomCardBtn">🖼️ Send as Photo Card</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/cloud-config.js" defer></script>
+    <script src="js/family-roster.js" defer></script>
+    <script src="js/member-photos.js" defer></script>
+    <script src="js/voice-call-global.js" defer></script>
+    <script src="js/chat-app.js" defer></script>
+    <script src="js/mobile-nav.js" defer></script>
+    <script src="js/pwa.js" defer></script>
+  </body>
+</html>

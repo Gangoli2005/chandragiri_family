@@ -173,10 +173,10 @@ body.is-installed-app .cf-atb-icon-btn:active {
   background: rgba(255, 255, 255, 0.26);
 }
 
-/* Fixed 64px Bottom Native App Tab Bar (4 Balanced Tabs — NO Singing!) */
+/* Fixed 64px Bottom Native App Tab Bar (5 Balanced Tabs: Home | Chat | Cards | Video | Reels) */
 body.is-installed-app .cf-app-tabbar {
   display: grid !important;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   position: fixed;
   left: 0;
   right: 0;

@@ -51,6 +51,19 @@
         <p>ఫోటోలు ఎంచుకోండి • వేడుక &amp; పాట ఎంచుకోండి • వీడియో సేవ్ చేయండి — చాలా సులభం!</p>
       </section>
 
+      <!-- Active Reel Template Banner + Timed Slot Placeholders -->
+      <div class="vs-template-banner" id="vsTemplateBanner" hidden>
+        <div class="vs-tpl-head">
+          <div>
+            <strong id="vsTplTitle">✨ Using Reel Template</strong>
+            <small id="vsTplMeta">Fixed beat-synced slots &amp; music pre-loaded!</small>
+          </div>
+          <button type="button" class="vs-tpl-exit" id="vsTplExitBtn">Exit Template</button>
+        </div>
+        <div class="vs-tpl-slots" id="vsTplSlots"></div>
+        <input type="file" id="vsTplSlotInput" accept="image/*,video/*" hidden />
+      </div>
+
       <div class="vs-studio">
         <!-- Step 1 & Step 2 on Right / Stacked; Large Friendly Preview on Left -->
         <section class="vs-steps-col" aria-label="Easy 3-Step Video Guide">
@@ -301,6 +314,7 @@
                 <button type="button" class="vs-q-pill" data-q="720">720p Fast</button>
               </div>
               <button type="button" class="vs-save-btn vs-giant-save-btn" id="vsSaveBtn">⬇️ Save Video to Phone</button>
+              <button type="button" class="vs-publish-reel-btn" id="vsPublishReelBtn">🚀 Publish to Family Reels Feed</button>
               <div class="vs-progress-box" id="vsProgressBox" hidden>
                 <div class="vs-progress-top">
                   <span id="vsProgressLabel">Making Your Family Video... 0%</span>
@@ -437,6 +451,8 @@
       </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/cloud-config.js" defer></script>
     <script src="js/vendor/mp4-muxer.min.js"></script>
     <script src="js/songs.js"></script>
     <script src="js/video-studio.js"></script>

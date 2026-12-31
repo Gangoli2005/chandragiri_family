@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="te">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Family Reels — చంద్రగిరి కుటుంబం</title>
+    <meta name="theme-color" content="#0F4C5C" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Chandragiri" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/family-theme.css" />
+    <link rel="stylesheet" href="css/reels.css" />
+    <link rel="stylesheet" href="css/mobile-only.css" />
+    <link rel="stylesheet" href="css/installed-app.css" />
+    <script src="js/app-mode.js"></script>
+  </head>
+  <body class="cf-reels-page">
+    <!-- Floating Top Overlay Bar inside Reels Feed -->
+    <div class="reels-topbar">
+      <div class="reels-tb-left">
+        <a href="index.html" class="reels-back-pill" id="reelsBackLink">← Home</a>
+        <strong>🎞️ Reels</strong>
+      </div>
+      <div class="reels-tb-right">
+        <button type="button" class="reels-add-btn" id="reelsOpenUploadBtn">＋ Upload Reel</button>
+      </div>
+    </div>
+
+    <!-- Vertical Full-Screen Snap-Scroll Feed -->
+    <main class="reels-feed" id="reelsFeed" aria-label="Chandragiri Family Reels"></main>
+
+    <!-- Upload Reel / Add Instagram Reel Modal -->
+    <div class="reels-modal" id="reelsUploadModal" hidden>
+      <div class="reels-modal-backdrop" id="reelsUploadBackdrop"></div>
+      <div class="reels-modal-sheet">
+        <div class="reels-modal-head">
+          <h3>🎞️ Add to Family Reels</h3>
+          <button type="button" class="reels-modal-close" id="reelsUploadClose">✕</button>
+        </div>
+
+        <div class="reels-utabs">
+          <button type="button" class="reels-utab active" data-utab="video">📹 Upload Video</button>
+          <button type="button" class="reels-utab" data-utab="instagram">📸 Instagram Reel</button>
+        </div>
+
+        <div id="reelsPaneVideo">
+          <label class="reels-lbl" for="reelCreatorInput">Your Name (మీ పేరు)</label>
+          <input type="text" id="reelCreatorInput" class="reels-input" placeholder="e.g. Gangoli, Divyasree…" />
+
+          <label class="reels-lbl" for="reelVideoInput">Pick Video from Phone Gallery</label>
+          <input type="file" id="reelVideoInput" accept="video/*" class="reels-file-input" />
+
+          <label class="reels-lbl" for="reelCaptionInput">Caption (వివరణ)</label>
+          <input type="text" id="reelCaptionInput" class="reels-input" placeholder="e.g. Sankranti celebrations at home! 🪔" />
+
+          <label class="reels-lbl" for="reelMusicSelect">Template Music Track (for "Use Template")</label>
+          <select id="reelMusicSelect" class="reels-input">
+            <option value="birthday">🎂 Birthday Celebration Tune</option>
+            <option value="wedding">💍 Shubha Muhurtham (Wedding)</option>
+            <option value="festival">🪔 Festive Temple Folk</option>
+            <option value="memories">❤️ Sweet Family Melody</option>
+            <option value="carnatic">🎵 Carnatic Celebration Flute</option>
+          </select>
+
+          <button type="button" class="reels-submit-btn" id="reelsPostVideoBtn">🚀 Post Family Reel</button>
+        </div>
+
+        <div id="reelsPaneInsta" hidden>
+          <label class="reels-lbl" for="instaCreatorInput">Shared By (మీ పేరు)</label>
+          <input type="text" id="instaCreatorInput" class="reels-input" placeholder="e.g. Gangoli" />
+
+          <label class="reels-lbl" for="instaUrlInput">Paste Public Instagram Reel Link</label>
+          <input type="url" id="instaUrlInput" class="reels-input" placeholder="https://www.instagram.com/reel/ABC123xyz/" />
+
+          <label class="reels-lbl" for="instaCaptionInput">Caption (optional)</label>
+          <input type="text" id="instaCaptionInput" class="reels-input" placeholder="Check out this awesome Telugu reel!" />
+
+          <button type="button" class="reels-submit-btn reels-submit-btn--insta" id="reelsPostInstaBtn">📸 Add Instagram Reel to Feed</button>
+        </div>
+
+        <p class="reels-status" id="reelsUploadStatus" hidden></p>
+      </div>
+    </div>
+
+    <!-- Comments Drawer -->
+    <div class="reels-modal" id="reelsCommentsModal" hidden>
+      <div class="reels-modal-backdrop" id="reelsCommentsBackdrop"></div>
+      <div class="reels-modal-sheet">
+        <div class="reels-modal-head">
+          <h3>💬 Comments</h3>
+          <button type="button" class="reels-modal-close" id="reelsCommentsClose">✕</button>
+        </div>
+        <div class="reels-comments-list" id="reelsCommentsList"></div>
+        <form class="reels-comment-form" id="reelsCommentForm">
+          <input type="text" id="reelsCommentInput" placeholder="Write a sweet comment…" required />
+          <button type="submit">Post</button>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/cloud-config.js" defer></script>
+    <script src="js/family-roster.js" defer></script>
+    <script src="js/member-photos.js" defer></script>
+    <script src="js/voice-call-global.js" defer></script>
+    <script src="js/reels-app.js" defer></script>
+    <script src="js/mobile-nav.js" defer></script>
+    <script src="js/pwa.js" defer></script>
+  </body>
+</html>

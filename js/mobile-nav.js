@@ -20,7 +20,7 @@
   function mount() {
     if (document.getElementById("cfMobileBottomNav")) return;
     const active = getActiveKey();
-    const isHome = !/(events|cards|create-video|sing|call)\.html$/i.test(location.pathname || "");
+    const isHome = !/(events|cards|create-video|sing|call|chat|reels)\.html$/i.test(location.pathname || "");
 
     // 1. Compact Mobile-Only Top App Bar (56px) + More Drawer
     const topBar = document.createElement("div");
@@ -49,6 +49,8 @@
           <button type="button" class="cf-md-close" id="cfMobileMoreClose" aria-label="Close">✕</button>
         </div>
         ${isHome ? `<button type="button" class="cf-md-link cf-md-link--upload" id="cfMdUploadBtn">➕ Upload Photo / Video</button>` : ""}
+        <a class="cf-md-link" href="chat.html">💬 Family Chat &amp; Calls</a>
+        <a class="cf-md-link" href="reels.html">🎞️ Family Reels &amp; Templates</a>
         <a class="cf-md-link" href="call.html">📹 Family Video Call</a>
         <a class="cf-md-link" href="cards.html">🎉 Greeting Cards &amp; Wishes</a>
         <a class="cf-md-link" href="${isHome ? "#familiesSection" : "index.html#familiesSection"}">📸 Family Photo Gallery</a>
