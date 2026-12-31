@@ -317,8 +317,12 @@
       if (!state.isOpen) return;
       state.frameCount++;
 
-      // Lock elapsed progress directly to the song's audio clock when playing!
+      // Lock elapsed progress directly to the song's audio clock & loop cleanly inside [trimStart, trimEnd]!
       if (state.isRecording && state.soundEl && !state.soundEl.paused) {
+        const trimEnd = Number(state.sound && state.sound.trimEnd) || 0;
+        if (trimEnd > state.soundStartOffset && state.soundEl.currentTime >= trimEnd) {
+          state.soundEl.currentTime = state.soundStartOffset;
+        }
         const songElapsed = Math.max(0, state.soundEl.currentTime - state.soundStartOffset);
         state.elapsedSec = Math.min(currentMaxDur(), songElapsed);
         if (state.frameCount % 3 === 0) updateProgressUI();
@@ -907,7 +911,7 @@
         window.CF_REELS_MUSIC_PICKER.open((picked) => {
           state.sound = picked;
           updateSoundBanner();
-        });
+        }, { preferredDur: currentMaxDur() });
       }
     });
     $("rcCloseBtn")?.addEventListener("click", closeCamera);

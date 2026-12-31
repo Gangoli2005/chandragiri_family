@@ -1278,6 +1278,74 @@ body.is-installed-app .rt-gallery-view {
 .rmp-del-confirm { margin-top: 0 !important; background: linear-gradient(135deg, #dc2626, #991b1b) !important; }
 .reel-act-btn--del .reel-act-icon { background: rgba(220, 38, 38, 0.32); }
 
+/* FULL SONG / 30s Preview badges + Instagram-Style Visual Waveform Trimmer */
+.rmp-song-badges { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.rmp-badge {
+  display: inline-block; padding: 1px 6px; border-radius: 999px;
+  font-size: 0.6rem; font-weight: 800; letter-spacing: 0.03em;
+}
+.rmp-badge--full { background: #dcfce7; color: #166534; }
+.rmp-badge--prev { background: #fef3c7; color: #92400e; }
+.rmp-dur-txt { font-size: 0.64rem; font-weight: 700; color: #475569; }
+.rmp-trim-pane { display: flex; flex-direction: column; gap: 10px; }
+.rmp-trim-pane[hidden] { display: none !important; }
+.rmp-trim-head { display: flex; align-items: center; gap: 8px; }
+.rmp-back-btn {
+  min-height: 32px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid #cbd5e1; background: #f8fafc; color: #0f4c5c;
+  font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+}
+.rmp-trim-meta { flex: 1; min-width: 0; }
+.rmp-trim-meta strong { display: block; font-size: 0.86rem; color: #0f4c5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rmp-trim-meta small { display: block; font-size: 0.7rem; color: #64748b; }
+.rmp-trim-times {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.76rem; color: #334155; padding: 0 2px;
+}
+.rmp-trim-dur-pill {
+  padding: 2px 10px; border-radius: 999px;
+  background: #0f4c5c; color: #fde68a; font-weight: 700; font-size: 0.72rem;
+}
+.rmp-wave-stage {
+  position: relative; width: 100%; height: 84px;
+  border-radius: 14px; overflow: hidden;
+  background: #0b1921; border: 1.5px solid #cbd5e1;
+  touch-action: none; user-select: none;
+}
+.rmp-wave-canvas { width: 100%; height: 100%; display: block; }
+.rmp-dim-left, .rmp-dim-right {
+  position: absolute; top: 0; bottom: 0;
+  background: rgba(15, 23, 42, 0.62); pointer-events: none; z-index: 2;
+}
+.rmp-dim-left { left: 0; }
+.rmp-dim-right { right: 0; }
+.rmp-trim-window {
+  position: absolute; top: 0; bottom: 0; z-index: 4;
+  border-top: 3px solid #f59e0b; border-bottom: 3px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+  cursor: grab; touch-action: none;
+}
+.rmp-trim-window:active { cursor: grabbing; }
+.rmp-handle {
+  position: absolute; top: 0; bottom: 0; width: 18px;
+  background: linear-gradient(180deg, #fde68a, #f59e0b);
+  display: grid; place-items: center; cursor: ew-resize; touch-action: none;
+}
+.rmp-handle::after {
+  content: ""; width: 3px; height: 26px; border-radius: 999px; background: #0f4c5c;
+}
+.rmp-handle--l { left: -2px; border-radius: 6px 0 0 6px; }
+.rmp-handle--r { right: -2px; border-radius: 0 6px 6px 0; }
+.rmp-playhead {
+  position: absolute; top: 0; bottom: 0; width: 3px;
+  background: #ffffff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+  z-index: 5; pointer-events: none;
+}
+.rmp-trim-done {
+  margin-top: 4px !important;
+  background: linear-gradient(135deg, #16a34a, #0f4c5c) !important;
+}
+
 /* Right Action Rail (Like, Comment, Share) */
 .reel-actions-right {
   position: absolute;

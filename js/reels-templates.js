@@ -96,6 +96,8 @@
     trackId: "festival",
     customAudioUrl: "",
     customAudioName: "",
+    trimStart: 0,
+    trimEnd: 0,
     playing: false,
     rafId: null,
     startMs: 0,
@@ -331,8 +333,24 @@
     if (forExport) state.audioDest = state.audioCtx.createMediaStreamDestination();
 
     if (state.customAudioUrl) {
-      const el = new Audio(state.customAudioUrl);
-      el.loop = true;
+      let srcUrl = state.customAudioUrl;
+      if (/^https?:\/\//i.test(srcUrl)) {
+        try {
+          const r = await fetch(srcUrl);
+          if (r.ok) srcUrl = URL.createObjectURL(await r.blob());
+        } catch {}
+      }
+      const el = new Audio(srcUrl);
+      el.crossOrigin = "anonymous";
+      const tStart = Math.max(0, Number(state.trimStart) || 0);
+      const tEnd = Number(state.trimEnd) || 0;
+      el.currentTime = tStart;
+      el.loop = !(tEnd > tStart);
+      if (tEnd > tStart) {
+        el.ontimeupdate = () => {
+          if (el.currentTime >= tEnd) { el.currentTime = tStart; el.play().catch(() => {}); }
+        };
+      }
       try {
         const src = state.audioCtx.createMediaElementSource(el);
         const g = state.audioCtx.createGain();
@@ -489,6 +507,8 @@
     $("rtOpenMusicPickerBtn")?.addEventListener("click", () => {
       if (window.CF_REELS_MUSIC_PICKER) {
         window.CF_REELS_MUSIC_PICKER.open((picked) => {
+          state.trimStart = Number(picked.trimStart) || 0;
+          state.trimEnd = Number(picked.trimEnd) || 0;
           if (picked.audioUrl) {
             state.customAudioUrl = picked.audioUrl;
             state.customAudioName = picked.name;
@@ -498,10 +518,11 @@
             const sel = $("rtMusicSelect");
             if (sel) sel.value = state.trackId;
           }
-          $("rtStatus").textContent = `🎵 Selected song: ${picked.name}`;
+          const rng = state.trimEnd > state.trimStart ? ` (${Math.floor(state.trimStart / 60)}:${String(Math.floor(state.trimStart % 60)).padStart(2, "0")}–${Math.floor(state.trimEnd / 60)}:${String(Math.floor(state.trimEnd % 60)).padStart(2, "0")})` : "";
+          $("rtStatus").textContent = `🎵 Selected: ${picked.name}${rng}`;
           $("rtStatus").hidden = false;
           if (state.playing) startAudio(false);
-        });
+        }, { preferredDur: state.activeTpl ? state.activeTpl.duration : 18 });
       }
     });
     $("rtCustomAudioInput")?.addEventListener("change", (e) => {

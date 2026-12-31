@@ -379,6 +379,38 @@
           </label>
           <input type="file" id="rmpDeviceInput" accept="audio/*" hidden />
         </div>
+
+        <!-- Step 2: Instagram Reels-Style Full-Song Audio Trimmer -->
+        <div id="rmpTrimPane" class="rmp-trim-pane" hidden>
+          <div class="rmp-trim-head">
+            <button type="button" class="rmp-back-btn" id="rmpTrimBackBtn">← Songs</button>
+            <div class="rmp-trim-meta">
+              <strong id="rmpTrimTitle">Song Title</strong>
+              <small id="rmpTrimSub">Full Song</small>
+            </div>
+            <button type="button" class="rmp-play-btn" id="rmpTrimPlayBtn" aria-label="Play or Pause">⏸</button>
+          </div>
+
+          <div class="rmp-trim-times">
+            <span>Start: <strong id="rmpTrimStartLbl">0:00</strong></span>
+            <span class="rmp-trim-dur-pill" id="rmpTrimDurLbl">Selected: 15s</span>
+            <span>End: <strong id="rmpTrimEndLbl">0:15</strong></span>
+          </div>
+
+          <div class="rmp-wave-stage" id="rmpWaveStage">
+            <canvas id="rmpWaveCanvas" width="600" height="84" class="rmp-wave-canvas"></canvas>
+            <div class="rmp-dim-left" id="rmpDimLeft"></div>
+            <div class="rmp-dim-right" id="rmpDimRight"></div>
+            <div class="rmp-trim-window" id="rmpTrimWindow">
+              <div class="rmp-handle rmp-handle--l" id="rmpHandleStart" title="Drag start"></div>
+              <div class="rmp-handle rmp-handle--r" id="rmpHandleEnd" title="Drag end"></div>
+            </div>
+            <div class="rmp-playhead" id="rmpPlayhead"></div>
+          </div>
+
+          <p class="rmp-hint" id="rmpTrimHint">Drag the gold box or handles to pick your favorite chorus/verse!</p>
+          <button type="button" class="reels-submit-btn rmp-trim-done" id="rmpTrimDoneBtn">✅ Done — Use Trimmed Song</button>
+        </div>
       </div>
     </div>
 
