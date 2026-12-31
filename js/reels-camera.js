@@ -57,6 +57,13 @@
     hwZoomCaps: null,
     pinchStartDist: 0,
     pinchStartZoom: 1.0,
+    // Pro HD Face Beauty & Skin Retouching
+    beautyLevel: 65, // 0..100
+    beautySmooth: true,
+    beautyGlow: true,
+    beautySharp: true,
+    comparingRaw: false,
+    smoothCanvas: null,
     // Sound attached to camera
     sound: null, // { name, artist, audioUrl, musicTrackId, trimStart, trimEnd, sourceReelId }
     audioCtx: null,
@@ -179,7 +186,8 @@
       return false;
     }
     const attempts = [
-      // Request wider native sensor resolution first so faces aren't tightly over-cropped!
+      // Request crisp Full HD capture first with wider sensor framing!
+      { video: { facingMode: state.facingMode, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: true },
       { video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true },
       { video: { facingMode: state.facingMode, aspectRatio: { ideal: 4 / 3 } }, audio: true },
       { video: { facingMode: state.facingMode }, audio: true },
@@ -264,7 +272,18 @@
       ctx.fillRect(0, 0, cw, ch);
 
       const filter = currentFilter();
-      ctx.filter = filter.css || "none";
+      const bAmt = state.comparingRaw ? 0 : Math.max(0, Math.min(1, state.beautyLevel / 100));
+      const filterParts = [];
+      if (filter.css && filter.css !== "none") filterParts.push(filter.css);
+      if (bAmt > 0 && state.beautyGlow) {
+        const bright = (1 + 0.13 * bAmt).toFixed(2);
+        const cont = (1 + 0.06 * bAmt).toFixed(2);
+        const sat = (1 + 0.11 * bAmt).toFixed(2);
+        filterParts.push(`brightness(${bright}) contrast(${cont}) saturate(${sat})`);
+      } else if (bAmt > 0 && state.beautySharp) {
+        filterParts.push(`contrast(${(1 + 0.06 * bAmt).toFixed(2)})`);
+      }
+      ctx.filter = filterParts.length ? filterParts.join(" ") : "none";
 
       if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
         const vw = video.videoWidth;
@@ -309,6 +328,49 @@
         }
       }
       ctx.restore();
+
+      // Multi-pass HD Face Beauty: downsampled soft skin-mask blend + warm glow bloom
+      if (bAmt > 0 && video.readyState >= 2) {
+        if (state.beautySmooth) {
+          if (!state.smoothCanvas) {
+            state.smoothCanvas = document.createElement("canvas");
+            state.smoothCanvas.width = 180;
+            state.smoothCanvas.height = 320;
+          }
+          const sc = state.smoothCanvas;
+          const sctx = sc.getContext("2d");
+          sctx.save();
+          sctx.filter = `blur(${(2.4 + 2.8 * bAmt).toFixed(1)}px) brightness(${(1.02 + 0.04 * bAmt).toFixed(2)})`;
+          sctx.drawImage(canvas, 0, 0, sc.width, sc.height);
+          sctx.restore();
+
+          ctx.save();
+          // Softly blend downsampled skin blur over pores/blemishes while keeping crisp underlying detail
+          ctx.globalAlpha = 0.18 + 0.34 * bAmt;
+          ctx.drawImage(sc, 0, 0, cw, ch);
+          ctx.restore();
+        }
+        if (state.beautyGlow) {
+          // Anti-dullness soft warm peach/gold radiant highlight bloom (screen blend)
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          const glow = ctx.createRadialGradient(cw / 2, ch * 0.42, cw * 0.08, cw / 2, ch * 0.45, ch * 0.62);
+          glow.addColorStop(0, `rgba(255, 232, 205, ${(0.08 + 0.12 * bAmt).toFixed(2)})`);
+          glow.addColorStop(0.55, `rgba(253, 212, 165, ${(0.04 + 0.06 * bAmt).toFixed(2)})`);
+          glow.addColorStop(1, "rgba(253, 212, 165, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.restore();
+        }
+        if (state.beautySharp) {
+          // Subtle clarity overlay keeps eyes, brows, hair & lips crisp & HD-sharp
+          ctx.save();
+          ctx.globalCompositeOperation = "soft-light";
+          ctx.globalAlpha = 0.14 * bAmt;
+          ctx.drawImage(canvas, 0, 0, cw, ch);
+          ctx.restore();
+        }
+      }
 
       // Extra soft beauty warm glow vignette
       if (filter.extra === "vignette") {
@@ -547,7 +609,7 @@
       state.recordedChunks = [];
       state.recordedMime = mime || "video/webm";
       state.recorder = mime
-        ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 4_500_000 })
+        ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 6_000_000 })
         : new MediaRecorder(combined);
       state.recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) state.recordedChunks.push(ev.data);
@@ -822,6 +884,63 @@
       const lbl = $("rcTimerLbl");
       if (lbl) lbl.textContent = TIMER_STEPS[state.timerIdx] ? `${TIMER_STEPS[state.timerIdx]}s` : "Off";
     });
+    // Pro HD Face Beauty panel + Presets + Toggles + Hold-to-Compare Eye Button
+    const setBeautyLevel = (val) => {
+      const n = Math.max(0, Math.min(100, Number(val) || 0));
+      state.beautyLevel = n;
+      const sl = $("rcBeautySlider");
+      const pct = $("rcBeautyPct");
+      const lbl = $("rcBeautyLbl");
+      if (sl) sl.value = String(n);
+      if (pct) pct.textContent = `${n}%`;
+      if (lbl) lbl.textContent = n === 0 ? "Off" : `HD ${n}%`;
+      document.querySelectorAll("[data-beauty-preset]").forEach((b) => {
+        b.classList.toggle("active", Math.abs(Number(b.dataset.beautyPreset) - n) <= 2);
+      });
+    };
+    $("rcBeautyBtn")?.addEventListener("click", () => {
+      const panel = $("rcBeautyPanel");
+      if (panel) panel.hidden = !panel.hidden;
+    });
+    $("rcBeautyCloseBtn")?.addEventListener("click", () => {
+      const panel = $("rcBeautyPanel");
+      if (panel) panel.hidden = true;
+    });
+    $("rcBeautySlider")?.addEventListener("input", (e) => setBeautyLevel(e.target.value));
+    document.querySelectorAll("[data-beauty-preset]").forEach((chip) => {
+      chip.addEventListener("click", () => setBeautyLevel(chip.dataset.beautyPreset));
+    });
+    $("rcToggleSmooth")?.addEventListener("click", (e) => {
+      state.beautySmooth = !state.beautySmooth;
+      e.currentTarget.classList.toggle("active", state.beautySmooth);
+    });
+    $("rcToggleGlow")?.addEventListener("click", (e) => {
+      state.beautyGlow = !state.beautyGlow;
+      e.currentTarget.classList.toggle("active", state.beautyGlow);
+    });
+    $("rcToggleSharp")?.addEventListener("click", (e) => {
+      state.beautySharp = !state.beautySharp;
+      e.currentTarget.classList.toggle("active", state.beautySharp);
+    });
+    const cmpBtn = $("rcCompareBtn");
+    if (cmpBtn) {
+      const startCompare = (e) => {
+        e.preventDefault();
+        state.comparingRaw = true;
+        const b = $("rcCompareBadge");
+        if (b) b.hidden = false;
+      };
+      const endCompare = () => {
+        state.comparingRaw = false;
+        const b = $("rcCompareBadge");
+        if (b) b.hidden = true;
+      };
+      cmpBtn.addEventListener("pointerdown", startCompare);
+      cmpBtn.addEventListener("pointerup", endCompare);
+      cmpBtn.addEventListener("pointerleave", endCompare);
+      cmpBtn.addEventListener("pointercancel", endCompare);
+    }
+
     $("rcDurBtn")?.addEventListener("click", () => {
       if (state.hasRecordedAny || state.isRecording) return;
       state.durIdx = (state.durIdx + 1) % DUR_STEPS.length;

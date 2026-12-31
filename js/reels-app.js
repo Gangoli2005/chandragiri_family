@@ -557,6 +557,35 @@
     if (window.CF_REELS_CAMERA) {
       window.CF_REELS_CAMERA.setPostHandler(postCameraReel);
     }
+    if (window.CF_REELS_TEMPLATES) {
+      window.CF_REELS_TEMPLATES.setPostHandler(async (payload) => {
+        await postCameraReel(payload);
+        // Switch straight back to For You feed to watch the newly posted reel!
+        const tv = $("rtGalleryView");
+        if (tv) tv.hidden = true;
+        document.querySelectorAll("[data-reels-mode]").forEach((b) => b.classList.toggle("active", b.dataset.reelsMode === "feed"));
+      });
+    }
+
+    // Top Mode Switcher Strip (For You / Templates (40) / Camera)
+    $("reelsModeStrip")?.addEventListener("click", (e) => {
+      const tab = e.target.closest("[data-reels-mode]");
+      if (!tab) return;
+      const mode = tab.dataset.reelsMode;
+      if (mode === "camera") {
+        pauseFeedVideos();
+        if (window.CF_REELS_CAMERA) window.CF_REELS_CAMERA.open(null);
+        return;
+      }
+      document.querySelectorAll("[data-reels-mode]").forEach((b) => b.classList.toggle("active", b === tab));
+      const tv = $("rtGalleryView");
+      if (mode === "templates") {
+        pauseFeedVideos();
+        if (tv) tv.hidden = false;
+      } else {
+        if (tv) tv.hidden = true;
+      }
+    });
 
     $("reelsUploadClose").addEventListener("click", () => { $("reelsUploadModal").hidden = true; });
     $("reelsUploadBackdrop").addEventListener("click", () => { $("reelsUploadModal").hidden = true; });

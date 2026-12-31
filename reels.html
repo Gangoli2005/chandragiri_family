@@ -32,8 +32,71 @@
       </div>
     </div>
 
+    <!-- Top Mode Switcher Strip (For You / Templates (40) / Camera) -->
+    <div class="reels-mode-strip" id="reelsModeStrip" role="tablist">
+      <button type="button" class="reels-mode-tab active" data-reels-mode="feed">🎞️ For You</button>
+      <button type="button" class="reels-mode-tab" data-reels-mode="templates">✨ Templates (40)</button>
+      <button type="button" class="reels-mode-tab" data-reels-mode="camera">🎥 Camera</button>
+    </div>
+
     <!-- Vertical Full-Screen Snap-Scroll Feed -->
     <main class="reels-feed" id="reelsFeed" aria-label="Chandragiri Family Reels"></main>
+
+    <!-- 40 Built-In Animated Photo-to-Video Templates Gallery -->
+    <section class="rt-gallery-view" id="rtGalleryView" hidden aria-label="40 Animated Reels Templates">
+      <div class="rt-cat-bar" id="rtCatBar">
+        <button type="button" class="rt-cat-pill active" data-rt-cat="all">All (40)</button>
+        <button type="button" class="rt-cat-pill" data-rt-cat="birthday">🎂 Birthday (10)</button>
+        <button type="button" class="rt-cat-pill" data-rt-cat="wedding">💍 Wedding &amp; Anniv (10)</button>
+        <button type="button" class="rt-cat-pill" data-rt-cat="festival">🪔 Telugu Festivals (10)</button>
+        <button type="button" class="rt-cat-pill" data-rt-cat="memories">✨ Memories &amp; Beat (10)</button>
+      </div>
+      <div class="rt-grid" id="rtGrid"></div>
+    </section>
+
+    <!-- One-Tap Template Photo-to-Video Studio Modal -->
+    <section class="rt-studio" id="rtStudioModal" hidden aria-label="Template Video Studio">
+      <div class="rt-studio-top">
+        <button type="button" class="rc-round-btn" id="rtStudioCloseBtn" aria-label="Close">✕</button>
+        <div class="rt-studio-title">
+          <strong id="rtStudioName">Template Name</strong>
+          <small id="rtStudioMeta">5 Photos • 18s • Beat Sync</small>
+        </div>
+        <button type="button" class="rt-play-pill" id="rtPreviewPlayBtn">▶️ Play</button>
+      </div>
+
+      <div class="rt-canvas-wrap">
+        <canvas id="rtCanvas" width="720" height="1280" class="rt-canvas"></canvas>
+      </div>
+
+      <div class="rt-studio-sheet">
+        <div class="rt-slot-head">
+          <span id="rtSlotCountLbl">Select 5 Photos</span>
+          <label class="rt-pick-btn" for="rtPhotoInput">＋ Add Photos</label>
+          <input type="file" id="rtPhotoInput" accept="image/*" multiple hidden />
+        </div>
+        <div class="rt-slots-row" id="rtSlotsRow"></div>
+
+        <div class="rt-controls-row">
+          <select id="rtMusicSelect" class="rt-select" aria-label="Background Music">
+            <option value="birthday">🎂 Birthday Celebration Tune</option>
+            <option value="wedding">💍 Shubha Muhurtham (Wedding)</option>
+            <option value="festival">🪔 Festive Temple Folk</option>
+            <option value="memories">❤️ Sweet Family Melody</option>
+            <option value="carnatic">🎵 Carnatic Celebration Flute</option>
+          </select>
+          <label class="rt-audio-upload-btn" for="rtCustomAudioInput" title="Pick custom MP3">🎵 MP3</label>
+          <input type="file" id="rtCustomAudioInput" accept="audio/*" hidden />
+        </div>
+        <input type="text" id="rtCaptionInput" class="rt-input" placeholder="Caption for your reel (optional)…" />
+
+        <div class="rt-export-row">
+          <button type="button" class="rc-pv-btn rc-pv-btn--dl" id="rtDownloadBtn">⬇️ Download Video</button>
+          <button type="button" class="rc-pv-btn rc-pv-btn--post" id="rtPostBtn">🚀 Post to Reels</button>
+        </div>
+        <p class="rt-status" id="rtStatus" hidden></p>
+      </div>
+    </section>
 
     <!-- Create Choice Sheet ("Record with Camera" vs "Upload from Gallery") -->
     <div class="reels-modal" id="reelsCreateChoiceModal" hidden>
@@ -92,9 +155,9 @@
         <div class="rc-seg-marks" id="rcSegMarks"></div>
       </div>
 
-      <!-- Hidden live <video> source fed into the filtered 9:16 <canvas> -->
+      <!-- Hidden live <video> source fed into the filtered 1080×1920 9:16 HD <canvas> -->
       <video id="rcSourceVideo" playsinline muted autoplay class="rc-hidden-video"></video>
-      <canvas id="rcCanvas" width="720" height="1280" class="rc-canvas"></canvas>
+      <canvas id="rcCanvas" width="1080" height="1920" class="rc-canvas"></canvas>
 
       <!-- Countdown Overlay (3s / 10s) -->
       <div class="rc-countdown" id="rcCountdown" hidden>3</div>
@@ -124,10 +187,45 @@
           <span class="rc-rail-icon" id="rcTimerVal">⏱️</span>
           <small id="rcTimerLbl">Off</small>
         </button>
+        <button type="button" class="rc-rail-btn" id="rcBeautyBtn" title="HD Face Beauty & Glow">
+          <span class="rc-rail-icon">🪄</span>
+          <small id="rcBeautyLbl">HD 65%</small>
+        </button>
+        <button type="button" class="rc-rail-btn" id="rcCompareBtn" title="Hold to compare Before / After">
+          <span class="rc-rail-icon">👁️</span>
+          <small>Compare</small>
+        </button>
         <button type="button" class="rc-rail-btn" id="rcDurBtn" title="Max Length">
           <span class="rc-rail-icon" id="rcDurVal">15s</span>
           <small>Length</small>
         </button>
+      </div>
+
+      <!-- Comparing Raw Before badge -->
+      <div class="rc-compare-badge" id="rcCompareBadge" hidden>ORIGINAL (BEFORE)</div>
+
+      <!-- Collapsible Pro HD Face Beauty Panel -->
+      <div class="rc-beauty-panel" id="rcBeautyPanel" hidden>
+        <div class="rc-bp-head">
+          <strong>🪄 HD Face Beauty &amp; Clear Glow</strong>
+          <button type="button" class="rc-bp-close" id="rcBeautyCloseBtn">✕</button>
+        </div>
+        <div class="rc-bp-presets">
+          <button type="button" class="rc-bp-chip" data-beauty-preset="0">Off</button>
+          <button type="button" class="rc-bp-chip" data-beauty-preset="30">Light</button>
+          <button type="button" class="rc-bp-chip active" data-beauty-preset="65">Natural HD</button>
+          <button type="button" class="rc-bp-chip" data-beauty-preset="100">Full Glam</button>
+        </div>
+        <div class="rc-bp-slider-row">
+          <span>Intensity</span>
+          <input type="range" id="rcBeautySlider" min="0" max="100" step="1" value="65" />
+          <strong id="rcBeautyPct">65%</strong>
+        </div>
+        <div class="rc-bp-toggles">
+          <button type="button" class="rc-bp-tog active" id="rcToggleSmooth">✨ Skin Smooth</button>
+          <button type="button" class="rc-bp-tog active" id="rcToggleGlow">🌟 Bright Glow</button>
+          <button type="button" class="rc-bp-tog active" id="rcToggleSharp">🔍 HD Crisp</button>
+        </div>
       </div>
 
       <!-- Bottom Live Zoom Bar + Filter Carousel + Shutter Row -->
@@ -247,6 +345,7 @@
     <script src="js/member-photos.js" defer></script>
     <script src="js/voice-call-global.js" defer></script>
     <script src="js/reels-camera.js" defer></script>
+    <script src="js/reels-templates.js" defer></script>
     <script src="js/reels-app.js" defer></script>
     <script src="js/mobile-nav.js" defer></script>
     <script src="js/pwa.js" defer></script>
