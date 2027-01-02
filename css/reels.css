@@ -2370,6 +2370,181 @@ body.is-installed-app .rt-gallery-view {
 }
 .rt-export-note { margin: 12px 0 0; font-size: 0.7rem; color: rgba(255, 255, 255, 0.65); line-height: 1.4; }
 
+/* ==================== Mobile Two-Zone Split Reels Template Editor (<= 767px) ==================== */
+body.cf-rt-studio-open .cf-app-topbar,
+body.cf-rt-studio-open .cf-app-tabbar,
+body.cf-rt-studio-open .cf-mobile-app-header,
+body.cf-rt-studio-open .cf-mobile-bottom-nav,
+body.cf-rt-studio-open .reels-topbar,
+body.cf-rt-studio-open .reels-mode-strip {
+  display: none !important;
+}
+
+.rt-song-pill {
+  max-width: 126px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 230, 138, 0.55);
+  background: rgba(14, 11, 20, 0.55);
+  color: #fde68a;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.rt-song-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rt-canvas-wrap {
+  position: relative;
+}
+.rt-play-overlay {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  background: rgba(14, 11, 20, 0.76) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+.rt-studio-footer {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 10px;
+  padding: 10px 14px max(12px, env(safe-area-inset-bottom, 0px));
+  background: #0b0910;
+  border-top: 1px solid rgba(253, 230, 138, 0.25);
+  z-index: 8;
+}
+
+@media (max-width: 767px) {
+  body.cf-reels-page .rt-studio {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    background: #0b0910 !important;
+    z-index: 9999 !important;
+  }
+  body.cf-reels-page .rt-studio[hidden] { display: none !important; }
+
+  /* 1. Top Header Bar (48px) */
+  body.cf-reels-page .rt-studio-top {
+    flex-shrink: 0 !important;
+    min-height: 48px !important;
+    height: calc(48px + env(safe-area-inset-top, 0px)) !important;
+    padding: env(safe-area-inset-top, 0px) 12px 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    background: linear-gradient(90deg, #0f4c5c, #2b0d1b) !important;
+    border-bottom: 1px solid rgba(253, 230, 138, 0.28) !important;
+    box-sizing: border-box !important;
+  }
+  body.cf-reels-page .rt-studio-title strong { font-size: 0.84rem !important; }
+  body.cf-reels-page .rt-studio-title small { font-size: 0.64rem !important; }
+
+  /* 2. Upper Video Preview Zone (42dvh) */
+  body.cf-reels-page .rt-canvas-wrap {
+    flex: 0 0 42dvh !important;
+    height: 42dvh !important;
+    min-height: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #0b0910 !important;
+    padding: 8px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  body.cf-reels-page .rt-canvas {
+    height: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    max-width: 100% !important;
+    aspect-ratio: 9 / 16 !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(253, 230, 138, 0.35) !important;
+  }
+
+  /* 3. Lower Scrollable Photo Slots & Controls Zone */
+  body.cf-reels-page .rt-studio-sheet {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    padding: 12px 14px 20px !important;
+    background: #141020 !important;
+    border-top: 1px solid rgba(253, 230, 138, 0.25) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+  }
+  body.cf-reels-page .rt-slots-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+    padding: 2px 2px 6px !important;
+    flex-shrink: 0 !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  body.cf-reels-page .rt-slot-box {
+    width: 110px !important;
+    min-width: 110px !important;
+    flex-shrink: 0 !important;
+    border-radius: 12px !important;
+  }
+  body.cf-reels-page .rt-slot-empty {
+    min-height: 146px !important;
+  }
+
+  /* 4. Fixed Bottom Action Bar */
+  body.cf-reels-page .rt-studio-footer {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    padding: 10px 14px max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (min-width: 768px) {
+  body.cf-reels-page .rt-studio {
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+  }
+  body.cf-reels-page .rt-canvas-wrap {
+    grid-row: 2 / 4 !important;
+  }
+  body.cf-reels-page .rt-studio-footer {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    padding: 14px 28px 18px !important;
+    background: #141020 !important;
+    border-left: 1px solid rgba(212, 150, 42, 0.25) !important;
+    border-top: 1px solid rgba(212, 150, 42, 0.22) !important;
+  }
+}
+
 @media (min-width: 768px) {
   body.cf-reels-page .reels-feed {
     display: flex;

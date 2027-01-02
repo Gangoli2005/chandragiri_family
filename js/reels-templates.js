@@ -1411,6 +1411,20 @@
     }
   }
 
+  function updateHeaderSongLabel(label) {
+    const el = $("rtHeaderSongLbl");
+    if (!el) return;
+    const trackNames = {
+      birthday: "Birthday Tune",
+      wedding: "Wedding Tune",
+      festival: "Festive Folk",
+      memories: "Family Melody",
+      carnatic: "Carnatic Flute",
+    };
+    const txt = label || state.customAudioName || trackNames[state.trackId] || "Song";
+    el.textContent = String(txt).slice(0, 18);
+  }
+
   function openStudio(tplId) {
     const tpl = TEMPLATES.find((t) => t.id === tplId);
     if (!tpl) return;
@@ -1422,13 +1436,16 @@
     state.dragSrcIdx = -1;
     state.trackId = tpl.defaultTrack || "festival";
     state.customAudioUrl = "";
+    state.customAudioName = "";
     state.elapsed = 0;
     $("rtStudioName").textContent = `${tpl.emoji} ${tpl.name}`;
     $("rtStudioMeta").textContent = `${tpl.slots} Photos • ${tpl.duration}s • ${MOTION_LABELS[tpl.motion] || tpl.motion}`;
     $("rtMusicSelect").value = state.trackId;
-    $("rtStatus").textContent = "▶️ Live sample preview playing! Tap '+ Add Photos' to drop in your own photos.";
+    updateHeaderSongLabel();
+    $("rtStatus").textContent = "▶️ Live sample preview playing! Tap '+ Add / Replace Photos' to drop in your own photos.";
     $("rtStatus").hidden = false;
     $("rtStudioModal").hidden = false;
+    document.body.classList.add("cf-rt-studio-open");
     renderSlots();
 
     // Auto-load real sample photos so user immediately sees & hears the full beat-synced preview!
@@ -1456,6 +1473,7 @@
   function closeStudio() {
     closeFrameModal();
     stopPreview();
+    document.body.classList.remove("cf-rt-studio-open");
     $("rtStudioModal").hidden = true;
   }
 
@@ -1480,9 +1498,11 @@
     $("rtMusicSelect")?.addEventListener("change", (e) => {
       state.trackId = e.target.value;
       state.customAudioUrl = "";
+      state.customAudioName = "";
+      updateHeaderSongLabel();
       if (state.playing) startAudio(false);
     });
-    $("rtOpenMusicPickerBtn")?.addEventListener("click", () => {
+    const openTplMusicPicker = () => {
       if (window.CF_REELS_MUSIC_PICKER) {
         window.CF_REELS_MUSIC_PICKER.open((picked) => {
           state.trimStart = Number(picked.trimStart) || 0;
@@ -1492,22 +1512,27 @@
             state.customAudioName = picked.name;
           } else {
             state.customAudioUrl = "";
+            state.customAudioName = picked.name || "";
             state.trackId = picked.musicTrackId || state.trackId;
             const sel = $("rtMusicSelect");
             if (sel) sel.value = state.trackId;
           }
+          updateHeaderSongLabel(picked.name);
           const rng = state.trimEnd > state.trimStart ? ` (${Math.floor(state.trimStart / 60)}:${String(Math.floor(state.trimStart % 60)).padStart(2, "0")}–${Math.floor(state.trimEnd / 60)}:${String(Math.floor(state.trimEnd % 60)).padStart(2, "0")})` : "";
           $("rtStatus").textContent = `🎵 Selected: ${picked.name}${rng}`;
           $("rtStatus").hidden = false;
           if (state.playing) startAudio(false);
         }, { preferredDur: state.activeTpl ? state.activeTpl.duration : 18 });
       }
-    });
+    };
+    $("rtOpenMusicPickerBtn")?.addEventListener("click", openTplMusicPicker);
+    $("rtHeaderSongBtn")?.addEventListener("click", openTplMusicPicker);
     $("rtCustomAudioInput")?.addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       state.customAudioUrl = URL.createObjectURL(f);
       state.customAudioName = f.name;
+      updateHeaderSongLabel(f.name);
       $("rtStatus").textContent = `🎵 Custom audio loaded: ${f.name}`;
       $("rtStatus").hidden = false;
     });

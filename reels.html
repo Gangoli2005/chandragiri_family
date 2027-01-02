@@ -61,16 +61,17 @@
     <!-- One-Tap Template Photo-to-Video Studio Modal -->
     <section class="rt-studio" id="rtStudioModal" hidden aria-label="Template Video Studio">
       <div class="rt-studio-top">
-        <button type="button" class="rc-round-btn" id="rtStudioCloseBtn" aria-label="Close">✕</button>
+        <button type="button" class="rc-round-btn" id="rtStudioCloseBtn" aria-label="Back to Templates">←</button>
         <div class="rt-studio-title">
           <strong id="rtStudioName">Template Name</strong>
           <small id="rtStudioMeta">5 Photos • 18s • Beat Sync</small>
         </div>
-        <button type="button" class="rt-play-pill" id="rtPreviewPlayBtn">▶️ Play</button>
+        <button type="button" class="rt-song-pill" id="rtHeaderSongBtn" title="Change or trim song">🎵 <span id="rtHeaderSongLbl">Song</span></button>
       </div>
 
       <div class="rt-canvas-wrap">
         <canvas id="rtCanvas" width="720" height="1280" class="rt-canvas"></canvas>
+        <button type="button" class="rt-play-pill rt-play-overlay" id="rtPreviewPlayBtn" aria-label="Play or Pause preview">▶️ Play</button>
       </div>
 
       <div class="rt-studio-sheet">
@@ -78,7 +79,7 @@
           <span id="rtSlotCountLbl">Select 5 Photos</span>
           <div class="rt-slot-head-actions">
             <button type="button" class="rt-compact-btn" id="rtCompactSlotsBtn" hidden title="Shift photos to remove empty gaps">⇄ Shift Gaps</button>
-            <label class="rt-pick-btn" for="rtPhotoInput">＋ Add Photos</label>
+            <label class="rt-pick-btn" for="rtPhotoInput">＋ Add / Replace Photos</label>
           </div>
           <input type="file" id="rtPhotoInput" accept="image/*" multiple hidden />
           <input type="file" id="rtSingleSlotInput" accept="image/*" hidden />
@@ -99,12 +100,12 @@
           <input type="file" id="rtCustomAudioInput" accept="audio/*" hidden />
         </div>
         <input type="text" id="rtCaptionInput" class="rt-input" placeholder="Caption for your reel (optional)…" />
-
-        <div class="rt-export-row">
-          <button type="button" class="rc-pv-btn rc-pv-btn--dl" id="rtDownloadBtn">⬇️ Download Video</button>
-          <button type="button" class="rc-pv-btn rc-pv-btn--post" id="rtPostBtn">🚀 Post to Reels</button>
-        </div>
         <p class="rt-status" id="rtStatus" hidden></p>
+      </div>
+
+      <div class="rt-export-row rt-studio-footer">
+        <button type="button" class="rc-pv-btn rc-pv-btn--dl" id="rtDownloadBtn">⬇️ Download Video</button>
+        <button type="button" class="rc-pv-btn rc-pv-btn--post" id="rtPostBtn">🚀 Post to Reels</button>
       </div>
     </section>
 
