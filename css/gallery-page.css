@@ -1,0 +1,256 @@
+/* Chandragiri Family — Unified Photo Gallery Page */
+*, *::before, *::after { box-sizing: border-box; }
+body.cf-gallery-page {
+  margin: 0;
+  background: #faf7f2;
+  color: #1e293b;
+  font-family: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
+}
+.gal-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+@media (max-width: 767px) {
+  .gal-main {
+    padding: calc(68px + env(safe-area-inset-top, 0px)) 12px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.gal-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #0f4c5c 0%, #1a6c82 65%, #d97706 100%);
+  color: #fff;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 28px rgba(15, 76, 92, 0.2);
+}
+.gal-hero h1 { margin: 0 0 4px; font-size: clamp(1.25rem, 3vw, 1.75rem); color: #fde68a; line-height: 1.25; }
+.gal-hero p { margin: 0; font-size: 0.86rem; color: rgba(255, 255, 255, 0.92); max-width: 620px; }
+.gal-refresh-btn {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #fde68a;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.gal-filter-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 2px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(250, 247, 242, 0.92);
+  backdrop-filter: blur(10px);
+}
+@media (max-width: 767px) {
+  .gal-filter-bar { top: calc(56px + env(safe-area-inset-top, 0px)); }
+}
+.gal-filter-bar::-webkit-scrollbar { display: none; }
+.gal-fpill {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #e6dec8;
+  background: #ffffff;
+  color: #0f4c5c;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.gal-fpill.active {
+  background: #0f4c5c;
+  border-color: #0f4c5c;
+  color: #fde68a;
+}
+
+.gal-status { margin: 0 0 12px; font-size: 0.82rem; color: #576574; font-weight: 600; }
+.gal-status[hidden] { display: none !important; }
+
+/* Responsive Photo Grid */
+.gal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .gal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+}
+@media (min-width: 960px) {
+  .gal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+}
+
+.gal-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  border: 1.5px solid #e6dec8;
+  box-shadow: 0 6px 18px rgba(15, 76, 92, 0.08);
+  cursor: zoom-in;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.gal-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(15, 76, 92, 0.16); }
+.gal-card-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.gal-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.gal-cat-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 76, 92, 0.85);
+  color: #fde68a;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+.gal-card-info {
+  padding: 8px 10px 10px;
+}
+.gal-card-info strong {
+  display: block;
+  font-size: 0.78rem;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gal-card-info small {
+  display: block;
+  font-size: 0.66rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Full-Screen Lightbox Viewer */
+.gal-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  background: rgba(5, 10, 14, 0.96);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 14px max(18px, env(safe-area-inset-bottom, 0px));
+}
+.gal-lightbox[hidden] { display: none !important; }
+.gal-lb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.gal-lb-counter {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.gal-lb-actions { display: flex; align-items: center; gap: 8px; }
+.gal-lb-dl {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #0f4c5c;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+.gal-lb-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gal-lb-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 10px 0;
+  touch-action: pan-y;
+}
+.gal-lb-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  user-select: none;
+}
+.gal-lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.56);
+  color: #fff;
+  font-size: 1.6rem;
+  cursor: pointer;
+  z-index: 2;
+}
+.gal-lb-nav--prev { left: 6px; }
+.gal-lb-nav--next { right: 6px; }
+.gal-lb-caption {
+  text-align: center;
+  padding: 8px 12px;
+}
+.gal-lb-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(217, 119, 6, 0.35);
+  color: #fde68a;
+  font-size: 0.68rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.gal-lb-caption strong { display: block; font-size: 1rem; color: #fff; }
+.gal-lb-caption small { display: block; font-size: 0.78rem; color: #cbd5e1; }

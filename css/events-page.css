@@ -14,9 +14,16 @@ body {
 }
 
 .ev-main {
-  max-width: 1200px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 20px 16px 52px;
+  padding: 24px 24px 56px;
+  position: relative;
+  box-sizing: border-box;
+}
+@media (max-width: 767px) {
+  .ev-main {
+    padding: calc(70px + env(safe-area-inset-top, 0px)) 12px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }
 
 /* Header Row */
@@ -551,9 +558,9 @@ body {
 /* ==================== Colorful Vibrant Redesign & Sticky Glass Filter Bar ==================== */
 .ev-sticky-glass {
   position: sticky;
-  top: 58px;
+  top: 8px;
   z-index: 40;
-  background: rgba(255, 253, 249, 0.88);
+  background: rgba(255, 253, 249, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(217, 119, 6, 0.25);
@@ -563,6 +570,11 @@ body {
   flex-direction: column;
   gap: 8px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+@media (max-width: 767px) {
+  .ev-sticky-glass {
+    top: calc(58px + env(safe-area-inset-top, 0px));
+  }
 }
 .ev-month-scroll {
   display: flex;

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="te">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Photo Gallery — చంద్రగిరి కుటుంబం</title>
+    <meta name="theme-color" content="#0F4C5C" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Chandragiri" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/family-theme.css" />
+    <link rel="stylesheet" href="css/gallery-page.css" />
+    <link rel="stylesheet" href="css/mobile-only.css" />
+    <link rel="stylesheet" href="css/installed-app.css" />
+    <link rel="stylesheet" href="css/desktop-sidebar.css" />
+    <script src="js/app-mode.js"></script>
+  </head>
+  <body class="cf-gallery-page">
+    <main class="gal-main">
+      <section class="gal-hero">
+        <div>
+          <h1>📸 Chandragiri Family Photo Gallery</h1>
+          <p>చంద్రగిరి కుటుంబ ఫోటోలు — Every member portrait, branch cover, celebration photo &amp; shared chat memory in one place.</p>
+        </div>
+        <button type="button" class="gal-refresh-btn" id="galRefreshBtn">🔄 Refresh</button>
+      </section>
+
+      <!-- Category Filter Tabs with Live Counts -->
+      <div class="gal-filter-bar" id="galFilters" role="tablist" aria-label="Filter gallery photos">
+        <button type="button" class="gal-fpill active" data-gal-cat="all">All Photos (0)</button>
+        <button type="button" class="gal-fpill" data-gal-cat="members">Family Members (0)</button>
+        <button type="button" class="gal-fpill" data-gal-cat="branches">6 Branches (0)</button>
+        <button type="button" class="gal-fpill" data-gal-cat="events">Events &amp; Festivals (0)</button>
+        <button type="button" class="gal-fpill" data-gal-cat="uploads">Uploaded Memories (0)</button>
+      </div>
+
+      <p class="gal-status" id="galStatus" hidden></p>
+
+      <!-- Responsive Masonry / Grid Gallery -->
+      <div class="gal-grid" id="galGrid" aria-live="polite"></div>
+    </main>
+
+    <!-- Full-Screen Lightbox Viewer with Swipe Left/Right & Download -->
+    <div class="gal-lightbox" id="galLightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+      <div class="gal-lb-top">
+        <span class="gal-lb-counter" id="galLbCounter">1 / 1</span>
+        <div class="gal-lb-actions">
+          <a class="gal-lb-dl" id="galLbDownload" href="#" download>⬇️ Download</a>
+          <button type="button" class="gal-lb-close" id="galLbClose" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="gal-lb-stage" id="galLbStage">
+        <button type="button" class="gal-lb-nav gal-lb-nav--prev" id="galLbPrev" aria-label="Previous photo">‹</button>
+        <img id="galLbImg" src="" alt="" />
+        <button type="button" class="gal-lb-nav gal-lb-nav--next" id="galLbNext" aria-label="Next photo">›</button>
+      </div>
+
+      <div class="gal-lb-caption">
+        <span class="gal-lb-badge" id="galLbBadge">Family</span>
+        <strong id="galLbTitle">Photo</strong>
+        <small id="galLbSub"></small>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/cloud-config.js" defer></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/celebrations.js" defer></script>
+    <script src="js/events.js" defer></script>
+    <script src="js/family-roster.js" defer></script>
+    <script src="js/member-photos.js" defer></script>
+    <script src="js/gallery-page.js" defer></script>
+    <script src="js/mobile-nav.js" defer></script>
+    <script src="js/desktop-sidebar.js" defer></script>
+    <script src="js/pwa.js" defer></script>
+  </body>
+</html>

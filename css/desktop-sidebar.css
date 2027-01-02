@@ -449,4 +449,18 @@ body.intro-active .welcome-intro {
     padding-left: 24px !important;
     padding-right: 24px !important;
   }
+
+  /* Events & Celebrations + Photo Gallery unified right-side layout */
+  .ev-main,
+  .gal-main {
+    max-width: 960px !important;
+    margin: 0 auto !important;
+    padding: 24px !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+  }
+  .ev-sticky-glass,
+  .gal-filter-bar {
+    top: 0 !important;
+  }
 }

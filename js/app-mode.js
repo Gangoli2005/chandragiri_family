@@ -43,6 +43,7 @@
     if (p.endsWith("create-video.html")) return { key: "video", title: "Video Maker", isSub: true };
     if (p.endsWith("call.html")) return { key: "call", title: "Family Video Call", isSub: true };
     if (p.endsWith("sing.html")) return { key: "sing", title: "Singing Studio", isSub: true };
+    if (p.endsWith("gallery.html")) return { key: "gallery", title: "Photo Gallery", isSub: true };
     if (location.hash === "#familyTreeSection") return { key: "family", title: "Chandragiri Family", isSub: false };
     return { key: "home", title: "Chandragiri Family", isSub: false };
   }
@@ -100,7 +101,7 @@
           <a class="cf-ad-link ${info.key === "reels" ? "is-active" : ""}" href="reels.html?mode=app">🎞️ Family Reels</a>
           <a class="cf-ad-link ${info.key === "chat" ? "is-active" : ""}" href="chat.html?mode=app">💬 Family Chat &amp; Calls</a>
           <a class="cf-ad-link ${info.key === "call" ? "is-active" : ""}" href="call.html?mode=app">📹 Video Call Room</a>
-          <a class="cf-ad-link" href="${isHome ? "#familiesSection" : "index.html?mode=app#familiesSection"}">📸 Photo Gallery</a>
+          <a class="cf-ad-link ${info.key === "gallery" ? "is-active" : ""}" href="gallery.html?mode=app">📸 Photo Gallery</a>
           <details class="cf-ad-branches">
             <summary class="cf-ad-link cf-ad-branch-summary">
               <span>👨‍👩‍👧‍👦 Family Branches (6)</span>

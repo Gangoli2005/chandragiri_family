@@ -53,7 +53,7 @@
         <a class="cf-md-link" href="reels.html">🎞️ Family Reels &amp; Templates</a>
         <a class="cf-md-link" href="call.html">📹 Family Video Call</a>
         <a class="cf-md-link" href="cards.html">🎉 Greeting Cards &amp; Wishes</a>
-        <a class="cf-md-link" href="${isHome ? "#familiesSection" : "index.html#familiesSection"}">📸 Family Photo Gallery</a>
+        <a class="cf-md-link" href="gallery.html">📸 Family Photo Gallery</a>
         <a class="cf-md-link" href="${isHome ? "#familyTreeSection" : "index.html#familyTreeSection"}">🌳 Connected Family Tree</a>
         <button type="button" class="cf-md-link" data-cf-enable-push>🔔 Turn On Family Alerts</button>
         <button type="button" class="cf-md-link" data-cf-test-midnight>🧪 Test Midnight Email &amp; Push Alert</button>
