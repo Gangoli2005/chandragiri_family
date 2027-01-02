@@ -1712,6 +1712,82 @@ body.is-installed-app .rt-gallery-view {
   font-weight: 800;
 }
 
+/* ==================== Desktop Two-Column Split Template Studio (>= 768px) ==================== */
+@media (min-width: 768px) {
+  body.cf-reels-page .rt-studio {
+    left: 260px !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: calc(100vw - 260px) !important;
+    height: 100vh !important;
+    display: grid !important;
+    grid-template-columns: 420px minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    overflow: hidden !important;
+    background: #0e0b14 !important;
+  }
+  body.cf-reels-page .rt-studio[hidden] {
+    display: none !important;
+  }
+  body.cf-reels-page .rt-studio-top {
+    grid-column: 1 / -1 !important;
+    padding: 12px 24px !important;
+    background: linear-gradient(90deg, #2b0d1b, #0e0b14) !important;
+    border-bottom: 1px solid rgba(212, 150, 42, 0.28) !important;
+  }
+  body.cf-reels-page .rt-canvas-wrap {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px !important;
+    background: radial-gradient(circle at center, rgba(92, 22, 46, 0.35), #07060b 75%) !important;
+    overflow: hidden !important;
+  }
+  body.cf-reels-page .rt-canvas {
+    max-height: calc(100vh - 135px) !important;
+    max-width: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    aspect-ratio: 9 / 16 !important;
+    border-radius: 20px !important;
+    border: 1.5px solid rgba(212, 150, 42, 0.4) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58) !important;
+  }
+  body.cf-reels-page .rt-studio-sheet {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    height: 100% !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 24px 28px 36px !important;
+    background: #141020 !important;
+    border-left: 1px solid rgba(212, 150, 42, 0.25) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    box-sizing: border-box !important;
+  }
+  body.cf-reels-page .rt-slots-row {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important;
+    gap: 10px !important;
+    overflow: visible !important;
+  }
+  body.cf-reels-page .rt-slot-box {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 12px !important;
+  }
+}
+
 @media (min-width: 768px) {
   body.cf-reels-page .reels-feed {
     display: flex;

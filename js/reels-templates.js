@@ -594,10 +594,16 @@
         img.onerror = () => res(null);
         img.src = url;
       })));
+      stopPreview();
+      state.elapsed = 0;
       state.photos = loaded.filter(Boolean);
       renderSlots();
       renderFrameAt(0);
-      if (state.photos.length) startPreview();
+      if (state.photos.length) {
+        $("rtStatus").textContent = `✅ Loaded ${state.photos.length} photo(s) — live preview playing on the left!`;
+        $("rtStatus").hidden = false;
+        startPreview();
+      }
     });
     $("rtDownloadBtn")?.addEventListener("click", async () => {
       const dl = $("rtDownloadBtn"), po = $("rtPostBtn"), st = $("rtStatus");
