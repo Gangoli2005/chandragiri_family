@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="css/installed-app.css" />
     <link rel="stylesheet" href="css/desktop-sidebar.css" />
     <link rel="stylesheet" href="css/royal-luxury-system.css" />
+    <link rel="stylesheet" href="css/cards-3d.css" />
     <script src="js/app-mode.js"></script>
     <style>
       :root {
@@ -462,11 +463,38 @@
         </div>
 
         <div class="lgc-grid">
-          <!-- Left: Sticky Live Card Preview + Make Reel CTA -->
+          <!-- Left: Sticky Interactive 3D Flip Card Stage + Make Reel CTA -->
           <div class="lgc-preview-col">
-            <div class="lgc-canvas-frame is-vertical" id="lgcCanvasFrame">
-              <canvas id="lgcCanvas" width="1080" height="1920"></canvas>
+            <div class="cf3d-flip-stage">
+              <div class="cf3d-flip-inner" id="cf3dFlipInner">
+                <!-- Front Face: Multi-layer 3D Canvas + Floating Accents (translateZ 65px) -->
+                <div class="cf3d-face cf3d-face--front">
+                  <div class="lgc-canvas-frame is-vertical" id="lgcCanvasFrame">
+                    <canvas id="lgcCanvas" width="1080" height="1920"></canvas>
+                    <span class="cf3d-float-accent cf3d-float-accent--tl" id="cf3dAccTL" aria-hidden="true">🎈</span>
+                    <span class="cf3d-float-accent cf3d-float-accent--tr" id="cf3dAccTR" aria-hidden="true">✨</span>
+                    <span class="cf3d-float-accent cf3d-float-accent--br" id="cf3dAccBR" aria-hidden="true">🎉</span>
+                  </div>
+                </div>
+                <!-- Back Face: Embossed Royal Parchment Message Card -->
+                <div class="cf3d-face cf3d-face--back" aria-label="Card back message">
+                  <div>
+                    <img src="assets/icons/icon-192.png" alt="Chandragiri Family Crest" class="cf3d-back-crest" />
+                    <div class="cf3d-back-eyebrow">Chandragiri Family</div>
+                    <h3 class="cf3d-back-to" id="cf3dBackTo">Gangoli</h3>
+                  </div>
+                  <div>
+                    <div class="cf3d-back-te" id="cf3dBackTe">పుట్టినరోజు శుభాకాంక్షలు!</div>
+                    <p class="cf3d-back-msg" id="cf3dBackMsg">May your day sparkle with joy, laughter, good health &amp; endless blessings!</p>
+                  </div>
+                  <div>
+                    <div class="cf3d-back-rule"></div>
+                    <div class="cf3d-back-sig">With Love &amp; Blessings<small>చంద్రగిరి కుటుంబం</small></div>
+                  </div>
+                </div>
+              </div>
             </div>
+            <button type="button" class="cf3d-flip-btn" id="cf3dFlipBtn">🔄 Flip Card (3D)</button>
             <button type="button" class="mcs-reel-cta" id="mcsOpenReelBtn">🎬 Animate as Video Reel + Add Song</button>
             <div class="lgc-export-row">
               <button type="button" class="lgc-dl-btn" id="lgcDownloadBtn">⬇️ Download PNG</button>
@@ -2359,6 +2387,7 @@
     <script src="js/mobile-nav.js" defer></script>
     <script src="js/desktop-sidebar.js" defer></script>
     <script src="js/pwa.js" defer></script>
+    <script src="js/tilt-3d.js" defer></script>
     <script src="js/celebration-spotlight.js" defer></script>
   </body>
 </html>

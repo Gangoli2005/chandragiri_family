@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Chandragiri Family — Interactive 3D Cards, Tilt Physics & Flip Stage
+   - Physical 3D metallic edge & multi-layered ambient shadows
+   - Specular light glare moving smoothly with cursor / touch / gyroscope
+   - Multi-layer translateZ parallax (0px / 30px / 45px / 65px)
+   - Interactive 180° 3D Flip Greeting Card with luxury parchment back face!
+   ========================================================================== */
+
+/* Respect reduced motion cleanly */
+@media (prefers-reduced-motion: reduce) {
+  .cf3d-card,
+  .cf3d-flip-inner,
+  .cf3d-glare {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==================== Physical 3D Card Rim & Depth ==================== */
+.cf3d-card {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
+  box-shadow:
+    0 3px 0 rgba(180, 125, 28, 0.42),
+    0 6px 0 rgba(92, 22, 46, 0.14),
+    0 18px 34px rgba(92, 22, 46, 0.12),
+    0 4px 12px rgba(212, 150, 42, 0.14) !important;
+}
+
+.cf3d-card.is-tilting {
+  transition: transform 0.06s linear, box-shadow 0.2s ease !important;
+  box-shadow:
+    0 4px 0 rgba(212, 150, 42, 0.58),
+    0 9px 0 rgba(92, 22, 46, 0.22),
+    0 26px 52px rgba(92, 22, 46, 0.2),
+    0 10px 26px rgba(212, 150, 42, 0.24) !important;
+}
+
+/* Dark-mode cards get a richer gold-edged physical slab shadow */
+body.cf-cards-page .cf3d-card,
+body.cf-call-page .cf3d-card,
+body.cf-reels-page .cf3d-card {
+  box-shadow:
+    0 3px 0 rgba(212, 150, 42, 0.45),
+    0 7px 0 rgba(14, 11, 20, 0.65),
+    0 24px 48px rgba(0, 0, 0, 0.52) !important;
+}
+
+/* Specular Glossy Light Glare Overlay */
+.cf3d-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 8;
+  opacity: var(--glare-op, 0);
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.46) 0%,
+    rgba(253, 230, 138, 0.16) 28%,
+    transparent 64%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 0.28s ease;
+}
+
+/* ==================== Multi-Layer translateZ Pop-Out Depth ==================== */
+/* Inside Home Dashboard Spotlight & Events Cards */
+.cf-dh-hero-spot .cf-dh-spot-img,
+.ev-card .ev-avatar-wrap,
+.ev-spot .ev-spot-photo {
+  transform: translateZ(30px);
+  filter: drop-shadow(0 12px 18px rgba(92, 22, 46, 0.22));
+}
+.cf-dh-hero-spot h2,
+.ev-card h3,
+.ev-spot h2 {
+  transform: translateZ(45px);
+}
+.cf-dh-hero-spot .cf-dh-spot-pill,
+.cf-dh-hero-spot .cf-dh-spot-count,
+.ev-card .ev-countdown,
+.ev-card .ev-kind-pill {
+  transform: translateZ(65px);
+}
+
+/* ==================== Interactive 3D Flip Greeting Card Stage ==================== */
+.cf3d-flip-stage {
+  perspective: 1200px;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+.cf3d-flip-inner {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cf3d-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.cf3d-face {
+  width: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 20px;
+}
+
+/* Front Face: Live Canvas + Floating 3D Parallax Accents (translateZ 65px) */
+.cf3d-face--front {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: translateZ(1px);
+}
+.cf3d-face--front #lgcCanvas {
+  transform: translateZ(12px);
+  display: block;
+}
+
+/* Floating 3D Accent Stickers (closest to viewer!) */
+.cf3d-float-accent {
+  position: absolute;
+  pointer-events: none;
+  z-index: 9;
+  font-size: 1.85rem;
+  transform: translateZ(65px);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.42));
+  animation: cf3dBob 3.8s ease-in-out infinite;
+  user-select: none;
+}
+.cf3d-float-accent--tl { top: 10px; left: 10px; animation-delay: 0s; }
+.cf3d-float-accent--tr { top: 12px; right: 12px; animation-delay: 0.7s; }
+.cf3d-float-accent--br { bottom: 14px; right: 12px; animation-delay: 1.4s; }
+
+@keyframes cf3dBob {
+  0%, 100% { transform: translateZ(65px) translateY(0) rotate(-4deg); }
+  50% { transform: translateZ(65px) translateY(-7px) rotate(5deg); }
+}
+
+/* Back Face: Luxury Embossed Message Parchment */
+.cf3d-face--back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg) translateZ(1px);
+  background:
+    radial-gradient(circle at 20% 15%, rgba(240, 192, 96, 0.25), transparent 45%),
+    radial-gradient(circle at 85% 88%, rgba(212, 150, 42, 0.2), transparent 48%),
+    linear-gradient(155deg, #4f1227 0%, #2d0b19 52%, #180c1c 100%);
+  border: 2px solid rgba(240, 192, 96, 0.65);
+  box-shadow:
+    inset 0 0 0 8px rgba(240, 192, 96, 0.12),
+    inset 0 0 0 9px rgba(240, 192, 96, 0.35),
+    0 20px 44px rgba(0, 0, 0, 0.45);
+  color: #fff7e6;
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.cf3d-back-crest {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2.5px solid #f0c060;
+  object-fit: cover;
+  box-shadow: 0 0 22px rgba(240, 192, 96, 0.38);
+  transform: translateZ(36px);
+}
+.cf3d-back-eyebrow {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f0c060;
+  margin-top: 8px;
+}
+.cf3d-back-to {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 4px 0 0;
+  text-shadow: 0 4px 16px rgba(240, 192, 96, 0.4);
+  transform: translateZ(45px);
+}
+.cf3d-back-te {
+  font-family: "Noto Sans Telugu", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #fde68a;
+  margin: 10px 0 6px;
+  transform: translateZ(38px);
+}
+.cf3d-back-msg {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: rgba(255, 247, 230, 0.92);
+  margin: 0;
+  max-height: 140px;
+  overflow: hidden;
+  transform: translateZ(32px);
+}
+.cf3d-back-rule {
+  width: 60px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #f0c060, transparent);
+  margin: 10px auto 6px;
+}
+.cf3d-back-sig {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #f0c060;
+  transform: translateZ(42px);
+}
+.cf3d-back-sig small {
+  display: block;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-style: normal;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 247, 230, 0.68);
+  margin-top: 2px;
+}
+
+/* Flip Card (3D) Button */
+.cf3d-flip-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(240, 192, 96, 0.55);
+  background: rgba(240, 192, 96, 0.14);
+  color: #fde68a;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.cf3d-flip-btn:hover {
+  background: rgba(240, 192, 96, 0.25);
+  transform: translateY(-1px);
+}
+.cf3d-flip-btn.is-flipped {
+  background: linear-gradient(135deg, #f0c060, #d4962a);
+  color: #260d17;
+}
+
+@media (max-width: 767px) {
+  .cf3d-flip-stage { max-width: 210px; }
+  .cf3d-float-accent { font-size: 1.35rem; }
+  .cf3d-face--back { padding: 14px 12px; }
+  .cf3d-back-crest { width: 40px; height: 40px; }
+  .cf3d-back-to { font-size: 0.96rem; }
+  .cf3d-back-te { font-size: 0.78rem; margin: 4px 0; }
+  .cf3d-back-msg { font-size: 0.68rem; line-height: 1.35; }
+  .cf3d-back-sig { font-size: 0.74rem; }
+}

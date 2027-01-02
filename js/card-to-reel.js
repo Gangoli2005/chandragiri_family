@@ -55,43 +55,139 @@
     }));
   }
 
+  function drawBackFace(ctx, cardW, cardH) {
+    const grad = ctx.createLinearGradient(0, 0, cardW, cardH);
+    grad.addColorStop(0, "#4f1227");
+    grad.addColorStop(0.55, "#2d0b19");
+    grad.addColorStop(1, "#180c1c");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, cardW, cardH);
+
+    // Embossed double gold frame
+    ctx.strokeStyle = "#f0c060";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(22, 22, cardW - 44, cardH - 44);
+    ctx.strokeStyle = "rgba(240, 192, 96, 0.4)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(38, 38, cardW - 76, cardH - 76);
+
+    const name = ($("lgcNameInput")?.value || "Dear Family").trim();
+    const te = ($("lgcWishTeInput")?.value || "శుభాకాంక్షలు!").trim();
+    const msg = ($("lgcWishInput")?.value || "May every moment shine with joy & blessings!").trim();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f0c060";
+    ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText("CHANDRAGIRI FAMILY", cardW / 2, cardH * 0.2);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 58px 'Playfair Display', Georgia, serif";
+    ctx.fillText(name.slice(0, 22), cardW / 2, cardH * 0.32);
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "700 36px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText(te.slice(0, 32), cardW / 2, cardH * 0.46);
+
+    // Word-wrap English wish cleanly
+    ctx.fillStyle = "rgba(255, 247, 230, 0.92)";
+    ctx.font = "500 28px 'Plus Jakarta Sans', sans-serif";
+    const words = msg.split(/\s+/);
+    let line = "";
+    let y = cardH * 0.56;
+    words.forEach((w) => {
+      const test = line ? `${line} ${w}` : w;
+      if (ctx.measureText(test).width > cardW - 140) {
+        ctx.fillText(line, cardW / 2, y);
+        line = w;
+        y += 40;
+      } else {
+        line = test;
+      }
+    });
+    if (line) ctx.fillText(line, cardW / 2, y);
+
+    ctx.fillStyle = "#f0c060";
+    ctx.font = "italic 600 34px 'Playfair Display', Georgia, serif";
+    ctx.fillText("With Love & Blessings", cardW / 2, cardH * 0.84);
+    ctx.fillStyle = "rgba(255, 247, 230, 0.78)";
+    ctx.font = "600 24px 'Noto Sans Telugu', sans-serif";
+    ctx.fillText("చంద్రగిరి కుటుంబం", cardW / 2, cardH * 0.89);
+  }
+
   function drawMotionFrame(ctx, srcCanvas, tNorm, fx) {
-    // Rich dark studio backdrop behind animated card
+    // Rich obsidian-plum studio backdrop behind 3D flipping card
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#0f172a");
-    bg.addColorStop(0.5, "#1e1b4b");
+    bg.addColorStop(0, "#0e0b14");
+    bg.addColorStop(0.5, "#2b0d1b");
     bg.addColorStop(1, "#0f4c5c");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Smooth Ken Burns zoom + gentle drift on the live card
-    const zoom = 1.0 + 0.1 * Math.sin(tNorm * Math.PI);
-    const driftY = -14 * Math.sin(tNorm * Math.PI);
-    const enterAlpha = Math.min(1, tNorm / 0.08);
+    // Cinematic 3D Flip Choreography across the 15s Reel:
+    //  0.00–0.40: Front 3D sway   | 0.40–0.52: 180° flip to back
+    //  0.52–0.78: Hold Back msg   | 0.78–0.90: 180° flip to front
+    const now = tNorm * REEL_DUR_SEC;
+    let flipRad = 0;
+    if (tNorm >= 0.4 && tNorm < 0.52) {
+      flipRad = ((tNorm - 0.4) / 0.12) * Math.PI;
+    } else if (tNorm >= 0.52 && tNorm < 0.78) {
+      flipRad = Math.PI;
+    } else if (tNorm >= 0.78 && tNorm < 0.9) {
+      flipRad = Math.PI + ((tNorm - 0.78) / 0.12) * Math.PI;
+    }
+    const cosF = Math.cos(flipRad);
+    const scaleX = Math.max(0.03, Math.abs(cosF));
+    const showingBack = cosF < 0;
+    const zoom = 0.88 + 0.05 * Math.sin(tNorm * Math.PI * 2);
+    const cardW = W * zoom;
+    const cardH = H * zoom;
+    const enterAlpha = Math.min(1, tNorm / 0.07);
 
+    // Soft cast shadow beneath floating 3D card
+    ctx.save();
+    ctx.globalAlpha = 0.42 * enterAlpha;
+    ctx.fillStyle = "#000000";
+    ctx.beginPath();
+    ctx.ellipse(W / 2, H / 2 + cardH * 0.49, cardW * 0.42 * scaleX, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Draw 3D flipped & slightly tilted card slab
     ctx.save();
     ctx.globalAlpha = enterAlpha;
-    const sw = srcCanvas.width || 1080;
-    const sh = srcCanvas.height || 1920;
-    const scale = Math.max(W / sw, H / sh) * zoom;
-    const dw = sw * scale;
-    const dh = sh * scale;
-    const dx = (W - dw) / 2;
-    const dy = (H - dh) / 2 + driftY;
-    ctx.drawImage(srcCanvas, dx, dy, dw, dh);
+    ctx.translate(W / 2, H / 2);
+    ctx.transform(scaleX, Math.sin(now * 0.9) * 0.018, 0, 1, 0, 0);
+
+    // Metallic gold thickness rim while flipping
+    ctx.fillStyle = "#d4962a";
+    ctx.fillRect(-cardW / 2 - 6, -cardH / 2 - 4, cardW + 12, cardH + 8);
+
+    ctx.beginPath();
+    ctx.rect(-cardW / 2, -cardH / 2, cardW, cardH);
+    ctx.clip();
+    if (showingBack) {
+      ctx.translate(-cardW / 2, -cardH / 2);
+      drawBackFace(ctx, cardW, cardH);
+    } else {
+      const sw = srcCanvas.width || 1080;
+      const sh = srcCanvas.height || 1920;
+      const sc = Math.max(cardW / sw, cardH / sh);
+      const dw = sw * sc;
+      const dh = sh * sc;
+      ctx.drawImage(srcCanvas, -dw / 2, -dh / 2, dw, dh);
+    }
     ctx.restore();
 
     // Warm diagonal metallic shimmer sweep across card
     const sweepX = -W + tNorm * W * 3;
     const shGrad = ctx.createLinearGradient(sweepX, 0, sweepX + 240, H);
     shGrad.addColorStop(0, "rgba(255,255,255,0)");
-    shGrad.addColorStop(0.5, "rgba(253,230,138,0.22)");
+    shGrad.addColorStop(0.5, "rgba(253,230,138,0.2)");
     shGrad.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = shGrad;
     ctx.fillRect(0, 0, W, H);
 
     // Animated floating sparkles / confetti / hearts overlay
-    const now = tNorm * REEL_DUR_SEC;
     state.particles.forEach((p) => {
       const y = ((p.y + (fx === "confetti" ? p.vy * now * 65 : -p.vy * now * 40)) % (H + 40) + (H + 40)) % (H + 40) - 20;
       const x = p.x + Math.sin(now * 2 + p.phase) * 18;
@@ -117,8 +213,8 @@
     // Subtle pulsing gold border glow
     ctx.save();
     ctx.strokeStyle = `rgba(253, 230, 138, ${0.35 + 0.25 * Math.sin(now * 3)})`;
-    ctx.lineWidth = 8;
-    ctx.strokeRect(10, 10, W - 20, H - 20);
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8, 8, W - 16, H - 16);
     ctx.restore();
   }
 
