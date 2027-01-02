@@ -1,4 +1,4 @@
-const CACHE_NAME = "family-reels-v3";
+const CACHE_NAME = "family-reels-v4";
 const CORE_ASSETS = [
   "/family-reels/",
   "/family-reels/index.html",

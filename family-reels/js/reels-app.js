@@ -213,7 +213,13 @@
       state.observer = null;
     }
 
-    feed.innerHTML = state.reels.filter((r) => r && r.showInReels !== false).map((r) => {
+    feed.innerHTML = state.reels.filter((r) => {
+      if (!r || r.showInReels === false) return false;
+      if (window.FR_SOCIAL && typeof window.FR_SOCIAL.canViewReel === "function") {
+        return window.FR_SOCIAL.canViewReel(r);
+      }
+      return true;
+    }).map((r) => {
       const isLiked = state.likedIds.has(r.id);
       const likeCount = Number(r.likes || 0) + (isLiked && !r._likedSeeded ? 0 : 0);
       const commentCount = Array.isArray(r.comments) ? r.comments.length : 0;
@@ -269,7 +275,7 @@
           <div class="reel-vignette"></div>
           <div class="reel-info-left">
             ${canTemplate ? `<button type="button" class="reel-use-template-btn" data-use-template="${esc(r.id)}">${esc(tplBtnText)}</button>` : ""}
-            <div class="reel-creator-row">
+            <div class="reel-creator-row" style="cursor:pointer;" onclick="if('${esc(r.creatorUsername || "")}')window.FR_SOCIAL&&window.FR_SOCIAL.openUserProfile('${esc(r.creatorUsername || "")}')">
               <div class="reel-creator-av">${avInner}</div>
               <span class="reel-creator-name">${esc(r.creatorName || "Chandragiri Family")}</span>
               ${r.creatorUsername ? `<span class="reel-creator-handle">@${esc(r.creatorUsername)}</span>` : ""}
@@ -289,7 +295,7 @@
             </div>
             <button type="button" class="reel-act-btn ${isLiked ? "is-liked" : ""}" data-like-reel="${esc(r.id)}">
               <span class="reel-act-icon">${isLiked ? "❤️" : "🤍"}</span>
-              <span>${Math.max(0, likeCount)}</span>
+              <span data-likedby-reel="${esc(r.id)}" title="See who liked">${Math.max(0, likeCount)}</span>
             </button>
             <button type="button" class="reel-act-btn" data-comment-reel="${esc(r.id)}">
               <span class="reel-act-icon">💬</span>
@@ -1015,20 +1021,31 @@
         useTemplate(tplBtn.dataset.useTemplate);
         return;
       }
+      const likedByBtn = e.target.closest("[data-likedby-reel]");
+      if (likedByBtn && window.FR_SOCIAL && typeof window.FR_SOCIAL.openLikedBy === "function") {
+        e.stopPropagation();
+        window.FR_SOCIAL.openLikedBy(likedByBtn.dataset.likedbyReel);
+        return;
+      }
       const likeBtn = e.target.closest("[data-like-reel]");
       if (likeBtn) {
         const id = likeBtn.dataset.likeReel;
         const r = state.reels.find((x) => x.id === id);
         if (!r) return;
-        if (state.likedIds.has(id)) {
+        const authUser = window.FR_AUTH && typeof window.FR_AUTH.getCurrentUser === "function" ? window.FR_AUTH.getCurrentUser() : null;
+        if (!Array.isArray(r.likedBy)) r.likedBy = [];
+        if (state.likedIds.has(id) || (authUser && r.likedBy.includes(authUser.username))) {
           state.likedIds.delete(id);
+          if (authUser) r.likedBy = r.likedBy.filter((u) => u !== authUser.username);
           r.likes = Math.max(0, Number(r.likes || 0) - 1);
         } else {
           state.likedIds.add(id);
-          r.likes = Number(r.likes || 0) + 1;
+          if (authUser && !r.likedBy.includes(authUser.username)) r.likedBy.push(authUser.username);
+          r.likes = Math.max(Number(r.likes || 0) + 1, r.likedBy.length);
         }
         saveLocal();
         pushToCloud();
+        if (window.FR_SOCIAL && typeof window.FR_SOCIAL.syncAll === "function") window.FR_SOCIAL.syncAll();
         renderFeed();
         return;
       }

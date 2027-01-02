@@ -1255,6 +1255,7 @@ window.FR_SOCIAL = (function () {
   return {
     onAuthChange,
     setTab,
+    canViewReel,
     toggleLike,
     toggleRepost,
     toggleSaveReel,
