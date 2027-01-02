@@ -23,6 +23,7 @@
     if (document.getElementById("cfDesktopSidebar")) return;
     const active = getActiveKey();
     const isHome = active === "home";
+    if (isHome) document.body.classList.add("cf-desktop-home");
     const isApp = document.documentElement.classList.contains("is-installed-app");
     const q = isApp ? "?mode=app" : "";
 
@@ -69,13 +70,13 @@
             <span class="cf-dsb-chev" aria-hidden="true">▼</span>
           </summary>
           <div class="cf-dsb-branch-list">
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kalyani-seenu">1. Kalyani &amp; Seenu <span>Jayashankar, Ramcharan</span></button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="radha-balaji">2. Radha &amp; Balaji <span>Divyasree, Gangoli</span></button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kanaka-subramanyam">3. Kanaka &amp; Subramanyam <span>Yaswanth, Rakshitha</span></button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="venky-kalavathi">4. Venkatesh &amp; Kalavathi <span>Puneeth, Mahi</span></button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="nandini-anandh">5. Nandhini &amp; Anandh <span>Dhanush, Madhav</span></button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kumari-ashok">6. Kumari &amp; Ashok <span>Yuvan, Koushal</span></button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="elders">🙏 Elders Heritage <span>Manikam, Gunasundaramma, Gowramma</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kalyani-seenu" title="Kalyani & Seenu (Jayashankar, Ramcharan)">1. Kalyani &amp; Seenu</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="radha-balaji" title="Radha & Balaji (Divyasree, Gangoli)">2. Radha &amp; Balaji</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kanaka-subramanyam" title="Kanaka & Subramanyam (Yaswanth, Rakshitha)">3. Kanaka &amp; Subramanyam</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="venky-kalavathi" title="Venkatesh & Kalavathi (Puneeth, Mahi)">4. Venkatesh &amp; Kalavathi</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="nandini-anandh" title="Nandhini & Anandh (Dhanush, Madhav)">5. Nandhini &amp; Anandh</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kumari-ashok" title="Kumari & Ashok (Yuvan, Koushal)">6. Kumari &amp; Ashok</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="elders" title="Elders Heritage">🙏 Elders Heritage</button>
           </div>
         </details>
       </nav>

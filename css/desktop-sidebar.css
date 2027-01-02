@@ -163,12 +163,20 @@ body.intro-active .welcome-intro {
     flex-shrink: 0;
   }
 
-  /* Collapsible Family Branches (6) Accordion */
+  /* Collapsible Family Branches (6) Inline Accordion (strictly inside 260px sidebar flow) */
   .cf-dsb-branches {
+    width: 100%;
     margin-top: 4px;
+    box-sizing: border-box;
+    position: static;
   }
   .cf-dsb-branch-sum {
+    width: 100%;
+    display: flex;
+    align-items: center;
     justify-content: space-between;
+    padding: 12px 16px;
+    box-sizing: border-box;
     list-style: none;
   }
   .cf-dsb-branch-sum::-webkit-details-marker { display: none; }
@@ -176,11 +184,18 @@ body.intro-active .welcome-intro {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
+  }
+  .cf-dsb-sum-left span:last-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .cf-dsb-chev {
     font-size: 0.7rem;
     transition: transform 0.2s ease;
     color: #fde68a;
+    flex-shrink: 0;
   }
   .cf-dsb-branches[open] .cf-dsb-chev {
     transform: rotate(180deg);
@@ -188,10 +203,14 @@ body.intro-active .welcome-intro {
   .cf-dsb-branch-list {
     display: flex;
     flex-direction: column;
+    width: calc(100% - 12px);
+    margin: 4px 0 6px 12px;
+    padding-left: 14px;
     gap: 4px;
-    max-height: 220px;
-    overflow-y: auto;
-    padding: 6px 4px 6px 12px;
+    position: static;
+    border-left: 2px solid rgba(255, 255, 255, 0.22);
+    box-sizing: border-box;
+    overflow: visible;
   }
   .cf-dsb-branch-btn {
     width: 100%;
@@ -199,23 +218,21 @@ body.intro-active .welcome-intro {
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.08);
     color: #fff;
-    border-radius: 10px;
-    padding: 7px 10px;
+    border-radius: 8px;
+    padding: 9px 12px;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.14s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+    transition: background 0.14s ease, border-color 0.14s ease;
   }
   .cf-dsb-branch-btn:hover {
     background: rgba(253, 230, 138, 0.2);
     border-color: rgba(253, 230, 138, 0.5);
-  }
-  .cf-dsb-branch-btn span {
-    display: block;
-    font-size: 0.65rem;
-    color: rgba(253, 230, 138, 0.85);
-    font-weight: 500;
   }
 
   .cf-dsb-footer {
@@ -308,5 +325,128 @@ body.intro-active .welcome-intro {
   }
   .cf-csp-backdrop {
     left: 260px !important;
+  }
+
+  /* ==================== Unified Mobile-App-Style Desktop Home Page (Centered 960px Container) ==================== */
+  body:not(.cf-chat-page):not(.cf-reels-page) {
+    --app-bg: #faf7f2;
+    --app-card: #ffffff;
+    --app-border: #e6dec8;
+    --app-emerald: #0f4c5c;
+    --app-gold: #d97706;
+    --app-gold-soft: #fef3c7;
+    --app-coral: #e05a47;
+    --app-text: #1e293b;
+    background: var(--app-bg) !important;
+    color: var(--app-text) !important;
+  }
+  body.cf-desktop-home main,
+  body.cf-desktop-home .main-content,
+  body.cf-desktop-home .hero-section,
+  body.cf-desktop-home .cf-home-hub,
+  body.cf-desktop-home #familyTreeSection,
+  body.cf-desktop-home #familiesSection,
+  body.cf-desktop-home .cf-spotlight-section {
+    max-width: 960px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+    box-sizing: border-box !important;
+  }
+  body.cf-desktop-home .hero-section {
+    padding-top: 24px !important;
+    padding-bottom: 12px !important;
+  }
+  body.cf-desktop-home .hero-frame {
+    border-radius: 22px !important;
+    border: 1.5px solid #e6dec8 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    box-shadow: 0 12px 32px rgba(15, 76, 92, 0.14) !important;
+  }
+  body.cf-desktop-home .hero {
+    border-radius: 20px !important;
+    overflow: hidden !important;
+    min-height: 260px;
+  }
+  body.cf-desktop-home .hero.is-celebrating {
+    background: linear-gradient(125deg, #0f4c5c, #e05a47) !important;
+  }
+  body.cf-desktop-home .hero-title {
+    color: #ffffff !important;
+  }
+  body.cf-desktop-home .hero-eyebrow,
+  body.cf-desktop-home .hero-tagline {
+    color: #fde68a !important;
+  }
+  /* Crisp Quick Action Cards matching Mobile App palette */
+  body.cf-desktop-home .cf-quick-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+  body.cf-desktop-home .cf-quick-card {
+    border-radius: 18px !important;
+    padding: 18px 14px !important;
+    min-height: 118px !important;
+    box-shadow: 0 8px 22px rgba(15, 76, 92, 0.14) !important;
+  }
+  body.cf-desktop-home .qc-family { background: linear-gradient(135deg, #0f4c5c, #1a6c82) !important; }
+  body.cf-desktop-home .qc-gallery { background: linear-gradient(135deg, #d97706, #f59e0b) !important; }
+  body.cf-desktop-home .qc-video { background: linear-gradient(135deg, #e05a47, #f27968) !important; }
+  body.cf-desktop-home .qc-sing { background: linear-gradient(135deg, #1e293b, #334155) !important; }
+
+  /* Unified Spotlight Cards (Birthday / Elders / Couples) */
+  body.cf-desktop-home .cf-spot-card {
+    background: #ffffff !important;
+    border: 1.5px solid #e6dec8 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 6px 18px rgba(15, 76, 92, 0.08) !important;
+  }
+  body.cf-desktop-home .cf-spot-card--birthday { border-left: 5px solid #e05a47 !important; }
+  body.cf-desktop-home .cf-spot-card--elder { border-left: 5px solid #d97706 !important; }
+  body.cf-desktop-home .cf-spot-card--couple { border-left: 5px solid #0f4c5c !important; }
+  body.cf-desktop-home .cf-spot-badge { background: #fef3c7 !important; color: #0f4c5c !important; }
+  body.cf-desktop-home .cf-spot-link { color: #0f4c5c !important; }
+
+  /* Unified Royal Emerald & Marigold Gold Family Tree Canvas */
+  body.cf-desktop-home .cf-gt-scroll {
+    --cf-tree-line: #d97706 !important;
+    --cf-tree-halo: #e6f2f4 !important;
+    background: #ffffff !important;
+    border: 1.5px solid #e6dec8 !important;
+    border-radius: 20px !important;
+    padding: 18px !important;
+  }
+  body.cf-desktop-home .cf-gt-diagram-title { color: #0f4c5c !important; }
+  body.cf-desktop-home .cf-gt-diagram-sub { color: #d97706 !important; }
+  body.cf-desktop-home .cf-gt-circle {
+    background: #e6f2f4 !important;
+    border-color: #d97706 !important;
+    color: #0f4c5c !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    border-radius: 50% !important;
+  }
+  body.cf-desktop-home .cf-gt-en { color: #0f4c5c !important; }
+  body.cf-desktop-home .cf-mini-card {
+    background: #ffffff !important;
+    border-color: #e6dec8 !important;
+  }
+  body.cf-desktop-home .cf-mini-en { color: #0f4c5c !important; }
+  body.cf-desktop-home .cf-fpill.active {
+    background: #0f4c5c !important;
+    border-color: #0f4c5c !important;
+    color: #ffffff !important;
+  }
+  /* Keep Home Page clean and focused just like Mobile App */
+  body.cf-desktop-home .cf-rollcall-section {
+    max-width: 960px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
   }
 }
