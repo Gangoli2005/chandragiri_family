@@ -82,6 +82,7 @@
         </details>
       </nav>
       <div class="cf-dsb-footer">
+        <a class="cf-dsb-foot-btn" href="/family-reels/" style="display:block;text-decoration:none;box-sizing:border-box;">📲 Install Family reels App</a>
         <button type="button" class="cf-dsb-foot-btn" data-cf-enable-push>🔔 Turn On Family Alerts</button>
         <button type="button" class="cf-dsb-foot-btn" data-cf-admin-toggle>🔒 Admin Edit Mode</button>
       </div>

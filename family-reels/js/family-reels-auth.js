@@ -357,6 +357,42 @@ window.FR_AUTH = (function () {
     const existing = loadSession();
     applySessionUI(existing);
     if (!existing) switchTab("login");
+
+    // 1-Tap Standalone PWA Install Prompt ("Install Family reels App")
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    let deferredPrompt = null;
+    const setInstallVisible = (show) => {
+      ["frInstallBtnAuth", "frInstallBtnSheet"].forEach((id) => {
+        const b = $(id);
+        if (b) b.hidden = !show || isStandalone;
+      });
+    };
+    if (!isStandalone) setInstallVisible(true);
+    window.addEventListener("beforeinstallprompt", (ev) => {
+      ev.preventDefault();
+      deferredPrompt = ev;
+      setInstallVisible(true);
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      setInstallVisible(false);
+    });
+    const runInstall = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        try { await deferredPrompt.userChoice; } catch {}
+        deferredPrompt = null;
+        return;
+      }
+      if (isIOS) {
+        alert('To install "Family reels" on iPhone/iPad:\n1. Tap the Share button (↑)\n2. Tap "Add to Home Screen"');
+      } else {
+        alert('To install "Family reels":\nOpen your browser menu (⋮) and tap "Install app" or "Add to Home screen".');
+      }
+    };
+    $("frInstallBtnAuth")?.addEventListener("click", runInstall);
+    $("frInstallBtnSheet")?.addEventListener("click", runInstall);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

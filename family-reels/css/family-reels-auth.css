@@ -333,6 +333,25 @@ body.fr-standalone .rt-gallery-view {
   border-color: #fca5a5;
   color: #b91c1c;
 }
+.fr-install-btn {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(253, 230, 138, 0.55);
+  background: rgba(212, 150, 42, 0.16);
+  color: #fde68a;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fr-install-btn[hidden] { display: none !important; }
+.fr-install-btn--sheet {
+  background: linear-gradient(135deg, #0f4c5c 0%, #146376 100%);
+  border-color: #d4962a;
+  color: #fde68a;
+}
 
 /* Creator circular avatar inside Reels feed */
 .reel-creator-av img {

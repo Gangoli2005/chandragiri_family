@@ -104,6 +104,7 @@
           <a class="cf-ad-link ${info.key === "chat" ? "is-active" : ""}" href="chat.html?mode=app">💬 Family Chat &amp; Calls</a>
           <a class="cf-ad-link ${info.key === "call" ? "is-active" : ""}" href="call.html?mode=app">📹 Video Call Room</a>
           <a class="cf-ad-link ${info.key === "gallery" ? "is-active" : ""}" href="gallery.html?mode=app">📸 Photo Gallery</a>
+          <a class="cf-ad-link cf-ad-link--highlight" href="/family-reels/">📲 Install Family reels App</a>
           <details class="cf-ad-branches">
             <summary class="cf-ad-link cf-ad-branch-summary">
               <span>👨‍👩‍👧‍👦 Family Branches (6)</span>

@@ -80,6 +80,7 @@
         <button type="button" class="cf-md-link" data-cf-test-midnight>🧪 Test Midnight Email &amp; Push Alert</button>
         <button type="button" class="cf-md-link" data-cf-share-app>📤 Share App to WhatsApp</button>
         <button type="button" class="cf-md-link cf-md-link--accent" data-cf-install-app>📲 Install App on Home Screen</button>
+        <a class="cf-md-link cf-md-link--accent" href="/family-reels/">🎞️ Install Family reels App</a>
       </div>
     `;
     document.body.appendChild(drawer);

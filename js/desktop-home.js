@@ -48,6 +48,7 @@
     { icon: "▶️", title: "Family Videos", sub: "Full-length video hub synced automatically with Reels", href: "videos.html", accent: "emerald" },
     { icon: "📸", title: "Photo Gallery", sub: "Every member, branch, celebration & chat memory", href: "gallery.html", accent: "amber" },
     { icon: "💬", title: "Family Chat", sub: "Group messaging, voice notes, photos & video calls", href: "chat.html", accent: "teal" },
+    { icon: "📲", title: "Family reels App", sub: "Install standalone Reels app with username login", href: "/family-reels/", accent: "plum", noQuery: true },
   ];
 
   function esc(s) {
@@ -218,7 +219,7 @@
         </div>
         <div class="cf-dh-quick-grid">
           ${QUICK_CARDS.map((c) => `
-            <a class="cf-dh-qcard cf-dh-qcard--${c.accent}" href="${c.href}${q}">
+            <a class="cf-dh-qcard cf-dh-qcard--${c.accent}" href="${c.href}${c.noQuery ? "" : q}">
               <span class="cf-dh-qico" aria-hidden="true">${c.icon}</span>
               <div class="cf-dh-qcopy">
                 <strong>${esc(c.title)}</strong>
