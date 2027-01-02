@@ -80,8 +80,7 @@ body.intro-active .welcome-intro {
     color: #ffffff;
     border-right: 1px solid rgba(253, 230, 138, 0.25);
     box-shadow: 6px 0 28px rgba(15, 23, 42, 0.18);
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow: hidden;
     z-index: 400;
     font-family: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
     box-sizing: border-box;
@@ -128,7 +127,13 @@ body.intro-active .welcome-intro {
     gap: 4px;
     flex: 1 1 auto;
     min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 4px;
+    padding-bottom: 12px;
   }
+  .cf-dsb-nav::-webkit-scrollbar { width: 5px; }
+  .cf-dsb-nav::-webkit-scrollbar-thumb { background: rgba(253, 230, 138, 0.3); border-radius: 999px; }
   .cf-dsb-link {
     display: flex;
     align-items: center;
@@ -169,6 +174,7 @@ body.intro-active .welcome-intro {
     margin-top: 4px;
     box-sizing: border-box;
     position: static;
+    flex-shrink: 0;
   }
   .cf-dsb-branch-sum {
     width: 100%;
@@ -241,6 +247,9 @@ body.intro-active .welcome-intro {
     gap: 6px;
     padding-top: 10px;
     border-top: 1px solid rgba(255, 255, 255, 0.14);
+    background: #09323d;
+    position: relative;
+    z-index: 2;
     flex-shrink: 0;
   }
   .cf-dsb-foot-btn {
