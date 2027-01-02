@@ -4,9 +4,34 @@
    100% untouched!
    ========================================================================== */
 
-/* Hidden on Mobile / Small Phone Screens */
+/* Hidden on Mobile / Small Phone Screens AND during Introduction Page */
 .cf-dsb {
   display: none !important;
+}
+
+/* Hide ALL navigation bars cleanly while Welcome Intro page is active */
+body.intro-active .cf-dsb,
+body.intro-active .cf-app-topbar,
+body.intro-active .cf-app-tabbar,
+body.intro-active .cf-mobile-app-header,
+body.intro-active .cf-mobile-bottom-nav,
+body.intro-active header.cf-nav-bar,
+body.intro-active header.site-header,
+body.intro-active .cf-install-banner,
+body.intro-active .preview-celebration-btn {
+  display: none !important;
+}
+body.intro-active,
+body.is-installed-app.intro-active {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+body.intro-active .welcome-intro {
+  left: 0 !important;
+  width: 100vw !important;
 }
 
 @media (min-width: 768px) {
@@ -41,8 +66,8 @@
     box-sizing: border-box;
   }
 
-  /* Left-Side Permanent Navigation Sidebar */
-  .cf-dsb {
+  /* Left-Side Permanent Navigation Sidebar (hidden during Introduction Page!) */
+  body:not(.intro-active) .cf-dsb {
     display: flex !important;
     flex-direction: column;
     position: fixed;
@@ -276,8 +301,8 @@
     padding-bottom: 32px !important;
   }
 
-  /* Welcome Intro & Celebration Spotlight stay centered in right area */
-  .welcome-intro {
+  /* Celebration Spotlight stays centered in right area (Welcome Intro keeps full screen when intro-active!) */
+  body:not(.intro-active) .welcome-intro {
     left: 260px !important;
     width: calc(100vw - 260px) !important;
   }

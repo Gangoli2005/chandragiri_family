@@ -297,12 +297,21 @@ body.is-installed-app .hero-bg {
   inset: 0 !important;
   height: 100% !important;
 }
-/* Hide bottom tab bar & install banner WHILE welcome intro video is playing so nothing overlaps Skip/Enter! */
+/* Hide ALL nav bars & install banner WHILE welcome intro page is playing so intro is 100% clean! */
+body.is-installed-app.intro-active .cf-app-topbar,
 body.is-installed-app.intro-active .cf-app-tabbar,
+body.is-installed-app.intro-active .cf-mobile-app-header,
 body.is-installed-app.intro-active .cf-mobile-bottom-nav,
 body.is-installed-app.intro-active .cf-install-banner,
 body.is-installed-app.intro-active .preview-celebration-btn {
   display: none !important;
+}
+body.is-installed-app.intro-active {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+body.is-installed-app.intro-active .welcome-video-stage {
+  padding-top: max(24px, env(safe-area-inset-top, 0px)) !important;
 }
 body.is-installed-app .welcome-intro {
   z-index: 950 !important;
