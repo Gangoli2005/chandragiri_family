@@ -292,9 +292,10 @@ window.CF_PWA = (function () {
     registerSW();
     // Auto-check for newly deployed Vercel versions on focus & reload cleanly when SW updates!
     if ("serviceWorker" in navigator) {
+      const hadController = !!navigator.serviceWorker.controller;
       let swReloading = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (swReloading) return;
+        if (!hadController || swReloading) return;
         swReloading = true;
         location.reload();
       });

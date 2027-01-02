@@ -20,6 +20,67 @@
     "Kalyani & Srinivas": { id: "couple-kalyani-seenu", p1: { id: "person-kalyani", name: "Kalyani" }, p2: { id: "person-seenu", name: "Seenu" }, cover: "assets/cover-kalyani-seenu.jpg" },
   };
 
+  // Shared Supabase helper for instant cross-device Events & Guestbook sync
+  let eventsSb = null;
+  function getEventsSb() {
+    if (eventsSb) return eventsSb;
+    const c = window.CF_CLOUD_CONFIG || {};
+    if (!c.supabaseUrl || !c.supabaseAnonKey || !window.supabase || typeof window.supabase.createClient !== "function") return null;
+    eventsSb = window.supabase.createClient(c.supabaseUrl.trim(), c.supabaseAnonKey.trim());
+    return eventsSb;
+  }
+  function getMetaTable() {
+    return ((window.CF_CLOUD_CONFIG || {}).metaTableName || "family_meta").trim();
+  }
+  async function pushMetaKey(key, value) {
+    const sb = getEventsSb();
+    if (!sb) return;
+    try {
+      await sb.from(getMetaTable()).upsert({ key, value }, { onConflict: "key" });
+    } catch {}
+  }
+
+  function renderWishesFromLocal() {
+    const el = document.getElementById("guestbookList");
+    if (!el) return;
+    const arr = loadJson("cf_family_guestbook_v1", []);
+    if (!arr.length) {
+      el.innerHTML = `<div class="gb-item"><strong>Chandragiri Family</strong><small>Welcome</small><p style="margin:4px 0 0;">Be the first to leave a warm wish or blessing for our family! 🙏</p></div>`;
+      return;
+    }
+    el.innerHTML = arr.map((w) => `<div class="gb-item"><strong>${w.name}</strong><small>${w.date}</small><p style="margin:4px 0 0;">${w.msg}</p></div>`).join("");
+  }
+
+  let eventsRenderCb = null;
+  let wishesRenderCb = null;
+
+  async function pullEventsAndWishesFromCloud() {
+    const sb = getEventsSb();
+    if (!sb) return;
+    try {
+      const { data: rows } = await sb
+        .from(getMetaTable())
+        .select("key,value")
+        .in("key", [CUSTOM_KEY, "cf_family_guestbook_v1"]);
+      let changedEvents = false;
+      let changedWishes = false;
+      (rows || []).forEach((row) => {
+        if (row.key === CUSTOM_KEY && Array.isArray(row.value)) {
+          saveJson(CUSTOM_KEY, row.value);
+          changedEvents = true;
+        } else if (row.key === "cf_family_guestbook_v1" && Array.isArray(row.value)) {
+          saveJson("cf_family_guestbook_v1", row.value);
+          changedWishes = true;
+        }
+      });
+      if (changedEvents && typeof eventsRenderCb === "function") eventsRenderCb();
+      if (changedWishes) {
+        if (typeof wishesRenderCb === "function") wishesRenderCb();
+        else renderWishesFromLocal();
+      }
+    } catch {}
+  }
+
   function escapeHtml(s) {
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
@@ -464,6 +525,7 @@
         if (!confirm("Delete this custom family event?")) return;
         const custom = loadJson(CUSTOM_KEY, []).filter((c) => c.uid !== delBtn.dataset.evDel);
         saveJson(CUSTOM_KEY, custom);
+        pushMetaKey(CUSTOM_KEY, custom);
         render();
       }
     });
@@ -497,6 +559,7 @@
         photo: "assets/cover-all-together.jpg",
       });
       saveJson(CUSTOM_KEY, custom);
+      pushMetaKey(CUSTOM_KEY, custom);
       e.target.reset();
       modal.hidden = true;
       render();
@@ -528,7 +591,9 @@
       if (!name || !msg) return;
       const arr = loadJson(GB_KEY, []);
       arr.unshift({ name, msg, date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) });
-      saveJson(GB_KEY, arr.slice(0, 60));
+      const capped = arr.slice(0, 60);
+      saveJson(GB_KEY, capped);
+      pushMetaKey(GB_KEY, capped);
       document.getElementById("gbMsg").value = "";
       renderWishes();
       if (window.CF_PWA && window.CF_PWA.notifyFamily) {
@@ -550,6 +615,8 @@
       });
     });
 
+    eventsRenderCb = render;
+    wishesRenderCb = renderWishes;
     // Live-update portraits whenever Supabase cloud portraits finish syncing!
     if (window.CF_MEMBER_PHOTOS && window.CF_MEMBER_PHOTOS.onChange) {
       window.CF_MEMBER_PHOTOS.onChange(render);
@@ -561,17 +628,24 @@
       if (ev.key === GB_KEY) renderWishes();
     });
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") { render(); renderWishes(); }
+      if (document.visibilityState === "visible") {
+        pullEventsAndWishesFromCloud();
+        render();
+        renderWishes();
+      }
     });
 
-    // Subscribe to Supabase Realtime portrait/meta changes so events stay live across devices
+    // Subscribe to Supabase Realtime for portraits, custom events & wishes
     const startEventsRealtime = () => {
-      const c = window.CF_CLOUD_CONFIG || {};
-      if (!c.supabaseUrl || !c.supabaseAnonKey || !window.supabase || typeof window.supabase.createClient !== "function") return;
-      const sb = window.supabase.createClient(c.supabaseUrl.trim(), c.supabaseAnonKey.trim());
-      const metaTable = (c.metaTableName || "family_meta").trim();
+      const sb = getEventsSb();
+      if (!sb) return;
+      pullEventsAndWishesFromCloud();
       sb.channel("cf-events-live-v1")
-        .on("postgres_changes", { event: "*", schema: "public", table: metaTable, filter: "key=eq.member_portraits_v1" }, () => render())
+        .on("postgres_changes", { event: "*", schema: "public", table: getMetaTable() }, (payload) => {
+          const k = payload && payload.new && payload.new.key;
+          if (!k || k === "member_portraits_v1") { render(); }
+          if (!k || k === CUSTOM_KEY || k === GB_KEY) { pullEventsAndWishesFromCloud(); }
+        })
         .subscribe();
     };
     setTimeout(startEventsRealtime, 400);

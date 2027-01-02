@@ -235,8 +235,14 @@
         renderMessages();
       }
     });
+    ch.on("postgres_changes", { event: "*", schema: "public", table: getCfg().metaTable, filter: `key=eq.${META_KEY}` }, () => {
+      if (typeof pullMessagesFromCloud === "function") pullMessagesFromCloud();
+    });
     ch.subscribe();
     state.channel = ch;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") pullMessagesFromCloud();
+    });
   }
 
   async function deleteMessageForEveryone(msgId) {
