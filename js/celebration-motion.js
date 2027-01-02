@@ -135,69 +135,59 @@
 
     const parts = [];
 
-    // 1. Gentle Swaying Fall (Top -> Bottom, Infinite, 6 Vibrant Colors)
+    // 1. Photo-Only Gentle Swaying Fall (Top -> Bottom, Infinite, 6 Vibrant Colors)
     for (let i = 0; i < 8; i++) {
       const p = items[i % items.length];
       const col = COLORS[i % COLORS.length];
-      const left = 4 + ((i * 12.5) % 82);
+      const left = 5 + ((i * 12.2) % 86);
       const dur = (9 + (i % 3) * 1.8).toFixed(1);
       const delay = (i * 1.25).toFixed(2);
       const shapeCls = i % 2 === 1 ? " is-rounded" : "";
       parts.push(`
         <div class="cfm-fall-item cfm-c-${col}${shapeCls}" style="left:${left}%;--dur:${dur}s;--delay:${delay}s;">
           <img src="${esc(p.photo)}" alt="" />
-          <span>${p.emoji} ${esc(p.label)}</span>
         </div>`);
     }
 
     // Continuous multi-color confetti
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 18; i++) {
       const col = COLORS[i % COLORS.length];
-      const left = ((i * 4.9 + 2) % 96).toFixed(1);
+      const left = ((i * 5.2 + 2) % 96).toFixed(1);
       const dur = (7 + (i % 4) * 1.3).toFixed(1);
       const delay = (i * 0.45).toFixed(2);
       const drift = Math.round(((i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 12)));
       parts.push(`<span class="cfm-confetti cfm-c-${col}" style="left:${left}%;--dur:${dur}s;--delay:${delay}s;--drift:${drift}px;"></span>`);
     }
 
-    // 2. Floating Balloon Rise (Bottom -> Top, Infinite)
+    // 2. Photo-Only Floating Balloon Rise (Bottom -> Top, Infinite)
     for (let i = 0; i < 6; i++) {
       const p = items[(i + 1) % items.length];
       const col = COLORS[(i + 2) % COLORS.length];
-      const left = 6 + ((i * 16) % 80);
+      const left = 7 + ((i * 16) % 82);
       const dur = (10 + (i % 3) * 1.6).toFixed(1);
       const delay = (i * 1.7).toFixed(2);
       parts.push(`
         <div class="cfm-rise-bubble cfm-c-${col}" style="left:${left}%;--dur:${dur}s;--delay:${delay}s;">
           <img src="${esc(p.photo)}" alt="" />
-          <span>${esc(p.name)}</span>
         </div>`);
     }
 
-    // 3. Side-Gliding Ribbon Entrances (Left & Right, Infinite)
+    // 3. Photo-Only Side-Gliding Portraits (Left & Right, Infinite)
     const leftCount = Math.min(2, items.length);
     for (let i = 0; i < leftCount; i++) {
       const p = items[i];
       const col = COLORS[i % COLORS.length];
       parts.push(`
-        <div class="cfm-glide cfm-glide--left cfm-c-${col}" style="--top:${24 + i * 20}%;--delay:${(0.5 + i * 5.2).toFixed(1)}s;">
+        <div class="cfm-glide cfm-glide--left cfm-c-${col}" style="--top:${24 + i * 22}%;--delay:${(0.5 + i * 5.2).toFixed(1)}s;">
           <img src="${esc(p.photo)}" alt="" />
-          <div>
-            <strong>${p.emoji} ${esc(p.label)}</strong>
-            <small>${esc(p.te)}</small>
-          </div>
         </div>`);
     }
     for (let i = 0; i < leftCount; i++) {
       const p = items[(i + 1) % items.length];
       const col = COLORS[(i + 3) % COLORS.length];
       parts.push(`
-        <div class="cfm-glide cfm-glide--right cfm-c-${col}" style="--top:${32 + i * 20}%;--delay:${(2.5 + i * 5.2).toFixed(1)}s;">
+        <div class="cfm-glide cfm-glide--right cfm-c-${col}" style="--top:${32 + i * 22}%;--delay:${(2.5 + i * 5.2).toFixed(1)}s;">
           <img src="${esc(p.photo)}" alt="" />
-          <div>
-            <strong>${p.emoji} ${esc(p.name)}</strong>
-            <small>${esc(p.te)}</small>
-          </div>
         </div>`);
     }
 
