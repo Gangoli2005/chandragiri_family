@@ -1350,9 +1350,9 @@
         }
       };
 
-      // Reset playback clock to 0 at the EXACT moment mediaRecorder.start(100) begins
+      // Reset playback clock to 0 at the EXACT moment mediaRecorder.start(250) begins
       let elapsedMs = 0;
-      rec.start(100);
+      rec.start(250);
       const exportStartTime = performance.now();
 
       const stopCleanly = () => {

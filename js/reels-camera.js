@@ -658,7 +658,7 @@
         if (ev.data && ev.data.size > 0) state.recordedChunks.push(ev.data);
       };
       state.recorder.onstop = handleRecorderStopped;
-      state.recorder.start(200);
+      state.recorder.start(250);
     } else if (state.recorder.state === "paused") {
       if (state.soundEl) await waitForSongPlaying(state.soundEl);
       try { state.recorder.resume(); } catch {}
@@ -714,13 +714,100 @@
     const shutter = $("rcShutterBtn");
     if (shutter) shutter.classList.remove("is-recording");
     if (state.recorder && state.recorder.state !== "inactive") {
-      try { state.recorder.stop(); } catch { handleRecorderStopped(); }
+      try { if (state.recorder.state === "recording") state.recorder.requestData(); } catch {}
+      setTimeout(() => {
+        try { if (state.recorder && state.recorder.state !== "inactive") state.recorder.stop(); }
+        catch { handleRecorderStopped(); }
+      }, 150);
     } else if (state.recordedChunks.length) {
       handleRecorderStopped();
     }
   }
 
-  function handleRecorderStopped() {
+  async function fixRcWebmDuration(blob, durationMs) {
+    try {
+      const buf = await blob.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const view = new DataView(buf);
+      const readId = (pos) => {
+        if (pos >= bytes.length) return null;
+        const b = bytes[pos];
+        let len = 1, mask = 0x80;
+        while (len <= 4 && !(b & mask)) { mask >>= 1; len++; }
+        if (len > 4 || pos + len > bytes.length) return null;
+        let id = 0;
+        for (let i = 0; i < len; i++) id = (id << 8) | bytes[pos + i];
+        return { id, len };
+      };
+      const readSize = (pos) => {
+        if (pos >= bytes.length) return null;
+        const b = bytes[pos];
+        let len = 1, mask = 0x80;
+        while (len <= 8 && !(b & mask)) { mask >>= 1; len++; }
+        if (len > 8 || pos + len > bytes.length) return null;
+        let val = b & (mask - 1);
+        let allOnes = val === mask - 1;
+        for (let i = 1; i < len; i++) {
+          val = val * 256 + bytes[pos + i];
+          if (bytes[pos + i] !== 0xff) allOnes = false;
+        }
+        return { val: allOnes ? -1 : val, len };
+      };
+      let off = 0;
+      const limit = Math.min(bytes.length, 65536);
+      while (off < limit) {
+        const el = readId(off);
+        if (!el) break;
+        const sz = readSize(off + el.len);
+        if (!sz) break;
+        const dataStart = off + el.len + sz.len;
+        if (el.id === 0x18538067) { off = dataStart; continue; }
+        if (el.id === 0x1549a966) {
+          const infoEnd = sz.val < 0 ? limit : Math.min(bytes.length, dataStart + sz.val);
+          let p = dataStart, timecodeScale = 1000000, durOffset = -1, durLen = 0;
+          while (p < infoEnd) {
+            const sub = readId(p);
+            if (!sub) break;
+            const subSz = readSize(p + sub.len);
+            if (!subSz || subSz.val < 0) break;
+            const subStart = p + sub.len + subSz.len;
+            if (sub.id === 0x2ad7b1) {
+              let ts = 0;
+              for (let i = 0; i < subSz.val; i++) ts = ts * 256 + bytes[subStart + i];
+              if (ts > 0) timecodeScale = ts;
+            } else if (sub.id === 0x4489) {
+              durOffset = subStart; durLen = subSz.val;
+            }
+            p = subStart + subSz.val;
+          }
+          const scaledDur = (durationMs * 1000000) / timecodeScale;
+          if (durOffset >= 0 && (durLen === 4 || durLen === 8)) {
+            if (durLen === 8) view.setFloat64(durOffset, scaledDur, false);
+            else view.setFloat32(durOffset, scaledDur, false);
+            return new Blob([buf], { type: blob.type });
+          }
+          if (durOffset < 0 && sz.val >= 0 && sz.val < 120 && sz.len === 1 && sz.val + 11 < 127) {
+            const durBytes = new Uint8Array(11);
+            durBytes[0] = 0x44; durBytes[1] = 0x89; durBytes[2] = 0x88;
+            new DataView(durBytes.buffer).setFloat64(3, scaledDur, false);
+            const out = new Uint8Array(bytes.length + 11);
+            out.set(bytes.subarray(0, off + el.len), 0);
+            out[off + el.len] = 0x80 | (sz.val + 11);
+            out.set(bytes.subarray(dataStart, infoEnd), dataStart);
+            out.set(durBytes, infoEnd);
+            out.set(bytes.subarray(infoEnd), infoEnd + 11);
+            return new Blob([out], { type: blob.type });
+          }
+          break;
+        }
+        if (sz.val < 0) break;
+        off = dataStart + sz.val;
+      }
+    } catch {}
+    return blob;
+  }
+
+  async function handleRecorderStopped() {
     teardownRecordingAudio();
     const mime = (state.recorder && state.recorder.mimeType) || state.recordedMime || "video/webm";
     state.recorder = null;
@@ -728,7 +815,9 @@
     if (state.recordedUrl) {
       try { URL.revokeObjectURL(state.recordedUrl); } catch {}
     }
-    state.recordedBlob = new Blob(state.recordedChunks, { type: mime });
+    const rawBlob = new Blob(state.recordedChunks, { type: mime });
+    const fullMs = Math.max(1000, Math.round((state.elapsedSec || 0) * 1000));
+    state.recordedBlob = mime.includes("webm") ? await fixRcWebmDuration(rawBlob, fullMs) : rawBlob;
     state.recordedMime = mime;
     state.recordedUrl = URL.createObjectURL(state.recordedBlob);
     openPreviewScreen();

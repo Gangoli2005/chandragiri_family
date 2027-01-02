@@ -278,10 +278,10 @@
               <span>Share</span>
             </button>
             ${r.kind === "video" && r.videoUrl ? `
-            <a class="reel-act-btn" href="${esc(r.videoUrl)}" download="Chandragiri_Reel.${/\.webm(\?|$)/i.test(String(r.videoUrl)) ? "webm" : "mp4"}" title="Download Reel">
+            <button type="button" class="reel-act-btn" data-download-reel="${esc(r.videoUrl)}" data-reel-creator="${esc(r.creatorName || "chandragiri")}" title="Download Full Reel">
               <span class="reel-act-icon">⬇️</span>
               <span>Save</span>
-            </a>` : ""}
+            </button>` : ""}
             ${!String(r.id).startsWith("tpl-") ? `
             <button type="button" class="reel-act-btn reel-act-btn--del" data-delete-reel="${esc(r.id)}" title="Delete Reel">
               <span class="reel-act-icon">🗑️</span>
@@ -762,7 +762,55 @@
       toggleMuteAll();
     });
 
+    async function downloadFullReelFromFeed(btn) {
+      const url = btn.dataset.downloadReel;
+      if (!url || btn.disabled) return;
+      const lbl = btn.querySelector("span:last-child");
+      const origLbl = lbl ? lbl.textContent : "Save";
+      btn.disabled = true;
+      if (lbl) lbl.textContent = "Saving…";
+      try {
+        const res = await fetch(url, { mode: "cors" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        const ext = (blob.type && blob.type.includes("webm")) || /\.webm(\?|$)/i.test(url) ? "webm" : "mp4";
+        const safeName = String(btn.dataset.reelCreator || "chandragiri")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")
+          .slice(0, 24) || "reel";
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `chandragiri-reel-${safeName}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 12000);
+        if (lbl) lbl.textContent = "Saved!";
+        setTimeout(() => { if (lbl) lbl.textContent = origLbl; }, 2200);
+      } catch (err) {
+        console.warn("[Reels Feed] Direct blob download fallback:", err);
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (lbl) lbl.textContent = origLbl;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     $("reelsFeed").addEventListener("click", (e) => {
+      const dlBtn = e.target.closest("[data-download-reel]");
+      if (dlBtn) {
+        e.stopPropagation();
+        downloadFullReelFromFeed(dlBtn);
+        return;
+      }
       if (e.target.closest("[data-toggle-mute]")) {
         toggleMuteAll();
         return;
