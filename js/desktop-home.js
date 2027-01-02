@@ -22,6 +22,7 @@
     { icon: "💌", title: "Greeting Cards", sub: "Luxury gold cutout cards ready for WhatsApp Status", href: "cards.html", accent: "gold" },
     { icon: "🎬", title: "Video Maker", sub: "HD slideshow studio with Telugu songs & 20 transitions", href: "create-video.html", accent: "coral" },
     { icon: "🎞️", title: "Family Reels", sub: "Watch reels, HD beauty camera & 40 beat templates", href: "reels.html", accent: "plum" },
+    { icon: "▶️", title: "Family Videos", sub: "Full-length video hub synced automatically with Reels", href: "videos.html", accent: "emerald" },
     { icon: "📸", title: "Photo Gallery", sub: "Every member, branch, celebration & chat memory", href: "gallery.html", accent: "amber" },
     { icon: "💬", title: "Family Chat", sub: "Group messaging, voice notes, photos & video calls", href: "chat.html", accent: "teal" },
   ];

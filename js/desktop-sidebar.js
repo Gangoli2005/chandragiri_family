@@ -13,6 +13,7 @@
     if (p.endsWith("cards.html")) return "cards";
     if (p.endsWith("create-video.html")) return "video";
     if (p.endsWith("reels.html")) return "reels";
+    if (p.endsWith("videos.html")) return "videos";
     if (p.endsWith("chat.html")) return "chat";
     if (p.endsWith("call.html")) return "call";
     if (p.endsWith("gallery.html")) return "gallery";
@@ -33,6 +34,7 @@
       { key: "cards", icon: "💌", label: "Greeting Cards", href: `cards.html${q}` },
       { key: "video", icon: "🎬", label: "Video Maker", href: `create-video.html${q}` },
       { key: "reels", icon: "🎞️", label: "Reels", href: `reels.html${q}` },
+      { key: "videos", icon: "▶️", label: "Videos", href: `videos.html${q}` },
       { key: "chat", icon: "💬", label: "Family Chat", href: `chat.html${q}` },
       { key: "call", icon: "📹", label: "Video Call Room", href: `call.html${q}` },
       { key: "gallery", icon: "📸", label: "Photo Gallery", href: `gallery.html${q}` },

@@ -556,6 +556,7 @@
       stickerText: stickerText || "",
       speed: Number(speed) || 1,
       filterName: filterName || "Normal",
+      durationSec: Math.max(0, Math.round(Number(durationSec) || 0)),
       likes: 0,
       comments: [],
       createdAt: Date.now(),

@@ -13,6 +13,7 @@
     if (p.endsWith("events.html")) return "events";
     if (p.endsWith("create-video.html")) return "video";
     if (p.endsWith("reels.html")) return "reels";
+    if (p.endsWith("videos.html")) return "videos";
     if (p.endsWith("gallery.html")) return "gallery";
     if (p.endsWith("cards.html")) return "cards";
     if (p.endsWith("chat.html")) return "chat";
@@ -24,7 +25,7 @@
   function mount() {
     if (document.getElementById("cfMobileBottomNav")) return;
     const active = getActiveKey();
-    const isHome = !/(events|cards|create-video|gallery|call|chat|reels)\.html$/i.test(location.pathname || "");
+    const isHome = !/(events|cards|create-video|gallery|call|chat|reels|videos)\.html$/i.test(location.pathname || "");
 
     // 1. Compact Mobile-Only Top App Bar (56px) + More Drawer
     const topBar = document.createElement("div");
@@ -55,6 +56,7 @@
         ${isHome ? `<button type="button" class="cf-md-link cf-md-link--upload" id="cfMdUploadBtn">➕ Upload Photo / Video</button>` : ""}
         <a class="cf-md-link" href="chat.html">💬 Family Chat &amp; Calls</a>
         <a class="cf-md-link" href="reels.html">🎞️ Family Reels &amp; Templates</a>
+        <a class="cf-md-link" href="videos.html">▶️ Family Videos (Full Length)</a>
         <a class="cf-md-link" href="call.html">📹 Family Video Call</a>
         <a class="cf-md-link" href="cards.html">🎉 Greeting Cards &amp; Wishes</a>
         <a class="cf-md-link" href="gallery.html">📸 Family Photo Gallery</a>

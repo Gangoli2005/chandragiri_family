@@ -40,6 +40,7 @@
     if (p.endsWith("cards.html")) return { key: "cards", title: "Greeting Cards", isSub: true };
     if (p.endsWith("chat.html")) return { key: "chat", title: "Family Chat", isSub: true };
     if (p.endsWith("reels.html")) return { key: "reels", title: "Family Reels", isSub: true };
+    if (p.endsWith("videos.html")) return { key: "videos", title: "Family Videos", isSub: true };
     if (p.endsWith("create-video.html")) return { key: "video", title: "Video Maker", isSub: true };
     if (p.endsWith("call.html")) return { key: "call", title: "Family Video Call", isSub: true };
     if (p.endsWith("gallery.html")) return { key: "gallery", title: "Photo Gallery", isSub: true };
@@ -52,7 +53,7 @@
     if (document.getElementById("cfAppTopBar")) return;
 
     const info = getPageInfo();
-    const isHome = !/(events|cards|create-video|gallery|call|chat|reels)\.html$/i.test(location.pathname || "");
+    const isHome = !/(events|cards|create-video|gallery|call|chat|reels|videos)\.html$/i.test(location.pathname || "");
 
     // 1. Sleek 58px Deep Royal Emerald Native App Top Bar with ☰ Hamburger Drawer!
     const top = document.createElement("header");
@@ -98,6 +99,7 @@
           <a class="cf-ad-link cf-ad-link--highlight ${info.key === "cards" ? "is-active" : ""}" href="cards.html?mode=app">💌 Greeting Cards &amp; Wishes</a>
           <a class="cf-ad-link ${info.key === "video" ? "is-active" : ""}" href="create-video.html?mode=app">🎬 Video Maker</a>
           <a class="cf-ad-link ${info.key === "reels" ? "is-active" : ""}" href="reels.html?mode=app">🎞️ Family Reels</a>
+          <a class="cf-ad-link ${info.key === "videos" ? "is-active" : ""}" href="videos.html?mode=app">▶️ Videos</a>
           <a class="cf-ad-link ${info.key === "chat" ? "is-active" : ""}" href="chat.html?mode=app">💬 Family Chat &amp; Calls</a>
           <a class="cf-ad-link ${info.key === "call" ? "is-active" : ""}" href="call.html?mode=app">📹 Video Call Room</a>
           <a class="cf-ad-link ${info.key === "gallery" ? "is-active" : ""}" href="gallery.html?mode=app">📸 Photo Gallery</a>
