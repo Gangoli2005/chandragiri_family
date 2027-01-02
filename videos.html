@@ -28,7 +28,7 @@
       <!-- Hero Banner -->
       <section class="vid-hero" aria-label="Chandragiri Family Videos">
         <div class="vid-hero-copy">
-          <span class="vid-eyebrow">▶️ Family Media Hub • Synced with Reels</span>
+          <span class="vid-eyebrow">▶️ Family Media Hub • <span id="vidSyncPill">🔄 Syncing…</span></span>
           <h1>Family Videos <span>కుటుంబ వీడియోలు</span></h1>
           <p>Watch every camera reel, template creation &amp; uploaded family video in full length — automatically synced in real time.</p>
         </div>
@@ -115,6 +115,9 @@
           <label class="vid-lbl" for="vidCaptionInput">Title / Caption</label>
           <input type="text" id="vidCaptionInput" class="vid-input" placeholder="e.g., Sankranti Celebration 2027…" required />
           <button type="submit" class="vid-submit-btn" id="vidUploadSubmitBtn">🚀 Upload Full Video</button>
+          <div class="vid-up-track" id="vidUploadTrack" hidden>
+            <div class="vid-up-fill" id="vidUploadFill"></div>
+          </div>
           <p class="vid-status" id="vidUploadStatus" hidden></p>
         </form>
       </div>

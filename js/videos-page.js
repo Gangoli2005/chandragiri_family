@@ -101,19 +101,38 @@
     } catch {}
   }
 
+  function setSyncPill(text, isErr) {
+    const el = $("vidSyncPill");
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = isErr ? "#fecaca" : "#fde68a";
+  }
+
   async function pullFromCloud() {
     const sb = getSupabase();
-    if (!sb) return;
+    if (!sb) {
+      setSyncPill("⚠️ Offline Mode", true);
+      return;
+    }
     try {
-      const { data } = await sb.from(getCfg().metaTable).select("value").eq("key", META_KEY).maybeSingle();
-      if (data && Array.isArray(data.value)) {
-        state.allItems = data.value
-          .filter((r) => r && r.id && !(r.kind === "video" && /^blob:/i.test(String(r.videoUrl || ""))))
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        saveLocal();
-        render();
-      }
-    } catch {}
+      setSyncPill("🔄 Syncing…");
+      const { data, error } = await sb.from(getCfg().metaTable).select("value").eq("key", META_KEY).maybeSingle();
+      if (error) throw error;
+      const rows = data && Array.isArray(data.value) ? data.value : [];
+      state.allItems = rows
+        .filter((r) => {
+          if (!r || !r.id) return false;
+          if (r.kind === "video") return /^https:\/\//i.test(String(r.videoUrl || ""));
+          return true;
+        })
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      saveLocal();
+      render();
+      setSyncPill("🟢 Live Cloud Synced");
+    } catch (err) {
+      console.warn("[Videos] pullFromCloud failed:", err);
+      setSyncPill("⚠️ Sync Error", true);
+    }
   }
 
   function connectRealtime() {
@@ -126,22 +145,32 @@
       { event: "*", schema: "public", table: getCfg().metaTable, filter: `key=eq.${META_KEY}` },
       () => { pullFromCloud(); }
     );
-    ch.subscribe();
+    ch.subscribe((status) => {
+      if (status === "SUBSCRIBED") setSyncPill("🟢 Live Cloud Synced");
+    });
     state.rtChannel = ch;
   }
 
-  async function pushToCloud() {
+  async function pushToCloud(deletedIds = []) {
     const sb = getSupabase();
-    if (!sb) return;
-    try {
-      await sb.from(getCfg().metaTable).upsert(
-        { key: META_KEY, value: state.allItems.slice(0, 80), updated_at: new Date().toISOString() },
-        { onConflict: "key" }
-      );
-      if (state.rtChannel) {
-        state.rtChannel.send({ type: "broadcast", event: "reels_updated", payload: { ts: Date.now() } });
-      }
-    } catch {}
+    if (!sb) throw new Error("Cloud database isn't connected right now");
+    let merged;
+    if (window.CF_VIDEO_SAVE && window.CF_VIDEO_SAVE.mergeAndSaveCloudReels) {
+      merged = await window.CF_VIDEO_SAVE.mergeAndSaveCloudReels(sb, META_KEY, state.allItems, deletedIds);
+    } else {
+      const clean = state.allItems
+        .filter((r) => r && r.id && !String(r.id).startsWith("tpl-") && !(r.kind === "video" && !/^https:\/\//i.test(String(r.videoUrl || ""))))
+        .slice(0, 80);
+      const up = await sb.from(getCfg().metaTable).upsert({ key: META_KEY, value: clean }, { onConflict: "key" });
+      if (up.error) throw up.error;
+      merged = clean;
+    }
+    state.allItems = merged;
+    saveLocal();
+    if (state.rtChannel) {
+      try { state.rtChannel.send({ type: "broadcast", event: "reels_updated", payload: { ts: Date.now() } }); } catch {}
+    }
+    setSyncPill("🟢 Live Cloud Synced");
   }
 
   function getPlayableVideos() {
@@ -325,9 +354,15 @@
     const item = state.allItems.find((r) => r.id === id);
     if (!item) return;
     if (!confirm(`Delete "${item.caption || "this video"}" from Videos & Reels?`)) return;
+    const prev = state.allItems.slice();
     state.allItems = state.allItems.filter((r) => r.id !== id);
-    saveLocal();
-    await pushToCloud();
+    try {
+      await pushToCloud([id]);
+    } catch (err) {
+      state.allItems = prev;
+      if (window.CF_VIDEO_SAVE) window.CF_VIDEO_SAVE.showSaveToast(`⚠️ Delete failed: ${err.message || "Cloud error"}`, true);
+      return;
+    }
     // Best-effort cleanup of Supabase Storage object
     try {
       const sb = getSupabase();
@@ -378,22 +413,35 @@
       return;
     }
 
+    const track = $("vidUploadTrack");
+    const fill = $("vidUploadFill");
     btn.disabled = true;
-    st.textContent = "⏳ Uploading full video to cloud…";
+    if (track) track.hidden = false;
+    if (fill) fill.style.width = "0%";
+    st.textContent = "⏳ Uploading full video to cloud… 0%";
     st.hidden = false;
     try {
       const durSec = await probeFileDuration(file);
-      const safeName = creatorName.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) || "family";
-      const ext = (file.name || "").split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
-      const path = `reels/${Date.now()}_${safeName}.${ext}`;
-      const { error } = await sb.storage.from(getCfg().bucket).upload(path, file, {
-        contentType: file.type || "video/mp4",
-        upsert: false,
-      });
-      if (error) throw error;
-      const { data } = sb.storage.from(getCfg().bucket).getPublicUrl(path);
-      const videoUrl = (data && data.publicUrl) || "";
-      if (!videoUrl) throw new Error("Missing public video URL");
+      let videoUrl = "";
+      if (window.CF_VIDEO_SAVE && window.CF_VIDEO_SAVE.uploadVideoWithProgress) {
+        const up = await window.CF_VIDEO_SAVE.uploadVideoWithProgress(file, creatorName, (pct) => {
+          if (fill) fill.style.width = `${pct}%`;
+          st.textContent = `⏳ Uploading to cloud… ${pct}%`;
+        });
+        videoUrl = up.publicUrl;
+      } else {
+        const safeName = creatorName.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) || "family";
+        const ext = (file.name || "").split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+        const path = `reels/${Date.now()}_${safeName}.${ext}`;
+        const { error } = await sb.storage.from(getCfg().bucket).upload(path, file, {
+          contentType: file.type || "video/mp4",
+          upsert: false,
+        });
+        if (error) throw error;
+        const { data } = sb.storage.from(getCfg().bucket).getPublicUrl(path);
+        videoUrl = (data && data.publicUrl) || "";
+      }
+      if (!/^https:\/\//i.test(videoUrl)) throw new Error("Cloud did not return a permanent https:// URL");
 
       try { localStorage.setItem("cf_caller_name", creatorName); } catch {}
       const newEntry = {
@@ -403,18 +451,20 @@
         creatorName,
         caption,
         filterName: "Direct Upload",
+        sourceType: "upload",
         durationSec: durSec,
         likes: 0,
         comments: [],
         createdAt: Date.now(),
       };
       state.allItems.unshift(newEntry);
-      saveLocal();
       await pushToCloud();
       render();
       $("vidUploadForm").reset();
       $("vidUploadModal").hidden = true;
       st.hidden = true;
+      if (track) track.hidden = true;
+      if (window.CF_VIDEO_SAVE) window.CF_VIDEO_SAVE.showSaveToast("✅ Video uploaded & synced to Mobile + Web!");
 
       fetch("/api/notify-family", {
         method: "POST",
@@ -429,6 +479,7 @@
       }).catch(() => {});
     } catch (err) {
       st.textContent = `⚠️ Upload failed: ${err.message || "Try again"}`;
+      if (window.CF_VIDEO_SAVE) window.CF_VIDEO_SAVE.showSaveToast(`⚠️ ${err.message || "Upload failed"}`, true);
     } finally {
       btn.disabled = false;
     }
@@ -439,6 +490,13 @@
     render();
     pullFromCloud().then(connectRealtime);
     window.addEventListener("load", () => { pullFromCloud(); connectRealtime(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") pullFromCloud();
+    });
+    // Safety net polling so Mobile <-> Web always sync within seconds even if WS drops on cellular
+    setInterval(() => {
+      if (document.visibilityState === "visible") pullFromCloud();
+    }, 15000);
 
     $("vidRefreshBtn")?.addEventListener("click", () => { pullFromCloud(); });
     $("vidSearchInput")?.addEventListener("input", (e) => { state.search = e.target.value || ""; render(); });

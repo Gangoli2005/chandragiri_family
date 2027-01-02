@@ -288,11 +288,140 @@
     return { ok: true, method: "anchor-download", filename };
   }
 
+  function getSharedCloudCfg() {
+    const c = window.CF_CLOUD_CONFIG || {};
+    return {
+      url: String(c.supabaseUrl || "").trim().replace(/\/+$/, ""),
+      key: String(c.supabaseAnonKey || "").trim(),
+      bucket: String(c.storageBucket || "family-media").trim(),
+      metaTable: String(c.metaTableName || "family_meta").trim(),
+    };
+  }
+
+  function isHttpsVideoUrl(u) {
+    return /^https:\/\//i.test(String(u || "").trim());
+  }
+
+  /**
+   * Upload binary File/Blob directly to shared Supabase Storage with REAL 0% -> 100% progress.
+   * Works identically on Website, PWA & Capacitor Android APK (capacitor://localhost / http://localhost).
+   * Strictly resolves ONLY a permanent public https:// URL — never a local blob: URL!
+   */
+  function uploadVideoWithProgress(blobOrFile, creatorName, onProgress) {
+    const cfg = getSharedCloudCfg();
+    if (!cfg.url || !cfg.key) {
+      return Promise.reject(new Error("Cloud storage isn't configured in js/cloud-config.js"));
+    }
+    if (!blobOrFile) {
+      return Promise.reject(new Error("No video file selected"));
+    }
+    const safeUser = String(creatorName || "family")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, "")
+      .slice(0, 24) || "family";
+    const mime = String(blobOrFile.type || "").toLowerCase();
+    const nameExt = blobOrFile.name ? String(blobOrFile.name).split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+    const ext = nameExt && ["mp4", "webm", "mov", "m4v"].includes(nameExt)
+      ? nameExt
+      : mime.includes("webm") ? "webm" : "mp4";
+    const contentType = mime || (ext === "webm" ? "video/webm" : "video/mp4");
+    const path = `reels/${Date.now()}_${safeUser}.${ext}`;
+    const uploadUrl = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${path}`;
+    const publicUrl = `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${path}`;
+
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", uploadUrl, true);
+      xhr.setRequestHeader("apikey", cfg.key);
+      xhr.setRequestHeader("Authorization", `Bearer ${cfg.key}`);
+      xhr.setRequestHeader("Content-Type", contentType);
+      xhr.setRequestHeader("x-upsert", "false");
+
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable && typeof onProgress === "function") {
+          const pct = Math.max(0, Math.min(99, Math.round((ev.loaded / ev.total) * 100)));
+          onProgress(pct, ev.loaded, ev.total);
+        }
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          if (typeof onProgress === "function") onProgress(100, blobOrFile.size, blobOrFile.size);
+          if (!isHttpsVideoUrl(publicUrl)) {
+            return reject(new Error("Cloud did not return a permanent https:// URL"));
+          }
+          resolve({ publicUrl, path, ext, contentType });
+        } else {
+          let detail = `HTTP ${xhr.status}`;
+          try {
+            const j = JSON.parse(xhr.responseText || "{}");
+            detail = j.message || j.error || detail;
+          } catch {}
+          reject(new Error(`Cloud upload failed: ${detail}`));
+        }
+      };
+      xhr.onerror = () => reject(new Error("Network error during cloud video upload"));
+      xhr.onabort = () => reject(new Error("Video upload cancelled"));
+      xhr.send(blobOrFile);
+    });
+  }
+
+  /**
+   * Race-free cloud merge: ALWAYS pulls latest `family_meta` row first so Mobile & Web
+   * never overwrite each other's newly uploaded videos, strictly blocks `blob:` URLs,
+   * and upserts ONLY `{ key, value }` (matching actual `family_meta` table schema!).
+   */
+  async function mergeAndSaveCloudReels(sb, metaKey, localItems, deletedIds = []) {
+    if (!sb) throw new Error("Cloud database isn't connected");
+    const cfg = getSharedCloudCfg();
+    const delSet = new Set(deletedIds || []);
+
+    let remoteArr = [];
+    const sel = await sb.from(cfg.metaTable).select("value").eq("key", metaKey).maybeSingle();
+    if (sel.error) throw sel.error;
+    if (sel.data && Array.isArray(sel.data.value)) remoteArr = sel.data.value;
+
+    const byId = new Map();
+    const keepValid = (r) => {
+      if (!r || !r.id || delSet.has(r.id)) return false;
+      if (String(r.id).startsWith("tpl-")) return false;
+      if (r.kind === "video" && !isHttpsVideoUrl(r.videoUrl)) return false;
+      return true;
+    };
+
+    // Start with remote cloud items, then overlay local additions/updates (newer wins)
+    remoteArr.filter(keepValid).forEach((r) => byId.set(r.id, r));
+    (localItems || []).filter(keepValid).forEach((r) => {
+      const prev = byId.get(r.id);
+      if (!prev) {
+        byId.set(r.id, r);
+      } else {
+        // Keep newest comments/likes counts cleanly
+        byId.set(r.id, { ...prev, ...r });
+      }
+    });
+
+    const merged = [...byId.values()]
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .slice(0, 80);
+
+    const up = await sb.from(cfg.metaTable).upsert(
+      { key: metaKey, value: merged },
+      { onConflict: "key" }
+    );
+    if (up.error) throw up.error;
+    return merged;
+  }
+
   window.CF_VIDEO_SAVE = {
     acquireWakeLock,
     fixWebmDuration,
     pickBestRecorderMime,
     saveVideoToPhone,
     showSaveToast,
+    getSharedCloudCfg,
+    isHttpsVideoUrl,
+    uploadVideoWithProgress,
+    mergeAndSaveCloudReels,
   };
 })();
