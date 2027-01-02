@@ -162,6 +162,30 @@
     });
     syncCardBack();
     setCardAccents("birthday");
+
+    // Pre-load card automatically when opened from a 12:00 AM IST celebration notification tap!
+    try {
+      const qs = new URLSearchParams(location.search);
+      if (qs.get("celebration")) {
+        const name = qs.get("name");
+        const wish = qs.get("wish");
+        const type = qs.get("type");
+        if (type && document.querySelector(`[data-lgc-occ="${type}"]`)) {
+          document.querySelector(`[data-lgc-occ="${type}"]`).click();
+        }
+        if (name && document.getElementById("lgcNameInput")) {
+          const inp = document.getElementById("lgcNameInput");
+          inp.value = name;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        if (wish && document.getElementById("lgcWishTeInput")) {
+          const w = document.getElementById("lgcWishTeInput");
+          w.value = wish;
+          w.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        setTimeout(syncCardBack, 120);
+      }
+    } catch {}
   }
 
   function init() {

@@ -79,6 +79,7 @@ function getEventsForDateIST(overrideDate) {
         nameEn: b.nameEn || b.nameTe,
         headlineTe: `${b.nameTe || b.nameEn} గారికి పుట్టినరోజు శుభాకాంక్షలు!`,
         headlineEn: `Happy Birthday, ${b.nameEn || b.nameTe}!`,
+        customMessageTelugu: b.customMessageTelugu || "",
         message: b.wishEn || `Wishing dear ${b.nameEn} endless joy, great health & wonderful memories all year long!`,
         photoUrl: resolveFullUrl(b.photoUrl || "assets/family-founders.jpg"),
       })
@@ -96,6 +97,7 @@ function getEventsForDateIST(overrideDate) {
         nameEn: cleanName,
         headlineTe: o.wishTe || o.nameTe || cleanName,
         headlineEn: o.wishEn || (isCeremony ? cleanName : `Happy Wedding Anniversary, ${cleanName}!`),
+        customMessageTelugu: o.customMessageTelugu || "",
         message: o.wishEn || "Sending warm love and heartfelt blessings from the Chandragiri Family!",
         photoUrl: resolveFullUrl(o.photoUrl || "assets/cover-all-together.jpg"),
       });

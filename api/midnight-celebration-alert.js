@@ -9,6 +9,7 @@
  *    (VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY), cleaning up expired/uninstalled subscriptions!
  * 4. Supports manual testing with `?test=1` protected by ADMIN_PIN or CRON_SECRET.
  */
+const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 const webpush = require("web-push");
 const {
@@ -16,10 +17,150 @@ const {
   getEventsForDateIST,
   getPortraitMap,
   lookupUploadedPortrait,
+  getDeviceTokens,
+  saveDeviceTokens,
   getSubscriptions,
   saveSubscriptions,
   resolveFullUrl,
 } = require("./_store");
+
+function b64url(input) {
+  return Buffer.from(input).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function getFcmAccessToken(sa) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claim = b64url(JSON.stringify({
+    iss: sa.client_email,
+    scope: "https://www.googleapis.com/auth/firebase.messaging",
+    aud: "https://oauth2.googleapis.com/token",
+    iat: now,
+    exp: now + 3600,
+  }));
+  const unsigned = `${header}.${claim}`;
+  const signer = crypto.createSign("RSA-SHA256");
+  signer.update(unsigned);
+  const sig = signer.sign(sa.private_key, "base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const resp = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${encodeURIComponent(`${unsigned}.${sig}`)}`,
+  });
+  if (!resp.ok) throw new Error(`OAuth token HTTP ${resp.status}`);
+  const data = await resp.json();
+  return data.access_token;
+}
+
+/**
+ * Builds rich Telugu celebration title + heartfelt Telugu wish by event type.
+ * Honors `ev.customMessageTelugu` whenever provided!
+ */
+function buildTeluguWish(ev) {
+  const name = ev.nameTe || ev.nameEn || "చంద్రగిరి కుటుంబ సభ్యులు";
+  if (ev.type === "birthday") {
+    return {
+      title: `🎂 జన్మదిన శుభాకాంక్షలు ${name}!`,
+      body: ev.customMessageTelugu ||
+        `చంద్రగిరి కుటుంబ సభ్యులందరి తరపున ${name} గారికి హృదయపూర్వక జన్మదిన శుభాకాంక్షలు! ఎల్లప్పుడూ ఆయురారోగ్యాలతో, సంతోషంగా ఉండాలని కోరుకుంటున్నాము. 🎉✨`,
+    };
+  }
+  if (ev.type === "anniversary") {
+    return {
+      title: `💍 వివాహ వార్షికోత్సవ శుభాకాంక్షలు ${name}!`,
+      body: ev.customMessageTelugu ||
+        `చంద్రగిరి కుటుంబం తరపున మీకు హృదయపూర్వక వివాహ వార్షికోత్సవ శుభాకాంక్షలు! మీ దాంపత్య జీవితం ఎల్లప్పుడూ ప్రేమ, ఆనందాలతో నిండి ఉండాలి. ❤️💐`,
+    };
+  }
+  return {
+    title: `🪔 ${name} శుభాకాంక్షలు!`,
+    body: ev.customMessageTelugu ||
+      `చంద్రగిరి కుటుంబ సభ్యులందరికీ ${name} శుభాకాంక్షలు! ఈ పండుగ మీ జీవితంలో సుఖసంతోషాలను నింపాలని కోరుకుంటున్నాము. ✨🌸`,
+  };
+}
+
+async function broadcastFcmRich(events, isTest) {
+  const saRaw = (process.env.FIREBASE_SERVICE_ACCOUNT_JSON || "").trim();
+  if (!saRaw) return { sent: 0, skipped: true, reason: "FIREBASE_SERVICE_ACCOUNT_JSON not configured" };
+
+  const sa = JSON.parse(saRaw);
+  const accessToken = await getFcmAccessToken(sa);
+  const devices = await getDeviceTokens();
+  const validDevices = devices.filter((d) => d && d.token);
+  if (!validDevices.length) return { sent: 0, removed: 0, total: 0 };
+
+  const primary = events[0];
+  const { title: rawTitle, body: teluguWish } = buildTeluguWish(primary);
+  const teluguTitle = `${isTest ? "🧪 Test: " : ""}${rawTitle}`;
+  const absolutePhotoUrl = resolveFullUrl(primary.photoUrl || "assets/family-founders.jpg");
+  const celebSlug = encodeURIComponent(String(primary.nameEn || "family").toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+  const targetUrl = `${SITE_URL}/cards.html?mode=app&celebration=${celebSlug}&name=${encodeURIComponent(primary.nameEn || "")}&type=${encodeURIComponent(primary.type || "birthday")}&photo=${encodeURIComponent(absolutePhotoUrl)}&wish=${encodeURIComponent(teluguWish)}&autoplay=true`;
+
+  const fcmUrl = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
+  const alive = [];
+  let sent = 0;
+  let removed = 0;
+
+  const results = await Promise.allSettled(
+    validDevices.map((d) =>
+      fetch(fcmUrl, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: {
+            token: d.token,
+            notification: {
+              title: teluguTitle,
+              body: teluguWish,
+              image: absolutePhotoUrl,
+            },
+            android: {
+              priority: "high",
+              notification: {
+                image: absolutePhotoUrl,
+                channel_id: "celebrations_channel",
+                default_sound: true,
+                visibility: "PUBLIC",
+              },
+            },
+            webpush: {
+              notification: {
+                title: teluguTitle,
+                body: teluguWish,
+                image: absolutePhotoUrl,
+                icon: `${SITE_URL}/assets/icons/icon-192.png`,
+              },
+              fcm_options: { link: targetUrl },
+            },
+            data: {
+              type: "CELEBRATION_ALERT",
+              eventId: String(primary.id || celebSlug),
+              eventType: String(primary.type || "birthday"),
+              personName: String(primary.nameEn || primary.nameTe || "Chandragiri Family"),
+              photoUrl: absolutePhotoUrl,
+              teluguTitle,
+              teluguWish,
+              url: targetUrl,
+            },
+          },
+        }),
+      }).then(async (r) => ({ ok: r.ok, status: r.status, text: r.ok ? "" : await r.text(), device: d }))
+    )
+  );
+
+  for (const r of results) {
+    if (r.status === "fulfilled" && r.value.ok) {
+      sent++;
+      alive.push(r.value.device);
+    } else if (r.status === "fulfilled" && (r.value.status === 404 || String(r.value.text).includes("UNREGISTERED"))) {
+      removed++;
+    } else if (r.status === "fulfilled") {
+      alive.push(r.value.device);
+    }
+  }
+  if (removed > 0) await saveDeviceTokens(alive);
+  return { sent, removed, total: validDevices.length };
+}
 
 function escapeHtml(s) {
   return String(s || "")
@@ -164,15 +305,17 @@ async function broadcastPush(events, isTest) {
   if (!subs.length) return { sent: 0, failed: 0, removed: 0, total: 0 };
 
   const primary = events[0];
+  const { title: rawTeTitle, body: teluguWish } = buildTeluguWish(primary);
   const more = events.length > 1 ? ` (+${events.length - 1} more today!)` : "";
+  const absolutePhotoUrl = resolveFullUrl(primary.photoUrl || "assets/family-founders.jpg");
   const celebSlug = encodeURIComponent(String(primary.nameEn || "family").toLowerCase().replace(/[^a-z0-9]+/g, "-"));
-  const celebUrl = `${SITE_URL}/cards.html?celebration=${celebSlug}&name=${encodeURIComponent(primary.nameEn || "")}&type=${encodeURIComponent(primary.type || "birthday")}&autoplay=true`;
+  const celebUrl = `${SITE_URL}/cards.html?mode=app&celebration=${celebSlug}&name=${encodeURIComponent(primary.nameEn || "")}&type=${encodeURIComponent(primary.type || "birthday")}&photo=${encodeURIComponent(absolutePhotoUrl)}&wish=${encodeURIComponent(teluguWish)}&autoplay=true`;
   const payload = JSON.stringify({
-    title: `${isTest ? "🧪 Test: " : ""}${primary.headlineEn}${more}`,
-    body: `${primary.headlineTe} — Tap to view their photo & send wishes!`,
-    icon: primary.photoUrl || `${SITE_URL}/assets/icons/icon-192.png`,
+    title: `${isTest ? "🧪 Test: " : ""}${rawTeTitle}${more}`,
+    body: teluguWish,
+    icon: `${SITE_URL}/assets/icons/icon-192.png`,
     badge: `${SITE_URL}/assets/icons/icon-192.png`,
-    image: primary.photoUrl || `${SITE_URL}/assets/family-founders.jpg`,
+    image: absolutePhotoUrl,
     url: celebUrl,
     tag: `cf-midnight-${new Date().toISOString().slice(0, 10)}`,
   });
@@ -260,6 +403,7 @@ module.exports = async function handler(req, res) {
     events: events.map((e) => ({ type: e.type, name: e.nameEn })),
     email: null,
     push: null,
+    fcm: null,
   };
 
   try {
@@ -272,6 +416,12 @@ module.exports = async function handler(req, res) {
     result.push = await broadcastPush(events, isTest);
   } catch (err) {
     result.push = { sent: 0, error: err.message };
+  }
+
+  try {
+    result.fcm = await broadcastFcmRich(events, isTest);
+  } catch (err) {
+    result.fcm = { sent: 0, error: err.message };
   }
 
   return res.status(200).json(result);

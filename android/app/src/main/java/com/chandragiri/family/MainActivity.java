@@ -46,7 +46,25 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void handleIncomingCallIntent(Intent intent) {
-        if (intent == null || !intent.getBooleanExtra("incomingCall", false)) return;
+        if (intent == null) return;
+        if (intent.getBooleanExtra("celebrationAlert", false)) {
+            String personName = intent.getStringExtra("personName");
+            String eventType = intent.getStringExtra("eventType");
+            String photoUrl = intent.getStringExtra("photoUrl");
+            String wish = intent.getStringExtra("teluguWish");
+            String cardUrl = "https://chandragirifamily.vercel.app/cards.html?mode=app"
+                    + "&celebration=1"
+                    + "&name=" + Uri.encode(personName != null ? personName : "")
+                    + "&type=" + Uri.encode(eventType != null ? eventType : "birthday")
+                    + "&photo=" + Uri.encode(photoUrl != null ? photoUrl : "")
+                    + "&wish=" + Uri.encode(wish != null ? wish : "")
+                    + "&autoplay=true";
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().post(() -> getBridge().getWebView().loadUrl(cardUrl));
+            }
+            return;
+        }
+        if (!intent.getBooleanExtra("incomingCall", false)) return;
         CallFirebaseMessagingService.stopRingAndVibrate(this);
         String roomId = intent.getStringExtra("roomId");
         String callId = intent.getStringExtra("callId");
