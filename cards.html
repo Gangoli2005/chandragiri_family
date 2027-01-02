@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/family-theme.css" />
@@ -29,91 +29,106 @@
     <main class="cc-page">
       <header class="cc-header">
         <div>
-          <h1>💌 Greeting Cards Studio</h1>
-          <p>చంద్రగిరి కుటుంబ శుభాకాంక్ష కార్డులు — Pick a template, add a family photo, write wishes &amp; share or make a Reel!</p>
+          <h1>💌 3-Card Watercolor Greeting Studio</h1>
+          <p>చంద్రగిరి కుటుంబ శుభాకాంక్ష కార్డులు — Automatically creates 3 unique tailored card designs for every family member!</p>
         </div>
-        <div class="cc-pills" role="group" aria-label="Aspect Ratio">
-          <button type="button" class="cc-pill active" data-cc-aspect="9:16">📱 9:16 Status</button>
-          <button type="button" class="cc-pill" data-cc-aspect="4:3">🖼️ 4:3 Card</button>
-        </div>
+        <span class="cc-palette-tag" id="ccPaletteTag">Theme: Blush Botanical</span>
       </header>
 
-      <div class="cc-layout">
-        <!-- Left: Card Preview (Normal Flow — Effortless Mobile & Laptop Scrolling) -->
-        <section class="cc-preview-col" aria-label="Live Card Preview">
-          <div class="cc-canvas-wrap" id="ccCanvasWrap">
-            <canvas id="ccCanvas" width="1080" height="1920"></canvas>
-          </div>
-          <div class="cc-actions">
-            <button type="button" class="cc-btn cc-btn--primary" id="ccDownloadBtn">⬇️ Download PNG</button>
-            <button type="button" class="cc-btn cc-btn--wa" id="ccWaBtn">💬 WhatsApp</button>
-            <button type="button" class="cc-btn cc-btn--reel" id="ccReelBtn">🎬 Make Reel with Song</button>
-          </div>
-          <p class="cc-status" id="ccStatus"></p>
-        </section>
+      <!-- Compact Picker & Customization Bar -->
+      <section class="cc-toolbar" id="ccToolbar" aria-label="Customize all 3 cards">
+        <div class="cc-field">
+          <label for="ccMemberSelect">Family Member (Auto-Tailors Design)</label>
+          <select id="ccMemberSelect"></select>
+        </div>
+        <div class="cc-field">
+          <label for="ccNameInput">Recipient Name</label>
+          <input type="text" id="ccNameInput" value="Divyasree" />
+        </div>
+        <div class="cc-field">
+          <label for="ccHeadlineInput">Headline (English)</label>
+          <input type="text" id="ccHeadlineInput" value="Happy Birthday" />
+        </div>
+        <div class="cc-field">
+          <label for="ccTeInput">Telugu Wish (తెలుగు)</label>
+          <input type="text" id="ccTeInput" value="జన్మదిన శుభాకాంక్షలు!" />
+        </div>
+        <div class="cc-field" style="grid-column: 1 / -1;">
+          <label for="ccWishInput">Personal Message</label>
+          <textarea id="ccWishInput">May your days bloom with joy, success, laughter &amp; bright dreams!</textarea>
+        </div>
 
-        <!-- Right: Fast, Clean Studio Controls -->
-        <section class="cc-controls" aria-label="Card Customization Controls">
-          <!-- 1. Event & 6 Luxury Templates -->
-          <div class="cc-panel">
-            <h2>1. Event &amp; Template</h2>
-            <div class="cc-pills">
-              <button type="button" class="cc-pill active" data-cc-event="birthday">🎂 Birthday</button>
-              <button type="button" class="cc-pill" data-cc-event="anniversary">💍 Anniversary</button>
-              <button type="button" class="cc-pill" data-cc-event="festival">🪔 Festival</button>
-              <button type="button" class="cc-pill" data-cc-event="ceremony">🙏 Ceremony</button>
-            </div>
-            <div class="cc-tpl-grid" id="ccTplGrid"></div>
+        <div class="cc-type-row">
+          <div class="cc-pills" role="group" aria-label="Person Type Style">
+            <button type="button" class="cc-pill active" data-cc-ptype="young">🌿 Young Adult</button>
+            <button type="button" class="cc-pill" data-cc-ptype="kids">🎈 Kids</button>
+            <button type="button" class="cc-pill" data-cc-ptype="couple">💍 Couple</button>
+            <button type="button" class="cc-pill" data-cc-ptype="elders">🙏 Elders</button>
+            <button type="button" class="cc-pill" data-cc-ptype="festival">🪔 Festival</button>
           </div>
+          <div class="cc-pills">
+            <input type="file" id="ccFileInput" accept="image/*" hidden />
+            <button type="button" class="cc-upload-btn" id="ccUploadBtn">📸 Upload Photo</button>
+            <button type="button" class="cc-upload-btn" id="ccBgToggleBtn">✂️ Soft Cutout</button>
+          </div>
+        </div>
+      </section>
 
-          <!-- 2. Family Photo Picker + Safe Background Removal -->
-          <div class="cc-panel">
-            <h2>2. Family Photo</h2>
-            <div class="cc-field">
-              <label for="ccMemberSelect">Select Family Member</label>
-              <select id="ccMemberSelect"></select>
-            </div>
-            <div class="cc-photo-row">
-              <input type="file" id="ccFileInput" accept="image/*" hidden />
-              <button type="button" class="cc-photo-btn" id="ccUploadBtn">📸 Upload From Device</button>
-              <button type="button" class="cc-photo-btn" id="ccBgToggleBtn">✂️ Remove Background (OFF)</button>
-            </div>
-            <p class="cc-note" id="ccBgNote">Tip: Soft cutout mode runs smoothly with an 8s safety timeout so phones never freeze.</p>
-            <div class="cc-sliders">
-              <div class="cc-slider">
-                <label for="ccZoom"><span>Zoom</span><span id="ccZoomVal">1.0×</span></label>
-                <input type="range" id="ccZoom" min="0.8" max="2.0" step="0.05" value="1" />
-              </div>
-              <div class="cc-slider">
-                <label for="ccPosY"><span>Vertical Shift</span><span id="ccPosYVal">0%</span></label>
-                <input type="range" id="ccPosY" min="-35" max="35" step="1" value="0" />
-              </div>
-            </div>
+      <!-- Smart 3-Card Variation Showcase -->
+      <section class="cc-three-grid" aria-label="3 Generated Greeting Card Formats">
+        <!-- Format 1: Aesthetic Watercolor Scrapbook -->
+        <article class="cc-card-slot">
+          <div class="cc-slot-head">
+            <strong>1. Watercolor Scrapbook</strong>
+            <span class="cc-slot-badge">4:5 Polaroid</span>
           </div>
+          <div class="cc-canvas-frame">
+            <canvas id="ccCanvas1" width="1080" height="1350"></canvas>
+          </div>
+          <div class="cc-slot-actions">
+            <button type="button" class="cc-act cc-act--edit" data-cc-act="edit:1">✏️ Edit / Photo</button>
+            <button type="button" class="cc-act cc-act--dl" data-cc-act="dl:1">⬇️ Download PNG</button>
+            <button type="button" class="cc-act cc-act--wa" data-cc-act="wa:1">💬 WhatsApp</button>
+            <button type="button" class="cc-act cc-act--reel" data-cc-act="reel:1">🎬 Make Reel</button>
+          </div>
+        </article>
 
-          <!-- 3. Editable Telugu & English Wishes -->
-          <div class="cc-panel">
-            <h2>3. Wishes &amp; Message</h2>
-            <div class="cc-pills" id="ccPresetRow" style="margin-bottom:12px;"></div>
-            <div class="cc-field">
-              <label for="ccNameInput">Recipient Name</label>
-              <input type="text" id="ccNameInput" value="Gangoli" />
-            </div>
-            <div class="cc-field">
-              <label for="ccHeadlineInput">Headline (English)</label>
-              <input type="text" id="ccHeadlineInput" value="Happy Birthday" />
-            </div>
-            <div class="cc-field">
-              <label for="ccTeInput">Telugu Greeting (తెలుగు శుభాకాంక్ష)</label>
-              <input type="text" id="ccTeInput" value="జన్మదిన శుభాకాంక్షలు" />
-            </div>
-            <div class="cc-field">
-              <label for="ccWishInput">Wish Message</label>
-              <textarea id="ccWishInput">Wishing you endless joy, great health &amp; bright smiles all year long!</textarea>
-            </div>
+        <!-- Format 2: Editorial Left-Side Cutout + Gold & Florals -->
+        <article class="cc-card-slot">
+          <div class="cc-slot-head">
+            <strong>2. Editorial Cutout Split</strong>
+            <span class="cc-slot-badge">4:3 Luxury</span>
           </div>
-        </section>
-      </div>
+          <div class="cc-canvas-frame">
+            <canvas id="ccCanvas2" width="1200" height="900"></canvas>
+          </div>
+          <div class="cc-slot-actions">
+            <button type="button" class="cc-act cc-act--edit" data-cc-act="edit:2">✏️ Edit / Photo</button>
+            <button type="button" class="cc-act cc-act--dl" data-cc-act="dl:2">⬇️ Download PNG</button>
+            <button type="button" class="cc-act cc-act--wa" data-cc-act="wa:2">💬 WhatsApp</button>
+            <button type="button" class="cc-act cc-act--reel" data-cc-act="reel:2">🎬 Make Reel</button>
+          </div>
+        </article>
+
+        <!-- Format 3: Modern Arch Spotlight Frame -->
+        <article class="cc-card-slot">
+          <div class="cc-slot-head">
+            <strong>3. Arch Spotlight Frame</strong>
+            <span class="cc-slot-badge">9:16 Status</span>
+          </div>
+          <div class="cc-canvas-frame">
+            <canvas id="ccCanvas3" width="1080" height="1920"></canvas>
+          </div>
+          <div class="cc-slot-actions">
+            <button type="button" class="cc-act cc-act--edit" data-cc-act="edit:3">✏️ Edit / Photo</button>
+            <button type="button" class="cc-act cc-act--dl" data-cc-act="dl:3">⬇️ Download PNG</button>
+            <button type="button" class="cc-act cc-act--wa" data-cc-act="wa:3">💬 WhatsApp</button>
+            <button type="button" class="cc-act cc-act--reel" data-cc-act="reel:3">🎬 Make Reel</button>
+          </div>
+        </article>
+      </section>
+
+      <p class="cc-status" id="ccStatus"></p>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
