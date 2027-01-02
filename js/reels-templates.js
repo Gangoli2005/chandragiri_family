@@ -8,66 +8,93 @@
 (function () {
   "use strict";
 
-  const TEMPLATES = [
-    // ==================== BIRTHDAY (10) ====================
-    { id: "bday-01", name: "Golden Birthday Pop", cat: "birthday", emoji: "🎂", slots: 4, duration: 15, motion: "kenburns-in", transition: "cross-dissolve", particle: "confetti", filter: "saturate(1.22) brightness(1.06)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#9d174d,#d97706)" },
-    { id: "bday-02", name: "Confetti Beat Drop", cat: "birthday", emoji: "🎉", slots: 6, duration: 18, motion: "beat-pulse", transition: "white-flash", particle: "confetti", filter: "contrast(1.12) saturate(1.3)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#db2777,#7c3aed)" },
-    { id: "bday-03", name: "Balloon Zoom Reveal", cat: "birthday", emoji: "🎈", slots: 5, duration: 18, motion: "zoom-out", transition: "push-up", particle: "sparkles", filter: "brightness(1.08) saturate(1.18)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#2563eb,#ec4899)" },
-    { id: "bday-04", name: "Polaroid Cake Story", cat: "birthday", emoji: "🍰", slots: 5, duration: 20, motion: "polaroid", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.14) brightness(1.06)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#b45309,#f43f5e)" },
-    { id: "bday-05", name: "Twin Party Collage", cat: "birthday", emoji: "🥳", slots: 6, duration: 18, motion: "collage-2", transition: "push-left", particle: "confetti", filter: "saturate(1.28)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#0891b2,#f59e0b)" },
-    { id: "bday-06", name: "Candlelight Glow", cat: "birthday", emoji: "🕯️", slots: 4, duration: 16, motion: "pan-diag", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.22) brightness(1.05)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#78350f,#fbbf24)" },
-    { id: "bday-07", name: "Happy Spin Reels", cat: "birthday", emoji: "🎁", slots: 6, duration: 18, motion: "spin-tilt", transition: "white-flash", particle: "confetti", filter: "contrast(1.1) saturate(1.25)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#be123c,#f59e0b)" },
-    { id: "bday-08", name: "Kids Joy Montage", cat: "birthday", emoji: "🧁", slots: 8, duration: 24, motion: "beat-pulse", transition: "push-right", particle: "confetti", filter: "brightness(1.08) saturate(1.3)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#0ea5e9,#10b981)" },
-    { id: "bday-09", name: "Royal Milestone Gold", cat: "birthday", emoji: "👑", slots: 5, duration: 20, motion: "kenburns-in", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.18) contrast(1.08) saturate(1.15)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#451a03,#d97706)" },
-    { id: "bday-10", name: "Birthday Wishes Slide", cat: "birthday", emoji: "💖", slots: 6, duration: 20, motion: "pan-left", transition: "push-down", particle: "petals", filter: "brightness(1.06) saturate(1.18)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#9f1239,#fb7185)" },
+  const TEMPLATES_40 = [
+    // ==================== CATEGORY A: TRENDING BEAT-SYNC & DYNAMIC MOTION (1–10) ====================
+    { id: "tr-01", name: "Beat-Drop Velocity Punch", cat: "memories", emoji: "⚡", slots: 6, duration: 15, motion: "beat-punch", transition: "white-flash", particle: "none", filter: "contrast(1.2) saturate(1.26)", defaultTrack: "festival", grad: "linear-gradient(135deg,#0f172a,#ef4444)" },
+    { id: "tr-02", name: "3D Cube Spin Transition", cat: "memories", emoji: "🧊", slots: 6, duration: 18, motion: "cube-spin", transition: "white-flash", particle: "sparkles", filter: "contrast(1.12) saturate(1.2)", defaultTrack: "festival", grad: "linear-gradient(135deg,#1e1b4b,#38bdf8)" },
+    { id: "tr-03", name: "Elastic Bounce Zoom-Out", cat: "memories", emoji: "🎯", slots: 5, duration: 15, motion: "elastic-out", transition: "cross-dissolve", particle: "none", filter: "contrast(1.14) saturate(1.18)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#312e81,#ec4899)" },
+    { id: "tr-04", name: "Whip-Pan Motion Blur", cat: "memories", emoji: "💨", slots: 6, duration: 16, motion: "whip-pan", transition: "push-left", particle: "none", filter: "contrast(1.16) saturate(1.24)", defaultTrack: "festival", grad: "linear-gradient(135deg,#0f4c5c,#f97316)" },
+    { id: "tr-05", name: "Rhythmic Pendulum Tilt", cat: "memories", emoji: "🕰️", slots: 5, duration: 18, motion: "pendulum-tilt", transition: "cross-dissolve", particle: "sparkles", filter: "brightness(1.06) saturate(1.18)", defaultTrack: "memories", grad: "linear-gradient(135deg,#334155,#f59e0b)" },
+    { id: "tr-06", name: "Glitch & RGB Split Flash", cat: "memories", emoji: "📺", slots: 8, duration: 14, motion: "rgb-glitch", transition: "white-flash", particle: "none", filter: "contrast(1.28) saturate(1.35)", defaultTrack: "festival", grad: "linear-gradient(135deg,#020617,#e11d48)" },
+    { id: "tr-07", name: "Spiral Vortex Zoom", cat: "memories", emoji: "🌀", slots: 6, duration: 18, motion: "spiral-zoom", transition: "white-flash", particle: "sparkles", filter: "contrast(1.14) saturate(1.25)", defaultTrack: "festival", grad: "linear-gradient(135deg,#4c1d95,#06b6d4)" },
+    { id: "tr-08", name: "Split-Screen Dual Slide", cat: "memories", emoji: "◫", slots: 6, duration: 18, motion: "split-dual", transition: "push-up", particle: "none", filter: "contrast(1.1) saturate(1.2)", defaultTrack: "memories", grad: "linear-gradient(135deg,#065f46,#eab308)" },
+    { id: "tr-09", name: "Heartbeat Double-Pulse", cat: "memories", emoji: "💓", slots: 5, duration: 15, motion: "heartbeat", transition: "cross-dissolve", particle: "hearts", filter: "brightness(1.06) saturate(1.22)", defaultTrack: "memories", grad: "linear-gradient(135deg,#881337,#fb7185)" },
+    { id: "tr-10", name: "Film Strip Reel Scroll", cat: "memories", emoji: "🎞️", slots: 6, duration: 20, motion: "film-strip", transition: "push-down", particle: "none", filter: "sepia(0.28) contrast(1.15)", defaultTrack: "memories", grad: "linear-gradient(135deg,#292524,#d97706)" },
 
-    // ==================== WEDDING & ANNIVERSARY (10) ====================
-    { id: "wed-01", name: "Shubha Muhurtham", cat: "wedding", emoji: "💍", slots: 6, duration: 24, motion: "kenburns-in", transition: "cross-dissolve", particle: "petals", filter: "sepia(0.24) saturate(1.28) brightness(1.05)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#7c2d12,#d97706)" },
-    { id: "wed-02", name: "Rose Petals Romance", cat: "wedding", emoji: "🌹", slots: 5, duration: 20, motion: "zoom-out", transition: "cross-dissolve", particle: "petals", filter: "brightness(1.06) saturate(1.2)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#881337,#e11d48)" },
-    { id: "wed-03", name: "Royal Pelli Frame", cat: "wedding", emoji: "👰", slots: 6, duration: 24, motion: "polaroid", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.2) contrast(1.08)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#701a75,#d97706)" },
-    { id: "wed-04", name: "Anniversary Duet", cat: "wedding", emoji: "💕", slots: 6, duration: 20, motion: "collage-2", transition: "white-flash", particle: "petals", filter: "brightness(1.06) saturate(1.15)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#9d174d,#fb7185)" },
-    { id: "wed-05", name: "Mangalyam Sparkle", cat: "wedding", emoji: "✨", slots: 4, duration: 16, motion: "pan-diag", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.28) saturate(1.3) brightness(1.06)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#92400e,#fbbf24)" },
-    { id: "wed-06", name: "Forever Couple Sway", cat: "wedding", emoji: "💑", slots: 5, duration: 20, motion: "spin-tilt", transition: "cross-dissolve", particle: "petals", filter: "brightness(1.07) contrast(1.04)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#be185d,#b45309)" },
-    { id: "wed-07", name: "Silver Jubilee Film", cat: "wedding", emoji: "🥂", slots: 8, duration: 28, motion: "pan-right", transition: "push-left", particle: "sparkles", filter: "sepia(0.18) contrast(1.1)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#334155,#d97706)" },
-    { id: "wed-08", name: "Golden Vows Beat", cat: "wedding", emoji: "💛", slots: 6, duration: 20, motion: "beat-pulse", transition: "white-flash", particle: "sparkles", filter: "saturate(1.22) brightness(1.05)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#713f12,#eab308)" },
-    { id: "wed-09", name: "Blessings & Garlands", cat: "wedding", emoji: "🌸", slots: 5, duration: 20, motion: "kenburns-in", transition: "push-up", particle: "marigold", filter: "sepia(0.18) saturate(1.26)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#9a3412,#f472b6)" },
-    { id: "wed-10", name: "Mandapam Cinema", cat: "wedding", emoji: "🎊", slots: 8, duration: 30, motion: "pan-left", transition: "cross-dissolve", particle: "petals", filter: "contrast(1.12) saturate(1.2)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#7c2d12,#be185d)" },
+    // ==================== CATEGORY B: BIRTHDAY & MILESTONE CELEBRATIONS (11–20) ====================
+    { id: "bd-11", name: "Golden Confetti Ken Burns", cat: "birthday", emoji: "🎂", slots: 5, duration: 18, motion: "kenburns-in", transition: "cross-dissolve", particle: "confetti", filter: "saturate(1.22) brightness(1.06)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#9d174d,#d97706)" },
+    { id: "bd-12", name: "3D Polaroid Drop-In", cat: "birthday", emoji: "📷", slots: 5, duration: 20, motion: "polaroid", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.12) brightness(1.06)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#b45309,#f43f5e)" },
+    { id: "bd-13", name: "Neon Glow Frame Pulse", cat: "birthday", emoji: "💜", slots: 6, duration: 18, motion: "neon-pulse", transition: "white-flash", particle: "sparkles", filter: "contrast(1.15) saturate(1.3)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#581c87,#ec4899)" },
+    { id: "bd-14", name: "Balloon Rise Reveal", cat: "birthday", emoji: "🎈", slots: 5, duration: 18, motion: "balloon-rise", transition: "push-up", particle: "balloons", filter: "brightness(1.08) saturate(1.22)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#2563eb,#f472b6)" },
+    { id: "bd-15", name: "Spotlight Iris Wipe", cat: "birthday", emoji: "🔦", slots: 5, duration: 18, motion: "iris-wipe", transition: "cross-dissolve", particle: "sparkles", filter: "contrast(1.14) saturate(1.2)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#0f172a,#f59e0b)" },
+    { id: "bd-16", name: "Scrapbook Page Flip", cat: "birthday", emoji: "📖", slots: 6, duration: 20, motion: "page-flip", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.16) brightness(1.05)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#78350f,#fb7185)" },
+    { id: "bd-17", name: "Sparkler Bokeh Zoom", cat: "birthday", emoji: "✨", slots: 5, duration: 18, motion: "pan-diag", transition: "cross-dissolve", particle: "sparkles", filter: "brightness(1.08) saturate(1.25)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#451a03,#fbbf24)" },
+    { id: "bd-18", name: "Collage Grid Pop-In", cat: "birthday", emoji: "🧩", slots: 4, duration: 16, motion: "collage-2x2", transition: "white-flash", particle: "confetti", filter: "saturate(1.24)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#0891b2,#f59e0b)" },
+    { id: "bd-19", name: "Starburst Flash Cut", cat: "birthday", emoji: "🌟", slots: 6, duration: 16, motion: "starburst", transition: "white-flash", particle: "sparkles", filter: "contrast(1.15) saturate(1.28)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#be123c,#eab308)" },
+    { id: "bd-20", name: "Velvet Curtain Reveal", cat: "birthday", emoji: "🎭", slots: 5, duration: 20, motion: "velvet-curtain", transition: "cross-dissolve", particle: "sparkles", filter: "contrast(1.1) saturate(1.2)", defaultTrack: "birthday", grad: "linear-gradient(135deg,#5c162e,#d4962a)" },
 
-    // ==================== TELUGU FESTIVALS (10) ====================
-    { id: "fest-01", name: "Sankranti Muggu Joy", cat: "festival", emoji: "🪁", slots: 6, duration: 20, motion: "kenburns-in", transition: "push-up", particle: "marigold", filter: "saturate(1.38) brightness(1.05)", defaultTrack: "festival", grad: "linear-gradient(135deg,#c2410c,#f59e0b)" },
-    { id: "fest-02", name: "Diwali Diya Glow", cat: "festival", emoji: "🪔", slots: 5, duration: 18, motion: "zoom-out", transition: "cross-dissolve", particle: "sparkles", filter: "contrast(1.14) saturate(1.3) brightness(1.06)", defaultTrack: "festival", grad: "linear-gradient(135deg,#451a03,#ea580c)" },
-    { id: "fest-03", name: "Ugadi Pachadi Colors", cat: "festival", emoji: "🌿", slots: 6, duration: 20, motion: "pan-diag", transition: "push-left", particle: "marigold", filter: "saturate(1.32) brightness(1.06)", defaultTrack: "festival", grad: "linear-gradient(135deg,#15803d,#d97706)" },
-    { id: "fest-04", name: "Dussehra Shakti Beat", cat: "festival", emoji: "🔥", slots: 6, duration: 18, motion: "beat-pulse", transition: "white-flash", particle: "sparkles", filter: "contrast(1.18) saturate(1.35)", defaultTrack: "festival", grad: "linear-gradient(135deg,#991b1b,#f59e0b)" },
-    { id: "fest-05", name: "Vinayaka Chavithi", cat: "festival", emoji: "🙏", slots: 5, duration: 20, motion: "polaroid", transition: "cross-dissolve", particle: "marigold", filter: "sepia(0.18) saturate(1.25)", defaultTrack: "carnatic", grad: "linear-gradient(135deg,#9a3412,#fbbf24)" },
-    { id: "fest-06", name: "Temple Bell Montage", cat: "festival", emoji: "🔔", slots: 6, duration: 22, motion: "pan-right", transition: "cross-dissolve", particle: "petals", filter: "sepia(0.24) contrast(1.08)", defaultTrack: "carnatic", grad: "linear-gradient(135deg,#7c2d12,#0f4c5c)" },
-    { id: "fest-07", name: "Bathukamma Blooms", cat: "festival", emoji: "🌼", slots: 6, duration: 20, motion: "spin-tilt", transition: "push-right", particle: "petals", filter: "saturate(1.42) brightness(1.05)", defaultTrack: "festival", grad: "linear-gradient(135deg,#be123c,#eab308)" },
-    { id: "fest-08", name: "Pongal Harvest Split", cat: "festival", emoji: "🌾", slots: 6, duration: 18, motion: "collage-2", transition: "push-down", particle: "marigold", filter: "saturate(1.3)", defaultTrack: "festival", grad: "linear-gradient(135deg,#a16207,#16a34a)" },
-    { id: "fest-09", name: "Festival Lights Flash", cat: "festival", emoji: "✨", slots: 8, duration: 24, motion: "beat-pulse", transition: "white-flash", particle: "sparkles", filter: "contrast(1.16) brightness(1.08)", defaultTrack: "festival", grad: "linear-gradient(135deg,#1e3a8a,#f59e0b)" },
-    { id: "fest-10", name: "Varalakshmi Blessings", cat: "festival", emoji: "🪷", slots: 5, duration: 20, motion: "kenburns-in", transition: "cross-dissolve", particle: "marigold", filter: "sepia(0.2) saturate(1.22) brightness(1.06)", defaultTrack: "carnatic", grad: "linear-gradient(135deg,#831843,#d97706)" },
+    // ==================== CATEGORY C: WEDDING & ANNIVERSARY ROMANCE (21–30) ====================
+    { id: "wd-21", name: "Rose Petal Drift Dissolve", cat: "wedding", emoji: "🌹", slots: 6, duration: 22, motion: "kenburns-in", transition: "cross-dissolve", particle: "petals", filter: "brightness(1.06) saturate(1.22)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#881337,#e11d48)" },
+    { id: "wd-22", name: "Golden Ring Light Leak", cat: "wedding", emoji: "💍", slots: 5, duration: 20, motion: "light-leak", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.22) saturate(1.26)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#7c2d12,#f59e0b)" },
+    { id: "wd-23", name: "Floating Heart Bokeh", cat: "wedding", emoji: "💕", slots: 5, duration: 20, motion: "pan-diag", transition: "cross-dissolve", particle: "hearts", filter: "brightness(1.08) saturate(1.2)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#9d174d,#fb7185)" },
+    { id: "wd-24", name: "Royal Arch Frame Zoom", cat: "wedding", emoji: "👑", slots: 5, duration: 20, motion: "royal-arch", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.18) contrast(1.08)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#5c162e,#d4962a)" },
+    { id: "wd-25", name: "Silk Ribbon Wave Wipe", cat: "wedding", emoji: "🎀", slots: 6, duration: 22, motion: "silk-wave", transition: "push-left", particle: "petals", filter: "sepia(0.15) brightness(1.06)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#9a3412,#f9a8d4)" },
+    { id: "wd-26", name: "Mirror Reflection Duo", cat: "wedding", emoji: "🪞", slots: 5, duration: 20, motion: "mirror-duo", transition: "cross-dissolve", particle: "sparkles", filter: "contrast(1.08) saturate(1.18)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#1e3a5f,#d97706)" },
+    { id: "wd-27", name: "Vintage Sepia-to-Color", cat: "wedding", emoji: "🕊️", slots: 5, duration: 22, motion: "sepia-bloom", transition: "cross-dissolve", particle: "sparkles", filter: "contrast(1.06)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#44403c,#d4962a)" },
+    { id: "wd-28", name: "Side-by-Side Couple Merge", cat: "wedding", emoji: "💑", slots: 6, duration: 20, motion: "couple-merge", transition: "white-flash", particle: "hearts", filter: "brightness(1.06) saturate(1.2)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#be185d,#b45309)" },
+    { id: "wd-29", name: "Candlelight Warmth Shimmer", cat: "wedding", emoji: "🕯️", slots: 5, duration: 20, motion: "candle-glow", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.24) brightness(1.07)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#78350f,#fbbf24)" },
+    { id: "wd-30", name: "Floral Wreath Zoom-Out", cat: "wedding", emoji: "💐", slots: 5, duration: 20, motion: "floral-wreath", transition: "cross-dissolve", particle: "petals", filter: "brightness(1.06) saturate(1.24)", defaultTrack: "wedding", grad: "linear-gradient(135deg,#065f46,#f472b6)" },
 
-    // ==================== FAMILY MEMORIES & TRENDING BEAT-SYNC (10) ====================
-    { id: "mem-01", name: "Trending Beat Cut", cat: "memories", emoji: "⚡", slots: 8, duration: 16, motion: "beat-pulse", transition: "white-flash", particle: "none", filter: "contrast(1.18) saturate(1.22)", defaultTrack: "festival", grad: "linear-gradient(135deg,#0f172a,#ef4444)" },
-    { id: "mem-02", name: "Warm Family Reunion", cat: "memories", emoji: "👨‍👩‍👧‍👦", slots: 6, duration: 22, motion: "kenburns-in", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.14) brightness(1.06)", defaultTrack: "memories", grad: "linear-gradient(135deg,#0f4c5c,#d97706)" },
-    { id: "mem-03", name: "Vintage Film Roll", cat: "memories", emoji: "🎞️", slots: 6, duration: 24, motion: "pan-left", transition: "push-left", particle: "none", filter: "sepia(0.45) contrast(1.12)", defaultTrack: "memories", grad: "linear-gradient(135deg,#292524,#b45309)" },
-    { id: "mem-04", name: "Polaroid Scrapbook", cat: "memories", emoji: "📷", slots: 5, duration: 20, motion: "polaroid", transition: "cross-dissolve", particle: "sparkles", filter: "brightness(1.04) saturate(1.12)", defaultTrack: "memories", grad: "linear-gradient(135deg,#1e3a5f,#d97706)" },
-    { id: "mem-05", name: "Cinematic Zoom Out", cat: "memories", emoji: "🎬", slots: 5, duration: 18, motion: "zoom-out", transition: "white-flash", particle: "none", filter: "contrast(1.2) saturate(0.92)", defaultTrack: "memories", grad: "linear-gradient(135deg,#0f172a,#0284c7)" },
-    { id: "mem-06", name: "Duo Collage Memories", cat: "memories", emoji: "🖼️", slots: 6, duration: 20, motion: "collage-2", transition: "push-up", particle: "sparkles", filter: "saturate(1.16) brightness(1.04)", defaultTrack: "memories", grad: "linear-gradient(135deg,#065f46,#d97706)" },
-    { id: "mem-07", name: "Classic B&W Tribute", cat: "memories", emoji: "🖤", slots: 5, duration: 22, motion: "kenburns-in", transition: "cross-dissolve", particle: "none", filter: "grayscale(1) contrast(1.25)", defaultTrack: "memories", grad: "linear-gradient(135deg,#111827,#475569)" },
-    { id: "mem-08", name: "Road Trip Sway", cat: "memories", emoji: "🚗", slots: 6, duration: 18, motion: "spin-tilt", transition: "push-right", particle: "none", filter: "contrast(1.14) saturate(1.28)", defaultTrack: "festival", grad: "linear-gradient(135deg,#0369a1,#10b981)" },
-    { id: "mem-09", name: "Golden Hour Drift", cat: "memories", emoji: "🌅", slots: 5, duration: 20, motion: "pan-diag", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.24) saturate(1.26) brightness(1.06)", defaultTrack: "memories", grad: "linear-gradient(135deg,#9a3412,#ec4899)" },
-    { id: "mem-10", name: "Speed Flash Recap", cat: "memories", emoji: "🔥", slots: 8, duration: 15, motion: "beat-pulse", transition: "white-flash", particle: "confetti", filter: "contrast(1.15) saturate(1.3)", defaultTrack: "festival", grad: "linear-gradient(135deg,#4c1d95,#f97316)" },
+    // ==================== CATEGORY D: TELUGU FESTIVALS & FAMILY HERITAGE (31–40) ====================
+    { id: "fs-31", name: "Marigold Garland Shower", cat: "festival", emoji: "🌼", slots: 6, duration: 20, motion: "kenburns-in", transition: "push-up", particle: "marigold", filter: "saturate(1.36) brightness(1.05)", defaultTrack: "festival", grad: "linear-gradient(135deg,#c2410c,#f59e0b)" },
+    { id: "fs-32", name: "Glowing Diya Light Sweep", cat: "festival", emoji: "🪔", slots: 5, duration: 18, motion: "diya-sweep", transition: "cross-dissolve", particle: "sparkles", filter: "contrast(1.14) saturate(1.3)", defaultTrack: "festival", grad: "linear-gradient(135deg,#451a03,#ea580c)" },
+    { id: "fs-33", name: "Temple Gold Mandala Spin", cat: "festival", emoji: "🪷", slots: 5, duration: 22, motion: "mandala-spin", transition: "cross-dissolve", particle: "marigold", filter: "sepia(0.2) saturate(1.26)", defaultTrack: "carnatic", grad: "linear-gradient(135deg,#7c2d12,#d4962a)" },
+    { id: "fs-34", name: "Sankranti Kite & Sky Glide", cat: "festival", emoji: "🪁", slots: 6, duration: 20, motion: "pan-diag", transition: "push-up", particle: "kites", filter: "saturate(1.32) brightness(1.08)", defaultTrack: "festival", grad: "linear-gradient(135deg,#0284c7,#f59e0b)" },
+    { id: "fs-35", name: "Royal Ivory Editorial", cat: "festival", emoji: "📜", slots: 5, duration: 20, motion: "ivory-editorial", transition: "push-left", particle: "sparkles", filter: "sepia(0.14) contrast(1.08)", defaultTrack: "carnatic", grad: "linear-gradient(135deg,#5c162e,#ead0a2)" },
+    { id: "fs-36", name: "3-Generation Stack Panels", cat: "festival", emoji: "👨‍👩‍👧‍👦", slots: 6, duration: 22, motion: "stack-3panel", transition: "push-down", particle: "sparkles", filter: "saturate(1.18) brightness(1.05)", defaultTrack: "memories", grad: "linear-gradient(135deg,#0f4c5c,#d97706)" },
+    { id: "fs-37", name: "Sunrise Golden Hour Pan", cat: "festival", emoji: "🌅", slots: 5, duration: 20, motion: "golden-hour", transition: "cross-dissolve", particle: "sparkles", filter: "sepia(0.22) saturate(1.28)", defaultTrack: "carnatic", grad: "linear-gradient(135deg,#9a3412,#fde047)" },
+    { id: "fs-38", name: "Traditional Toran Reveal", cat: "festival", emoji: "🌿", slots: 5, duration: 20, motion: "toran-reveal", transition: "cross-dissolve", particle: "marigold", filter: "saturate(1.3) brightness(1.06)", defaultTrack: "festival", grad: "linear-gradient(135deg,#15803d,#f59e0b)" },
+    { id: "fs-39", name: "Fireworks Celebration Burst", cat: "festival", emoji: "🎆", slots: 6, duration: 18, motion: "beat-punch", transition: "white-flash", particle: "fireworks", filter: "contrast(1.18) saturate(1.34)", defaultTrack: "festival", grad: "linear-gradient(135deg,#0f172a,#d97706)" },
+    { id: "fs-40", name: "Grand Finale Mosaic Zoom", cat: "festival", emoji: "🖼️", slots: 6, duration: 20, motion: "mosaic-zoom", transition: "white-flash", particle: "sparkles", filter: "contrast(1.12) saturate(1.22)", defaultTrack: "festival", grad: "linear-gradient(135deg,#3b0764,#f59e0b)" },
   ];
+  const TEMPLATES = TEMPLATES_40;
 
   const MOTION_LABELS = {
+    "beat-punch": "Velocity Beat Punch",
+    "cube-spin": "3D Cube Spin",
+    "elastic-out": "Elastic Zoom-Out",
+    "whip-pan": "Whip-Pan Blur",
+    "pendulum-tilt": "Pendulum Tilt",
+    "rgb-glitch": "RGB Glitch Flash",
+    "spiral-zoom": "Spiral Vortex Zoom",
+    "split-dual": "Dual Split Slide",
+    "heartbeat": "Heartbeat Pulse",
+    "film-strip": "Film Strip Scroll",
     "kenburns-in": "Ken Burns Zoom",
-    "zoom-out": "Zoom Out Reveal",
-    "pan-left": "Pan Left",
-    "pan-right": "Pan Right",
-    "pan-diag": "3D Diagonal Drift",
-    "beat-pulse": "Beat-Drop Pulse",
-    "spin-tilt": "Spin / Tilt Sway",
-    "collage-2": "Split Collage",
-    "polaroid": "Gold Polaroid",
+    "polaroid": "3D Polaroid Drop",
+    "neon-pulse": "Neon Glow Pulse",
+    "balloon-rise": "Balloon Rise",
+    "iris-wipe": "Spotlight Iris",
+    "page-flip": "Scrapbook Page Flip",
+    "pan-diag": "Sparkler Bokeh Pan",
+    "collage-2x2": "2×2 Collage Pop",
+    "starburst": "Starburst Flash",
+    "velvet-curtain": "Velvet Curtain",
+    "light-leak": "Golden Light Leak",
+    "royal-arch": "Royal Arch Frame",
+    "silk-wave": "Silk Wave Wipe",
+    "mirror-duo": "Mirror Reflection",
+    "sepia-bloom": "Sepia-to-Color",
+    "couple-merge": "Couple Merge",
+    "candle-glow": "Candlelight Glow",
+    "floral-wreath": "Floral Wreath",
+    "diya-sweep": "Diya Light Sweep",
+    "mandala-spin": "Gold Mandala Spin",
+    "ivory-editorial": "Ivory Editorial",
+    "stack-3panel": "3-Panel Stack",
+    "golden-hour": "Golden Hour Pan",
+    "toran-reveal": "Toran Frame Reveal",
+    "mosaic-zoom": "Mosaic Finale",
   };
 
   const SYNTH_MELODIES = {
@@ -119,11 +146,21 @@
     "assets/cover-all-together.jpg",
     "assets/hero-banner.jpg",
     "assets/cover-radha-balaji.jpg",
+    "assets/cards/bday-1-royal-blue-gold.jpg",
     "assets/cover-kalyani-seenu.jpg",
+    "assets/cards/bday-2-rose-pink-gold.jpg",
     "assets/cover-venky-kalavathi.jpg",
+    "assets/cards/card-festival.jpg",
     "assets/cover-nandini-anandh.jpg",
+    "assets/cards/bday-3-emerald-gold.jpg",
     "assets/cover-kumari-ashok.jpg",
+    "assets/cards/card-anniversary.jpg",
+    "assets/cover-kanaka-subramanyam.jpg",
+    "assets/cards/bday-4-purple-lavender.jpg",
     "assets/family-founders.jpg",
+    "assets/cards/bday-5-marigold-festive.jpg",
+    "assets/cards/card-birthday.jpg",
+    "assets/cards/card-welcome.jpg",
   ];
 
   let previewObs = null;
@@ -137,7 +174,17 @@
       const p1 = SAMPLE_PHOTOS[idx % SAMPLE_PHOTOS.length];
       const p2 = SAMPLE_PHOTOS[(idx + 2) % SAMPLE_PHOTOS.length];
       const motionCls = `rt-mot-${t.motion || "zoom-in"}`;
-      const particleSym = t.particle === "confetti" ? "🎉" : t.particle === "petals" ? "🌸" : t.particle === "sparkles" ? "✨" : "";
+      const particleMap = {
+        confetti: "🎉",
+        petals: "🌸",
+        sparkles: "✨",
+        marigold: "🌼",
+        hearts: "❤️",
+        balloons: "🎈",
+        kites: "🪁",
+        fireworks: "🎆",
+      };
+      const particleSym = particleMap[t.particle] || "";
       return `
       <article class="rt-card" data-rt-open="${t.id}">
         <div class="rt-thumb rt-thumb--live ${motionCls}">
@@ -244,20 +291,115 @@
       ctx.textAlign = "center";
       ctx.fillText(tpl.name, 0, ch * 0.31);
       ctx.restore();
-    } else if (m === "collage-2" && nextImg) {
-      drawCoverImg(ctx, img, 0, 0, cw, ch / 2 - 4, 1.06 + localP * 0.12, -0.3 + localP * 0.6, 0);
-      drawCoverImg(ctx, nextImg, 0, ch / 2 + 4, cw, ch / 2 - 4, 1.18 - localP * 0.12, 0.3 - localP * 0.6, 0);
-      ctx.fillStyle = "#fde68a";
-      ctx.fillRect(0, ch / 2 - 4, cw, 8);
+    } else if (m === "split-dual" && nextImg) {
+      const slide = Math.min(1, localP * 2.5);
+      drawCoverImg(ctx, img, (1 - slide) * -cw * 0.4, 0, cw, ch / 2 - 4, 1.1, 0, 0);
+      drawCoverImg(ctx, nextImg, (1 - slide) * cw * 0.4, ch / 2 + 4, cw, ch / 2 - 4, 1.1, 0, 0);
+      ctx.fillStyle = "#fde68a"; ctx.fillRect(0, ch / 2 - 4, cw, 8);
+    } else if (m === "cube-spin" || m === "page-flip") {
+      const angle = Math.min(Math.PI, Math.max(0, (localP - 0.6) / 0.4) * Math.PI);
+      const sx = Math.max(0.08, Math.abs(Math.cos(angle)));
+      const show = angle > Math.PI / 2 && nextImg ? nextImg : img;
+      ctx.translate(cw / 2, ch / 2); ctx.scale(sx, 1);
+      drawCoverImg(ctx, show, -cw / 2, -ch / 2, cw, ch, 1.08, 0, 0);
+    } else if (m === "iris-wipe") {
+      drawCoverImg(ctx, nextImg || img, 0, 0, cw, ch, 1.08, 0, 0);
+      ctx.save(); ctx.beginPath(); ctx.arc(cw / 2, ch / 2, Math.hypot(cw, ch) * 0.55 * Math.min(1, localP * 1.4), 0, Math.PI * 2); ctx.clip();
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.06 + localP * 0.12, 0, 0); ctx.restore();
+    } else if (m === "film-strip") {
+      const offY = -ch * 0.15 + localP * ch * 0.3;
+      ctx.fillStyle = "#09090b"; ctx.fillRect(0, 0, cw, ch);
+      drawCoverImg(ctx, img, 56, offY + 40, cw - 112, ch * 0.48, 1.06, 0, 0);
+      drawCoverImg(ctx, nextImg || img, 56, offY + ch * 0.54, cw - 112, ch * 0.48, 1.06, 0, 0);
+      ctx.fillStyle = "#f59e0b";
+      for (let y = 16; y < ch; y += 54) { ctx.fillRect(14, y, 24, 30); ctx.fillRect(cw - 38, y, 24, 30); }
+    } else if (m === "mirror-duo") {
+      drawCoverImg(ctx, img, 0, 0, cw, ch * 0.55, 1.08 + localP * 0.08, -0.2 + localP * 0.4, 0);
+      ctx.save(); ctx.translate(0, ch); ctx.scale(1, -0.82); ctx.globalAlpha = 0.6;
+      drawCoverImg(ctx, img, 0, 0, cw, ch * 0.55, 1.08 + localP * 0.08, -0.2 + localP * 0.4, 0); ctx.restore();
+    } else if (m === "royal-arch" || m === "toran-reveal" || m === "floral-wreath") {
+      ctx.fillStyle = "#2b0d1b"; ctx.fillRect(0, 0, cw, ch);
+      ctx.save(); ctx.beginPath(); ctx.arc(cw / 2, ch * 0.34, cw * 0.38, Math.PI, 0); ctx.lineTo(cw * 0.88, ch * 0.84); ctx.lineTo(cw * 0.12, ch * 0.84); ctx.closePath();
+      ctx.lineWidth = 10; ctx.strokeStyle = "#f0c060"; ctx.stroke(); ctx.clip();
+      drawCoverImg(ctx, img, cw * 0.12, ch * 0.1, cw * 0.76, ch * 0.76, 1.18 - 0.14 * localP, 0, 0); ctx.restore();
+      if (m === "toran-reveal") { ctx.fillStyle = "#15803d"; for (let x = 20; x < cw; x += 68) { ctx.beginPath(); ctx.ellipse(x, 42, 24, 42, 0, 0, Math.PI * 2); ctx.fill(); } }
+      if (m === "floral-wreath") {
+        ctx.save(); ctx.translate(cw / 2, ch * 0.48);
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2 + globalT * 0.25;
+          const rx = Math.cos(a) * cw * 0.41, ry = Math.sin(a) * ch * 0.36;
+          ctx.fillStyle = i % 2 ? "#f472b6" : "#fde68a";
+          ctx.beginPath(); ctx.arc(rx, ry, 14, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    } else if (m === "balloon-rise") {
+      const lift = (1 - Math.min(1, localP * 1.4)) * ch * 0.22;
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.06 + localP * 0.1, 0, 0.12 - localP * 0.24);
+      const rg = ctx.createLinearGradient(0, ch * 0.7, 0, ch);
+      rg.addColorStop(0, "rgba(244,114,182,0)"); rg.addColorStop(1, "rgba(244,114,182,0.28)");
+      ctx.fillStyle = rg; ctx.fillRect(0, ch * 0.7, cw, ch * 0.3);
+      ctx.save(); ctx.globalAlpha = 0.24;
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = ["#f472b6", "#fbbf24", "#60a5fa", "#a78bfa"][i];
+        ctx.beginPath(); ctx.ellipse(cw * (0.18 + i * 0.22), ch * 0.85 - lift - i * 35, 36, 46, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    } else if (m === "silk-wave") {
+      const waveX = cw * (1 - Math.min(1, localP * 1.35));
+      drawCoverImg(ctx, nextImg || img, 0, 0, cw, ch, 1.06, 0, 0);
+      ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0);
+      for (let y = 0; y <= ch; y += 64) ctx.lineTo(Math.max(0, cw - waveX + Math.sin(y * 0.012 + globalT * 3) * 48), y);
+      ctx.lineTo(0, ch); ctx.closePath(); ctx.clip();
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.12 - 0.06 * localP, 0, 0); ctx.restore();
+    } else if (m === "candle-glow") {
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.08 + 0.08 * localP, 0, -0.08 + 0.16 * localP);
+      const flick = 0.28 + Math.sin(globalT * 7) * 0.08 + Math.sin(globalT * 13) * 0.04;
+      const cg = ctx.createRadialGradient(cw / 2, ch * 0.78, 30, cw / 2, ch * 0.78, ch * 0.65);
+      cg.addColorStop(0, `rgba(253,224,71,${flick.toFixed(2)})`);
+      cg.addColorStop(0.45, `rgba(245,158,11,${(flick * 0.5).toFixed(2)})`);
+      cg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = cg; ctx.fillRect(0, 0, cw, ch);
+    } else if (m === "mandala-spin") {
+      ctx.fillStyle = "#1a0d12"; ctx.fillRect(0, 0, cw, ch);
+      ctx.save(); ctx.translate(cw / 2, ch / 2); ctx.rotate(globalT * 0.4); ctx.strokeStyle = "rgba(240,192,96,0.32)"; ctx.lineWidth = 4;
+      for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.ellipse(0, -210, 42, 120, 0, 0, Math.PI * 2); ctx.stroke(); } ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.arc(cw / 2, ch / 2, cw * 0.37, 0, Math.PI * 2); ctx.clip();
+      drawCoverImg(ctx, img, cw * 0.13, ch / 2 - cw * 0.37, cw * 0.74, cw * 0.74, 1.08 + localP * 0.1, 0, 0); ctx.restore();
+    } else if (m === "collage-2x2" || m === "mosaic-zoom") {
+      const cells = [[0, 0], [cw / 2, 0], [0, ch / 2], [cw / 2, ch / 2]];
+      cells.forEach(([x, y], i) => { const src = (state.photos[i] && state.photos[i].img) || img; drawCoverImg(ctx, src, x + 4, y + 4, cw / 2 - 8, ch / 2 - 8, 1.06 + localP * 0.1, 0, 0); });
+    } else if (m === "couple-merge" && nextImg) {
+      const p = Math.min(1, localP * 2);
+      drawCoverImg(ctx, img, -cw * 0.25 * (1 - p), 0, cw / 2 - 3, ch, 1.1, 0, 0);
+      drawCoverImg(ctx, nextImg, cw / 2 + 3 + cw * 0.25 * (1 - p), 0, cw / 2 - 3, ch, 1.1, 0, 0);
+    } else if (m === "stack-3panel") {
+      for (let i = 0; i < 3; i++) { const src = (state.photos[i] && state.photos[i].img) || img; drawCoverImg(ctx, src, 0, (ch / 3) * i + 3, cw, ch / 3 - 6, 1.06 + localP * 0.08, (i % 2 ? -0.2 : 0.2) * localP, 0); }
+    } else if (m === "velvet-curtain") {
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.16 - 0.14 * localP, 0, 0);
+      const open = Math.min(1, localP * 2.2) * (cw / 2);
+      ctx.fillStyle = "#4a0f22"; ctx.fillRect(0, 0, cw / 2 - open, ch); ctx.fillRect(cw / 2 + open, 0, cw / 2 - open, ch);
+    } else if (m === "sepia-bloom") {
+      ctx.filter = `sepia(${Math.max(0, 1 - localP * 1.4).toFixed(2)}) saturate(${(0.8 + localP * 0.5).toFixed(2)})`;
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.04 + 0.16 * localP, 0, 0);
+    } else if (m === "rgb-glitch") {
+      const shift = Math.sin(globalT * 28) * 10;
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.12, 0, 0);
+      ctx.globalAlpha = 0.28; drawCoverImg(ctx, img, shift, 0, cw, ch, 1.12, 0, 0); ctx.globalAlpha = 1;
+    } else if (m === "neon-pulse") {
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.08 + 0.1 * localP, 0, 0);
+      ctx.strokeStyle = `hsl(${(globalT * 90) % 360},95%,62%)`; ctx.lineWidth = 14 + Math.sin(globalT * 8) * 5; ctx.strokeRect(18, 18, cw - 36, ch - 36);
     } else {
       let zoom = 1.0, px = 0, py = 0, rot = 0;
-      if (m === "kenburns-in") { zoom = 1.0 + 0.25 * localP; px = -0.25 + 0.5 * localP; }
-      else if (m === "zoom-out") { zoom = 1.3 - 0.3 * localP; }
-      else if (m === "pan-left") { zoom = 1.2; px = 0.7 - 1.4 * localP; }
-      else if (m === "pan-right") { zoom = 1.2; px = -0.7 + 1.4 * localP; }
+      if (m === "kenburns-in" || m === "ivory-editorial") { zoom = 1.0 + 0.25 * localP; px = -0.25 + 0.5 * localP; }
+      else if (m === "elastic-out") { zoom = 1.38 - 0.36 * Math.sin(Math.min(1, localP * 1.4) * Math.PI * 0.65); }
+      else if (m === "whip-pan") { zoom = 1.24; px = -0.9 + 1.8 * Math.min(1, localP * 1.8); }
+      else if (m === "pendulum-tilt") { zoom = 1.2; rot = Math.sin(globalT * 2.1) * (6 * Math.PI / 180); }
+      else if (m === "spiral-zoom") { zoom = 1.05 + 0.32 * localP; rot = localP * (12 * Math.PI / 180); }
+      else if (m === "beat-punch") { const beat = Math.abs(Math.sin(globalT * Math.PI * 2.2)); zoom = 1.02 + 0.3 * Math.pow(beat, 3); }
+      else if (m === "heartbeat") { const p = (globalT * 1.4) % 1; zoom = 1.05 + (p < 0.12 || (p > 0.2 && p < 0.32) ? 0.16 : 0); }
       else if (m === "pan-diag") { zoom = 1.24; px = -0.6 + 1.2 * localP; py = -0.6 + 1.2 * localP; }
-      else if (m === "beat-pulse") { const beat = Math.abs(Math.sin(globalT * Math.PI * 1.9)); zoom = 1.06 + 0.16 * beat; }
-      else if (m === "spin-tilt") { zoom = 1.18 + 0.08 * localP; rot = Math.sin(localP * Math.PI * 2) * (4 * Math.PI / 180); }
+      else { zoom = 1.12 + 0.14 * localP; }
 
       if (rot) {
         ctx.translate(cw / 2, ch / 2);
@@ -265,6 +407,11 @@
         drawCoverImg(ctx, img, -cw / 2, -ch / 2, cw, ch, zoom, px, py);
       } else {
         drawCoverImg(ctx, img, 0, 0, cw, ch, zoom, px, py);
+      }
+      if (m === "light-leak" || m === "golden-hour" || m === "diya-sweep" || m === "starburst") {
+        const g = ctx.createRadialGradient(cw * localP, ch * 0.3, 20, cw * localP, ch * 0.3, cw * 0.65);
+        g.addColorStop(0, "rgba(253,230,138,0.45)"); g.addColorStop(1, "rgba(245,158,11,0)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
       }
     }
     ctx.restore();
@@ -303,6 +450,64 @@
         ctx.rotate(t * 3 + p.phase);
         ctx.fillStyle = `hsla(${p.hue},90%,60%,0.88)`;
         ctx.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9);
+        ctx.restore();
+      } else if (type === "hearts") {
+        const hy = ((p.y - t * p.spd * 1.1) + 20) % 1 * ch;
+        const s = p.r * 1.05;
+        ctx.save();
+        ctx.translate(px, hy);
+        ctx.scale(1, 1);
+        ctx.fillStyle = p.phase % 2 > 1 ? "rgba(244,63,94,0.82)" : "rgba(251,113,133,0.78)";
+        ctx.shadowColor = "rgba(244,63,94,0.45)";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.4);
+        ctx.bezierCurveTo(-s, -s * 0.35, -s * 1.05, -s * 1.15, 0, -s * 0.45);
+        ctx.bezierCurveTo(s * 1.05, -s * 1.15, s, -s * 0.35, 0, s * 0.4);
+        ctx.fill();
+        ctx.restore();
+      } else if (type === "balloons") {
+        const by = ((p.y - t * p.spd * 0.9) + 20) % 1 * ch;
+        const br = p.r * 1.35;
+        ctx.save();
+        ctx.translate(px, by);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, br * 1.15); ctx.quadraticCurveTo(6, br * 1.8, -2, br * 2.5); ctx.stroke();
+        ctx.fillStyle = `hsla(${p.hue},85%,62%,0.82)`;
+        ctx.beginPath(); ctx.ellipse(0, 0, br * 0.85, br * 1.15, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.beginPath(); ctx.ellipse(-br * 0.28, -br * 0.38, br * 0.2, br * 0.32, -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (type === "kites") {
+        const kx = ((p.x + t * p.spd * 0.65) + 10) % 1 * cw;
+        const ky = ((p.y - t * p.spd * 0.45 + Math.sin(t * 1.4 + p.phase) * 0.04) + 20) % 1 * ch;
+        const ks = p.r * 1.5;
+        ctx.save();
+        ctx.translate(kx, ky);
+        ctx.rotate(Math.sin(t * 1.8 + p.phase) * 0.22 - 0.15);
+        ctx.fillStyle = `hsla(${p.hue},92%,56%,0.88)`;
+        ctx.beginPath(); ctx.moveTo(0, -ks); ctx.lineTo(ks * 0.78, 0); ctx.lineTo(0, ks); ctx.lineTo(-ks * 0.78, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath(); ctx.moveTo(0, ks); ctx.lineTo(ks * 0.28, ks * 1.38); ctx.lineTo(-ks * 0.28, ks * 1.38); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else if (type === "fireworks") {
+        const idx = Math.floor(p.phase * 10);
+        if (idx % 4 !== 0) continue;
+        const cycle = (t * 0.8 + p.phase) % 1;
+        const cx = p.x * cw, cy = (0.12 + p.y * 0.55) * ch;
+        const maxR = 45 + p.r * 8;
+        const alpha = Math.max(0, 1 - cycle);
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let ray = 0; ray < 10; ray++) {
+          const ang = (ray / 10) * Math.PI * 2;
+          const dist = cycle * maxR;
+          ctx.fillStyle = `hsla(${(p.hue + ray * 18) % 360},98%,66%,${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, Math.max(1.5, 4.5 * alpha), 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       }
     }
