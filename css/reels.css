@@ -2238,6 +2238,86 @@ body.is-installed-app .rt-gallery-view {
   .rt-frame-controls { flex: 1; }
 }
 
+/* ==================== Top-Right Reels Controls (Sound/Mute + Create — Zero Overlap) ==================== */
+.reels-top-right-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+.reels-mute-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(14, 11, 20, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.reels-mute-btn:active { transform: scale(0.92); }
+.reels-add-btn {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.reel-mute-pill {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  body.cf-reels-page .reels-top-right-controls {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 270;
+    pointer-events: auto;
+  }
+  body.is-installed-app.cf-reels-page .reels-top-right-controls {
+    top: calc(64px + env(safe-area-inset-top, 0px));
+  }
+  body.cf-reels-page .reels-topbar {
+    padding-right: 152px;
+  }
+  body.cf-reels-page .reels-mode-strip {
+    top: calc(60px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 20px);
+    padding: 4px;
+    gap: 3px;
+    z-index: 260;
+  }
+  body.is-installed-app.cf-reels-page .reels-mode-strip {
+    top: calc(112px + env(safe-area-inset-top, 0px));
+  }
+  body.cf-reels-page .reels-mode-tab {
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+}
+
 @media (min-width: 768px) {
   body.cf-reels-page .reels-feed {
     display: flex;

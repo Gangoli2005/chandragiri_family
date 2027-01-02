@@ -757,6 +757,11 @@
       setTimeout(() => h.remove(), 900);
     }
 
+    $("reelsGlobalMuteBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMuteAll();
+    });
+
     $("reelsFeed").addEventListener("click", (e) => {
       if (e.target.closest("[data-toggle-mute]")) {
         toggleMuteAll();
