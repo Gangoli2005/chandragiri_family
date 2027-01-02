@@ -917,12 +917,17 @@
     pv.hidden = false;
   }
 
-  function downloadRecordedVideo() {
+  async function downloadRecordedVideo() {
     if (!state.recordedBlob) return;
     const ext = state.recordedMime.includes("mp4") ? "mp4" : "webm";
+    const fname = `Chandragiri_Reel_${Date.now()}.${ext}`;
+    if (window.CF_VIDEO_SAVE) {
+      await window.CF_VIDEO_SAVE.saveVideoToPhone(state.recordedBlob, fname);
+      return;
+    }
     const a = document.createElement("a");
     a.href = state.recordedUrl;
-    a.download = `Chandragiri_Reel_${Date.now()}.${ext}`;
+    a.download = fname;
     document.body.appendChild(a);
     a.click();
     a.remove();

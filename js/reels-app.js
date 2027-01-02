@@ -779,15 +779,21 @@
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "")
           .slice(0, 24) || "reel";
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = `chandragiri-reel-${safeName}.${ext}`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 12000);
-        if (lbl) lbl.textContent = "Saved!";
+        const fname = `chandragiri-reel-${safeName}.${ext}`;
+        if (window.CF_VIDEO_SAVE) {
+          const saved = await window.CF_VIDEO_SAVE.saveVideoToPhone(blob, fname);
+          if (lbl) lbl.textContent = saved && saved.cancelled ? origLbl : "Saved!";
+        } else {
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+          if (lbl) lbl.textContent = "Saved!";
+        }
         setTimeout(() => { if (lbl) lbl.textContent = origLbl; }, 2200);
       } catch (err) {
         console.warn("[Reels Feed] Direct blob download fallback:", err);

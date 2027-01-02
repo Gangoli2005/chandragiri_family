@@ -1260,142 +1260,155 @@
       hasVideoEncoder: typeof VideoEncoder !== "undefined",
     });
 
-    // ENGINE 1 (Primary): True Fast-Start H.264/AAC .MP4 (Gallery-perfect full duration!)
-    const mp4Res = await exportTemplateViaWebCodecsMp4(totalDurationMs, filled);
-    if (mp4Res && mp4Res.blob) {
-      const actualSec = await probeRtBlobDuration(mp4Res.blob);
-      console.info("[ReelsTemplate Export] Engine 1 MP4 Ready", {
-        expectedSec: totalSec,
-        actualSec,
-        sizeMB: (mp4Res.blob.size / (1024 * 1024)).toFixed(2),
-      });
-      if (!(actualSec > 0 && actualSec < totalSec * 0.6)) {
-        showRtExportProgress(totalDurationMs, totalDurationMs, filled.length, filled.length, `✅ Full ${fmtMMSS(totalDurationMs)} MP4 Ready!`);
-        setTimeout(hideRtExportProgress, 450);
-        return mp4Res;
-      }
-      console.warn("[ReelsTemplate Export] MP4 looked truncated, running MediaRecorder fallback!");
-    }
+    // Keep screen awake during full export so Android/iOS never dims or throttles 30fps rendering
+    const releaseWakeLock = window.CF_VIDEO_SAVE
+      ? await window.CF_VIDEO_SAVE.acquireWakeLock()
+      : async () => {};
 
-    // ENGINE 2 (Fallback): Wall-clock synced MediaRecorder + EBML Duration patch
-    showRtExportProgress(0, totalDurationMs, 1, filled.length, "Starting audio & recorder…");
-    const audioTrack = await startAudio(true);
-
-    // Draw frame 0 BEFORE starting captureStream so the first frame is crisp and never black
-    renderFrameAt(0, totalSec);
-    const stream = cv.captureStream(30);
-    const videoTrack = stream.getVideoTracks()[0] || null;
-    const tracks = videoTrack ? [videoTrack] : [];
-    if (audioTrack) tracks.push(audioTrack);
-    const combined = new MediaStream(tracks);
-
-    // Prefer reliable WebM codecs on Chrome/Android (patched with exact EBML Duration header); MP4 fallback for Safari
-    const mime = [
-      "video/webm;codecs=vp9,opus",
-      "video/webm;codecs=vp8,opus",
-      "video/webm",
-      "video/mp4;codecs=avc1,mp4a.40.2",
-      "video/mp4",
-    ].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
-
-    return new Promise((resolve, reject) => {
-      const chunks = [];
-      let rec;
-      let stopped = false;
-      let rafId = 0;
-      let heartbeatId = 0;
-      try {
-        rec = mime
-          ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 4_500_000, audioBitsPerSecond: 128_000 })
-          : new MediaRecorder(combined);
-      } catch (err) {
-        stopAudio();
-        hideRtExportProgress();
-        return reject(err);
-      }
-
-      const cleanupTimers = () => {
-        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-        if (heartbeatId) { clearInterval(heartbeatId); heartbeatId = 0; }
-      };
-
-      rec.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-      };
-      rec.onerror = (ev) => {
-        stopped = true;
-        cleanupTimers();
-        stopAudio();
-        hideRtExportProgress();
-        reject(ev.error || new Error("Export error"));
-      };
-      rec.onstop = async () => {
-        cleanupTimers();
-        stopAudio();
-        try {
-          const usedMime = rec.mimeType || mime || "video/webm";
-          const rawBlob = new Blob(chunks, { type: usedMime });
-          const finalBlob = usedMime.includes("webm") ? await fixWebmDuration(rawBlob, totalDurationMs) : rawBlob;
-          showRtExportProgress(totalDurationMs, totalDurationMs, filled.length, filled.length, "✅ Finalizing full video…");
-          console.info("[ReelsTemplate Export] Done (Engine 2)", {
-            totalDurationMs,
-            bytes: finalBlob.size,
-            mime: usedMime,
-          });
+    try {
+      // ENGINE 1 (Primary): True Fast-Start H.264/AAC .MP4 (Gallery-perfect full duration!)
+      const mp4Res = await exportTemplateViaWebCodecsMp4(totalDurationMs, filled);
+      if (mp4Res && mp4Res.blob) {
+        const actualSec = await probeRtBlobDuration(mp4Res.blob);
+        console.info("[ReelsTemplate Export] Engine 1 MP4 Ready", {
+          expectedSec: totalSec,
+          actualSec,
+          sizeMB: (mp4Res.blob.size / (1024 * 1024)).toFixed(2),
+        });
+        if (!(actualSec > 0 && actualSec < totalSec * 0.6)) {
+          showRtExportProgress(totalDurationMs, totalDurationMs, filled.length, filled.length, `✅ Full ${fmtMMSS(totalDurationMs)} MP4 Ready!`);
           setTimeout(hideRtExportProgress, 450);
-          resolve({ blob: finalBlob, mime: usedMime, durationMs: totalDurationMs, engine: "mediarecorder-wallclock" });
+          return mp4Res;
+        }
+        console.warn("[ReelsTemplate Export] MP4 looked truncated, running MediaRecorder fallback!");
+      }
+
+      // ENGINE 2 (Fallback): Wake-lock + Hybrid setInterval(30fps) & rAF + Native MP4/WebM Duration patch
+      showRtExportProgress(0, totalDurationMs, 1, filled.length, "Starting audio & recorder…");
+      const audioTrack = await startAudio(true);
+
+      // Draw frame 0 BEFORE starting captureStream so the first frame is crisp and never black
+      renderFrameAt(0, totalSec);
+      const stream = cv.captureStream(30);
+      const videoTrack = stream.getVideoTracks()[0] || null;
+      const tracks = videoTrack ? [videoTrack] : [];
+      if (audioTrack) tracks.push(audioTrack);
+      const combined = new MediaStream(tracks);
+
+      // Prefer native video/mp4 when supported cleanly by the device; otherwise patched WebM
+      const mime = window.CF_VIDEO_SAVE
+        ? window.CF_VIDEO_SAVE.pickBestRecorderMime()
+        : [
+            "video/mp4;codecs=avc1,mp4a.40.2",
+            "video/mp4",
+            "video/webm;codecs=vp9,opus",
+            "video/webm;codecs=vp8,opus",
+            "video/webm",
+          ].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
+
+      return await new Promise((resolve, reject) => {
+        const chunks = [];
+        let rec;
+        let stopped = false;
+        let rafId = 0;
+        let pumpId = 0;
+        try {
+          rec = mime
+            ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 4_500_000, audioBitsPerSecond: 128_000 })
+            : new MediaRecorder(combined);
         } catch (err) {
+          stopAudio();
           hideRtExportProgress();
-          reject(err);
+          return reject(err);
         }
-      };
 
-      // Reset playback clock to 0 at the EXACT moment mediaRecorder.start(250) begins
-      let elapsedMs = 0;
-      rec.start(250);
-      const exportStartTime = performance.now();
+        const cleanupTimers = () => {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          if (pumpId) { clearInterval(pumpId); pumpId = 0; }
+        };
 
-      const stopCleanly = () => {
-        if (stopped) return;
-        stopped = true;
-        cleanupTimers();
-        renderFrameAt(totalSec, totalSec);
-        if (videoTrack && typeof videoTrack.requestFrame === "function") {
-          try { videoTrack.requestFrame(); } catch {}
-        }
-        showRtExportProgress(totalDurationMs, totalDurationMs, filled.length, filled.length, "Finalizing & saving file…");
-        try { if (rec.state === "recording") rec.requestData(); } catch {}
-        setTimeout(() => {
-          try { if (rec.state !== "inactive") rec.stop(); } catch {}
-        }, 180);
-      };
+        rec.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        rec.onerror = (ev) => {
+          stopped = true;
+          cleanupTimers();
+          stopAudio();
+          hideRtExportProgress();
+          reject(ev.error || new Error("Export error"));
+        };
+        rec.onstop = async () => {
+          cleanupTimers();
+          stopAudio();
+          try {
+            const usedMime = rec.mimeType || mime || "video/webm";
+            const rawBlob = new Blob(chunks, { type: usedMime });
+            const fixFn = window.CF_VIDEO_SAVE ? window.CF_VIDEO_SAVE.fixWebmDuration : fixWebmDuration;
+            const finalBlob = usedMime.includes("webm") ? await fixFn(rawBlob, totalDurationMs) : rawBlob;
+            showRtExportProgress(totalDurationMs, totalDurationMs, filled.length, filled.length, "✅ Finalizing full video…");
+            console.info("[ReelsTemplate Export] Done (Engine 2)", {
+              totalDurationMs,
+              bytes: finalBlob.size,
+              mime: usedMime,
+            });
+            setTimeout(hideRtExportProgress, 450);
+            resolve({ blob: finalBlob, mime: usedMime, durationMs: totalDurationMs, engine: "mediarecorder-hybrid-30fps" });
+          } catch (err) {
+            hideRtExportProgress();
+            reject(err);
+          }
+        };
 
-      const stepExport = () => {
-        if (stopped) return;
-        elapsedMs = Math.max(0, performance.now() - exportStartTime);
-        const clampedMs = Math.min(totalDurationMs, elapsedMs);
-        renderFrameAt(clampedMs / 1000, totalSec);
-        if (videoTrack && typeof videoTrack.requestFrame === "function") {
-          try { videoTrack.requestFrame(); } catch {}
-        }
-        const slideIdx = Math.min(filled.length, Math.floor((clampedMs / Math.max(1, totalDurationMs)) * filled.length) + 1);
-        showRtExportProgress(clampedMs, totalDurationMs, slideIdx, filled.length);
+        // Reset playback clock to 0 at the EXACT moment mediaRecorder.start(250) begins
+        let elapsedMs = 0;
+        let lastDrawMs = -1;
+        rec.start(250);
+        const exportStartTime = performance.now();
 
-        if (elapsedMs >= totalDurationMs) {
-          stopCleanly();
-          return;
-        }
-        rafId = requestAnimationFrame(stepExport);
-      };
+        const stopCleanly = () => {
+          if (stopped) return;
+          stopped = true;
+          cleanupTimers();
+          renderFrameAt(totalSec, totalSec);
+          if (videoTrack && typeof videoTrack.requestFrame === "function") {
+            try { videoTrack.requestFrame(); } catch {}
+          }
+          showRtExportProgress(totalDurationMs, totalDurationMs, filled.length, filled.length, "Finalizing & saving file…");
+          try { if (rec.state === "recording") rec.requestData(); } catch {}
+          setTimeout(() => {
+            try { if (rec.state !== "inactive") rec.stop(); } catch {}
+          }, 200);
+        };
 
-      heartbeatId = setInterval(() => {
-        if (stopped) return;
-        const nowElapsed = performance.now() - exportStartTime;
-        if (nowElapsed >= totalDurationMs) stopCleanly();
-      }, 150);
+        const pumpFrame = () => {
+          if (stopped) return;
+          elapsedMs = Math.max(0, performance.now() - exportStartTime);
+          // Avoid duplicate draws closer than 16ms when both setInterval and rAF fire
+          if (lastDrawMs >= 0 && elapsedMs - lastDrawMs < 16 && elapsedMs < totalDurationMs) return;
+          lastDrawMs = elapsedMs;
+          const clampedMs = Math.min(totalDurationMs, elapsedMs);
+          renderFrameAt(clampedMs / 1000, totalSec);
+          if (videoTrack && typeof videoTrack.requestFrame === "function") {
+            try { videoTrack.requestFrame(); } catch {}
+          }
+          const slideIdx = Math.min(filled.length, Math.floor((clampedMs / Math.max(1, totalDurationMs)) * filled.length) + 1);
+          showRtExportProgress(clampedMs, totalDurationMs, slideIdx, filled.length);
+          if (elapsedMs >= totalDurationMs) stopCleanly();
+        };
 
-      rafId = requestAnimationFrame(stepExport);
-    });
+        const stepRaf = () => {
+          if (stopped) return;
+          pumpFrame();
+          if (!stopped) rafId = requestAnimationFrame(stepRaf);
+        };
+
+        // Hybrid 30fps setInterval + requestAnimationFrame pump so frames keep flowing even if mobile throttles rAF
+        pumpId = setInterval(pumpFrame, Math.round(1000 / 30));
+        rafId = requestAnimationFrame(stepRaf);
+      });
+    } finally {
+      await releaseWakeLock();
+    }
   }
 
   function openStudio(tplId) {
@@ -1721,13 +1734,22 @@
         const ext = mime.includes("mp4") ? "mp4" : "webm";
         const probedSec = await probeRtBlobDuration(blob);
         const secs = Math.max(1, Math.round(probedSec > 0 ? probedSec : (durationMs || state.activeTpl.duration * 1000) / 1000));
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `Chandragiri_${state.activeTpl.id}_${secs}s.${ext}`;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-        st.textContent = `✅ Downloaded Full ${fmtMMSS(secs * 1000)} ${ext.toUpperCase()} Reel!`; st.hidden = false;
+        const fname = `Chandragiri_${state.activeTpl.id}_${secs}s.${ext}`;
+        if (window.CF_VIDEO_SAVE) {
+          const saved = await window.CF_VIDEO_SAVE.saveVideoToPhone(blob, fname);
+          st.textContent = saved && saved.cancelled
+            ? "Save cancelled — tap Download anytime to save."
+            : `✅ Full ${fmtMMSS(secs * 1000)} ${ext.toUpperCase()} Reel Saved!`;
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fname;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          st.textContent = `✅ Downloaded Full ${fmtMMSS(secs * 1000)} ${ext.toUpperCase()} Reel!`;
+        }
+        st.hidden = false;
       } catch (err) {
         st.textContent = `⚠️ ${err.message || "Export failed"}`; st.hidden = false;
       } finally {

@@ -1608,6 +1608,9 @@
     $("vsProgressFill").style.width = "0%";
     $("vsProgressLabel").textContent = `Saving ${allPhotos ? "Photo" : "Slide"} 1 of ${timelineSegments.length} (0:00 / ${fmtTime(totalDurationSeconds)})...`;
 
+    const releaseWakeLock = window.CF_VIDEO_SAVE
+      ? await window.CF_VIDEO_SAVE.acquireWakeLock()
+      : async () => {};
     let result = null;
     try {
       // ENGINE 1 (Primary): Genuine Fast-Start H.264/AAC MP4 via WebCodecs + Mp4Muxer!
@@ -1641,7 +1644,7 @@
         const audioDest = ctx.createMediaStreamDestination();
         const audioSeg = startAudioSegment(ctx, audioDest, 0, totalDurationSeconds, 0.85);
         const combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioDest.stream.getAudioTracks()]);
-        const mime = pickFallbackWebmMime();
+        const mime = window.CF_VIDEO_SAVE ? window.CF_VIDEO_SAVE.pickBestRecorderMime() : pickFallbackWebmMime();
         let recorder;
         try {
           recorder = new MediaRecorder(
@@ -1665,19 +1668,20 @@
           return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
         };
 
-        // Reset clock strictly to 0 at the exact moment recorder.start(100) begins
+        // Reset clock strictly to 0 at the exact moment recorder.start(250) begins
         let elapsedMs = 0;
+        let lastDrawMs = -1;
         let exportStopped = false;
         let rafId = 0;
-        let heartbeatId = 0;
-        recorder.start(100);
+        let pumpId = 0;
+        recorder.start(250);
         const exportStartTime = performance.now();
 
         const finishRecording = () => {
           if (exportStopped) return;
           exportStopped = true;
           if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-          if (heartbeatId) { clearInterval(heartbeatId); heartbeatId = 0; }
+          if (pumpId) { clearInterval(pumpId); pumpId = 0; }
           drawFrame(ectx, W, H, totalDurationSeconds, timelineSegments);
           if (canvasTrack && typeof canvasTrack.requestFrame === "function") {
             try { canvasTrack.requestFrame(); } catch {}
@@ -1686,10 +1690,12 @@
           setTimeout(() => { try { if (recorder.state !== "inactive") recorder.stop(); } catch {} }, 220);
         };
 
-        const stepWallClock = () => {
+        const pumpFrame = () => {
           if (exportStopped) return;
           if (state.exportCancelled) { finishRecording(); return; }
           elapsedMs = Math.max(0, performance.now() - exportStartTime);
+          if (lastDrawMs >= 0 && elapsedMs - lastDrawMs < 16 && elapsedMs < totalDurationMs) return;
+          lastDrawMs = elapsedMs;
           const clampedMs = Math.min(totalDurationMs, elapsedMs);
           const currentTime = clampedMs / 1000;
           const activeSeg =
@@ -1711,33 +1717,34 @@
           }
           if (pvCtx && pvCanvas) pvCtx.drawImage(exportCanvas, 0, 0, pvCanvas.width, pvCanvas.height);
 
-          if (elapsedMs >= totalDurationMs) {
-            finishRecording();
-            return;
-          }
-          rafId = requestAnimationFrame(stepWallClock);
+          if (elapsedMs >= totalDurationMs) finishRecording();
         };
 
-        heartbeatId = setInterval(() => {
+        const stepRaf = () => {
           if (exportStopped) return;
-          if (performance.now() - exportStartTime >= totalDurationMs) finishRecording();
-        }, 150);
+          pumpFrame();
+          if (!exportStopped) rafId = requestAnimationFrame(stepRaf);
+        };
 
-        rafId = requestAnimationFrame(stepWallClock);
+        // Hybrid 30fps setInterval + requestAnimationFrame pump so Android/iOS never drops frames
+        pumpId = setInterval(pumpFrame, Math.round(1000 / 30));
+        rafId = requestAnimationFrame(stepRaf);
         await donePromise;
         if (rafId) cancelAnimationFrame(rafId);
-        if (heartbeatId) clearInterval(heartbeatId);
+        if (pumpId) clearInterval(pumpId);
         if (audioSeg && audioSeg.src) { try { audioSeg.src.stop(); } catch {} }
 
         if (!state.exportCancelled && recordedChunks.length) {
           const finalMime = recorder.mimeType || mime || "video/webm";
           const rawBlob = new Blob(recordedChunks, { type: finalMime });
           const isWebm = finalMime.includes("webm");
-          const fixedBlob = isWebm ? await fixWebmDuration(rawBlob, totalDurationMs) : rawBlob;
-          result = { blob: fixedBlob, ext: isWebm ? "webm" : "mp4", engine: "mediarecorder-wallclock-fixed" };
+          const fixFn = window.CF_VIDEO_SAVE ? window.CF_VIDEO_SAVE.fixWebmDuration : fixWebmDuration;
+          const fixedBlob = isWebm ? await fixFn(rawBlob, totalDurationMs) : rawBlob;
+          result = { blob: fixedBlob, ext: isWebm ? "webm" : "mp4", engine: "mediarecorder-hybrid-30fps" };
         }
       }
     } finally {
+      await releaseWakeLock();
       exportCanvas.remove();
       state.isExporting = false;
       state.isWebCodecsExport = false;
@@ -1767,14 +1774,19 @@
     $("vsProgressLabel").textContent = `✅ Ready! ${verifiedLabel} Full ${result.ext.toUpperCase()} Video${skipDownload ? " — uploading to Reels…" : " saved to your device."}`;
     if (!skipDownload) {
       setTimeout(() => { $("vsProgressBox").hidden = true; }, 4500);
-      const url = URL.createObjectURL(result.blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Chandragiri_Family_${Math.round(totalDurationSeconds)}s.${result.ext}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      const fname = `Chandragiri_Family_${Math.round(totalDurationSeconds)}s.${result.ext}`;
+      if (window.CF_VIDEO_SAVE) {
+        await window.CF_VIDEO_SAVE.saveVideoToPhone(result.blob, fname);
+      } else {
+        const url = URL.createObjectURL(result.blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
     }
     return { blob: result.blob, ext: result.ext, durationSec: totalDurationSeconds };
   }
