@@ -119,7 +119,10 @@
   const state = {
     cat: "all",
     activeTpl: null,
-    photos: [], // array of { img: Image, url: string }
+    photos: [], // fixed-length array (tpl.slots) of photo entries or null
+    replaceSlotIdx: -1,
+    frameSlotIdx: -1,
+    dragSrcIdx: -1,
     trackId: "festival",
     customAudioUrl: "",
     customAudioName: "",
@@ -137,6 +140,54 @@
     synthStep: 0,
     onPostReel: null,
   };
+
+  function makePhotoEntry(img, url, isSample = false) {
+    return { img, url, isSample: Boolean(isSample), offsetX: 0, offsetY: 0, zoom: 1, fitMode: false };
+  }
+
+  function activePhotos() {
+    return state.photos.filter((p) => p && p.img);
+  }
+
+  function ensureSlotLength(len) {
+    const out = new Array(len).fill(null);
+    for (let i = 0; i < Math.min(len, state.photos.length); i++) out[i] = state.photos[i] || null;
+    state.photos = out;
+  }
+
+  function hasSlotGaps() {
+    let seenEmpty = false;
+    for (const p of state.photos) {
+      if (!p) seenEmpty = true;
+      else if (seenEmpty) return true;
+    }
+    return false;
+  }
+
+  function hasCustomFrame(p) {
+    return Boolean(p && (p.fitMode || Math.abs(p.offsetX || 0) > 0 || Math.abs(p.offsetY || 0) > 0 || (p.zoom || 1) > 1.01));
+  }
+
+  function flashStatus(msg) {
+    const st = $("rtStatus");
+    if (!st) return;
+    st.textContent = msg;
+    st.hidden = false;
+  }
+
+  function refreshLivePreview() {
+    if (!state.activeTpl) return;
+    const filled = activePhotos();
+    if (!filled.length) {
+      stopPreview();
+      state.elapsed = 0;
+      renderFrameAt(0);
+    } else if (state.playing) {
+      renderFrameAt(state.elapsed);
+    } else {
+      renderFrameAt(state.elapsed);
+    }
+  }
 
   function esc(s) {
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -218,36 +269,164 @@
   function renderSlots() {
     const row = $("rtSlotsRow");
     const lbl = $("rtSlotCountLbl");
+    const compactBtn = $("rtCompactSlotsBtn");
     if (!row || !state.activeTpl) return;
     const need = state.activeTpl.slots;
-    if (lbl) lbl.textContent = `Selected ${state.photos.length} / ${need} Photos`;
+    ensureSlotLength(need);
+    const filledCount = activePhotos().length;
+    if (lbl) lbl.textContent = `Selected ${filledCount} / ${need} Photos`;
+    if (compactBtn) compactBtn.hidden = !hasSlotGaps();
+
     const boxes = [];
     for (let i = 0; i < need; i++) {
       const p = state.photos[i];
-      boxes.push(p ? `<div class="rt-slot-box"><img src="${p.url}" alt="" /></div>` : `<div class="rt-slot-box">${i + 1}</div>`);
+      if (p && p.url) {
+        const ox = Math.max(-50, Math.min(50, Number(p.offsetX) || 0));
+        const oy = Math.max(-50, Math.min(50, Number(p.offsetY) || 0));
+        const z = Math.max(1, Math.min(2, Number(p.zoom) || 1));
+        const framed = hasCustomFrame(p);
+        const bgHtml = p.fitMode ? `<img class="rt-slot-blur-bg" src="${p.url}" alt="" aria-hidden="true" />` : "";
+        const imgStyle = p.fitMode
+          ? `object-fit:contain;transform:translate(${(ox * 0.4).toFixed(1)}%,${(oy * 0.4).toFixed(1)}%) scale(${z.toFixed(2)});`
+          : `object-fit:cover;object-position:${(50 + ox).toFixed(1)}% ${(50 + oy).toFixed(1)}%;transform:scale(${z.toFixed(2)});`;
+        boxes.push(`
+          <div class="rt-slot-box is-filled" data-slot-idx="${i}" draggable="true">
+            <div class="rt-slot-thumb" data-rt-drag-handle="${i}">
+              ${bgHtml}
+              <img class="rt-slot-main-img" src="${p.url}" alt="Slot ${i + 1}" style="${imgStyle}" draggable="false" />
+              <span class="rt-slot-num">${i + 1}</span>
+              ${framed ? `<span class="rt-slot-framed-dot" title="Custom framing applied">●</span>` : ""}
+              <button type="button" class="rt-slot-del" data-rt-remove="${i}" aria-label="Remove photo from slot ${i + 1}" title="Remove photo">✕</button>
+            </div>
+            <div class="rt-slot-actions">
+              <button type="button" class="rt-slot-act" data-rt-swap="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="Move slot ${i + 1} left" title="Move earlier">◀</button>
+              <button type="button" class="rt-slot-act rt-slot-act--frame${framed ? " is-active" : ""}" data-rt-frame="${i}" aria-label="Adjust framing for slot ${i + 1}" title="Adjust position & zoom">✥</button>
+              <button type="button" class="rt-slot-act" data-rt-swap="${i}" data-dir="1" ${i === need - 1 ? "disabled" : ""} aria-label="Move slot ${i + 1} right" title="Move later">▶</button>
+            </div>
+          </div>`);
+      } else {
+        boxes.push(`
+          <button type="button" class="rt-slot-box rt-slot-empty" data-slot-idx="${i}" data-rt-add-slot="${i}" aria-label="Add photo to slot ${i + 1}">
+            <span class="rt-slot-num rt-slot-num--empty">${i + 1}</span>
+            <span class="rt-slot-plus">＋</span>
+            <small>Add Photo</small>
+          </button>`);
+      }
     }
     row.innerHTML = boxes.join("");
   }
 
-  /* ==================== Canvas Rendering Engine (10 Motions + 6 Transitions + 4 Particles) ==================== */
-  function drawCoverImg(ctx, img, dx, dy, dw, dh, zoom, panX, panY) {
+  function swapSlots(idxA, idxB) {
+    if (!state.activeTpl) return;
+    if (idxA < 0 || idxB < 0 || idxA >= state.photos.length || idxB >= state.photos.length || idxA === idxB) return;
+    const tmp = state.photos[idxA];
+    state.photos[idxA] = state.photos[idxB];
+    state.photos[idxB] = tmp;
+    renderSlots();
+    refreshLivePreview();
+    flashStatus(`⇄ Swapped Slot ${idxA + 1} ↔ Slot ${idxB + 1} — preview updated!`);
+  }
+
+  function moveSlotTo(fromIdx, toIdx) {
+    if (!state.activeTpl) return;
+    if (fromIdx < 0 || toIdx < 0 || fromIdx >= state.photos.length || toIdx >= state.photos.length || fromIdx === toIdx) return;
+    const item = state.photos[fromIdx];
+    if (!item) return;
+    // Swap positions cleanly so both filled and empty target slots behave intuitively
+    state.photos[fromIdx] = state.photos[toIdx];
+    state.photos[toIdx] = item;
+    renderSlots();
+    refreshLivePreview();
+    flashStatus(`↕ Moved Slot ${fromIdx + 1} → Slot ${toIdx + 1} — preview updated!`);
+  }
+
+  function removeSlot(idx) {
+    if (!state.activeTpl || idx < 0 || idx >= state.photos.length) return;
+    const old = state.photos[idx];
+    if (!old) return;
+    if (old.url && old.url.startsWith("blob:")) {
+      try { URL.revokeObjectURL(old.url); } catch {}
+    }
+    state.photos[idx] = null;
+    if (state.frameSlotIdx === idx) closeFrameModal();
+    renderSlots();
+    refreshLivePreview();
+    const rem = activePhotos().length;
+    flashStatus(rem ? `🗑️ Removed photo from Slot ${idx + 1}. Tap it to add another or press Shift Gaps.` : "🗑️ All slots cleared. Tap '+ Add Photos' to add your photos.");
+  }
+
+  function compactSlots() {
+    if (!state.activeTpl) return;
+    const filled = activePhotos();
+    const need = state.activeTpl.slots;
+    state.photos = new Array(need).fill(null);
+    filled.forEach((p, i) => { if (i < need) state.photos[i] = p; });
+    renderSlots();
+    refreshLivePreview();
+    flashStatus("✅ Shifted remaining photos to close empty gaps!");
+  }
+
+  /* ==================== Canvas Rendering Engine (Framing + Motions + Transitions + Particles) ==================== */
+  function drawCoverImg(ctx, img, dx, dy, dw, dh, zoom, panX, panY, frame) {
     if (!img || !img.naturalWidth) return;
     const iw = img.naturalWidth, ih = img.naturalHeight;
+    const ox = frame ? Math.max(-50, Math.min(50, Number(frame.offsetX) || 0)) : 0;
+    const oy = frame ? Math.max(-50, Math.min(50, Number(frame.offsetY) || 0)) : 0;
+    const fz = frame ? Math.max(1, Math.min(2, Number(frame.zoom) || 1)) : 1;
+    const fitMode = Boolean(frame && frame.fitMode);
+
+    if (fitMode) {
+      // Blurred full-bleed background + crisp centered uncropped foreground photo
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(dx, dy, dw, dh);
+      ctx.clip();
+      const prevFilter = ctx.filter || "none";
+      ctx.filter = prevFilter === "none" ? "blur(22px) brightness(0.58)" : `${prevFilter} blur(22px) brightness(0.58)`;
+      const irBg = iw / ih, drBg = dw / dh;
+      let bwBg = iw, bhBg = ih;
+      if (irBg > drBg) bwBg = ih * drBg;
+      else bhBg = iw / drBg;
+      ctx.drawImage(img, (iw - bwBg) / 2, (ih - bhBg) / 2, bwBg, bhBg, dx - 16, dy - 16, dw + 32, dh + 32);
+      ctx.filter = prevFilter;
+
+      // Foreground contain fit scaled by user zoom and gentle motion zoom
+      const animScale = Math.min(1.18, Math.max(0.95, 1 + (zoom - 1) * 0.25));
+      const scale = Math.min(dw / iw, dh / ih) * fz * animScale;
+      const rw = iw * scale, rh = ih * scale;
+      const shiftX = (ox / 50) * (dw * 0.22) + panX * (dw * 0.02);
+      const shiftY = (oy / 50) * (dh * 0.22) + panY * (dh * 0.02);
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 24;
+      ctx.drawImage(img, dx + (dw - rw) / 2 + shiftX, dy + (dh - rh) / 2 + shiftY, rw, rh);
+      ctx.restore();
+      return;
+    }
+
+    const totalZoom = Math.max(1, zoom * fz);
     const ir = iw / ih, dr = dw / dh;
     let bw = iw, bh = ih;
     if (ir > dr) bw = ih * dr;
     else bh = iw / dr;
-    const sw = bw / zoom, sh = bh / zoom;
+    const sw = bw / totalZoom, sh = bh / totalZoom;
     const maxOX = (iw - sw) / 2, maxOY = (ih - sh) / 2;
-    const sx = Math.max(0, Math.min(iw - sw, maxOX + panX * maxOX));
-    const sy = Math.max(0, Math.min(ih - sh, maxOY + panY * maxOY));
+    const userBiasX = ox / 50; // -1..+1
+    const userBiasY = oy / 50; // -1..+1
+    // When user customizes position, prioritize user bias with subtle animation pan
+    const biasX = Math.max(-1, Math.min(1, userBiasX + panX * (Math.abs(ox) > 0 ? 0.3 : 1)));
+    const biasY = Math.max(-1, Math.min(1, userBiasY + panY * (Math.abs(oy) > 0 ? 0.3 : 1)));
+    const sx = Math.max(0, Math.min(iw - sw, maxOX + biasX * maxOX));
+    const sy = Math.max(0, Math.min(ih - sh, maxOY + biasY * maxOY));
     ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
   }
 
-  function drawSlide(ctx, img, nextImg, tpl, cw, ch, localP, globalT) {
+  function drawSlide(ctx, img, nextImg, tpl, cw, ch, localP, globalT, curPhoto, nextPhoto) {
     ctx.save();
     ctx.filter = tpl.filter && tpl.filter !== "none" ? tpl.filter : "none";
     const m = tpl.motion;
+    const filled = activePhotos();
+    const f0 = curPhoto || null;
+    const f1 = nextPhoto || null;
 
     if (!img) {
       const g = ctx.createLinearGradient(0, 0, cw, ch);
@@ -268,7 +447,7 @@
     if (m === "polaroid") {
       ctx.save();
       ctx.filter = "blur(20px) brightness(0.5)";
-      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.15, 0, 0);
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.15, 0, 0, null);
       ctx.restore();
       const drop = Math.min(1, localP * 4);
       const scale = 0.85 + 0.15 * drop;
@@ -285,7 +464,7 @@
       ctx.strokeStyle = "#d97706";
       ctx.lineWidth = 4;
       ctx.strokeRect(-cw * 0.42, -ch * 0.36, cw * 0.84, ch * 0.72);
-      drawCoverImg(ctx, img, -cw * 0.39, -ch * 0.33, cw * 0.78, ch * 0.58, 1.05 + localP * 0.08, 0, 0);
+      drawCoverImg(ctx, img, -cw * 0.39, -ch * 0.33, cw * 0.78, ch * 0.58, 1.05 + localP * 0.08, 0, 0, f0);
       ctx.fillStyle = "#7c2d12";
       ctx.font = "700 28px Poppins, sans-serif";
       ctx.textAlign = "center";
@@ -293,35 +472,35 @@
       ctx.restore();
     } else if (m === "split-dual" && nextImg) {
       const slide = Math.min(1, localP * 2.5);
-      drawCoverImg(ctx, img, (1 - slide) * -cw * 0.4, 0, cw, ch / 2 - 4, 1.1, 0, 0);
-      drawCoverImg(ctx, nextImg, (1 - slide) * cw * 0.4, ch / 2 + 4, cw, ch / 2 - 4, 1.1, 0, 0);
+      drawCoverImg(ctx, img, (1 - slide) * -cw * 0.4, 0, cw, ch / 2 - 4, 1.1, 0, 0, f0);
+      drawCoverImg(ctx, nextImg, (1 - slide) * cw * 0.4, ch / 2 + 4, cw, ch / 2 - 4, 1.1, 0, 0, f1);
       ctx.fillStyle = "#fde68a"; ctx.fillRect(0, ch / 2 - 4, cw, 8);
     } else if (m === "cube-spin" || m === "page-flip") {
       const angle = Math.min(Math.PI, Math.max(0, (localP - 0.6) / 0.4) * Math.PI);
       const sx = Math.max(0.08, Math.abs(Math.cos(angle)));
-      const show = angle > Math.PI / 2 && nextImg ? nextImg : img;
+      const useNext = angle > Math.PI / 2 && nextImg;
       ctx.translate(cw / 2, ch / 2); ctx.scale(sx, 1);
-      drawCoverImg(ctx, show, -cw / 2, -ch / 2, cw, ch, 1.08, 0, 0);
+      drawCoverImg(ctx, useNext ? nextImg : img, -cw / 2, -ch / 2, cw, ch, 1.08, 0, 0, useNext ? f1 : f0);
     } else if (m === "iris-wipe") {
-      drawCoverImg(ctx, nextImg || img, 0, 0, cw, ch, 1.08, 0, 0);
+      drawCoverImg(ctx, nextImg || img, 0, 0, cw, ch, 1.08, 0, 0, f1 || f0);
       ctx.save(); ctx.beginPath(); ctx.arc(cw / 2, ch / 2, Math.hypot(cw, ch) * 0.55 * Math.min(1, localP * 1.4), 0, Math.PI * 2); ctx.clip();
-      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.06 + localP * 0.12, 0, 0); ctx.restore();
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.06 + localP * 0.12, 0, 0, f0); ctx.restore();
     } else if (m === "film-strip") {
       const offY = -ch * 0.15 + localP * ch * 0.3;
       ctx.fillStyle = "#09090b"; ctx.fillRect(0, 0, cw, ch);
-      drawCoverImg(ctx, img, 56, offY + 40, cw - 112, ch * 0.48, 1.06, 0, 0);
-      drawCoverImg(ctx, nextImg || img, 56, offY + ch * 0.54, cw - 112, ch * 0.48, 1.06, 0, 0);
+      drawCoverImg(ctx, img, 56, offY + 40, cw - 112, ch * 0.48, 1.06, 0, 0, f0);
+      drawCoverImg(ctx, nextImg || img, 56, offY + ch * 0.54, cw - 112, ch * 0.48, 1.06, 0, 0, f1 || f0);
       ctx.fillStyle = "#f59e0b";
       for (let y = 16; y < ch; y += 54) { ctx.fillRect(14, y, 24, 30); ctx.fillRect(cw - 38, y, 24, 30); }
     } else if (m === "mirror-duo") {
-      drawCoverImg(ctx, img, 0, 0, cw, ch * 0.55, 1.08 + localP * 0.08, -0.2 + localP * 0.4, 0);
+      drawCoverImg(ctx, img, 0, 0, cw, ch * 0.55, 1.08 + localP * 0.08, -0.2 + localP * 0.4, 0, f0);
       ctx.save(); ctx.translate(0, ch); ctx.scale(1, -0.82); ctx.globalAlpha = 0.6;
-      drawCoverImg(ctx, img, 0, 0, cw, ch * 0.55, 1.08 + localP * 0.08, -0.2 + localP * 0.4, 0); ctx.restore();
+      drawCoverImg(ctx, img, 0, 0, cw, ch * 0.55, 1.08 + localP * 0.08, -0.2 + localP * 0.4, 0, f0); ctx.restore();
     } else if (m === "royal-arch" || m === "toran-reveal" || m === "floral-wreath") {
       ctx.fillStyle = "#2b0d1b"; ctx.fillRect(0, 0, cw, ch);
       ctx.save(); ctx.beginPath(); ctx.arc(cw / 2, ch * 0.34, cw * 0.38, Math.PI, 0); ctx.lineTo(cw * 0.88, ch * 0.84); ctx.lineTo(cw * 0.12, ch * 0.84); ctx.closePath();
       ctx.lineWidth = 10; ctx.strokeStyle = "#f0c060"; ctx.stroke(); ctx.clip();
-      drawCoverImg(ctx, img, cw * 0.12, ch * 0.1, cw * 0.76, ch * 0.76, 1.18 - 0.14 * localP, 0, 0); ctx.restore();
+      drawCoverImg(ctx, img, cw * 0.12, ch * 0.1, cw * 0.76, ch * 0.76, 1.18 - 0.14 * localP, 0, 0, f0); ctx.restore();
       if (m === "toran-reveal") { ctx.fillStyle = "#15803d"; for (let x = 20; x < cw; x += 68) { ctx.beginPath(); ctx.ellipse(x, 42, 24, 42, 0, 0, Math.PI * 2); ctx.fill(); } }
       if (m === "floral-wreath") {
         ctx.save(); ctx.translate(cw / 2, ch * 0.48);
@@ -335,7 +514,7 @@
       }
     } else if (m === "balloon-rise") {
       const lift = (1 - Math.min(1, localP * 1.4)) * ch * 0.22;
-      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.06 + localP * 0.1, 0, 0.12 - localP * 0.24);
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.06 + localP * 0.1, 0, 0.12 - localP * 0.24, f0);
       const rg = ctx.createLinearGradient(0, ch * 0.7, 0, ch);
       rg.addColorStop(0, "rgba(244,114,182,0)"); rg.addColorStop(1, "rgba(244,114,182,0.28)");
       ctx.fillStyle = rg; ctx.fillRect(0, ch * 0.7, cw, ch * 0.3);
@@ -347,13 +526,13 @@
       ctx.restore();
     } else if (m === "silk-wave") {
       const waveX = cw * (1 - Math.min(1, localP * 1.35));
-      drawCoverImg(ctx, nextImg || img, 0, 0, cw, ch, 1.06, 0, 0);
+      drawCoverImg(ctx, nextImg || img, 0, 0, cw, ch, 1.06, 0, 0, f1 || f0);
       ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0);
       for (let y = 0; y <= ch; y += 64) ctx.lineTo(Math.max(0, cw - waveX + Math.sin(y * 0.012 + globalT * 3) * 48), y);
       ctx.lineTo(0, ch); ctx.closePath(); ctx.clip();
-      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.12 - 0.06 * localP, 0, 0); ctx.restore();
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.12 - 0.06 * localP, 0, 0, f0); ctx.restore();
     } else if (m === "candle-glow") {
-      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.08 + 0.08 * localP, 0, -0.08 + 0.16 * localP);
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.08 + 0.08 * localP, 0, -0.08 + 0.16 * localP, f0);
       const flick = 0.28 + Math.sin(globalT * 7) * 0.08 + Math.sin(globalT * 13) * 0.04;
       const cg = ctx.createRadialGradient(cw / 2, ch * 0.78, 30, cw / 2, ch * 0.78, ch * 0.65);
       cg.addColorStop(0, `rgba(253,224,71,${flick.toFixed(2)})`);
@@ -365,29 +544,37 @@
       ctx.save(); ctx.translate(cw / 2, ch / 2); ctx.rotate(globalT * 0.4); ctx.strokeStyle = "rgba(240,192,96,0.32)"; ctx.lineWidth = 4;
       for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.ellipse(0, -210, 42, 120, 0, 0, Math.PI * 2); ctx.stroke(); } ctx.restore();
       ctx.save(); ctx.beginPath(); ctx.arc(cw / 2, ch / 2, cw * 0.37, 0, Math.PI * 2); ctx.clip();
-      drawCoverImg(ctx, img, cw * 0.13, ch / 2 - cw * 0.37, cw * 0.74, cw * 0.74, 1.08 + localP * 0.1, 0, 0); ctx.restore();
+      drawCoverImg(ctx, img, cw * 0.13, ch / 2 - cw * 0.37, cw * 0.74, cw * 0.74, 1.08 + localP * 0.1, 0, 0, f0); ctx.restore();
     } else if (m === "collage-2x2" || m === "mosaic-zoom") {
       const cells = [[0, 0], [cw / 2, 0], [0, ch / 2], [cw / 2, ch / 2]];
-      cells.forEach(([x, y], i) => { const src = (state.photos[i] && state.photos[i].img) || img; drawCoverImg(ctx, src, x + 4, y + 4, cw / 2 - 8, ch / 2 - 8, 1.06 + localP * 0.1, 0, 0); });
+      cells.forEach(([x, y], i) => {
+        const entry = filled[i] || f0;
+        const src = entry ? entry.img : img;
+        drawCoverImg(ctx, src, x + 4, y + 4, cw / 2 - 8, ch / 2 - 8, 1.06 + localP * 0.1, 0, 0, entry);
+      });
     } else if (m === "couple-merge" && nextImg) {
       const p = Math.min(1, localP * 2);
-      drawCoverImg(ctx, img, -cw * 0.25 * (1 - p), 0, cw / 2 - 3, ch, 1.1, 0, 0);
-      drawCoverImg(ctx, nextImg, cw / 2 + 3 + cw * 0.25 * (1 - p), 0, cw / 2 - 3, ch, 1.1, 0, 0);
+      drawCoverImg(ctx, img, -cw * 0.25 * (1 - p), 0, cw / 2 - 3, ch, 1.1, 0, 0, f0);
+      drawCoverImg(ctx, nextImg, cw / 2 + 3 + cw * 0.25 * (1 - p), 0, cw / 2 - 3, ch, 1.1, 0, 0, f1);
     } else if (m === "stack-3panel") {
-      for (let i = 0; i < 3; i++) { const src = (state.photos[i] && state.photos[i].img) || img; drawCoverImg(ctx, src, 0, (ch / 3) * i + 3, cw, ch / 3 - 6, 1.06 + localP * 0.08, (i % 2 ? -0.2 : 0.2) * localP, 0); }
+      for (let i = 0; i < 3; i++) {
+        const entry = filled[i] || f0;
+        const src = entry ? entry.img : img;
+        drawCoverImg(ctx, src, 0, (ch / 3) * i + 3, cw, ch / 3 - 6, 1.06 + localP * 0.08, (i % 2 ? -0.2 : 0.2) * localP, 0, entry);
+      }
     } else if (m === "velvet-curtain") {
-      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.16 - 0.14 * localP, 0, 0);
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.16 - 0.14 * localP, 0, 0, f0);
       const open = Math.min(1, localP * 2.2) * (cw / 2);
       ctx.fillStyle = "#4a0f22"; ctx.fillRect(0, 0, cw / 2 - open, ch); ctx.fillRect(cw / 2 + open, 0, cw / 2 - open, ch);
     } else if (m === "sepia-bloom") {
       ctx.filter = `sepia(${Math.max(0, 1 - localP * 1.4).toFixed(2)}) saturate(${(0.8 + localP * 0.5).toFixed(2)})`;
-      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.04 + 0.16 * localP, 0, 0);
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.04 + 0.16 * localP, 0, 0, f0);
     } else if (m === "rgb-glitch") {
       const shift = Math.sin(globalT * 28) * 10;
-      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.12, 0, 0);
-      ctx.globalAlpha = 0.28; drawCoverImg(ctx, img, shift, 0, cw, ch, 1.12, 0, 0); ctx.globalAlpha = 1;
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.12, 0, 0, f0);
+      ctx.globalAlpha = 0.28; drawCoverImg(ctx, img, shift, 0, cw, ch, 1.12, 0, 0, f0); ctx.globalAlpha = 1;
     } else if (m === "neon-pulse") {
-      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.08 + 0.1 * localP, 0, 0);
+      drawCoverImg(ctx, img, 0, 0, cw, ch, 1.08 + 0.1 * localP, 0, 0, f0);
       ctx.strokeStyle = `hsl(${(globalT * 90) % 360},95%,62%)`; ctx.lineWidth = 14 + Math.sin(globalT * 8) * 5; ctx.strokeRect(18, 18, cw - 36, ch - 36);
     } else {
       let zoom = 1.0, px = 0, py = 0, rot = 0;
@@ -404,9 +591,9 @@
       if (rot) {
         ctx.translate(cw / 2, ch / 2);
         ctx.rotate(rot);
-        drawCoverImg(ctx, img, -cw / 2, -ch / 2, cw, ch, zoom, px, py);
+        drawCoverImg(ctx, img, -cw / 2, -ch / 2, cw, ch, zoom, px, py, f0);
       } else {
-        drawCoverImg(ctx, img, 0, 0, cw, ch, zoom, px, py);
+        drawCoverImg(ctx, img, 0, 0, cw, ch, zoom, px, py, f0);
       }
       if (m === "light-leak" || m === "golden-hour" || m === "diya-sweep" || m === "starburst") {
         const g = ctx.createRadialGradient(cw * localP, ch * 0.3, 20, cw * localP, ch * 0.3, cw * 0.65);
@@ -520,7 +707,7 @@
     if (!cv || !tpl) return;
     const ctx = cv.getContext("2d");
     const cw = cv.width, ch = cv.height;
-    const photos = state.photos;
+    const photos = activePhotos();
     const count = Math.max(1, photos.length || tpl.slots);
     const perSlide = tpl.duration / count;
     const idx = Math.floor((elapsedSec % tpl.duration) / perSlide);
@@ -528,11 +715,13 @@
     const localP = Math.min(1, localT / perSlide);
     const transDur = Math.min(0.45, perSlide * 0.28);
 
-    const img = photos.length ? photos[idx % photos.length].img : null;
-    const nextImg = photos.length > 1 ? photos[(idx + 1) % photos.length].img : null;
+    const curPhoto = photos.length ? photos[idx % photos.length] : null;
+    const nextPhoto = photos.length > 1 ? photos[(idx + 1) % photos.length] : null;
+    const img = curPhoto ? curPhoto.img : null;
+    const nextImg = nextPhoto ? nextPhoto.img : null;
 
     ctx.clearRect(0, 0, cw, ch);
-    drawSlide(ctx, img, nextImg, tpl, cw, ch, localP, elapsedSec);
+    drawSlide(ctx, img, nextImg, tpl, cw, ch, localP, elapsedSec, curPhoto, nextPhoto);
 
     // Smooth transitions at the end of each slide
     if (nextImg && localT > perSlide - transDur) {
@@ -541,19 +730,74 @@
         ctx.fillStyle = `rgba(255,255,255,${Math.sin(tp * Math.PI) * 0.85})`;
         ctx.fillRect(0, 0, cw, ch);
       } else if (tpl.transition === "cross-dissolve") {
-        ctx.save(); ctx.globalAlpha = tp; drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec); ctx.restore();
+        ctx.save(); ctx.globalAlpha = tp; drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec, nextPhoto, curPhoto); ctx.restore();
       } else if (tpl.transition === "push-left") {
-        ctx.save(); ctx.translate(cw * (1 - tp), 0); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec); ctx.restore();
+        ctx.save(); ctx.translate(cw * (1 - tp), 0); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec, nextPhoto, curPhoto); ctx.restore();
       } else if (tpl.transition === "push-right") {
-        ctx.save(); ctx.translate(-cw * (1 - tp), 0); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec); ctx.restore();
+        ctx.save(); ctx.translate(-cw * (1 - tp), 0); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec, nextPhoto, curPhoto); ctx.restore();
       } else if (tpl.transition === "push-up") {
-        ctx.save(); ctx.translate(0, ch * (1 - tp)); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec); ctx.restore();
+        ctx.save(); ctx.translate(0, ch * (1 - tp)); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec, nextPhoto, curPhoto); ctx.restore();
       } else if (tpl.transition === "push-down") {
-        ctx.save(); ctx.translate(0, -ch * (1 - tp)); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec); ctx.restore();
+        ctx.save(); ctx.translate(0, -ch * (1 - tp)); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec, nextPhoto, curPhoto); ctx.restore();
       }
     }
 
     drawParticles(ctx, tpl.particle, cw, ch, elapsedSec);
+  }
+
+  /* ==================== Photo Framing Popover (Pan X / Pan Y / Zoom / Fit Full Photo) ==================== */
+  function renderFramePreview() {
+    const idx = state.frameSlotIdx;
+    const p = state.photos[idx];
+    const cv = $("rtFramePreviewCanvas");
+    if (!p || !p.img || !cv) return;
+    const ctx = cv.getContext("2d");
+    const cw = cv.width, ch = cv.height;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = "#0e0b14";
+    ctx.fillRect(0, 0, cw, ch);
+    drawCoverImg(ctx, p.img, 0, 0, cw, ch, 1, 0, 0, p);
+
+    // Sync slider numeric readouts
+    const sx = $("rtFrameX"), sy = $("rtFrameY"), sz = $("rtFrameZoom"), sf = $("rtFrameFitToggle");
+    if (sx) sx.value = Math.round(p.offsetX || 0);
+    if (sy) sy.value = Math.round(p.offsetY || 0);
+    if (sz) sz.value = Number(p.zoom || 1).toFixed(2);
+    if (sf) sf.checked = Boolean(p.fitMode);
+    if ($("rtFrameXVal")) $("rtFrameXVal").textContent = `${Math.round(p.offsetX || 0)}%`;
+    if ($("rtFrameYVal")) $("rtFrameYVal").textContent = `${Math.round(p.offsetY || 0)}%`;
+    if ($("rtFrameZoomVal")) $("rtFrameZoomVal").textContent = `${Number(p.zoom || 1).toFixed(2)}×`;
+  }
+
+  function openFrameModal(idx) {
+    const p = state.photos[idx];
+    if (!p || !p.img) return;
+    state.frameSlotIdx = idx;
+    if ($("rtFrameTitle")) $("rtFrameTitle").textContent = `✥ Frame Photo — Slot ${idx + 1}`;
+    const modal = $("rtFrameModal");
+    if (modal) modal.hidden = false;
+    renderFramePreview();
+  }
+
+  function closeFrameModal() {
+    state.frameSlotIdx = -1;
+    const modal = $("rtFrameModal");
+    if (modal) modal.hidden = true;
+    renderSlots();
+    refreshLivePreview();
+  }
+
+  function jumpMainPreviewToSlot(idx) {
+    const tpl = state.activeTpl;
+    if (!tpl) return;
+    const filled = activePhotos();
+    const target = state.photos[idx];
+    const pos = filled.indexOf(target);
+    if (pos >= 0 && filled.length) {
+      const perSlide = tpl.duration / filled.length;
+      state.elapsed = pos * perSlide + perSlide * 0.2;
+      renderFrameAt(state.elapsed);
+    }
   }
 
   /* ==================== Audio Playback & Video Export ==================== */
@@ -654,7 +898,7 @@
     const cv = $("rtCanvas");
     const status = $("rtStatus");
     if (!tpl || !cv) throw new Error("No template selected");
-    if (!state.photos.length) throw new Error(`Please add at least 1 photo (recommended ${tpl.slots})!`);
+    if (!activePhotos().length) throw new Error(`Please add at least 1 photo (recommended ${tpl.slots})!`);
     stopPreview();
 
     const audioTrack = await startAudio(true);
@@ -700,8 +944,11 @@
     const tpl = TEMPLATES.find((t) => t.id === tplId);
     if (!tpl) return;
     stopPreview();
+    closeFrameModal();
     state.activeTpl = tpl;
-    state.photos = [];
+    state.photos = new Array(tpl.slots).fill(null);
+    state.replaceSlotIdx = -1;
+    state.dragSrcIdx = -1;
     state.trackId = tpl.defaultTrack || "festival";
     state.customAudioUrl = "";
     state.elapsed = 0;
@@ -711,6 +958,7 @@
     $("rtStatus").textContent = "▶️ Live sample preview playing! Tap '+ Add Photos' to drop in your own photos.";
     $("rtStatus").hidden = false;
     $("rtStudioModal").hidden = false;
+    renderSlots();
 
     // Auto-load real sample photos so user immediately sees & hears the full beat-synced preview!
     const need = Math.min(tpl.slots, 6);
@@ -718,14 +966,16 @@
       Array.from({ length: need }, (_, i) => new Promise((resolve) => {
         const url = SAMPLE_PHOTOS[i % SAMPLE_PHOTOS.length];
         const img = new Image();
-        img.onload = () => resolve({ url, img, isSample: true });
+        img.onload = () => resolve(makePhotoEntry(img, url, true));
         img.onerror = () => resolve(null);
         img.src = url;
       }))
     ).then((loaded) => {
       if (state.activeTpl !== tpl) return;
-      if (state.photos.length === 0) {
-        state.photos = loaded.filter(Boolean);
+      if (activePhotos().length === 0) {
+        const next = new Array(tpl.slots).fill(null);
+        loaded.filter(Boolean).forEach((entry, i) => { if (i < tpl.slots) next[i] = entry; });
+        state.photos = next;
         renderSlots();
         startPreview();
       }
@@ -733,6 +983,7 @@
   }
 
   function closeStudio() {
+    closeFrameModal();
     stopPreview();
     $("rtStudioModal").hidden = true;
   }
@@ -789,24 +1040,218 @@
       $("rtStatus").textContent = `🎵 Custom audio loaded: ${f.name}`;
       $("rtStatus").hidden = false;
     });
+    $("rtCompactSlotsBtn")?.addEventListener("click", compactSlots);
+
+    // Slot card click controls: Remove (✕), Swap (◀ / ▶), Adjust Framing (✥), Empty (+ Add Photo)
+    const slotsRow = $("rtSlotsRow");
+    if (slotsRow) {
+      slotsRow.addEventListener("click", (e) => {
+        const rm = e.target.closest("[data-rt-remove]");
+        if (rm) { e.stopPropagation(); removeSlot(Number(rm.dataset.rtRemove)); return; }
+        const sw = e.target.closest("[data-rt-swap]");
+        if (sw) {
+          e.stopPropagation();
+          const idx = Number(sw.dataset.rtSwap);
+          const dir = Number(sw.dataset.dir);
+          swapSlots(idx, idx + dir);
+          return;
+        }
+        const fr = e.target.closest("[data-rt-frame]");
+        if (fr) { e.stopPropagation(); openFrameModal(Number(fr.dataset.rtFrame)); return; }
+        const add = e.target.closest("[data-rt-add-slot]");
+        if (add) {
+          state.replaceSlotIdx = Number(add.dataset.rtAddSlot);
+          const inp = $("rtSingleSlotInput");
+          if (inp) { inp.value = ""; inp.click(); }
+        }
+      });
+
+      // Desktop HTML5 Drag-and-Drop reordering
+      slotsRow.addEventListener("dragstart", (e) => {
+        const card = e.target.closest("[data-slot-idx].is-filled");
+        if (!card) return;
+        state.dragSrcIdx = Number(card.dataset.slotIdx);
+        card.classList.add("is-dragging");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", String(state.dragSrcIdx));
+        }
+      });
+      slotsRow.addEventListener("dragover", (e) => {
+        const target = e.target.closest("[data-slot-idx]");
+        if (!target || state.dragSrcIdx < 0) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        slotsRow.querySelectorAll(".is-drag-over").forEach((el) => { if (el !== target) el.classList.remove("is-drag-over"); });
+        if (Number(target.dataset.slotIdx) !== state.dragSrcIdx) target.classList.add("is-drag-over");
+      });
+      slotsRow.addEventListener("dragleave", (e) => {
+        const target = e.target.closest("[data-slot-idx]");
+        if (target && !target.contains(e.relatedTarget)) target.classList.remove("is-drag-over");
+      });
+      slotsRow.addEventListener("drop", (e) => {
+        const target = e.target.closest("[data-slot-idx]");
+        if (!target) return;
+        e.preventDefault();
+        const fromIdx = state.dragSrcIdx >= 0 ? state.dragSrcIdx : Number(e.dataTransfer?.getData("text/plain"));
+        const toIdx = Number(target.dataset.slotIdx);
+        slotsRow.querySelectorAll(".is-drag-over, .is-dragging").forEach((el) => el.classList.remove("is-drag-over", "is-dragging"));
+        state.dragSrcIdx = -1;
+        if (Number.isInteger(fromIdx) && Number.isInteger(toIdx) && fromIdx !== toIdx) moveSlotTo(fromIdx, toIdx);
+      });
+      slotsRow.addEventListener("dragend", () => {
+        state.dragSrcIdx = -1;
+        slotsRow.querySelectorAll(".is-drag-over, .is-dragging").forEach((el) => el.classList.remove("is-drag-over", "is-dragging"));
+      });
+
+      // Mobile touch drag-and-drop reordering on thumbnail area (with 12px threshold)
+      let touchDrag = null;
+      slotsRow.addEventListener("touchstart", (e) => {
+        if (e.target.closest("button")) return;
+        const handle = e.target.closest("[data-rt-drag-handle]");
+        if (!handle || !e.touches || !e.touches[0]) return;
+        touchDrag = {
+          fromIdx: Number(handle.dataset.rtDragHandle),
+          startX: e.touches[0].clientX,
+          startY: e.touches[0].clientY,
+          active: false,
+          overIdx: -1,
+        };
+      }, { passive: true });
+      slotsRow.addEventListener("touchmove", (e) => {
+        if (!touchDrag || !e.touches || !e.touches[0]) return;
+        const tx = e.touches[0].clientX, ty = e.touches[0].clientY;
+        if (!touchDrag.active) {
+          if (Math.hypot(tx - touchDrag.startX, ty - touchDrag.startY) < 12) return;
+          // Only hijack horizontal drags so vertical scrolling remains smooth
+          if (Math.abs(tx - touchDrag.startX) < Math.abs(ty - touchDrag.startY)) { touchDrag = null; return; }
+          touchDrag.active = true;
+          const srcCard = slotsRow.querySelector(`[data-slot-idx="${touchDrag.fromIdx}"]`);
+          if (srcCard) srcCard.classList.add("is-dragging");
+        }
+        e.preventDefault();
+        const el = document.elementFromPoint(tx, ty);
+        const target = el && el.closest("[data-slot-idx]");
+        slotsRow.querySelectorAll(".is-drag-over").forEach((n) => n.classList.remove("is-drag-over"));
+        if (target && slotsRow.contains(target)) {
+          const idx = Number(target.dataset.slotIdx);
+          if (idx !== touchDrag.fromIdx) {
+            target.classList.add("is-drag-over");
+            touchDrag.overIdx = idx;
+          }
+        }
+      }, { passive: false });
+      const endTouchDrag = () => {
+        if (!touchDrag) return;
+        const { fromIdx, overIdx, active } = touchDrag;
+        touchDrag = null;
+        slotsRow.querySelectorAll(".is-drag-over, .is-dragging").forEach((n) => n.classList.remove("is-drag-over", "is-dragging"));
+        if (active && overIdx >= 0 && overIdx !== fromIdx) moveSlotTo(fromIdx, overIdx);
+      };
+      slotsRow.addEventListener("touchend", endTouchDrag);
+      slotsRow.addEventListener("touchcancel", endTouchDrag);
+    }
+
+    // Framing popover controls (Pan X / Pan Y / Zoom / Fit Full Photo + drag-to-pan on 9:16 stage)
+    const applyFrameChange = (updateFn) => {
+      const p = state.photos[state.frameSlotIdx];
+      if (!p) return;
+      updateFn(p);
+      renderFramePreview();
+      jumpMainPreviewToSlot(state.frameSlotIdx);
+    };
+    $("rtFrameX")?.addEventListener("input", (e) => applyFrameChange((p) => { p.offsetX = Number(e.target.value) || 0; }));
+    $("rtFrameY")?.addEventListener("input", (e) => applyFrameChange((p) => { p.offsetY = Number(e.target.value) || 0; }));
+    $("rtFrameZoom")?.addEventListener("input", (e) => applyFrameChange((p) => { p.zoom = Number(e.target.value) || 1; }));
+    $("rtFrameFitToggle")?.addEventListener("change", (e) => applyFrameChange((p) => { p.fitMode = Boolean(e.target.checked); }));
+    $("rtFrameResetBtn")?.addEventListener("click", () => applyFrameChange((p) => { p.offsetX = 0; p.offsetY = 0; p.zoom = 1; p.fitMode = false; }));
+    $("rtFrameCloseBtn")?.addEventListener("click", closeFrameModal);
+    $("rtFrameDoneBtn")?.addEventListener("click", closeFrameModal);
+    $("rtFrameBackdrop")?.addEventListener("click", closeFrameModal);
+
+    // Interactive mouse/touch drag right inside the 9:16 crop preview box
+    const stage = $("rtFrameStage");
+    if (stage) {
+      let dragStart = null;
+      stage.addEventListener("pointerdown", (e) => {
+        const p = state.photos[state.frameSlotIdx];
+        if (!p) return;
+        dragStart = { x: e.clientX, y: e.clientY, ox: Number(p.offsetX) || 0, oy: Number(p.offsetY) || 0 };
+        stage.classList.add("is-grabbing");
+        try { stage.setPointerCapture(e.pointerId); } catch {}
+      });
+      stage.addEventListener("pointermove", (e) => {
+        if (!dragStart) return;
+        const rect = stage.getBoundingClientRect();
+        const dx = ((e.clientX - dragStart.x) / Math.max(1, rect.width)) * 100;
+        const dy = ((e.clientY - dragStart.y) / Math.max(1, rect.height)) * 100;
+        // Dragging photo right moves crop focus left (natural feel)
+        applyFrameChange((p) => {
+          p.offsetX = Math.max(-50, Math.min(50, dragStart.ox - dx * (p.fitMode ? -1 : 1)));
+          p.offsetY = Math.max(-50, Math.min(50, dragStart.oy - dy * (p.fitMode ? -1 : 1)));
+        });
+      });
+      const endGrab = () => { dragStart = null; stage.classList.remove("is-grabbing"); };
+      stage.addEventListener("pointerup", endGrab);
+      stage.addEventListener("pointercancel", endGrab);
+    }
+
+    $("rtSingleSlotInput")?.addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      const targetIdx = state.replaceSlotIdx;
+      state.replaceSlotIdx = -1;
+      if (!f || !state.activeTpl || targetIdx < 0 || targetIdx >= state.activeTpl.slots) return;
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => {
+        ensureSlotLength(state.activeTpl.slots);
+        state.photos[targetIdx] = makePhotoEntry(img, url, false);
+        renderSlots();
+        jumpMainPreviewToSlot(targetIdx);
+        flashStatus(`✅ Added photo to Slot ${targetIdx + 1}! Tap ✥ to adjust framing.`);
+        if (!state.playing) startPreview();
+      };
+      img.src = url;
+    });
+
     $("rtPhotoInput")?.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
+      e.target.value = "";
       if (!files.length || !state.activeTpl) return;
-      const loaded = await Promise.all(files.slice(0, state.activeTpl.slots).map((f) => new Promise((res) => {
+      const need = state.activeTpl.slots;
+      const loaded = (await Promise.all(files.slice(0, need).map((f) => new Promise((res) => {
         const url = URL.createObjectURL(f);
         const img = new Image();
-        img.onload = () => res({ img, url });
+        img.onload = () => res(makePhotoEntry(img, url, false));
         img.onerror = () => res(null);
         img.src = url;
-      })));
+      })))).filter(Boolean);
+      if (!loaded.length) return;
+
+      ensureSlotLength(need);
+      const onlySamples = activePhotos().every((p) => p.isSample);
+      if (onlySamples) {
+        state.photos = new Array(need).fill(null);
+        loaded.forEach((entry, i) => { if (i < need) state.photos[i] = entry; });
+      } else {
+        // Fill empty slots first, then overwrite from the start if user selects more than remaining gaps
+        let nextFree = 0;
+        for (const entry of loaded) {
+          const emptyIdx = state.photos.indexOf(null);
+          if (emptyIdx >= 0) state.photos[emptyIdx] = entry;
+          else {
+            state.photos[nextFree % need] = entry;
+            nextFree++;
+          }
+        }
+      }
       stopPreview();
       state.elapsed = 0;
-      state.photos = loaded.filter(Boolean);
       renderSlots();
       renderFrameAt(0);
-      if (state.photos.length) {
-        $("rtStatus").textContent = `✅ Loaded ${state.photos.length} photo(s) — live preview playing on the left!`;
-        $("rtStatus").hidden = false;
+      const totalFilled = activePhotos().length;
+      if (totalFilled) {
+        flashStatus(`✅ ${totalFilled} / ${need} photo(s) ready — drag to reorder or tap ✥ to frame!`);
         startPreview();
       }
     });

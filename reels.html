@@ -75,9 +75,14 @@
       <div class="rt-studio-sheet">
         <div class="rt-slot-head">
           <span id="rtSlotCountLbl">Select 5 Photos</span>
-          <label class="rt-pick-btn" for="rtPhotoInput">＋ Add Photos</label>
+          <div class="rt-slot-head-actions">
+            <button type="button" class="rt-compact-btn" id="rtCompactSlotsBtn" hidden title="Shift photos to remove empty gaps">⇄ Shift Gaps</button>
+            <label class="rt-pick-btn" for="rtPhotoInput">＋ Add Photos</label>
+          </div>
           <input type="file" id="rtPhotoInput" accept="image/*" multiple hidden />
+          <input type="file" id="rtSingleSlotInput" accept="image/*" hidden />
         </div>
+        <p class="rt-slot-tip">Drag &amp; drop or use ◀ ▶ to reorder • ✥ to frame • ✕ to remove</p>
         <div class="rt-slots-row" id="rtSlotsRow"></div>
 
         <div class="rt-controls-row">
@@ -101,6 +106,64 @@
         <p class="rt-status" id="rtStatus" hidden></p>
       </div>
     </section>
+
+    <!-- Adjust Photo Framing / Crop Position Popover (Pan X / Pan Y / Zoom / Fit Full Photo) -->
+    <div class="rt-frame-modal" id="rtFrameModal" hidden role="dialog" aria-modal="true" aria-label="Adjust Photo Framing">
+      <div class="rt-frame-backdrop" id="rtFrameBackdrop"></div>
+      <div class="rt-frame-sheet">
+        <div class="rt-frame-head">
+          <div>
+            <h3 id="rtFrameTitle">✥ Adjust Photo Framing</h3>
+            <small>Drag the photo or use sliders to center faces cleanly</small>
+          </div>
+          <button type="button" class="rc-round-btn" id="rtFrameCloseBtn" aria-label="Close Framing">✕</button>
+        </div>
+
+        <div class="rt-frame-body">
+          <div class="rt-frame-stage" id="rtFrameStage" aria-label="Interactive 9:16 crop preview">
+            <canvas id="rtFramePreviewCanvas" width="270" height="480" class="rt-frame-canvas"></canvas>
+            <div class="rt-frame-grid" aria-hidden="true"></div>
+            <span class="rt-frame-drag-hint">✋ Drag to position</span>
+          </div>
+
+          <div class="rt-frame-controls">
+            <label class="rt-frame-toggle">
+              <input type="checkbox" id="rtFrameFitToggle" />
+              <span><strong>Fit Full Photo</strong> <small>(Blurred Background — best for group shots)</small></span>
+            </label>
+
+            <div class="rt-frame-slider">
+              <div class="rt-frame-slider-top">
+                <span>Left ↔ Right</span>
+                <strong id="rtFrameXVal">0%</strong>
+              </div>
+              <input type="range" id="rtFrameX" min="-50" max="50" step="1" value="0" />
+            </div>
+
+            <div class="rt-frame-slider">
+              <div class="rt-frame-slider-top">
+                <span>Up ↕ Down</span>
+                <strong id="rtFrameYVal">0%</strong>
+              </div>
+              <input type="range" id="rtFrameY" min="-50" max="50" step="1" value="0" />
+            </div>
+
+            <div class="rt-frame-slider">
+              <div class="rt-frame-slider-top">
+                <span>Zoom Fit</span>
+                <strong id="rtFrameZoomVal">1.00×</strong>
+              </div>
+              <input type="range" id="rtFrameZoom" min="1" max="2" step="0.05" value="1" />
+            </div>
+
+            <div class="rt-frame-actions">
+              <button type="button" class="rt-frame-btn rt-frame-btn--ghost" id="rtFrameResetBtn">↺ Reset</button>
+              <button type="button" class="rt-frame-btn rt-frame-btn--primary" id="rtFrameDoneBtn">✓ Apply Framing</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Create Choice Sheet ("Record with Camera" vs "Upload from Gallery") -->
     <div class="reels-modal" id="reelsCreateChoiceModal" hidden>
