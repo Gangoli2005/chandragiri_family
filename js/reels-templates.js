@@ -115,24 +115,57 @@
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  const SAMPLE_PHOTOS = [
+    "assets/cover-all-together.jpg",
+    "assets/hero-banner.jpg",
+    "assets/cover-radha-balaji.jpg",
+    "assets/cover-kalyani-seenu.jpg",
+    "assets/cover-venky-kalavathi.jpg",
+    "assets/cover-nandini-anandh.jpg",
+    "assets/cover-kumari-ashok.jpg",
+    "assets/family-founders.jpg",
+  ];
+
+  let previewObs = null;
+
   function renderGallery() {
     const grid = $("rtGrid");
     if (!grid) return;
+    if (previewObs) { previewObs.disconnect(); previewObs = null; }
     const list = state.cat === "all" ? TEMPLATES : TEMPLATES.filter((t) => t.cat === state.cat);
-    grid.innerHTML = list.map((t) => `
+    grid.innerHTML = list.map((t, idx) => {
+      const p1 = SAMPLE_PHOTOS[idx % SAMPLE_PHOTOS.length];
+      const p2 = SAMPLE_PHOTOS[(idx + 2) % SAMPLE_PHOTOS.length];
+      const motionCls = `rt-mot-${t.motion || "zoom-in"}`;
+      const particleSym = t.particle === "confetti" ? "🎉" : t.particle === "petals" ? "🌸" : t.particle === "sparkles" ? "✨" : "";
+      return `
       <article class="rt-card" data-rt-open="${t.id}">
-        <div class="rt-thumb">
+        <div class="rt-thumb rt-thumb--live ${motionCls}">
           <div class="rt-thumb-bg" style="background:${t.grad};"></div>
-          <span class="rt-thumb-emoji">${t.emoji}</span>
+          <img class="rt-live-img rt-live-img--a" src="${p1}" alt="" loading="lazy" style="filter:${t.filter || "none"};" />
+          <img class="rt-live-img rt-live-img--b" src="${p2}" alt="" loading="lazy" style="filter:${t.filter || "none"};" />
+          ${t.transition === "white-flash" ? `<span class="rt-live-flash" aria-hidden="true"></span>` : ""}
+          ${particleSym ? `<span class="rt-live-pt rt-live-pt--1" aria-hidden="true">${particleSym}</span><span class="rt-live-pt rt-live-pt--2" aria-hidden="true">${particleSym}</span><span class="rt-live-pt rt-live-pt--3" aria-hidden="true">${particleSym}</span>` : ""}
+          <span class="rt-preview-pill">▶ Preview</span>
           <span class="rt-thumb-motion">${MOTION_LABELS[t.motion] || t.motion}</span>
         </div>
         <div class="rt-card-body">
-          <strong>${esc(t.name)}</strong>
+          <strong>${t.emoji} ${esc(t.name)}</strong>
           <small>${t.slots} Photos • ${t.duration}s</small>
           <button type="button" class="rt-use-btn" data-rt-open="${t.id}">Use Template</button>
         </div>
-      </article>
-    `).join("");
+      </article>`;
+    }).join("");
+
+    // Viewport-aware throttling: animate only visible cards for silky 60fps scrolling!
+    if ("IntersectionObserver" in window) {
+      previewObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => en.target.classList.toggle("is-inview", en.isIntersecting));
+      }, { rootMargin: "80px 0px", threshold: 0.1 });
+      grid.querySelectorAll(".rt-thumb--live").forEach((el) => previewObs.observe(el));
+    } else {
+      grid.querySelectorAll(".rt-thumb--live").forEach((el) => el.classList.add("is-inview"));
+    }
   }
 
   function renderSlots() {
@@ -470,10 +503,28 @@
     $("rtStudioName").textContent = `${tpl.emoji} ${tpl.name}`;
     $("rtStudioMeta").textContent = `${tpl.slots} Photos • ${tpl.duration}s • ${MOTION_LABELS[tpl.motion] || tpl.motion}`;
     $("rtMusicSelect").value = state.trackId;
-    $("rtStatus").hidden = true;
-    renderSlots();
-    renderFrameAt(0);
+    $("rtStatus").textContent = "▶️ Live sample preview playing! Tap '+ Add Photos' to drop in your own photos.";
+    $("rtStatus").hidden = false;
     $("rtStudioModal").hidden = false;
+
+    // Auto-load real sample photos so user immediately sees & hears the full beat-synced preview!
+    const need = Math.min(tpl.slots, 6);
+    Promise.all(
+      Array.from({ length: need }, (_, i) => new Promise((resolve) => {
+        const url = SAMPLE_PHOTOS[i % SAMPLE_PHOTOS.length];
+        const img = new Image();
+        img.onload = () => resolve({ url, img, isSample: true });
+        img.onerror = () => resolve(null);
+        img.src = url;
+      }))
+    ).then((loaded) => {
+      if (state.activeTpl !== tpl) return;
+      if (state.photos.length === 0) {
+        state.photos = loaded.filter(Boolean);
+        renderSlots();
+        startPreview();
+      }
+    });
   }
 
   function closeStudio() {

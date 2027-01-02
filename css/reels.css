@@ -1596,6 +1596,122 @@ body.is-installed-app .rt-gallery-view {
   100% { transform: translateX(-50%); }
 }
 
+/* ==================== Live Auto-Playing 9:16 Template Previews (IntersectionObserver Throttled) ==================== */
+.rt-thumb--live {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 9 / 14;
+  border-radius: 14px 14px 0 0;
+  background: #0e0b14;
+}
+.rt-live-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-play-state: paused !important;
+}
+.rt-thumb--live.is-inview .rt-live-img,
+.rt-thumb--live.is-inview .rt-live-flash,
+.rt-thumb--live.is-inview .rt-live-pt {
+  animation-play-state: running !important;
+}
+.rt-live-img--a { animation: rtZoomA 6s ease-in-out infinite; }
+.rt-live-img--b { animation: rtZoomB 6s ease-in-out infinite; }
+
+@keyframes rtZoomA {
+  0%   { opacity: 1; transform: scale(1.0); }
+  45%  { opacity: 1; transform: scale(1.22); }
+  55%  { opacity: 0; transform: scale(1.25); }
+  95%  { opacity: 0; transform: scale(1.0); }
+  100% { opacity: 1; transform: scale(1.0); }
+}
+@keyframes rtZoomB {
+  0%, 45% { opacity: 0; transform: scale(1.24); }
+  55%     { opacity: 1; transform: scale(1.18); }
+  95%     { opacity: 1; transform: scale(1.0); }
+  100%    { opacity: 0; transform: scale(1.0); }
+}
+
+/* Signature Motion Overrides */
+.rt-mot-beat-pulse .rt-live-img--a { animation: rtBeatA 4.2s ease-in-out infinite; }
+.rt-mot-beat-pulse .rt-live-img--b { animation: rtBeatB 4.2s ease-in-out infinite; }
+@keyframes rtBeatA {
+  0%, 10%, 22%, 34%, 46% { opacity: 1; transform: scale(1.04); }
+  6%, 18%, 30%, 42%      { opacity: 1; transform: scale(1.24); }
+  50%, 96%               { opacity: 0; transform: scale(1.1); }
+  100%                   { opacity: 1; transform: scale(1.04); }
+}
+@keyframes rtBeatB {
+  0%, 46%                { opacity: 0; transform: scale(1.06); }
+  54%, 66%, 78%, 90%     { opacity: 1; transform: scale(1.22); }
+  60%, 72%, 84%, 96%     { opacity: 1; transform: scale(1.04); }
+  100%                   { opacity: 0; transform: scale(1.04); }
+}
+.rt-mot-spin-tilt .rt-live-img--a { animation: rtTiltA 5.6s ease-in-out infinite; }
+@keyframes rtTiltA {
+  0%, 100% { opacity: 1; transform: scale(1.14) rotate(-5deg); }
+  25%      { opacity: 1; transform: scale(1.2) rotate(5deg); }
+  50%      { opacity: 0; transform: scale(1.16) rotate(-4deg); }
+  90%      { opacity: 0; }
+}
+.rt-mot-push-right .rt-live-img--a,
+.rt-mot-slide-push .rt-live-img--a { animation: rtSlideA 5.4s ease-in-out infinite; }
+@keyframes rtSlideA {
+  0%   { opacity: 1; transform: translateX(0) scale(1.08); }
+  45%  { opacity: 1; transform: translateX(-8%) scale(1.14); }
+  55%  { opacity: 0; transform: translateX(-20%) scale(1.14); }
+  100% { opacity: 0; transform: translateX(0) scale(1.08); }
+}
+
+.rt-live-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  animation: rtFlash 4.2s ease-out infinite;
+  animation-play-state: paused !important;
+}
+@keyframes rtFlash {
+  0%, 47%, 55%, 96%, 100% { opacity: 0; }
+  50% { opacity: 0.45; }
+}
+
+.rt-live-pt {
+  position: absolute;
+  font-size: 1rem;
+  pointer-events: none;
+  z-index: 4;
+  animation: rtFloatPt 3.8s ease-in-out infinite;
+  animation-play-state: paused !important;
+}
+.rt-live-pt--1 { top: 14%; left: 16%; animation-delay: 0s; }
+.rt-live-pt--2 { top: 48%; right: 14%; animation-delay: 1.1s; }
+.rt-live-pt--3 { bottom: 26%; left: 26%; animation-delay: 2.1s; }
+@keyframes rtFloatPt {
+  0%, 100% { transform: translateY(0) scale(0.85); opacity: 0.45; }
+  50%      { transform: translateY(-14px) scale(1.18); opacity: 1; }
+}
+
+.rt-preview-pill {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(14, 11, 20, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  color: #fde68a;
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
 @media (min-width: 768px) {
   body.cf-reels-page .reels-feed {
     display: flex;
