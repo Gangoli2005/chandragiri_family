@@ -1,0 +1,407 @@
+/* ==========================================================================
+   Chandragiri Family — Celebratory Photo Gallery Redesign
+   Hero Spotlight Carousel, Live Search, 3 Switchable Views (Masonry /
+   Polaroid Scrapbook / Timeline Story), Upload Modal, Heart Reactions,
+   Musical Ken Burns Slideshow & Lightbox Creative Dock!
+   ========================================================================== */
+
+body.cf-gallery-page .gal-main {
+  max-width: 1320px !important;
+  padding: 20px 26px 110px !important;
+}
+@media (max-width: 767px) {
+  body.cf-gallery-page .gal-main {
+    padding: calc(64px + env(safe-area-inset-top, 0px)) 12px calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* ==================== Featured Memory Spotlight Carousel ==================== */
+.gal-spotlight {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  min-height: 290px;
+  display: flex;
+  align-items: flex-end;
+  background: #2b0d1b;
+  border: 1.5px solid rgba(212, 150, 42, 0.45);
+  box-shadow: 0 20px 48px rgba(92, 22, 46, 0.22);
+  margin-bottom: 18px;
+}
+.gal-spot-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.6s ease, transform 6s ease;
+  transform: scale(1.04);
+}
+.gal-spot-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 10, 18, 0.15) 0%, rgba(28, 10, 20, 0.82) 100%);
+}
+.gal-spot-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 26px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  color: #fff;
+}
+.gal-spot-eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(212, 150, 42, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(253, 230, 138, 0.55);
+  color: #fde68a;
+  margin-bottom: 8px;
+}
+.gal-spot-content h1 {
+  margin: 0;
+  font-family: "Playfair Display", "Noto Sans Telugu", Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  color: #ffffff;
+  line-height: 1.15;
+}
+.gal-spot-content p {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: rgba(255, 247, 230, 0.9);
+  max-width: 560px;
+}
+.gal-spot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gal-btn-hero {
+  min-height: 42px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gal-btn-hero--gold {
+  background: linear-gradient(135deg, #f0c060, #d4962a);
+  color: #2b0f1b;
+  box-shadow: 0 8px 20px rgba(212, 150, 42, 0.38);
+}
+.gal-btn-hero--glass {
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+
+/* ==================== Sticky Search + View Switcher + Filter Pills ==================== */
+.gal-controls-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(250, 247, 242, 0.94);
+  backdrop-filter: blur(12px);
+  padding: 10px 4px 12px;
+  border-bottom: 1px solid rgba(212, 150, 42, 0.22);
+  margin-bottom: 18px;
+}
+@media (max-width: 767px) {
+  .gal-controls-sticky { top: calc(56px + env(safe-area-inset-top, 0px)); }
+}
+
+.gal-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.gal-search {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #e6dec8;
+  background: #ffffff;
+  color: #1e1b18;
+  font: inherit;
+  font-size: 0.86rem;
+  outline: none;
+}
+.gal-search:focus { border-color: #d4962a; }
+
+.gal-view-switch {
+  display: inline-flex;
+  background: #ffffff;
+  border: 1.5px solid #e6dec8;
+  border-radius: 999px;
+  padding: 4px;
+  gap: 4px;
+}
+.gal-view-btn {
+  border: none;
+  background: transparent;
+  color: #5c534a;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.gal-view-btn.active {
+  background: #5c162e;
+  color: #fde68a;
+}
+
+.gal-filter-bar {
+  position: static !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* ==================== 3 Switchable Visual Layouts ==================== */
+/* 1. Editorial Masonry Grid (Default) */
+.gal-grid.view-masonry {
+  display: block !important;
+  column-count: 4;
+  column-gap: 16px;
+}
+@media (max-width: 1120px) { .gal-grid.view-masonry { column-count: 3; } }
+@media (max-width: 767px) { .gal-grid.view-masonry { column-count: 2; column-gap: 12px; } }
+
+.gal-grid.view-masonry .gal-card {
+  break-inside: avoid;
+  margin-bottom: 16px;
+  border-radius: 18px !important;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+}
+.gal-card-media {
+  position: relative;
+  overflow: hidden;
+  background: #ede6dc;
+}
+.gal-card-media img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+.gal-card:hover .gal-card-media img { transform: scale(1.035); }
+
+.gal-heart-fab {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(18, 12, 22, 0.55);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.gal-heart-fab.is-liked { background: rgba(225, 29, 72, 0.88); }
+
+/* 2. Scrapbook Polaroid Wall */
+.gal-grid.view-polaroid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px 20px;
+  padding: 18px 10px;
+  border-radius: 22px;
+  background: radial-gradient(circle at 20% 20%, #fdf4ee 0%, #f5ece1 100%);
+}
+.gal-grid.view-polaroid .gal-card {
+  background: #ffffff !important;
+  padding: 10px 10px 18px !important;
+  border-radius: 8px !important;
+  border: 1px solid #eadfcf !important;
+  box-shadow: 0 12px 26px rgba(92, 22, 46, 0.14) !important;
+  position: relative;
+}
+.gal-grid.view-polaroid .gal-card:nth-child(3n+1) { transform: rotate(-2.2deg); }
+.gal-grid.view-polaroid .gal-card:nth-child(3n+2) { transform: rotate(1.8deg); }
+.gal-grid.view-polaroid .gal-card:nth-child(3n) { transform: rotate(-0.9deg); }
+.gal-grid.view-polaroid .gal-card::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 58px;
+  height: 18px;
+  background: rgba(240, 192, 96, 0.55);
+  border-radius: 3px;
+  z-index: 3;
+}
+.gal-grid.view-polaroid .gal-card-info strong {
+  font-family: "Caveat", cursive !important;
+  font-size: 1.18rem !important;
+  color: #3a2520 !important;
+}
+
+/* 3. Year & Event Timeline Story View */
+.gal-grid.view-timeline {
+  display: flex !important;
+  flex-direction: column;
+  gap: 24px;
+}
+.gal-tl-chapter {
+  border-left: 3px solid #d4962a;
+  padding-left: 18px;
+}
+.gal-tl-title {
+  margin: 0 0 12px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.25rem;
+  color: #5c162e;
+}
+.gal-tl-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+/* ==================== Upload New Memory Modal ==================== */
+.gal-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 5500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.gal-modal[hidden] { display: none !important; }
+.gal-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 11, 20, 0.72);
+  backdrop-filter: blur(8px);
+}
+.gal-modal-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1.5px solid #e6dec8;
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.gal-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.gal-modal-head h3 { margin: 0; color: #5c162e; font-size: 1.08rem; }
+.gal-modal-sheet input,
+.gal-modal-sheet select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #e6dec8;
+  background: #faf7f2;
+  font: inherit;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+
+/* ==================== Full-Screen Lightbox Creative Dock ==================== */
+.gal-lb-dock {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.gal-lb-act {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.gal-lb-act--gold { background: linear-gradient(135deg, #f0c060, #d4962a); color: #2b0f1b; border-color: #f0c060; }
+
+/* ==================== Full-Screen Musical Ken Burns Slideshow ==================== */
+.gal-slideshow {
+  position: fixed;
+  inset: 0;
+  z-index: 6500;
+  background: #0e0b14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.gal-slideshow[hidden] { display: none !important; }
+.gal-ss-img {
+  max-width: 96vw;
+  max-height: 82vh;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+  animation: galKenBurns 5.5s ease-in-out infinite alternate;
+}
+@keyframes galKenBurns {
+  from { transform: scale(1); }
+  to { transform: scale(1.09); }
+}
+.gal-ss-bar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 5;
+}
+.gal-ss-cap {
+  margin-top: 14px;
+  text-align: center;
+  color: #fde68a;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.25rem;
+}

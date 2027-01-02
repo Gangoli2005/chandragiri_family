@@ -2,9 +2,9 @@
 <html lang="te">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Photo Gallery — చంద్రగిరి కుటుంబం</title>
-    <meta name="theme-color" content="#0F4C5C" />
+    <meta name="theme-color" content="#5c162e" />
     <link rel="manifest" href="manifest.json" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,10 +13,10 @@
     <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/family-theme.css" />
     <link rel="stylesheet" href="css/gallery-page.css" />
+    <link rel="stylesheet" href="css/gallery-enhanced.css" />
     <link rel="stylesheet" href="css/mobile-only.css" />
     <link rel="stylesheet" href="css/installed-app.css" />
     <link rel="stylesheet" href="css/desktop-sidebar.css" />
@@ -26,30 +26,75 @@
   </head>
   <body class="cf-gallery-page">
     <main class="gal-main">
-      <section class="gal-hero">
-        <div>
-          <h1>📸 Chandragiri Family Photo Gallery</h1>
-          <p>చంద్రగిరి కుటుంబ ఫోటోలు — Every member portrait, branch cover, celebration photo &amp; shared chat memory in one place.</p>
+      <!-- Featured Memory Spotlight Carousel -->
+      <section class="gal-spotlight" aria-label="Featured Family Spotlight">
+        <img src="assets/cover-all-together.jpg" alt="Chandragiri Family Spotlight" class="gal-spot-bg" id="galSpotImg" />
+        <div class="gal-spot-vignette"></div>
+        <div class="gal-spot-content">
+          <div>
+            <span class="gal-spot-eyebrow">✨ Family Spotlight • On This Day</span>
+            <h1 id="galSpotTitle">📸 Chandragiri Family Memories</h1>
+            <p id="galSpotSub">చంద్రగిరి కుటుంబ ఫోటోలు — Every portrait, celebration, branch cover &amp; shared family moment.</p>
+          </div>
+          <div class="gal-spot-actions">
+            <button type="button" class="gal-btn-hero gal-btn-hero--gold" id="galPlaySlideshowBtn">▶️ Play Slideshow</button>
+            <button type="button" class="gal-btn-hero gal-btn-hero--glass" id="galOpenUploadBtn">＋ Add Photos</button>
+            <button type="button" class="gal-btn-hero gal-btn-hero--glass" id="galRefreshBtn" title="Refresh gallery">🔄</button>
+          </div>
         </div>
-        <button type="button" class="gal-refresh-btn" id="galRefreshBtn">🔄 Refresh</button>
       </section>
 
-      <!-- Category Filter Tabs with Live Counts -->
-      <div class="gal-filter-bar" id="galFilters" role="tablist" aria-label="Filter gallery photos">
-        <button type="button" class="gal-fpill active" data-gal-cat="all">All Photos (0)</button>
-        <button type="button" class="gal-fpill" data-gal-cat="members">Family Members (0)</button>
-        <button type="button" class="gal-fpill" data-gal-cat="branches">6 Branches (0)</button>
-        <button type="button" class="gal-fpill" data-gal-cat="events">Events &amp; Festivals (0)</button>
-        <button type="button" class="gal-fpill" data-gal-cat="uploads">Uploaded Memories (0)</button>
+      <!-- Sleek Sticky Search, Layout Switcher & Category Pills -->
+      <div class="gal-controls-sticky">
+        <div class="gal-top-row">
+          <input type="search" id="galSearchInput" class="gal-search" placeholder="🔎 Search by name, branch, or celebration…" aria-label="Search family photos" />
+          <div class="gal-view-switch" role="group" aria-label="Gallery Layout">
+            <button type="button" class="gal-view-btn active" data-gal-view="masonry">🧱 Masonry</button>
+            <button type="button" class="gal-view-btn" data-gal-view="polaroid">📷 Polaroid</button>
+            <button type="button" class="gal-view-btn" data-gal-view="timeline">📅 Story</button>
+          </div>
+        </div>
+        <div class="gal-filter-bar" id="galFilters" role="tablist" aria-label="Filter gallery photos">
+          <button type="button" class="gal-fpill active" data-gal-cat="all">All Memories (0)</button>
+          <button type="button" class="gal-fpill" data-gal-cat="members">Family Portraits (0)</button>
+          <button type="button" class="gal-fpill" data-gal-cat="branches">6 Branches (0)</button>
+          <button type="button" class="gal-fpill" data-gal-cat="events">Birthdays &amp; Weddings (0)</button>
+          <button type="button" class="gal-fpill" data-gal-cat="festivals">Festivals (0)</button>
+          <button type="button" class="gal-fpill" data-gal-cat="uploads">Uploaded Photos (0)</button>
+        </div>
       </div>
 
       <p class="gal-status" id="galStatus" hidden></p>
 
-      <!-- Responsive Masonry / Grid Gallery -->
-      <div class="gal-grid" id="galGrid" aria-live="polite"></div>
+      <!-- Switchable Gallery Container (Masonry / Polaroid / Timeline) -->
+      <div class="gal-grid view-masonry" id="galGrid" aria-live="polite"></div>
     </main>
 
-    <!-- Full-Screen Lightbox Viewer with Swipe Left/Right & Download -->
+    <!-- Upload New Memory Modal -->
+    <div class="gal-modal" id="galUploadModal" hidden role="dialog" aria-modal="true" aria-label="Upload new family photo">
+      <div class="gal-modal-backdrop" id="galUploadBackdrop"></div>
+      <div class="gal-modal-sheet">
+        <div class="gal-modal-head">
+          <h3>📸 Add Family Memory</h3>
+          <button type="button" id="galUploadClose" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
+        </div>
+        <input type="file" id="galUploadFile" accept="image/*" />
+        <input type="text" id="galUploadCaption" placeholder="Caption (e.g. Sankranti dinner together!)" maxlength="100" />
+        <select id="galUploadBranch">
+          <option value="All Together">All Together — Family</option>
+          <option value="Kalyani & Seenu">Kalyani &amp; Seenu</option>
+          <option value="Radha & Balaji">Radha &amp; Balaji</option>
+          <option value="Kanaka & Subramanyam">Kanaka &amp; Subramanyam</option>
+          <option value="Venkatesh & Kalavathi">Venkatesh &amp; Kalavathi</option>
+          <option value="Nandhini & Anandh">Nandhini &amp; Anandh</option>
+          <option value="Kumari & Ashok">Kumari &amp; Ashok</option>
+        </select>
+        <p id="galUploadStatus" style="margin:0 0 10px;font-size:0.8rem;color:#5c162e;" hidden></p>
+        <button type="button" class="gal-btn-hero gal-btn-hero--gold" id="galUploadSubmit" style="width:100%;justify-content:center;">☁️ Upload to Shared Gallery</button>
+      </div>
+    </div>
+
+    <!-- Full-Screen Lightbox Viewer with Creative Remix Dock -->
     <div class="gal-lightbox" id="galLightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
       <div class="gal-lb-top">
         <span class="gal-lb-counter" id="galLbCounter">1 / 1</span>
@@ -66,15 +111,30 @@
       </div>
 
       <div class="gal-lb-caption">
-        <span class="gal-lb-badge" id="galLbBadge">Family</span>
+        <span id="galLbBadge">Family Photo</span>
         <strong id="galLbTitle">Photo</strong>
         <small id="galLbSub"></small>
+        <div class="gal-lb-dock">
+          <button type="button" class="gal-lb-act" id="galLbLikeBtn">❤️ Like</button>
+          <button type="button" class="gal-lb-act gal-lb-act--gold" id="galLbMakeCardBtn">🎨 Make Card</button>
+          <button type="button" class="gal-lb-act" id="galLbMakeReelBtn">🎬 Make Reel</button>
+          <button type="button" class="gal-lb-act" id="galLbShareWaBtn">↗️ WhatsApp</button>
+        </div>
       </div>
+    </div>
+
+    <!-- Full-Screen Musical Ken Burns Slideshow -->
+    <div class="gal-slideshow" id="galSlideshow" hidden role="dialog" aria-modal="true" aria-label="Memory Slideshow">
+      <div class="gal-ss-bar">
+        <button type="button" class="gal-lb-act" id="galSsMusicBtn">🔊 Music On</button>
+        <button type="button" class="gal-lb-act" id="galSsCloseBtn">✕ Close</button>
+      </div>
+      <img src="" alt="" class="gal-ss-img" id="galSsImg" />
+      <div class="gal-ss-cap" id="galSsCap">Chandragiri Family</div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/cloud-config.js" defer></script>
-    <script src="js/data.js" defer></script>
     <script src="js/celebrations.js" defer></script>
     <script src="js/events.js" defer></script>
     <script src="js/family-roster.js" defer></script>
