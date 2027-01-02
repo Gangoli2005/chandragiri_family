@@ -1,6 +1,6 @@
 /* Chandragiri Family — Instagram Reels-Style Full-Screen Vertical Feed */
 * { box-sizing: border-box; }
-html, body.cf-reels-page {
+body.cf-reels-page {
   margin: 0 !important;
   padding: 0 !important;
   max-width: 100vw;
