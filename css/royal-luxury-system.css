@@ -1,0 +1,448 @@
+/* ==========================================================================
+   Chandragiri Family — Royal Warmth & Modern Luxury Design System
+   Cohesive editorial typography, glassmorphic depth, light/dark surface
+   harmony & silky GPU-accelerated spring animations across ALL 8 pages!
+
+   Light Mode (Home, Events, Gallery, Video Maker, Family Tree):
+     Canvas: #FAF7F2 | Card: rgba(255,255,255,0.86) | Primary: #5C162E
+     Gold:   #D4962A | Ink:  #1E1B18
+
+   Cinematic Dark Mode (Reels, Video Call Room, Card Studio):
+     Obsidian Plum: #0E0B14 | Gold border: rgba(212,150,42,0.25)
+     Frosted Glass: backdrop-filter: blur(18px)
+   ========================================================================== */
+
+:root {
+  --cf-lux-ivory: #faf7f2;
+  --cf-lux-card: rgba(255, 255, 255, 0.86);
+  --cf-lux-card-solid: #ffffff;
+  --cf-lux-maroon: #5c162e;
+  --cf-lux-maroon-deep: #3a0d1d;
+  --cf-lux-maroon-soft: #f9edf1;
+  --cf-lux-gold: #d4962a;
+  --cf-lux-gold-bright: #f0c060;
+  --cf-lux-gold-line: rgba(212, 150, 42, 0.28);
+  --cf-lux-gold-glow: rgba(212, 150, 42, 0.22);
+  --cf-lux-ink: #1e1b18;
+  --cf-lux-muted: #5c534a;
+  --cf-lux-dark: #0e0b14;
+  --cf-lux-dark-surface: rgba(24, 18, 36, 0.76);
+  --cf-lux-font-display: "Playfair Display", "Cormorant Garamond", "Noto Sans Telugu", Georgia, serif;
+  --cf-lux-font-body: "Plus Jakarta Sans", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
+  --cf-lux-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --cf-lux-shadow: 0 10px 30px rgba(92, 22, 46, 0.07), 0 2px 8px rgba(212, 150, 42, 0.08);
+  --cf-lux-shadow-hover: 0 18px 40px rgba(92, 22, 46, 0.13), 0 6px 18px rgba(212, 150, 42, 0.2);
+}
+
+/* ==================== Smooth Entrance & Shimmer Keyframes ==================== */
+@keyframes cfLuxFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cfLuxShimmer {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  100% { transform: translateX(260%) skewX(-18deg); }
+}
+
+@keyframes cfLuxFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==================== Designer Typography Pairing ==================== */
+body {
+  font-family: var(--cf-lux-font-body) !important;
+  color: var(--cf-lux-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, .cf-dh-title, .cf-dh-head h2, .ev-top-title h1, .gal-hero h1,
+.cf-gt-diagram-title, .vcr-lobby h1, .mcs-studio .lgc-head h2,
+.cf-section-head h2, .hero-title {
+  font-family: var(--cf-lux-font-display) !important;
+  letter-spacing: -0.012em;
+}
+
+/* ==================== Light Mode Canvas (Home, Events, Gallery, Video Maker) ==================== */
+body:not(.cf-chat-page):not(.cf-reels-page):not(.cf-call-page):not(.cf-cards-page) {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(212, 150, 42, 0.09), transparent 36%),
+    radial-gradient(circle at 96% 18%, rgba(92, 22, 46, 0.06), transparent 40%),
+    var(--cf-lux-ivory) !important;
+  color: var(--cf-lux-ink) !important;
+}
+
+/* Subtle page-load fade + slide entrance */
+body:not(.intro-active) main,
+body:not(.intro-active) .cf-dh,
+body:not(.intro-active) .ev-main,
+body:not(.intro-active) .gal-main,
+body:not(.intro-active) .vs-main,
+body:not(.intro-active) .vcr-main {
+  animation: cfLuxFadeSlide 0.55s var(--cf-lux-spring) both;
+}
+
+/* ==================== Cinematic Dark Mode (Reels, Video Call Room, Card Studio) ==================== */
+body.cf-call-page,
+body.cf-reels-page {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(212, 150, 42, 0.16), transparent 38%),
+    radial-gradient(circle at 84% 82%, rgba(92, 22, 46, 0.28), transparent 44%),
+    var(--cf-lux-dark) !important;
+  color: #f8f5f0 !important;
+}
+
+body.cf-cards-page {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(212, 150, 42, 0.14), transparent 38%),
+    radial-gradient(circle at 92% 85%, rgba(92, 22, 46, 0.26), transparent 44%),
+    var(--cf-lux-dark) !important;
+  color: #f8f5f0 !important;
+}
+
+body.cf-cards-page .mcs-studio .lgc-head,
+body.cf-cards-page .mcs-studio .lgc-preview-col,
+body.cf-call-page .vcr-lobby,
+body.cf-call-page .vcr-topbar,
+body.cf-call-page .vcr-dock,
+body.cf-call-page .vcr-chat-drawer,
+body.cf-call-page .vcr-reaction-bar {
+  background: var(--cf-lux-dark-surface) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid var(--cf-lux-gold-line) !important;
+}
+
+body.cf-cards-page .mcs-controls-card {
+  background: rgba(24, 18, 36, 0.84) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid var(--cf-lux-gold-line) !important;
+  color: #f8f5f0 !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42) !important;
+}
+body.cf-cards-page .mcs-tabs {
+  background: rgba(14, 11, 20, 0.72) !important;
+  border-bottom: 1px solid var(--cf-lux-gold-line) !important;
+}
+body.cf-cards-page .mcs-tab-btn {
+  color: rgba(248, 245, 240, 0.75) !important;
+}
+body.cf-cards-page .mcs-tab-btn.active {
+  background: linear-gradient(135deg, var(--cf-lux-maroon), #7c1f3e) !important;
+  color: var(--cf-lux-gold-bright) !important;
+  border: 1px solid var(--cf-lux-gold-line) !important;
+  box-shadow: 0 6px 18px rgba(212, 150, 42, 0.22) !important;
+}
+body.cf-cards-page .lgc-field label,
+body.cf-cards-page .lgc-bg-status,
+body.cf-cards-page .lgc-slider-item label {
+  color: #f3e8d2 !important;
+}
+body.cf-cards-page .lgc-field input,
+body.cf-cards-page .lgc-field select,
+body.cf-cards-page .lgc-field textarea {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(212, 150, 42, 0.3) !important;
+  color: #ffffff !important;
+}
+body.cf-cards-page .lgc-field select option {
+  background: #181224;
+  color: #ffffff;
+}
+body.cf-cards-page .mcs-studio .lgc-ratio-bar {
+  background: rgba(24, 18, 36, 0.8) !important;
+  border-color: var(--cf-lux-gold-line) !important;
+}
+body.cf-cards-page .mcs-studio .lgc-ratio-btn {
+  color: rgba(248, 245, 240, 0.78) !important;
+}
+body.cf-cards-page .mcs-studio .lgc-ratio-btn.active {
+  background: linear-gradient(135deg, var(--cf-lux-gold), #b97d1d) !important;
+  color: #160d18 !important;
+}
+body.cf-cards-page .sp-section,
+body.cf-cards-page .intro,
+body.cf-cards-page .controls {
+  color: #f1ece2;
+}
+body.cf-cards-page .sp-section .intro h2,
+body.cf-cards-page .intro h2 {
+  color: var(--cf-lux-gold-bright) !important;
+}
+
+/* ==================== Frosted Glass Desktop Left Sidebar (260px) ==================== */
+@media (min-width: 768px) {
+  html body:not(.intro-active) .cf-dsb,
+  html body.is-installed-app:not(.intro-active) .cf-dsb {
+    background: linear-gradient(180deg, rgba(40, 14, 28, 0.96) 0%, rgba(18, 12, 26, 0.98) 100%) !important;
+    backdrop-filter: blur(22px) !important;
+    -webkit-backdrop-filter: blur(22px) !important;
+    border-right: 1px solid var(--cf-lux-gold-line) !important;
+    box-shadow: 10px 0 36px rgba(14, 11, 20, 0.24) !important;
+    font-family: var(--cf-lux-font-body) !important;
+  }
+  .cf-dsb-logo {
+    border: 2px solid var(--cf-lux-gold-bright) !important;
+    box-shadow: 0 0 18px rgba(212, 150, 42, 0.35) !important;
+  }
+  .cf-dsb-brand strong {
+    font-family: var(--cf-lux-font-display) !important;
+    color: var(--cf-lux-gold-bright) !important;
+    font-size: 1rem !important;
+  }
+  .cf-dsb-link {
+    border-radius: 13px !important;
+    transition: all 0.22s var(--cf-lux-spring) !important;
+  }
+  .cf-dsb-link:hover {
+    background: rgba(212, 150, 42, 0.12) !important;
+    transform: translateX(3px);
+  }
+  .cf-dsb-link.is-active {
+    background: linear-gradient(90deg, rgba(212, 150, 42, 0.24), rgba(92, 22, 46, 0.35)) !important;
+    border-left: 3px solid var(--cf-lux-gold-bright) !important;
+    color: var(--cf-lux-gold-bright) !important;
+    box-shadow: 0 6px 20px rgba(212, 150, 42, 0.18) !important;
+  }
+  .cf-dsb-branch-list {
+    border-left: 2px solid rgba(212, 150, 42, 0.38) !important;
+  }
+  .cf-dsb-footer {
+    background: rgba(18, 12, 26, 0.96) !important;
+    border-top: 1px solid var(--cf-lux-gold-line) !important;
+  }
+  .cf-dsb-foot-btn {
+    border-color: var(--cf-lux-gold-line) !important;
+    color: var(--cf-lux-gold-bright) !important;
+    transition: all 0.2s var(--cf-lux-spring) !important;
+  }
+  .cf-dsb-foot-btn:hover {
+    background: rgba(212, 150, 42, 0.18) !important;
+    transform: translateY(-1px);
+  }
+}
+
+/* ==================== Widescreen Desktop Home Dashboard Luxury Upgrade ==================== */
+.cf-dh-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(212, 150, 42, 0.28), transparent 44%),
+    linear-gradient(128deg, #4b1025 0%, #5c162e 45%, #231129 100%) !important;
+  border: 1px solid rgba(240, 192, 96, 0.38) !important;
+  box-shadow: 0 24px 56px rgba(92, 22, 46, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+}
+.cf-dh-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(240, 192, 96, 0.14), transparent);
+  pointer-events: none;
+  animation: cfLuxShimmer 6.5s ease-in-out infinite;
+}
+.cf-dh-hero-spot {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(18px) !important;
+  border: 1.5px solid rgba(212, 150, 42, 0.55) !important;
+  box-shadow: 0 18px 42px rgba(20, 8, 16, 0.24) !important;
+}
+.cf-dh-hero-spot.is-today::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(212, 150, 42, 0.2), transparent);
+  pointer-events: none;
+  animation: cfLuxShimmer 4.2s ease-in-out infinite;
+}
+.cf-dh-spot-img {
+  border: 4px solid var(--cf-lux-gold) !important;
+  box-shadow: 0 0 0 4px rgba(212, 150, 42, 0.22), 0 10px 24px rgba(92, 22, 46, 0.22) !important;
+}
+.cf-dh-spot-body h2,
+.cf-dh-head h2,
+.cf-dh-panel-head h3 {
+  color: var(--cf-lux-maroon) !important;
+}
+.cf-dh-btn--gold {
+  background: linear-gradient(135deg, #f0c060 0%, #d4962a 100%) !important;
+  color: #2b0f1b !important;
+  box-shadow: 0 10px 24px rgba(212, 150, 42, 0.36) !important;
+}
+.cf-dh-btn--emerald {
+  background: linear-gradient(135deg, var(--cf-lux-maroon), #7c1f3e) !important;
+  color: var(--cf-lux-gold-bright) !important;
+}
+.cf-dh-link { color: #b57b17 !important; }
+
+/* Tactile Hover Lift & Gold-Tinted Glass Cards */
+.cf-dh-qcard,
+.cf-dh-bcard,
+.cf-dh-panel,
+.ev-card,
+.cf-mini-card,
+.cf-spot-card,
+.gal-card {
+  background: var(--cf-lux-card) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--cf-lux-gold-line) !important;
+  box-shadow: var(--cf-lux-shadow) !important;
+  transition: transform 0.28s var(--cf-lux-spring), box-shadow 0.28s var(--cf-lux-spring), border-color 0.28s ease !important;
+}
+.cf-dh-qcard:hover,
+.cf-dh-bcard:hover,
+.ev-card:hover,
+.cf-mini-card:hover,
+.gal-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: var(--cf-lux-shadow-hover) !important;
+  border-color: var(--cf-lux-gold) !important;
+}
+.cf-dh-qcopy strong,
+.cf-dh-binfo strong,
+.cf-dh-evinfo strong {
+  color: var(--cf-lux-maroon) !important;
+}
+.cf-dh-bimg {
+  border: 2px solid var(--cf-lux-gold-line) !important;
+}
+.cf-dh-bnum {
+  background: var(--cf-lux-maroon-soft) !important;
+  color: var(--cf-lux-maroon) !important;
+}
+
+/* ==================== Interactive Family Tree Luxury Polish ==================== */
+body.cf-desktop-home .cf-gt-scroll,
+.cf-gt-scroll {
+  --cf-tree-line: var(--cf-lux-gold) !important;
+  --cf-tree-halo: var(--cf-lux-maroon-soft) !important;
+  background: var(--cf-lux-card) !important;
+  backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--cf-lux-gold-line) !important;
+  box-shadow: var(--cf-lux-shadow) !important;
+  border-radius: 24px !important;
+}
+.cf-gt-diagram-title { color: var(--cf-lux-maroon) !important; }
+.cf-gt-diagram-sub { color: var(--cf-lux-gold) !important; }
+.cf-gt-circle {
+  border-color: var(--cf-lux-gold) !important;
+  box-shadow: 0 6px 18px rgba(212, 150, 42, 0.22) !important;
+  transition: transform 0.26s var(--cf-lux-spring), box-shadow 0.26s ease !important;
+}
+.cf-gt-node:hover .cf-gt-circle {
+  transform: scale(1.08) !important;
+  box-shadow: 0 12px 28px rgba(212, 150, 42, 0.36) !important;
+}
+.cf-gt-en { color: var(--cf-lux-maroon) !important; }
+.cf-fpill.active {
+  background: var(--cf-lux-maroon) !important;
+  border-color: var(--cf-lux-maroon) !important;
+  color: var(--cf-lux-gold-bright) !important;
+}
+
+/* ==================== Photo Gallery Pinterest-Style Masonry Grid ==================== */
+.gal-grid {
+  display: block !important;
+  column-count: 4;
+  column-gap: 16px;
+}
+@media (max-width: 1200px) { .gal-grid { column-count: 3; } }
+@media (max-width: 767px) { .gal-grid { column-count: 2; column-gap: 12px; } }
+
+.gal-card {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: 16px;
+  border-radius: 16px !important;
+  overflow: hidden;
+  display: block;
+}
+.gal-card-media {
+  aspect-ratio: auto !important;
+  max-height: 360px;
+}
+.gal-card-media img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+.gal-fpill {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(10px) !important;
+  border: 1px solid var(--cf-lux-gold-line) !important;
+  color: var(--cf-lux-ink) !important;
+  transition: all 0.2s var(--cf-lux-spring) !important;
+}
+.gal-fpill.active {
+  background: var(--cf-lux-maroon) !important;
+  color: var(--cf-lux-gold-bright) !important;
+  border-color: var(--cf-lux-maroon) !important;
+  box-shadow: 0 6px 18px rgba(92, 22, 46, 0.22) !important;
+}
+.gal-lightbox {
+  background: rgba(14, 11, 20, 0.9) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+
+/* ==================== Events & Celebrations Editorial Polish ==================== */
+.ev-top-title h1 { color: var(--cf-lux-maroon) !important; }
+.ev-add-btn {
+  background: linear-gradient(135deg, var(--cf-lux-maroon), #7c1f3e) !important;
+  color: var(--cf-lux-gold-bright) !important;
+  border: 1px solid var(--cf-lux-gold-line) !important;
+  box-shadow: 0 8px 22px rgba(92, 22, 46, 0.24) !important;
+}
+.ev-card {
+  border-radius: 20px !important;
+}
+.ev-filter-pill.active,
+.ev-fpill.active {
+  background: var(--cf-lux-maroon) !important;
+  color: var(--cf-lux-gold-bright) !important;
+  border-color: var(--cf-lux-maroon) !important;
+}
+
+/* ==================== Mobile Royal Luxury Chrome (<= 767px) ==================== */
+@media (max-width: 767px) {
+  .cf-mobile-app-header,
+  body.is-installed-app .cf-app-topbar {
+    background: linear-gradient(90deg, rgba(62, 16, 34, 0.96), rgba(32, 14, 28, 0.96)) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid var(--cf-lux-gold-line) !important;
+  }
+  .cf-mobile-bottom-nav,
+  body.is-installed-app .cf-app-tabbar {
+    background: rgba(28, 12, 22, 0.95) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-top: 1px solid var(--cf-lux-gold-line) !important;
+  }
+  .cf-mbn-item.is-active,
+  body.is-installed-app .cf-app-tab.is-active {
+    color: var(--cf-lux-gold-bright) !important;
+  }
+}
