@@ -69,12 +69,12 @@
             <span class="cf-dsb-chev" aria-hidden="true">▼</span>
           </summary>
           <div class="cf-dsb-branch-list">
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kalyani-seenu" title="Kalyani & Seenu (Jayashankar, Ramcharan)">1. Kalyani &amp; Seenu</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="radha-balaji" title="Radha & Balaji (Divyasree, Gangoli)">2. Radha &amp; Balaji</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kanaka-subramanyam" title="Kanaka & Subramanyam (Yaswanth, Rakshitha)">3. Kanaka &amp; Subramanyam</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="venky-kalavathi" title="Venkatesh & Kalavathi (Puneeth, Mahi)">4. Venkatesh &amp; Kalavathi</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="nandini-anandh" title="Nandhini & Anandh (Dhanush, Madhav)">5. Nandhini &amp; Anandh</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kumari-ashok" title="Kumari & Ashok (Yuvan, Koushal)">6. Kumari &amp; Ashok</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kalyani-seenu" title="Kalyani & Seenu Family (Jayashankar, Ramcharan)">1. Kalyani &amp; Seenu Family</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="radha-balaji" title="Radha & Balaji Family (Divyasree, Gangoli)">2. Radha &amp; Balaji Family</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kanaka-subramanyam" title="Kanaka & Subramanyam Family (Yaswanth, Rakshitha)">3. Kanaka &amp; Subramanyam Family</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="venky-kalavathi" title="Venkatesh & Kalavathi Family (Puneeth, Mahi)">4. Venkatesh &amp; Kalavathi Family</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="nandini-anandh" title="Nandhini & Anandh Family (Dhanush, Madhav)">5. Nandhini &amp; Anandh Family</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kumari-ashok" title="Kumari & Ashok Family (Yuvan, Koushal)">6. Kumari &amp; Ashok Family</button>
             <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="elders" title="Elders Heritage">🙏 Elders Heritage</button>
           </div>
         </details>

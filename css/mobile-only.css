@@ -265,6 +265,44 @@
   }
   .cf-md-link--upload { background: #7c2d12; color: #fff; border-color: #7c2d12; }
   .cf-md-link--accent { background: #fef3c7; color: #7c2d12; border-color: #f59e0b; }
+  .cf-md-branches {
+    border-radius: 14px;
+    border: 1px solid #eadfcf;
+    background: #faf7f2;
+    overflow: visible;
+    flex-shrink: 0;
+  }
+  .cf-md-branch-sum { justify-content: space-between; list-style: none; border: none; background: transparent; cursor: pointer; }
+  .cf-md-branch-sum::-webkit-details-marker { display: none; }
+  .cf-md-chev { font-size: 0.72rem; color: #7c2d12; transition: transform 0.2s ease; }
+  .cf-md-branches[open] .cf-md-chev { transform: rotate(180deg); }
+  .cf-md-branch-list {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: none;
+    overflow: visible;
+    padding: 0 8px 10px;
+  }
+  .cf-md-branch-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #eadfcf;
+    background: #fff;
+    color: #7c2d12;
+    font-family: "Poppins", "Noto Sans Telugu", sans-serif;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-align: left;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .cf-md-branch-btn span { font-size: 0.7rem; font-weight: 500; color: #64748b; }
 
   /* Subtle Dismissible Mobile Install Banner (just above bottom nav) */
   .cf-install-banner {

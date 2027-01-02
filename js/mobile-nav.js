@@ -59,6 +59,21 @@
         <a class="cf-md-link" href="cards.html">🎉 Greeting Cards &amp; Wishes</a>
         <a class="cf-md-link" href="gallery.html">📸 Family Photo Gallery</a>
         <a class="cf-md-link" href="${isHome ? "#familyTreeSection" : "index.html#familyTreeSection"}">🌳 Connected Family Tree</a>
+        <details class="cf-md-branches">
+          <summary class="cf-md-link cf-md-branch-sum">
+            <span>👨‍👩‍👧‍👦 Family Branches (6)</span>
+            <span class="cf-md-chev" aria-hidden="true">▼</span>
+          </summary>
+          <div class="cf-md-branch-list">
+            <button type="button" class="cf-md-branch-btn" data-md-branch="kalyani-seenu">1. Kalyani &amp; Seenu Family <span>Jayashankar, Ramcharan</span></button>
+            <button type="button" class="cf-md-branch-btn" data-md-branch="radha-balaji">2. Radha &amp; Balaji Family <span>Divyasree, Gangoli</span></button>
+            <button type="button" class="cf-md-branch-btn" data-md-branch="kanaka-subramanyam">3. Kanaka &amp; Subramanyam Family <span>Yaswanth, Rakshitha</span></button>
+            <button type="button" class="cf-md-branch-btn" data-md-branch="venky-kalavathi">4. Venkatesh &amp; Kalavathi Family <span>Puneeth, Mahi</span></button>
+            <button type="button" class="cf-md-branch-btn" data-md-branch="nandini-anandh">5. Nandhini &amp; Anandh Family <span>Dhanush, Madhav</span></button>
+            <button type="button" class="cf-md-branch-btn" data-md-branch="kumari-ashok">6. Kumari &amp; Ashok Family <span>Yuvan, Koushal</span></button>
+            <button type="button" class="cf-md-branch-btn" data-md-branch="elders">🙏 Elders Heritage <span>Manikam, Gunasundaramma, Gowramma</span></button>
+          </div>
+        </details>
         <button type="button" class="cf-md-link" data-cf-enable-push>🔔 Turn On Family Alerts</button>
         <button type="button" class="cf-md-link" data-cf-test-midnight>🧪 Test Midnight Email &amp; Push Alert</button>
         <button type="button" class="cf-md-link" data-cf-share-app>📤 Share App to WhatsApp</button>
@@ -79,6 +94,18 @@
       });
     }
     drawer.addEventListener("click", (e) => {
+      const brBtn = e.target.closest("[data-md-branch]");
+      if (brBtn) {
+        const bid = brBtn.getAttribute("data-md-branch");
+        closeDrawer();
+        if (typeof window.CF_OPEN_BRANCH === "function") {
+          window.CF_OPEN_BRANCH(bid);
+        } else {
+          try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
+          location.href = `index.html?branch=${encodeURIComponent(bid)}`;
+        }
+        return;
+      }
       if (e.target === drawer || e.target.closest("a.cf-md-link") || e.target.closest("button.cf-md-link")) {
         closeDrawer();
       }

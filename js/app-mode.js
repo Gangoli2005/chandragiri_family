@@ -107,12 +107,12 @@
               <span class="cf-ad-chevron" aria-hidden="true">▼</span>
             </summary>
             <div class="cf-ad-branch-list">
-              <button type="button" class="cf-ad-branch-btn" data-open-branch="kalyani-seenu">1. Kalyani &amp; Seenu <span>Jayashankar, Ramcharan</span></button>
-              <button type="button" class="cf-ad-branch-btn" data-open-branch="radha-balaji">2. Radha &amp; Balaji <span>Divyasree, Gangoli</span></button>
-              <button type="button" class="cf-ad-branch-btn" data-open-branch="kanaka-subramanyam">3. Kanaka &amp; Subramanyam <span>Yaswanth, Rakshitha</span></button>
-              <button type="button" class="cf-ad-branch-btn" data-open-branch="venky-kalavathi">4. Venkatesh &amp; Kalavathi <span>Puneeth, Mahi</span></button>
-              <button type="button" class="cf-ad-branch-btn" data-open-branch="nandini-anandh">5. Nandhini &amp; Anandh <span>Dhanush, Madhav</span></button>
-              <button type="button" class="cf-ad-branch-btn" data-open-branch="kumari-ashok">6. Kumari &amp; Ashok <span>Yuvan, Koushal</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="kalyani-seenu">1. Kalyani &amp; Seenu Family <span>Jayashankar, Ramcharan</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="radha-balaji">2. Radha &amp; Balaji Family <span>Divyasree, Gangoli</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="kanaka-subramanyam">3. Kanaka &amp; Subramanyam Family <span>Yaswanth, Rakshitha</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="venky-kalavathi">4. Venkatesh &amp; Kalavathi Family <span>Puneeth, Mahi</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="nandini-anandh">5. Nandhini &amp; Anandh Family <span>Dhanush, Madhav</span></button>
+              <button type="button" class="cf-ad-branch-btn" data-open-branch="kumari-ashok">6. Kumari &amp; Ashok Family <span>Yuvan, Koushal</span></button>
               <button type="button" class="cf-ad-branch-btn" data-open-branch="elders">🙏 Elders Heritage <span>Manikam, Gunasundaramma, Gowramma</span></button>
             </div>
           </details>
@@ -146,6 +146,7 @@
         if (window.CF_OPEN_BRANCH) {
           window.CF_OPEN_BRANCH(bid);
         } else {
+          try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
           location.href = `index.html?mode=app&branch=${encodeURIComponent(bid)}`;
         }
         return;
