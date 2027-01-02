@@ -36,15 +36,22 @@ body.intro-active .welcome-intro {
 }
 
 @media (min-width: 768px) {
-  /* Hide old top horizontal navbars & mobile app chrome on desktop */
-  header.cf-nav-bar,
-  header.site-header,
-  .cf-mobile-app-header,
-  .cf-mobile-bottom-nav,
-  .cf-mobile-drawer-backdrop,
-  .cf-app-topbar,
-  .cf-app-tabbar,
-  .cf-app-drawer-backdrop {
+  /* Hide old top horizontal navbars & mobile app chrome on desktop (including ?mode=app!) */
+  html body header.cf-nav-bar,
+  html body header.site-header,
+  html body .cf-mobile-app-header,
+  html body .cf-mobile-bottom-nav,
+  html body .cf-mobile-drawer-backdrop,
+  html body .cf-app-topbar,
+  html body .cf-app-tabbar,
+  html body .cf-app-drawer-backdrop,
+  html body.is-installed-app .cf-app-topbar,
+  html body.is-installed-app .cf-app-tabbar,
+  html body.is-installed-app .cf-app-drawer-backdrop,
+  html body.is-installed-app .cf-mobile-app-header,
+  html body.is-installed-app .cf-mobile-bottom-nav,
+  html body.is-installed-app .cf-mobile-drawer-backdrop,
+  html body.is-installed-app .cf-install-banner {
     display: none !important;
   }
 
@@ -67,8 +74,9 @@ body.intro-active .welcome-intro {
     box-sizing: border-box;
   }
 
-  /* Left-Side Permanent Navigation Sidebar (hidden during Introduction Page!) */
-  body:not(.intro-active) .cf-dsb {
+  /* Left-Side Permanent Navigation Sidebar — applied to EVERY page (hidden only on Welcome Intro!) */
+  html body:not(.intro-active) .cf-dsb,
+  html body.is-installed-app:not(.intro-active) .cf-dsb {
     display: flex !important;
     flex-direction: column;
     position: fixed;

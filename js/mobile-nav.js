@@ -13,6 +13,10 @@
     if (p.endsWith("events.html")) return "events";
     if (p.endsWith("create-video.html")) return "video";
     if (p.endsWith("reels.html")) return "reels";
+    if (p.endsWith("gallery.html")) return "gallery";
+    if (p.endsWith("cards.html")) return "cards";
+    if (p.endsWith("chat.html")) return "chat";
+    if (p.endsWith("call.html")) return "call";
     if (location.hash === "#familyTreeSection") return "family";
     return "home";
   }
@@ -20,7 +24,7 @@
   function mount() {
     if (document.getElementById("cfMobileBottomNav")) return;
     const active = getActiveKey();
-    const isHome = !/(events|cards|create-video|sing|call|chat|reels)\.html$/i.test(location.pathname || "");
+    const isHome = !/(events|cards|create-video|gallery|call|chat|reels)\.html$/i.test(location.pathname || "");
 
     // 1. Compact Mobile-Only Top App Bar (56px) + More Drawer
     const topBar = document.createElement("div");

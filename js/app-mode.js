@@ -52,7 +52,7 @@
     if (document.getElementById("cfAppTopBar")) return;
 
     const info = getPageInfo();
-    const isHome = !/(events|cards|create-video|sing|call|chat|reels)\.html$/i.test(location.pathname || "");
+    const isHome = !/(events|cards|create-video|gallery|call|chat|reels)\.html$/i.test(location.pathname || "");
 
     // 1. Sleek 58px Deep Royal Emerald Native App Top Bar with ☰ Hamburger Drawer!
     const top = document.createElement("header");
