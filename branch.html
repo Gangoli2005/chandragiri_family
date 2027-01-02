@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="te">
+  <head>
+    <meta charset="UTF-8" />
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Family Branch — చంద్రగిరి కుటుంబం</title>
+    <meta name="theme-color" content="#5c162e" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Chandragiri" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/family-theme.css" />
+    <link rel="stylesheet" href="css/branch-page.css" />
+    <link rel="stylesheet" href="css/mobile-only.css" />
+    <link rel="stylesheet" href="css/installed-app.css" />
+    <link rel="stylesheet" href="css/desktop-sidebar.css" />
+    <link rel="stylesheet" href="css/royal-luxury-system.css" />
+    <link rel="stylesheet" href="css/cards-3d.css" />
+    <script src="js/app-mode.js"></script>
+  </head>
+  <body class="cf-branch-page">
+    <main class="br-main">
+      <!-- Quick Branch Switcher Pills (Jump Between All 6 Branches + Elders) -->
+      <nav class="br-switcher" id="brSwitcher" aria-label="Switch Family Branch"></nav>
+
+      <!-- Branch Hero Banner (Royal Ivory & Antique Gold) -->
+      <section class="br-hero" id="brHero" aria-label="Family Branch Header">
+        <div class="br-hero-media">
+          <img src="assets/cover-all-together.jpg" alt="Family Branch Cover" id="brHeroCover" class="br-hero-cover" />
+          <div class="br-hero-shade"></div>
+          <span class="br-count-badge" id="brCountBadge">4 Members</span>
+        </div>
+        <div class="br-hero-body">
+          <div class="br-avatars" id="brHeroAvatars"></div>
+          <div class="br-hero-text">
+            <span class="br-eyebrow" id="brEyebrow">Branch 1 • Chandragiri Family</span>
+            <h1 id="brTitleEn">Kalyani &amp; Seenu Family</h1>
+            <div class="br-title-te" id="brTitleTe">కల్యాణి - శీను కుటుంబం</div>
+            <p id="brDesc">Love, joy, and cherished memories together</p>
+          </div>
+          <div class="br-hero-actions">
+            <button type="button" class="br-btn br-btn--gold" id="brOpenUploadBtn">＋ Add Photo to This Branch</button>
+            <a class="br-btn br-btn--outline" href="cards.html" id="brCardsLink">💌 Send Branch Card</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Family Members Directory Grid -->
+      <section class="br-section" aria-label="Branch Family Members">
+        <div class="br-sec-head">
+          <h2>👨‍👩‍👧‍👦 Family Members</h2>
+          <small id="brMembersSub">Tap any member to view full portrait &amp; send wishes</small>
+        </div>
+        <div class="br-members-grid" id="brMembersGrid"></div>
+      </section>
+
+      <!-- Branch Photo Gallery & Memories -->
+      <section class="br-section" aria-label="Branch Photo Gallery">
+        <div class="br-sec-head">
+          <div>
+            <h2>📸 Branch Photos &amp; Memories</h2>
+            <small id="brGallerySub">All photos from this family branch</small>
+          </div>
+          <button type="button" class="br-add-mini" id="brOpenUploadBtn2">＋ Add Photo</button>
+        </div>
+        <div class="br-gallery-grid" id="brGalleryGrid"></div>
+      </section>
+    </main>
+
+    <!-- Member Quick Profile Modal -->
+    <div class="br-modal" id="brMemberModal" hidden role="dialog" aria-modal="true" aria-label="Member Profile">
+      <div class="br-modal-backdrop" id="brMemberBackdrop"></div>
+      <div class="br-modal-card">
+        <button type="button" class="br-modal-close" id="brMemberClose" aria-label="Close">✕</button>
+        <div class="br-mp-pic-wrap">
+          <img id="brMpImg" alt="Family member portrait" class="br-mp-img" hidden />
+          <div id="brMpInitials" class="br-mp-initials">C</div>
+        </div>
+        <h3 id="brMpNameEn">Name</h3>
+        <div class="br-mp-te" id="brMpNameTe">పేరు</div>
+        <div class="br-mp-meta" id="brMpMeta">Role • Branch</div>
+        <div class="br-mp-dates" id="brMpDates"></div>
+        <div class="br-mp-actions">
+          <a class="br-btn br-btn--gold" id="brMpCardLink" href="cards.html">💌 Send Greeting Card</a>
+          <a class="br-btn br-btn--emerald" id="brMpChatLink" href="chat.html">💬 Send Wish in Chat</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Photo to This Branch Upload Modal -->
+    <div class="br-modal" id="brUploadModal" hidden role="dialog" aria-modal="true" aria-label="Add Photo to Branch">
+      <div class="br-modal-backdrop" id="brUploadBackdrop"></div>
+      <div class="br-modal-card br-modal-card--form">
+        <button type="button" class="br-modal-close" id="brUploadClose" aria-label="Close">✕</button>
+        <h3 id="brUploadTitle">📸 Add Photo to Branch</h3>
+        <form id="brUploadForm" class="br-form">
+          <label class="br-lbl" for="brFileInput">Select Photo(s)</label>
+          <input type="file" id="brFileInput" accept="image/*" multiple required class="br-input" />
+          <label class="br-lbl" for="brCaptionInput">Caption (optional)</label>
+          <input type="text" id="brCaptionInput" class="br-input" placeholder="e.g., Festival celebration together…" />
+          <button type="submit" class="br-btn br-btn--gold" id="brUploadSubmitBtn" style="width:100%;">🚀 Upload Photo</button>
+          <p class="br-status" id="brUploadStatus" hidden></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Full-Screen Lightbox Viewer -->
+    <div class="br-lightbox" id="brLightbox" hidden role="dialog" aria-modal="true" aria-label="Photo Lightbox">
+      <button type="button" class="br-lb-close" id="brLbClose" aria-label="Close">✕</button>
+      <button type="button" class="br-lb-nav br-lb-prev" id="brLbPrev" aria-label="Previous photo">‹</button>
+      <figure class="br-lb-fig">
+        <img id="brLbImg" src="" alt="" />
+        <figcaption id="brLbCap"></figcaption>
+      </figure>
+      <button type="button" class="br-lb-nav br-lb-next" id="brLbNext" aria-label="Next photo">›</button>
+      <a class="br-lb-dl" id="brLbDl" href="" download="chandragiri-photo.jpg">⬇️ Save Photo</a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/cloud-config.js" defer></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/family-roster.js" defer></script>
+    <script src="js/celebrations.js" defer></script>
+    <script src="js/member-photos.js" defer></script>
+    <script src="js/branch-page.js" defer></script>
+    <script src="js/admin-lock.js" defer></script>
+    <script src="js/mobile-nav.js" defer></script>
+    <script src="js/desktop-sidebar.js" defer></script>
+    <script src="js/pwa.js" defer></script>
+    <script src="js/tilt-3d.js" defer></script>
+  </body>
+</html>

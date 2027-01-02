@@ -41,6 +41,7 @@
     if (p.endsWith("chat.html")) return { key: "chat", title: "Family Chat", isSub: true };
     if (p.endsWith("reels.html")) return { key: "reels", title: "Family Reels", isSub: true };
     if (p.endsWith("videos.html")) return { key: "videos", title: "Family Videos", isSub: true };
+    if (p.endsWith("branch.html") || p.includes("/branch/")) return { key: "branch", title: "Family Branch", isSub: true };
     if (p.endsWith("create-video.html")) return { key: "video", title: "Video Maker", isSub: true };
     if (p.endsWith("call.html")) return { key: "call", title: "Family Video Call", isSub: true };
     if (p.endsWith("gallery.html")) return { key: "gallery", title: "Photo Gallery", isSub: true };
@@ -53,7 +54,7 @@
     if (document.getElementById("cfAppTopBar")) return;
 
     const info = getPageInfo();
-    const isHome = !/(events|cards|create-video|gallery|call|chat|reels|videos)\.html$/i.test(location.pathname || "");
+    const isHome = !/(events|cards|create-video|gallery|call|chat|reels|videos|branch)\.html$/i.test(location.pathname || "") && !/\/branch\//i.test(location.pathname || "");
 
     // 1. Sleek 58px Deep Royal Emerald Native App Top Bar with ☰ Hamburger Drawer!
     const top = document.createElement("header");
@@ -145,11 +146,11 @@
       if (brBtn) {
         const bid = brBtn.getAttribute("data-open-branch");
         closeDrawer();
-        if (window.CF_OPEN_BRANCH) {
+        const onBranchPage = /(?:branch\.html|\/branch\/)/i.test(location.pathname || "");
+        if (onBranchPage && typeof window.CF_OPEN_BRANCH === "function") {
           window.CF_OPEN_BRANCH(bid);
         } else {
-          try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
-          location.href = `index.html?mode=app&branch=${encodeURIComponent(bid)}`;
+          location.href = `branch.html?mode=app&id=${encodeURIComponent(bid)}`;
         }
         return;
       }

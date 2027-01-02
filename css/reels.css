@@ -2545,6 +2545,161 @@ body.cf-rt-studio-open .reels-mode-strip {
   }
 }
 
+/* ==================== Ultra-Compact Slim Edge-Aligned Reels Overlays (Keep Faces 100% Clear!) ==================== */
+body.cf-reels-page .reels-topbar {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 8px !important;
+  top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  align-items: center !important;
+}
+body.is-installed-app.cf-reels-page .reels-topbar {
+  top: calc(60px + env(safe-area-inset-top, 0px)) !important;
+}
+body.cf-reels-page .reels-tb-left strong { display: none !important; }
+body.cf-reels-page .reels-back-pill {
+  padding: 3px 9px !important;
+  font-size: 12px !important;
+  min-height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  background: rgba(14, 11, 20, 0.44) !important;
+}
+body.cf-reels-page .reels-mute-btn {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  font-size: 15px !important;
+  background: rgba(14, 11, 20, 0.46) !important;
+}
+body.cf-reels-page .reels-add-btn {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+}
+body.cf-reels-page .reels-mode-strip {
+  top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+  height: 32px !important;
+  padding: 2px !important;
+  gap: 2px !important;
+  background: rgba(14, 11, 20, 0.42) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+body.is-installed-app.cf-reels-page .reels-mode-strip {
+  top: calc(62px + env(safe-area-inset-top, 0px)) !important;
+}
+body.cf-reels-page .reels-mode-tab {
+  min-height: 26px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+
+/* Lighter bottom-only vignette so upper & middle faces stay bright and clear */
+body.cf-reels-page .reel-vignette {
+  height: 26% !important;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.18) 65%, transparent 100%) !important;
+}
+
+/* Sleek, compact right-side action stack hugging far right edge */
+body.cf-reels-page .reel-actions-right {
+  right: 8px !important;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 12px !important;
+}
+body.cf-reels-page .reel-act-icon {
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 19px !important;
+  background: rgba(14, 11, 20, 0.44) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+body.cf-reels-page .reel-act-btn {
+  font-size: 10px !important;
+  gap: 2px !important;
+}
+body.cf-reels-page .reel-creator-av--lg {
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 0.9rem !important;
+}
+
+/* Slim bottom-left caption, template pill & song ticker */
+body.cf-reels-page .reel-info-left {
+  left: 10px !important;
+  right: 60px !important;
+  max-width: 74% !important;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 5px !important;
+  font-size: 12px !important;
+}
+body.cf-reels-page .reel-use-template-btn {
+  min-height: 28px !important;
+  padding: 3px 10px !important;
+  font-size: 11px !important;
+}
+body.cf-reels-page .reel-caption {
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+body.cf-reels-page .reel-sound-pill {
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+}
+
+@media (max-width: 767px) {
+  body.cf-reels-page .reels-top-right-controls {
+    top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+    right: 8px !important;
+    gap: 6px !important;
+    height: 32px !important;
+  }
+  body.is-installed-app.cf-reels-page .reels-top-right-controls {
+    top: calc(62px + env(safe-area-inset-top, 0px)) !important;
+  }
+  body.cf-reels-page .reels-topbar {
+    padding-right: 116px !important;
+  }
+  /* Shift mode tabs slightly left on narrow 360px phones so zero collision with right controls */
+  body.cf-reels-page .reels-mode-strip {
+    left: 48px !important;
+    transform: none !important;
+    max-width: calc(100vw - 168px) !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+  body.is-installed-app.cf-reels-page .reels-mode-strip {
+    left: 8px !important;
+    transform: none !important;
+    max-width: calc(100vw - 130px) !important;
+  }
+  body.cf-reels-page .reels-mode-strip::-webkit-scrollbar { display: none !important; }
+  body.cf-reels-page .reels-mode-tab {
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+  }
+}
+
+@media (min-width: 768px) {
+  body.cf-reels-page .reel-info-left {
+    bottom: 20px !important;
+  }
+  body.cf-reels-page .reel-actions-right {
+    bottom: 26px !important;
+    right: 10px !important;
+  }
+}
+
 @media (min-width: 768px) {
   body.cf-reels-page .reels-feed {
     display: flex;

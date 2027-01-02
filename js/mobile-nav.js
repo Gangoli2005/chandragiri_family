@@ -100,11 +100,11 @@
       if (brBtn) {
         const bid = brBtn.getAttribute("data-md-branch");
         closeDrawer();
-        if (typeof window.CF_OPEN_BRANCH === "function") {
+        const onBranchPage = /(?:branch\.html|\/branch\/)/i.test(location.pathname || "");
+        if (onBranchPage && typeof window.CF_OPEN_BRANCH === "function") {
           window.CF_OPEN_BRANCH(bid);
         } else {
-          try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
-          location.href = `index.html?branch=${encodeURIComponent(bid)}`;
+          location.href = `branch.html?id=${encodeURIComponent(bid)}`;
         }
         return;
       }

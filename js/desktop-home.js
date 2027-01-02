@@ -283,11 +283,8 @@
     root.querySelectorAll("[data-dh-branch]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const bid = btn.getAttribute("data-dh-branch");
-        if (typeof window.CF_OPEN_BRANCH === "function") {
-          window.CF_OPEN_BRANCH(bid);
-        } else {
-          const tree = document.getElementById("familyTreeSection");
-          if (tree) tree.scrollIntoView({ behavior: "smooth" });
+        if (bid) {
+          location.href = `branch.html${q}${q ? "&" : "?"}id=${encodeURIComponent(bid)}`;
         }
       });
     });

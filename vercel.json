@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/branch/:branchId",
+      "destination": "/branch.html?id=:branchId"
+    }
+  ],
   "crons": [
     {
       "path": "/api/midnight-celebration-alert",
