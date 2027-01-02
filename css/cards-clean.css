@@ -1,0 +1,310 @@
+/* ==========================================================================
+   Chandragiri Family — Clean, Fast, Scroll-Safe Greeting Cards Studio
+   Normal document flow ONLY: zero position:fixed / 100vh locks / overflow:hidden!
+   ========================================================================== */
+
+body.cf-cards-clean {
+  margin: 0;
+  min-height: 100vh;
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  background: #faf7f2 !important;
+  color: #1e1b18 !important;
+  font-family: "Plus Jakarta Sans", "Noto Sans Telugu", system-ui, sans-serif;
+}
+
+.cc-page {
+  min-height: 100vh;
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px 28px 110px;
+  box-sizing: border-box;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.cc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid rgba(212, 150, 42, 0.28);
+}
+.cc-header h1 {
+  margin: 0;
+  font-family: "Playfair Display", "Noto Sans Telugu", Georgia, serif;
+  font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+  color: #5c162e;
+  line-height: 1.2;
+}
+.cc-header p {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: #5c534a;
+}
+
+/* 2-Column Laptop Grid | Stacked Mobile Flow */
+.cc-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 430px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Left Column: Card Preview (Normal Flow — NEVER traps scroll) */
+.cc-preview-col {
+  background: #ffffff;
+  border: 1.5px solid rgba(212, 150, 42, 0.3);
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 12px 32px rgba(92, 22, 46, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+.cc-canvas-wrap {
+  width: 100%;
+  max-width: 340px;
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(30, 27, 24, 0.18);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  background: #dfc798;
+}
+.cc-canvas-wrap.is-landscape {
+  max-width: 100%;
+}
+.cc-canvas-wrap canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 16px;
+}
+
+/* Safe Desktop Hover-Only Subtle 3D Tilt (NO JS touch listeners!) */
+@media (hover: hover) and (pointer: fine) {
+  .cc-canvas-wrap:hover {
+    transform: perspective(1000px) rotateY(-4deg) rotateX(2.5deg) translateY(-4px);
+    box-shadow: 0 22px 44px rgba(92, 22, 46, 0.22);
+  }
+}
+
+.cc-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.cc-btn:active { transform: scale(0.98); }
+.cc-btn--primary {
+  background: #5c162e;
+  color: #fde68a;
+}
+.cc-btn--wa {
+  background: #16a34a;
+  color: #ffffff;
+}
+.cc-btn--reel {
+  grid-column: span 2;
+  background: linear-gradient(135deg, #d4962a 0%, #c2410c 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(212, 150, 42, 0.32);
+}
+
+/* Right Column: Fast, Clean Controls */
+.cc-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cc-panel {
+  background: #ffffff;
+  border: 1.5px solid rgba(212, 150, 42, 0.28);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(92, 22, 46, 0.05);
+}
+.cc-panel h2 {
+  margin: 0 0 12px;
+  font-family: "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif !important;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #5c162e;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cc-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #e6dec8;
+  background: #faf7f2;
+  color: #332e29;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cc-pill.active {
+  background: #5c162e;
+  border-color: #5c162e;
+  color: #fde68a;
+}
+
+/* 6 Luxury Template Swatches */
+.cc-tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.cc-tpl-btn {
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 10px 8px;
+  color: #fff;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.cc-tpl-btn.active {
+  border-color: #5c162e;
+  box-shadow: 0 0 0 3px #f0c060, 0 8px 18px rgba(92, 22, 46, 0.2);
+}
+
+.cc-field {
+  margin-bottom: 12px;
+}
+.cc-field:last-child { margin-bottom: 0; }
+.cc-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #5c534a;
+  margin-bottom: 5px;
+}
+.cc-field input[type="text"],
+.cc-field select,
+.cc-field textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1.5px solid #e6dec8;
+  background: #faf7f2;
+  color: #1e1b18;
+  font: inherit;
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+.cc-field textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.cc-photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cc-photo-btn {
+  flex: 1;
+  min-width: 140px;
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1.5px solid #d4962a;
+  background: #fffbeb;
+  color: #5c162e;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cc-photo-btn.is-active {
+  background: #5c162e;
+  border-color: #5c162e;
+  color: #fde68a;
+}
+.cc-note {
+  margin: 8px 0 0;
+  font-size: 0.76rem;
+  color: #5c534a;
+}
+
+.cc-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.cc-slider label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #5c534a;
+}
+.cc-slider input[type="range"] { width: 100%; accent-color: #5c162e; }
+
+.cc-status {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #5c162e;
+  text-align: center;
+}
+
+/* Mobile Layout (<= 767px): Preview cleanly at top, Controls underneath, zero scroll locks */
+@media (max-width: 767px) {
+  .cc-page {
+    padding: 68px 12px calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+  .cc-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .cc-preview-col {
+    padding: 14px;
+  }
+  .cc-canvas-wrap {
+    max-width: 260px;
+  }
+  .cc-tpl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cc-sliders {
+    grid-template-columns: 1fr;
+  }
+}

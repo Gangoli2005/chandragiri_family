@@ -2526,6 +2526,36 @@
     // Publish to Reels Feed button
     if ($("vsPublishReelBtn")) $("vsPublishReelBtn").addEventListener("click", publishVideoToReels);
 
+    // Import Greeting Card image automatically when arriving from cards.html ("Make Reel with Song")
+    if (new URLSearchParams(location.search).get("fromCard") === "1") {
+      try {
+        const rawCard = sessionStorage.getItem("cf_card_reel_image");
+        if (rawCard) {
+          sessionStorage.removeItem("cf_card_reel_image");
+          const cardObj = JSON.parse(rawCard);
+          if (cardObj && cardObj.dataUrl) {
+            const img = new Image();
+            img.onload = () => {
+              state.items.unshift({
+                id: `card_${Date.now()}`,
+                kind: "image",
+                src: cardObj.dataUrl,
+                el: img,
+                duration: Math.max(state.photoSpeed || 5, 5),
+                name: cardObj.title || "Greeting Card",
+              });
+              if (cardObj.event && STYLES[cardObj.event]) {
+                state.styleId = cardObj.event;
+              }
+              if (typeof renderMediaGrid === "function") renderMediaGrid();
+              renderPreview();
+            };
+            img.src = cardObj.dataUrl;
+          }
+        }
+      } catch {}
+    }
+
     // Template Mode detection (?template=...) — Auto-loads exact reel song + timed slots!
     const tplParam = new URLSearchParams(location.search).get("template");
     if (tplParam) {
