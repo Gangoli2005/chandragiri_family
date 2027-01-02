@@ -22,7 +22,14 @@ body {
 }
 @media (max-width: 767px) {
   .ev-main {
-    padding: calc(70px + env(safe-area-inset-top, 0px)) 12px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: calc(70px + env(safe-area-inset-top, 0px)) 12px calc(110px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .ev-live-banner {
+    padding: 8px 12px;
+    font-size: 13px;
+    margin-bottom: 10px;
+    gap: 8px;
+    border-radius: 14px;
   }
 }
 

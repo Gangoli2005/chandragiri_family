@@ -392,12 +392,19 @@
     font-weight: 700;
   }
 
-  /* Move floating corner Preview Celebration button above bottom nav bar */
+  /* Move floating corner Preview Celebration button cleanly above bottom nav bar */
   .preview-celebration-btn {
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
-    left: 10px !important;
-    padding: 6px 11px !important;
-    font-size: 0.72rem !important;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    margin-bottom: 10px !important;
+    max-width: 52vw !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    z-index: 230 !important;
   }
 
   /* -------- Shared Top Header & Nav Bar -------- */
@@ -725,5 +732,51 @@
     padding: 18px 16px !important;
     border-radius: 20px !important;
     max-width: 96vw !important;
+  }
+
+  /* Universal bottom scroll clearance above the fixed mobile bottom nav bar */
+  .main-content-scroll,
+  .page-container,
+  main#homeView,
+  main#galleryView,
+  .gal-main,
+  .vid-main,
+  .cc-page,
+  .ev-main,
+  .br-main,
+  .vs-main,
+  .vcr-main {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Dock any floating upload FAB cleanly above the mobile bottom tab bar */
+  .upload-fab,
+  .cf-upload-fab,
+  [data-upload-fab] {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 16px !important;
+    z-index: 230 !important;
+  }
+
+  /* Compact top Preview Celebration banner on mobile screens */
+  .ev-live-banner,
+  .preview-celebration-bar {
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    margin-bottom: 10px !important;
+    gap: 8px !important;
+    border-radius: 14px !important;
+  }
+  .ev-live-banner .ev-live-copy strong {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+  .ev-live-banner .ev-live-copy span {
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+  }
+  .ev-live-banner .ev-live-close {
+    padding: 4px 10px !important;
+    font-size: 12px !important;
   }
 }

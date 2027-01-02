@@ -447,7 +447,7 @@ body.cf-branch-page {
   .br-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
-  .br-main { padding: 14px 12px 96px; }
+  .br-main { padding: 14px 12px calc(110px + env(safe-area-inset-bottom, 0px)) !important; }
   .br-hero-media { height: 175px; }
   .br-hero-body { padding: 0 16px 18px; margin-top: -36px; }
   .br-av-ring { width: 64px; height: 64px; font-size: 1.2rem; }

@@ -252,7 +252,7 @@ body.cf-cards-clean {
 /* Mobile (<= 767px): Clean unlocked vertical scroll through all 3 generated cards */
 @media (max-width: 767px) {
   .cc-page {
-    padding: 68px 12px calc(108px + env(safe-area-inset-bottom, 0px));
+    padding: 68px 12px calc(110px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .cc-toolbar {
     padding: 14px;

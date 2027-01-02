@@ -543,7 +543,7 @@ body.cf-videos-page {
     overflow-y: auto;
     padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
   }
-  .vid-main { padding: 14px 12px 96px; }
+  .vid-main { padding: 14px 12px calc(110px + env(safe-area-inset-bottom, 0px)) !important; }
   .vid-hero { padding: 18px 16px; border-radius: 18px; }
   .vid-grid { grid-template-columns: 1fr; gap: 14px; }
   .vid-controls { top: 56px; padding: 8px 0 10px; }

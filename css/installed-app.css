@@ -245,7 +245,12 @@ body.is-installed-app .vs-ratio-btn.active {
   color: #ffffff !important;
 }
 body.is-installed-app .preview-celebration-btn {
-  bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 12px !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  z-index: 230 !important;
   background: #ffffff !important;
   border-color: var(--app-gold) !important;
   color: var(--app-emerald) !important;
