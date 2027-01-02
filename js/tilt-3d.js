@@ -77,10 +77,25 @@
     });
     el.addEventListener("pointerleave", () => resetTilt(el));
 
-    // Mobile Touch Drag Tilt (passive so vertical scrolling is NEVER blocked!)
+    // Mobile Touch Drag Tilt — strictly passive, never calls preventDefault(),
+    // and only tilts on horizontal gestures so vertical page scrolling stays effortless!
+    let startX = 0;
+    let startY = 0;
+    el.addEventListener("touchstart", (e) => {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      startX = t.clientX;
+      startY = t.clientY;
+    }, { passive: true });
     el.addEventListener("touchmove", (e) => {
       const t = e.touches && e.touches[0];
       if (!t) return;
+      const dx = Math.abs(t.clientX - startX);
+      const dy = Math.abs(t.clientY - startY);
+      if (dy > dx) {
+        resetTilt(el);
+        return;
+      }
       el.classList.add("is-tilting");
       applyTilt(el, t.clientX, t.clientY);
     }, { passive: true });

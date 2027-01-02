@@ -21,6 +21,7 @@
   position: relative;
   transform-style: preserve-3d;
   will-change: transform;
+  touch-action: pan-y;
   transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
   box-shadow:
@@ -93,6 +94,7 @@ body.cf-reels-page .cf3d-card {
   width: 100%;
   max-width: 340px;
   margin: 0 auto;
+  touch-action: pan-y;
 }
 .cf3d-flip-inner {
   position: relative;
