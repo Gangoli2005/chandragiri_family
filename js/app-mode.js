@@ -142,6 +142,10 @@
     top.querySelector("#cfAppMenuBtn").addEventListener("click", openDrawer);
     drawerWrap.querySelector("#cfAppDrawerClose").addEventListener("click", closeDrawer);
     drawerWrap.addEventListener("click", (e) => {
+      const homeLink = e.target.closest('a[href^="index.html"]');
+      if (homeLink) {
+        try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
+      }
       const brBtn = e.target.closest("[data-open-branch]");
       if (brBtn) {
         const bid = brBtn.getAttribute("data-open-branch");
@@ -161,7 +165,10 @@
     if (backBtn) {
       backBtn.addEventListener("click", () => {
         if (history.length > 1) history.back();
-        else location.href = "index.html?mode=app";
+        else {
+          try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
+          location.href = "index.html?mode=app";
+        }
       });
     }
 
@@ -189,6 +196,12 @@
       )
       .join("");
     document.body.appendChild(tabbar);
+    tabbar.addEventListener("click", (e) => {
+      const homeTab = e.target.closest('a[href^="index.html"]');
+      if (homeTab) {
+        try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
+      }
+    });
 
     tabbar.addEventListener("click", (e) => {
       const a = e.target.closest("[data-atab]");

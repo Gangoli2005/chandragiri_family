@@ -4,9 +4,8 @@
    100% untouched!
    ========================================================================== */
 
-/* Hidden on Mobile / Small Phone Screens AND during Introduction Page */
-.cf-dsb,
-.cf-dh {
+/* Left sidebar hidden on Mobile / Small Phone Screens (Home dashboard .cf-dh is now unified on both Web & Mobile!) */
+.cf-dsb {
   display: none !important;
 }
 
@@ -368,55 +367,71 @@ body.intro-active .welcome-intro {
     padding: 28px 36px 48px !important;
     box-sizing: border-box !important;
   }
-  /* Hide the old stacked mobile hero/rollcall/quick-grid on desktop where .cf-dh takes over */
-  body.cf-desktop-home #homeView > .hero-section,
-  body.cf-desktop-home #homeView > .cf-highlights-section,
-  body.cf-desktop-home #homeView > .cf-rollcall-section,
-  body.cf-desktop-home #homeView > .cf-quick-section,
-  body.cf-desktop-home #homeView > .families-section {
-    display: none !important;
-  }
-  body.cf-desktop-home #familyTreeSection,
-  body.cf-desktop-home #familyTreeSection .container {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 28px 0 0 !important;
-    padding: 0 !important;
+  /* Events & Celebrations + Photo Gallery unified right-side layout */
+  .ev-main,
+  .gal-main {
+    max-width: 1280px !important;
+    margin: 0 auto !important;
+    padding: 28px 36px !important;
+    position: relative !important;
     box-sizing: border-box !important;
   }
+  .ev-sticky-glass,
+  .gal-filter-bar {
+    top: 0 !important;
+  }
+}
 
-  body.cf-desktop-home .cf-dh {
-    display: flex !important;
-    flex-direction: column;
-    gap: 28px;
-    width: 100%;
-    max-width: 1480px;
-    margin: 0 auto;
-    font-family: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
-    box-sizing: border-box;
-  }
+/* ==================== UNIFIED HOME DASHBOARD (Web >= 768px & Mobile <= 767px) ==================== */
+/* Hide the old stacked hero/rollcall/quick-grid where the unified .cf-dh dashboard takes over */
+body.cf-desktop-home #homeView > .hero-section,
+body.cf-desktop-home #homeView > .cf-highlights-section,
+body.cf-desktop-home #homeView > .cf-rollcall-section,
+body.cf-desktop-home #homeView > .cf-quick-section,
+body.cf-desktop-home #homeView > .families-section {
+  display: none !important;
+}
+body.cf-desktop-home #familyTreeSection,
+body.cf-desktop-home #familyTreeSection .container {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 28px 0 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
 
-  /* 2-Column Widescreen Hero Banner */
-  .cf-dh-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
-    gap: 28px;
-    align-items: stretch;
-    padding: 36px 40px;
-    border-radius: 26px;
-    background: linear-gradient(125deg, #0f4c5c 0%, #146376 58%, #0a3440 100%);
-    border: 1.5px solid rgba(253, 230, 138, 0.32);
-    box-shadow: 0 18px 44px rgba(15, 76, 92, 0.18);
-    color: #ffffff;
-    box-sizing: border-box;
-  }
-  .cf-dh-hero-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 16px;
-    min-width: 0;
-  }
+body.cf-desktop-home .cf-dh {
+  display: flex !important;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  font-family: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
+  box-sizing: border-box;
+}
+
+/* 2-Column Widescreen Hero Banner */
+.cf-dh-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: 28px;
+  align-items: stretch;
+  padding: 36px 40px;
+  border-radius: 26px;
+  background: linear-gradient(125deg, #0f4c5c 0%, #146376 58%, #0a3440 100%);
+  border: 1.5px solid rgba(253, 230, 138, 0.32);
+  box-shadow: 0 18px 44px rgba(15, 76, 92, 0.18);
+  color: #ffffff;
+  box-sizing: border-box;
+}
+.cf-dh-hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
   .cf-dh-emblem-row {
     display: flex;
     align-items: center;
@@ -980,17 +995,260 @@ body.intro-active .welcome-intro {
     color: #ffffff !important;
   }
 
-  /* Events & Celebrations + Photo Gallery unified right-side layout */
-  .ev-main,
-  .gal-main {
-    max-width: 1280px !important;
-    margin: 0 auto !important;
-    padding: 28px 36px !important;
-    position: relative !important;
-    box-sizing: border-box !important;
+/* ==================== Mobile Adaptation of Unified Home Page (<= 767px) ==================== */
+@media (max-width: 767px) {
+  body.cf-desktop-home {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
   }
-  .ev-sticky-glass,
-  .gal-filter-bar {
-    top: 0 !important;
+  body.cf-desktop-home #homeView {
+    width: 100% !important;
+    max-width: 100vw !important;
+    padding: 12px 12px calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  body.is-installed-app.cf-desktop-home #homeView {
+    padding: 10px 12px 20px !important;
+  }
+  body.cf-desktop-home .cf-dh {
+    gap: 18px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* 1. Single-Column Hero Welcome Banner & Spotlight */
+  .cf-dh-hero {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    padding: 20px 16px !important;
+    border-radius: 20px !important;
+  }
+  .cf-dh-hero-left {
+    gap: 12px !important;
+  }
+  .cf-dh-emblem-row {
+    gap: 10px !important;
+  }
+  .cf-dh-emblem {
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 14px !important;
+    flex-shrink: 0 !important;
+  }
+  .cf-dh-greeting {
+    font-size: 0.78rem !important;
+  }
+  .cf-dh-date {
+    font-size: 0.72rem !important;
+  }
+  .cf-dh-title {
+    font-size: 1.55rem !important;
+    line-height: 1.2 !important;
+  }
+  .cf-dh-title span {
+    font-size: 0.92rem !important;
+    margin-top: 3px !important;
+  }
+  .cf-dh-sub {
+    font-size: 0.82rem !important;
+    line-height: 1.45 !important;
+  }
+  .cf-dh-hero-stats {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .cf-dh-stat {
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    text-align: center !important;
+    border-radius: 12px !important;
+  }
+  .cf-dh-stat strong {
+    font-size: 1.18rem !important;
+  }
+  .cf-dh-stat span {
+    font-size: 0.62rem !important;
+    line-height: 1.2 !important;
+  }
+  .cf-dh-hero-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+  .cf-dh-btn {
+    padding: 10px 10px !important;
+    font-size: 0.76rem !important;
+    white-space: nowrap !important;
+  }
+  .cf-dh-hero-spot {
+    padding: 16px !important;
+    border-radius: 18px !important;
+    gap: 12px !important;
+  }
+  .cf-dh-spot-body {
+    gap: 12px !important;
+  }
+  .cf-dh-spot-img {
+    width: 72px !important;
+    height: 72px !important;
+    border-width: 3px !important;
+  }
+  .cf-dh-spot-body h2 {
+    font-size: 1.1rem !important;
+  }
+  .cf-dh-spot-te {
+    font-size: 0.82rem !important;
+  }
+  .cf-dh-spot-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  /* Section Headings */
+  .cf-dh-head {
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .cf-dh-head h2 {
+    font-size: 1.08rem !important;
+  }
+  .cf-dh-head p {
+    font-size: 0.74rem !important;
+  }
+  .cf-dh-link {
+    font-size: 0.74rem !important;
+  }
+
+  /* 2. Quick Access Feature Grid (Crisp 2-Column Mobile Grid) */
+  .cf-dh-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .cf-dh-qcard {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    padding: 14px 12px !important;
+    border-radius: 16px !important;
+    min-width: 0 !important;
+  }
+  .cf-dh-qico {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 12px !important;
+    font-size: 1.3rem !important;
+  }
+  .cf-dh-qcopy strong {
+    font-size: 0.84rem !important;
+    line-height: 1.25 !important;
+  }
+  .cf-dh-qcopy small {
+    font-size: 0.68rem !important;
+    line-height: 1.3 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+  .cf-dh-qarr {
+    display: none !important;
+  }
+  /* Balanced full-width last tile for the 7th quick-access card */
+  .cf-dh-quick-grid > .cf-dh-qcard:last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+  .cf-dh-quick-grid > .cf-dh-qcard:last-child:nth-child(odd) .cf-dh-qarr {
+    display: inline-block !important;
+  }
+
+  /* 3. All 6 Family Branches Showcase (Responsive 2-Column Mobile Card Grid) */
+  .cf-dh-branch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .cf-dh-bcard {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    border-radius: 16px !important;
+    min-width: 0 !important;
+  }
+  .cf-dh-bimg {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 11 !important;
+    border-radius: 12px !important;
+  }
+  .cf-dh-binfo {
+    padding: 0 2px 2px !important;
+  }
+  .cf-dh-bnum {
+    font-size: 0.58rem !important;
+    padding: 2px 6px !important;
+  }
+  .cf-dh-bcount {
+    font-size: 0.62rem !important;
+  }
+  .cf-dh-binfo strong {
+    font-size: 0.82rem !important;
+    white-space: normal !important;
+    line-height: 1.2 !important;
+  }
+  .cf-dh-bte {
+    font-size: 0.68rem !important;
+    line-height: 1.2 !important;
+  }
+  .cf-dh-binfo small {
+    font-size: 0.64rem !important;
+  }
+
+  /* 4. Upcoming Celebrations & Recent Memories (Stacked 1-Column Panels) */
+  .cf-dh-split {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .cf-dh-panel {
+    padding: 16px 14px !important;
+    border-radius: 18px !important;
+    gap: 12px !important;
+  }
+  .cf-dh-panel-head h3 {
+    font-size: 0.96rem !important;
+  }
+  .cf-dh-evrow {
+    padding: 9px 10px !important;
+    gap: 10px !important;
+  }
+  .cf-dh-evav {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .cf-dh-evinfo strong {
+    font-size: 0.82rem !important;
+  }
+  .cf-dh-evinfo small {
+    font-size: 0.68rem !important;
+  }
+  .cf-dh-memgrid {
+    gap: 10px !important;
+  }
+
+  /* Connected Family Tree below dashboard fits cleanly on mobile */
+  body.cf-desktop-home #familyTreeSection {
+    margin-top: 20px !important;
+  }
+  body.cf-desktop-home .cf-gt-scroll {
+    padding: 14px 10px !important;
+    border-radius: 18px !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    box-sizing: border-box !important;
   }
 }

@@ -1,7 +1,7 @@
 /**
- * Chandragiri Family — True Widescreen Desktop Home Dashboard (>= 768px)
+ * Chandragiri Family — Unified Home Page Dashboard (Web >= 768px & Mobile <= 767px)
  * - Populates dynamically from CF_CELEBRATIONS, CF_ROSTER, CF_MEMBER_PHOTOS & Supabase
- * - Strictly hidden on mobile screens (<= 767px) via css/desktop-sidebar.css
+ * - Responsive across laptop widescreen & phone screens via css/desktop-sidebar.css
  * - Live-updates portraits, recent chat photos, and recent reels in real time!
  */
 (function () {
