@@ -417,6 +417,31 @@
     updateMusicUI();
   }
 
+  // Bridge allowing the shared Reels Full-Length Music Picker & Waveform Trimmer
+  // to inject any searched/uploaded Telugu, Tamil, Kannada, or Hindi song straight
+  // into the Video Maker preview & HD export pipeline!
+  window.CF_VS_SET_EXTERNAL_SONG = async function (picked) {
+    if (!picked || !picked.audioUrl) return;
+    try {
+      stopTestAudio();
+      const resp = await fetch(picked.audioUrl);
+      if (!resp.ok) throw new Error("fetch failed");
+      const arr = await resp.arrayBuffer();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = state.audioCtx || new AC();
+      state.audioCtx = ctx;
+      const buf = await ctx.decodeAudioData(arr.slice(0));
+      state.musicBuffer = buf;
+      state.musicName = picked.name || "Selected Song";
+      state.musicTrackId = "external";
+      state.trimStart = Math.max(0, Math.min(buf.duration - 1, Number(picked.trimStart) || 0));
+      state.trimEnd = Math.max(state.trimStart + 1, Math.min(buf.duration, Number(picked.trimEnd) || buf.duration));
+      updateMusicUI();
+    } catch {
+      if (picked.musicTrackId) selectBuiltinTrack(picked.musicTrackId);
+    }
+  };
+
   function stopTestAudio() {
     if (state.testSource) {
       try { state.testSource.stop(); } catch {}

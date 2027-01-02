@@ -223,6 +223,7 @@
             <span>⚠️ Video couldn't load</span>
             <button type="button" class="reel-vid-retry" data-retry-vid>🔄 Tap to Retry</button>
           </div>
+          <div class="reel-tap-state" hidden aria-hidden="true"></div>
           <button type="button" class="reel-mute-pill" data-toggle-mute aria-label="Mute or Unmute">${state.muted ? "🔇" : "🔊"}</button>`;
       } else {
         const slots = (r.template && r.template.slots) || [1.5, 2, 1.5, 2.5];
@@ -256,10 +257,14 @@
             ${r.templateCredit ? `<span class="reel-template-credit">✨ Template by ${esc(r.templateCredit)}</span>` : ""}
             <button type="button" class="reel-sound-pill" data-open-sound="${esc(r.id)}" aria-label="Use this sound">
               <span class="reel-sound-disc-sm">♪</span>
-              <span class="reel-sound-label">${esc(sound.name)}</span>
+              <span class="reel-marquee"><span class="reel-sound-label">${esc(sound.name)} — ${esc(sound.artist)} &nbsp;&nbsp;•&nbsp;&nbsp; ${esc(sound.name)} — ${esc(sound.artist)}</span></span>
             </button>
           </div>
           <div class="reel-actions-right">
+            <div class="reel-av-follow">
+              <div class="reel-creator-av reel-creator-av--lg">${esc(String(r.creatorName || "F").charAt(0).toUpperCase())}</div>
+              <span class="reel-av-plus" aria-hidden="true">+</span>
+            </div>
             <button type="button" class="reel-act-btn ${isLiked ? "is-liked" : ""}" data-like-reel="${esc(r.id)}">
               <span class="reel-act-icon">${isLiked ? "❤️" : "🤍"}</span>
               <span>${Math.max(0, likeCount)}</span>
@@ -269,16 +274,21 @@
               <span>${commentCount}</span>
             </button>
             <button type="button" class="reel-act-btn" data-share-reel="${esc(r.id)}">
-              <span class="reel-act-icon">📤</span>
+              <span class="reel-act-icon">↗️</span>
               <span>Share</span>
             </button>
+            ${r.kind === "video" && r.videoUrl ? `
+            <a class="reel-act-btn" href="${esc(r.videoUrl)}" download="Chandragiri_Reel.mp4" title="Download Reel">
+              <span class="reel-act-icon">⬇️</span>
+              <span>Save</span>
+            </a>` : ""}
             ${!String(r.id).startsWith("tpl-") ? `
             <button type="button" class="reel-act-btn reel-act-btn--del" data-delete-reel="${esc(r.id)}" title="Delete Reel">
               <span class="reel-act-icon">🗑️</span>
               <span>Delete</span>
             </button>` : ""}
             <button type="button" class="reel-disc-rail-btn" data-open-sound="${esc(r.id)}" aria-label="Reel Sound">
-              <span class="reel-disc-rail-inner">♪</span>
+              <span class="reel-disc-rail-inner">💿</span>
             </button>
           </div>
         </article>`;
@@ -343,23 +353,27 @@
   }
 
   function useTemplate(reelId) {
+    // Stay INSIDE the Reels Page — open the In-Page TikTok-style Template Studio!
     const r = state.reels.find((x) => x.id === reelId);
-    if (!r || !r.template) return;
-    const payload = Object.assign({}, r.template, {
-      sourceReelId: r.id,
-      creatorName: r.template.creatorName || r.creatorName || "Chandragiri Family",
-      // Carry over exact audio source (audioUrl or reel videoUrl fallback) + trim points!
-      audioUrl: r.template.audioUrl || (r.kind === "video" && r.videoUrl ? r.videoUrl : ""),
-      artist: r.template.artist || r.creatorName || "Chandragiri Family",
-      musicName: r.template.musicName || (r.creatorName ? `${r.creatorName}'s Reel Audio` : "Original Reel Song"),
-      trimStart: Number(r.template.trimStart) || 0,
-      trimEnd: Number(r.template.trimEnd) || 0,
-    });
-    try {
-      sessionStorage.setItem("cf_active_template", JSON.stringify(payload));
-    } catch {}
-    const modeSuffix = document.body.classList.contains("is-installed-app") ? "&mode=app" : "";
-    location.href = `create-video.html?template=${encodeURIComponent(r.id)}${modeSuffix}`;
+    if (window.CF_REELS_TEMPLATES && typeof window.CF_REELS_TEMPLATES.openStudio === "function") {
+      pauseFeedVideos();
+      const list = typeof window.CF_REELS_TEMPLATES.list === "function" ? window.CF_REELS_TEMPLATES.list() : [];
+      const catHint = (r && r.template && r.template.styleId) || "birthday";
+      const match = list.find((t) => t.id === reelId) || list.find((t) => t.cat === catHint) || list[0];
+      if (match) {
+        // Switch mode pill to Templates visually & open studio right inside Reels page
+        document.querySelectorAll("[data-reels-mode]").forEach((b) => b.classList.toggle("active", b.dataset.reelsMode === "templates"));
+        window.CF_REELS_TEMPLATES.openStudio(match.id);
+        return;
+      }
+    }
+    // Fallback: open in-page templates grid
+    const tv = $("rtGalleryView");
+    if (tv) {
+      pauseFeedVideos();
+      tv.hidden = false;
+      document.querySelectorAll("[data-reels-mode]").forEach((b) => b.classList.toggle("active", b.dataset.reelsMode === "templates"));
+    }
   }
 
   async function postUploadedReel() {
@@ -730,9 +744,60 @@
       renderFeed();
     });
 
+    let lastTapAt = 0;
+    let tapTimer = null;
+    function spawnHeartBurst(slide, clientX, clientY) {
+      const rect = slide.getBoundingClientRect();
+      const h = document.createElement("span");
+      h.className = "reel-heart-burst";
+      h.textContent = "❤️";
+      h.style.left = `${(clientX || rect.left + rect.width / 2) - rect.left}px`;
+      h.style.top = `${(clientY || rect.top + rect.height / 2) - rect.top}px`;
+      slide.appendChild(h);
+      setTimeout(() => h.remove(), 900);
+    }
+
     $("reelsFeed").addEventListener("click", (e) => {
-      if (e.target.closest("[data-toggle-mute]") || e.target.matches("video.reel-media-video")) {
+      if (e.target.closest("[data-toggle-mute]")) {
         toggleMuteAll();
+        return;
+      }
+      if (e.target.matches("video.reel-media-video")) {
+        const vid = e.target;
+        const slide = vid.closest(".reel-slide");
+        const now = Date.now();
+        if (now - lastTapAt < 290) {
+          clearTimeout(tapTimer);
+          lastTapAt = 0;
+          if (slide) {
+            spawnHeartBurst(slide, e.clientX, e.clientY);
+            const rid = slide.dataset.reelId;
+            const r = state.reels.find((x) => x.id === rid);
+            if (r && !state.likedIds.has(rid)) {
+              state.likedIds.add(rid);
+              r.likes = Number(r.likes || 0) + 1;
+              saveLocal();
+              pushToCloud();
+              const lb = slide.querySelector("[data-like-reel]");
+              if (lb) {
+                lb.classList.add("is-liked");
+                lb.innerHTML = `<span class="reel-act-icon">❤️</span><span>${Math.max(0, r.likes)}</span>`;
+              }
+            }
+          }
+          return;
+        }
+        lastTapAt = now;
+        tapTimer = setTimeout(() => {
+          const indicator = slide && slide.querySelector(".reel-tap-state");
+          if (vid.paused) {
+            vid.play().catch(() => {});
+            if (indicator) { indicator.textContent = "▶️"; indicator.hidden = false; setTimeout(() => { indicator.hidden = true; }, 520); }
+          } else {
+            vid.pause();
+            if (indicator) { indicator.textContent = "⏸️"; indicator.hidden = false; setTimeout(() => { indicator.hidden = true; }, 650); }
+          }
+        }, 260);
         return;
       }
       const soundBtn = e.target.closest("[data-open-sound]");

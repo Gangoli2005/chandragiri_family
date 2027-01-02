@@ -1500,3 +1500,117 @@ body.is-installed-app .rt-gallery-view {
 .reels-comment-form { display: flex; gap: 8px; }
 .reels-comment-form input { flex: 1; min-height: 42px; border-radius: 999px; border: 1.5px solid #e2d5c1; padding: 8px 14px; font: inherit; }
 .reels-comment-form button { min-height: 42px; padding: 0 18px; border: none; border-radius: 999px; background: #0f4c5c; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* ==================== IG + TikTok Hybrid Polish (Heart Burst, Marquee, 9:16 Desktop Theater) ==================== */
+.reels-feed { scroll-snap-type: y mandatory; }
+.reel-slide { scroll-snap-align: start; scroll-snap-stop: always; }
+
+.reel-mute-pill {
+  position: absolute !important;
+  top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  right: 14px !important;
+  bottom: auto !important;
+  left: auto !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+  background: rgba(14, 11, 20, 0.58) !important;
+  backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  font-size: 1.05rem !important;
+  z-index: 12 !important;
+}
+
+.reel-tap-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(14, 11, 20, 0.62);
+  backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  font-size: 1.9rem;
+  z-index: 14;
+  pointer-events: none;
+}
+
+.reel-heart-burst {
+  position: absolute;
+  font-size: 5.2rem;
+  transform: translate(-50%, -50%) scale(0.3);
+  pointer-events: none;
+  z-index: 25;
+  filter: drop-shadow(0 8px 24px rgba(239, 68, 68, 0.7));
+  animation: cfHeartBurst 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes cfHeartBurst {
+  0% { transform: translate(-50%, -50%) scale(0.3) rotate(-14deg); opacity: 0; }
+  25% { transform: translate(-50%, -50%) scale(1.25) rotate(8deg); opacity: 1; }
+  65% { transform: translate(-50%, -62%) scale(1.0) rotate(-4deg); opacity: 1; }
+  100% { transform: translate(-50%, -95%) scale(1.5) rotate(0deg); opacity: 0; }
+}
+
+.reel-av-follow { position: relative; margin-bottom: 6px; }
+.reel-creator-av--lg {
+  width: 44px !important;
+  height: 44px !important;
+  border: 2px solid #fde68a !important;
+  font-size: 1.05rem !important;
+}
+.reel-av-plus {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e11d48;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #fff;
+}
+
+.reel-marquee {
+  max-width: 170px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.reel-marquee .reel-sound-label {
+  display: inline-block;
+  animation: cfMarquee 10s linear infinite;
+}
+@keyframes cfMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@media (min-width: 768px) {
+  body.cf-reels-page .reels-feed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #0e0b14;
+  }
+  body.cf-reels-page .reel-slide {
+    width: min(440px, 100%);
+    height: calc(100vh - 24px) !important;
+    min-height: calc(100vh - 24px) !important;
+    margin: 12px auto;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(212, 150, 42, 0.28);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+}

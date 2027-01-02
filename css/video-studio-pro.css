@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Chandragiri Family — CapCut / InShot-Style Dark Multi-Track Video Studio
+   Sits cleanly beside 260px desktop sidebar, wraps existing controls into:
+     1. Dark Studio Preview Stage (top)
+     2. Interactive Multi-Track Visual Timeline with white center playhead
+     3. Bottom scrollable Icon Toolbar Dock + Full-Length Reels Music Picker!
+   ========================================================================== */
+
+body.cf-video-pro {
+  background: #0e0b14 !important;
+  color: #f8f5f0 !important;
+}
+body.cf-video-pro .vs-header h1 {
+  color: #fde68a !important;
+}
+body.cf-video-pro .vs-header p {
+  color: rgba(248, 245, 240, 0.72) !important;
+}
+
+/* Dark Studio Cards */
+body.cf-video-pro .vs-card,
+body.cf-video-pro .vs-preview-card {
+  background: rgba(24, 18, 36, 0.88) !important;
+  border: 1px solid rgba(212, 150, 42, 0.25) !important;
+  color: #f8f5f0 !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42) !important;
+}
+body.cf-video-pro .vs-card h2,
+body.cf-video-pro .vs-step-title h2,
+body.cf-video-pro .vs-photo-speed-head strong {
+  color: #fde68a !important;
+}
+body.cf-video-pro .vs-hint,
+body.cf-video-pro .vs-step-title small,
+body.cf-video-pro .vs-photo-speed-head span {
+  color: rgba(248, 245, 240, 0.72) !important;
+}
+
+/* CapCut Multi-Track Visual Timeline Strip */
+.vsp-timeline-box {
+  position: relative;
+  margin: 0 0 18px;
+  padding: 14px 16px 12px;
+  border-radius: 20px;
+  background: #141020;
+  border: 1px solid rgba(212, 150, 42, 0.3);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.vsp-tl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+.vsp-tl-head button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  background: rgba(212, 150, 42, 0.18);
+  color: #fde68a;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vsp-tracks-wrap {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.vsp-playhead {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  z-index: 5;
+}
+.vsp-playhead::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #fde68a;
+}
+
+.vsp-video-track {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 54px;
+  padding: 0 42%;
+  box-sizing: content-box;
+}
+.vsp-clip-chip {
+  height: 50px;
+  min-width: 72px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2e1f47, #5c162e);
+  border: 1.5px solid rgba(253, 230, 138, 0.45);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  position: relative;
+}
+.vsp-clip-chip img {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.vsp-trans-plus {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #0e0b14;
+  font-weight: 900;
+  font-size: 0.72rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.vsp-audio-track {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  height: 38px;
+  min-width: 260px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.28), rgba(212, 150, 42, 0.28));
+  border: 1.5px solid rgba(16, 185, 129, 0.6);
+  padding: 0 12px;
+  gap: 10px;
+  color: #a7f3d0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.vsp-wave-bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  flex: 1;
+  overflow: hidden;
+}
+.vsp-wave-bars span {
+  display: block;
+  width: 3px;
+  border-radius: 999px;
+  background: #34d399;
+}
+
+/* Bottom CapCut Icon Toolbar Dock */
+.vsp-dock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 14px;
+  margin-top: 10px;
+  border-radius: 16px;
+  background: rgba(14, 11, 20, 0.92);
+  border: 1px solid rgba(212, 150, 42, 0.28);
+  -webkit-overflow-scrolling: touch;
+}
+.vsp-dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 68px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8f5f0;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+.vsp-dock-btn:hover {
+  background: rgba(212, 150, 42, 0.24);
+  transform: translateY(-1px);
+}
+.vsp-dock-btn--accent {
+  background: linear-gradient(135deg, #d4962a, #c2410c);
+  color: #ffffff;
+}
+.vsp-dock-ico { font-size: 1.2rem; }
+
+/* Full-Length Reels Music Picker Modal above Video Maker */
+body.cf-video-pro .rmp-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 100000 !important;
+}

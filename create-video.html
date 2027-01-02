@@ -22,6 +22,8 @@
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/family-theme.css" />
     <link rel="stylesheet" href="css/video-studio.css" />
+    <link rel="stylesheet" href="css/reels.css" />
+    <link rel="stylesheet" href="css/video-studio-pro.css" />
     <link rel="stylesheet" href="css/mobile-only.css" />
     <link rel="stylesheet" href="css/installed-app.css" />
     <link rel="stylesheet" href="css/desktop-sidebar.css" />
@@ -29,7 +31,7 @@
     <link rel="stylesheet" href="css/cards-3d.css" />
     <script src="js/app-mode.js"></script>
   </head>
-  <body>
+  <body class="cf-video-pro">
     <header class="cf-nav-bar">
       <div class="cf-nav-inner">
         <a class="cf-brand" href="index.html">
@@ -67,6 +69,31 @@
         <div class="vs-tpl-slots" id="vsTplSlots"></div>
         <input type="file" id="vsTplSlotInput" accept="image/*,video/*" hidden />
       </div>
+
+      <!-- CapCut / InShot-Style Multi-Track Visual Timeline + Full-Length Song Dock -->
+      <section class="vsp-timeline-box" aria-label="Multi-Track Visual Timeline">
+        <div class="vsp-tl-head">
+          <span>🎞️ Multi-Track Timeline</span>
+          <button type="button" id="vspOpenMusicBtn">🔎 Search Full Song &amp; Trim (Te/Ta/Kn/Hi)</button>
+        </div>
+        <div class="vsp-tracks-wrap">
+          <div class="vsp-playhead" aria-hidden="true"></div>
+          <div class="vsp-video-track" id="vspVideoTrack">
+            <div class="vsp-clip-chip" style="opacity:0.75;">＋ Tap Add Clips to build your filmstrip</div>
+          </div>
+          <div class="vsp-audio-track" id="vspAudioTrack" role="button" tabindex="0" title="Tap to change or trim song">
+            <span id="vspAudioTrackLbl">🎵 Tap to Add &amp; Trim Full Song</span>
+            <div class="vsp-wave-bars" id="vspWaveBars" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="vsp-dock" id="vspDock" role="toolbar" aria-label="Editor tools">
+          <button type="button" class="vsp-dock-btn" data-vsp-act="add"><span class="vsp-dock-ico">➕</span>Add Clips</button>
+          <button type="button" class="vsp-dock-btn vsp-dock-btn--accent" data-vsp-act="audio"><span class="vsp-dock-ico">🎵</span>Audio/Song</button>
+          <button type="button" class="vsp-dock-btn" data-vsp-act="filters"><span class="vsp-dock-ico">✨</span>Filters</button>
+          <button type="button" class="vsp-dock-btn" data-vsp-act="ratio"><span class="vsp-dock-ico">📐</span>Ratio</button>
+          <button type="button" class="vsp-dock-btn vsp-dock-btn--accent" data-vsp-act="export"><span class="vsp-dock-ico">⬇️</span>Export HD</button>
+        </div>
+      </section>
 
       <div class="vs-studio">
         <!-- Step 1 & Step 2 on Right / Stacked; Large Friendly Preview on Left -->
@@ -456,11 +483,79 @@
       </div>
     </div>
 
+    <!-- Exact Reels Full-Length Music Picker & Interactive Waveform Trimmer Modal -->
+    <div class="reels-modal rmp-modal" id="rmpModal" hidden>
+      <div class="reels-modal-backdrop" id="rmpBackdrop"></div>
+      <div class="reels-modal-sheet rmp-sheet">
+        <div class="reels-modal-head">
+          <h3>🎵 Choose Full-Length Song</h3>
+          <button type="button" class="reels-modal-close" id="rmpCloseBtn">✕</button>
+        </div>
+        <div class="reels-utabs">
+          <button type="button" class="reels-utab active" data-rmp-tab="search">🔎 Search Songs</button>
+          <button type="button" class="reels-utab" data-rmp-tab="device">📁 From Device</button>
+        </div>
+        <div id="rmpPaneSearch">
+          <label class="rmp-quick-device-btn" for="rmpDeviceInput">📁 Choose Song from Phone (MP3 / M4A)</label>
+          <div class="rmp-lang-row" id="rmpLangRow">
+            <button type="button" class="rmp-lang-chip active" data-rmp-lang="all">All</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="telugu">Telugu</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="tamil">Tamil</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="kannada">Kannada</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="hindi">Hindi</button>
+          </div>
+          <form class="rmp-search-form" id="rmpSearchForm">
+            <input type="search" id="rmpSearchInput" class="reels-input" placeholder="Search song or movie name…" />
+            <button type="submit" class="rmp-search-btn">Go</button>
+          </form>
+          <p class="rmp-hint" id="rmpStatus">Pick a language or type any song name (Telugu, Tamil, Kannada, Hindi).</p>
+          <div class="rmp-results" id="rmpResults"></div>
+        </div>
+        <div id="rmpPaneDevice" hidden>
+          <label class="rmp-device-drop" for="rmpDeviceInput">
+            <span class="rmp-dev-icon">📁</span>
+            <strong>Choose MP3 / M4A / WAV from Phone</strong>
+            <small>Select any full song saved on your device</small>
+          </label>
+          <input type="file" id="rmpDeviceInput" accept="audio/*" hidden />
+        </div>
+        <div id="rmpTrimPane" class="rmp-trim-pane" hidden>
+          <div class="rmp-trim-head">
+            <button type="button" class="rmp-back-btn" id="rmpTrimBackBtn">← Songs</button>
+            <div class="rmp-trim-meta">
+              <strong id="rmpTrimTitle">Song Title</strong>
+              <small id="rmpTrimSub">Full Song</small>
+            </div>
+            <button type="button" class="rmp-play-btn" id="rmpTrimPlayBtn" aria-label="Play or Pause">⏸</button>
+          </div>
+          <div class="rmp-trim-times">
+            <span>Start: <strong id="rmpTrimStartLbl">0:00</strong></span>
+            <span class="rmp-trim-dur-pill" id="rmpTrimDurLbl">Selected: 30s</span>
+            <span>End: <strong id="rmpTrimEndLbl">0:30</strong></span>
+          </div>
+          <div class="rmp-wave-stage" id="rmpWaveStage">
+            <canvas id="rmpWaveCanvas" width="600" height="84" class="rmp-wave-canvas"></canvas>
+            <div class="rmp-dim-left" id="rmpDimLeft"></div>
+            <div class="rmp-dim-right" id="rmpDimRight"></div>
+            <div class="rmp-trim-window" id="rmpTrimWindow">
+              <div class="rmp-handle rmp-handle--l" id="rmpHandleStart" title="Drag start"></div>
+              <div class="rmp-handle rmp-handle--r" id="rmpHandleEnd" title="Drag end"></div>
+            </div>
+            <div class="rmp-playhead" id="rmpPlayhead"></div>
+          </div>
+          <p class="rmp-hint" id="rmpTrimHint">Drag the gold box or handles to pick your favorite chorus/verse!</p>
+          <button type="button" class="reels-submit-btn rmp-trim-done" id="rmpTrimDoneBtn">✅ Done — Use Trimmed Song</button>
+        </div>
+      </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/cloud-config.js" defer></script>
     <script src="js/vendor/mp4-muxer.min.js"></script>
     <script src="js/songs.js"></script>
     <script src="js/video-studio.js"></script>
+    <script src="js/reels-music-picker.js" defer></script>
+    <script src="js/video-studio-pro.js" defer></script>
     <script src="js/admin-lock.js" defer></script>
     <script src="js/mobile-nav.js" defer></script>
     <script src="js/desktop-sidebar.js" defer></script>
