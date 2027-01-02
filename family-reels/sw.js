@@ -1,12 +1,14 @@
-const CACHE_NAME = "family-reels-v2";
+const CACHE_NAME = "family-reels-v3";
 const CORE_ASSETS = [
   "/family-reels/",
   "/family-reels/index.html",
   "/family-reels/manifest.json",
   "/family-reels/css/reels.css",
   "/family-reels/css/family-reels-auth.css",
+  "/family-reels/css/fr-social.css",
   "/family-reels/js/cloud-config.js",
   "/family-reels/js/family-reels-auth.js",
+  "/family-reels/js/fr-social.js",
   "/family-reels/js/reels-music-picker.js",
   "/family-reels/js/reels-camera.js",
   "/family-reels/js/vendor/mp4-muxer.min.js",

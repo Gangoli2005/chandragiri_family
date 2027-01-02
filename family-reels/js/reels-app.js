@@ -299,6 +299,18 @@
               <span class="reel-act-icon">↗️</span>
               <span>Share</span>
             </button>
+            <button type="button" class="reel-act-btn" onclick="window.FR_SOCIAL&&window.FR_SOCIAL.toggleRepost('${esc(r.id)}')" title="Repost">
+              <span class="reel-act-icon">🔁</span>
+              <span>Repost</span>
+            </button>
+            <button type="button" class="reel-act-btn" onclick="window.FR_SOCIAL&&window.FR_SOCIAL.openSendReelSheet('${esc(r.id)}')" title="Send to Friend">
+              <span class="reel-act-icon">✈️</span>
+              <span>Send</span>
+            </button>
+            <button type="button" class="reel-act-btn" onclick="window.FR_SOCIAL&&window.FR_SOCIAL.toggleSaveReel('${esc(r.id)}')" title="Save Reel">
+              <span class="reel-act-icon">🔖</span>
+              <span>Save</span>
+            </button>
             ${r.kind === "video" && r.videoUrl ? `
             <button type="button" class="reel-act-btn" data-download-reel="${esc(r.videoUrl)}" data-reel-creator="${esc(r.creatorName || "chandragiri")}" title="Download Full Reel">
               <span class="reel-act-icon">⬇️</span>
@@ -582,6 +594,7 @@
     pauseFeedVideos();
     const sound = getSoundConfig(r);
     state.activeSoundCfg = sound;
+    window.FR_LAST_SOUND_URL = sound.audioUrl || "";
     if (window.CF_REELS_CAMERA) window.CF_REELS_CAMERA.stopPreviewSound();
     $("reelsSoundTitle").textContent = sound.name;
     $("reelsSoundArtist").textContent = `${sound.artist}${sound.audioUrl ? " • Synced Audio" : " • Built-in Melody"}`;

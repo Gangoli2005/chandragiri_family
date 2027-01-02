@@ -18,6 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/reels.css" />
     <link rel="stylesheet" href="css/family-reels-auth.css" />
+    <link rel="stylesheet" href="css/fr-social.css" />
   </head>
   <body class="cf-reels-page fr-standalone">
     <!-- ==================== AUTH SCREEN (Login & Register) ==================== -->
@@ -104,9 +105,10 @@
       </div>
     </div>
 
-    <!-- Top Mode Switcher Strip (For You / Templates (40) / Camera) -->
+    <!-- Top Mode Switcher Strip (For You / Following / Templates / Camera) -->
     <div class="reels-mode-strip" id="reelsModeStrip" role="tablist">
-      <button type="button" class="reels-mode-tab active" data-reels-mode="feed">For You</button>
+      <button type="button" class="reels-mode-tab active" data-reels-mode="feed" data-fr-scope="foryou">For You</button>
+      <button type="button" class="reels-mode-tab" data-fr-scope="following">Following</button>
       <button type="button" class="reels-mode-tab" data-reels-mode="templates">Templates</button>
       <button type="button" class="reels-mode-tab" data-reels-mode="camera">Camera</button>
     </div>
@@ -278,6 +280,13 @@
               <small>Pick a saved video or paste Instagram Reel link</small>
             </span>
           </button>
+          <button type="button" class="reels-choice-card reels-choice-card--cam" id="frChoiceStoryBtn">
+            <span class="reels-choice-icon">✨</span>
+            <span class="reels-choice-text">
+              <strong>Add to Story (24h)</strong>
+              <small>Photo or video saved forever in your Story Archive</small>
+            </span>
+          </button>
         </div>
       </div>
     </div>
@@ -299,6 +308,7 @@
           </div>
         </div>
         <button type="button" class="reels-submit-btn reels-use-sound-cta" id="reelsUseSoundBtn">🎥 Use This Sound</button>
+        <button type="button" class="fr-save-song-btn" id="frSaveSongBtn">🔖 Save Song to Profile</button>
       </div>
     </div>
 
@@ -531,6 +541,221 @@
       </div>
     </div>
 
+    <!-- ==================== INSTAGRAM-STYLE SOCIAL VIEWS ==================== -->
+    <!-- Tab 1: Home (Stories Bar + Friends & Family Feed + DMs) -->
+    <section class="fr-view" id="frHomeView" aria-label="Home Feed">
+      <div class="fr-view-inner">
+        <header class="fr-app-hdr">
+          <div class="fr-hdr-brand">
+            <img src="/assets/icons/icon-192.png" alt="" />
+            <span>Family reels</span>
+          </div>
+          <div class="fr-hdr-actions">
+            <button type="button" class="fr-ico-btn" id="frOpenNotifsBtn" aria-label="Activity & Follow Requests">❤️<span class="fr-dot-badge" id="frNotifBadge" hidden>0</span></button>
+            <button type="button" class="fr-ico-btn" id="frOpenDmBtn" aria-label="Direct Messages">✉️</button>
+          </div>
+        </header>
+        <div class="fr-stories-bar" id="frStoriesBar" aria-label="Stories"></div>
+        <div class="fr-feed-list" id="frHomeFeed"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Search (Users + Trending Public Reels) -->
+    <section class="fr-view" id="frSearchView" hidden aria-label="Search Users and Reels">
+      <div class="fr-view-inner">
+        <div class="fr-search-bar">
+          <input type="search" id="frSearchInput" class="fr-search-input" placeholder="🔎 Search @username or display name…" />
+        </div>
+        <div class="fr-user-list" id="frSearchUsers"></div>
+        <div class="fr-sec-lbl">Trending Public Reels</div>
+        <div class="fr-grid-3" id="frTrendingGrid"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Profile (Own or Other User + Privacy Lock + Reposts + Saved + Story Archive) -->
+    <section class="fr-view" id="frProfileView" hidden aria-label="User Profile">
+      <div class="fr-view-inner">
+        <header class="fr-app-hdr">
+          <strong id="frProfHdrName">@username</strong>
+          <button type="button" class="fr-ico-btn" onclick="window.FR_SOCIAL.openUserProfile(window.FR_AUTH.getCurrentUser()?.username)" aria-label="My Profile">👤</button>
+        </header>
+        <div class="fr-prof-top">
+          <div class="fr-prof-av"><div class="fr-prof-av-in" id="frProfAvIn">F</div></div>
+          <div class="fr-prof-stats">
+            <div><strong id="frProfReelsCnt">0</strong><span>Reels</span></div>
+            <div><strong id="frProfFollowersCnt">0</strong><span>Followers</span></div>
+            <div><strong id="frProfFollowingCnt">0</strong><span>Following</span></div>
+          </div>
+        </div>
+        <div class="fr-prof-bio">
+          <strong id="frProfDisplayName">Display Name</strong>
+          <small id="frProfHandle">@username</small>
+          <p id="frProfBio"></p>
+        </div>
+        <div class="fr-prof-btns" id="frProfBtns"></div>
+        <div class="fr-prof-tabs" id="frProfTabs">
+          <button type="button" class="fr-ptab active" data-prof-tab="posts">🎞️ Reels</button>
+          <button type="button" class="fr-ptab" data-prof-tab="reposts">🔁 Reposts</button>
+          <button type="button" class="fr-ptab" data-prof-tab="saved">🔖 Saved</button>
+        </div>
+        <div id="frProfContent"></div>
+      </div>
+    </section>
+
+    <!-- 5-Tab Bottom Navigation Bar -->
+    <nav class="fr-bottom-nav" id="frBottomNav" aria-label="Family reels navigation">
+      <button type="button" class="fr-bnav-btn active" data-fr-nav="home"><span class="fr-bnav-ico">🏠</span><span>Home</span></button>
+      <button type="button" class="fr-bnav-btn" data-fr-nav="search"><span class="fr-bnav-ico">🔎</span><span>Search</span></button>
+      <button type="button" class="fr-bnav-btn fr-bnav-btn--create" data-fr-nav="create"><span class="fr-bnav-plus">＋</span><span>Create</span></button>
+      <button type="button" class="fr-bnav-btn" data-fr-nav="reels"><span class="fr-bnav-ico">🎞️</span><span>Reels</span></button>
+      <button type="button" class="fr-bnav-btn" data-fr-nav="profile"><span class="fr-bnav-av" id="frBnavAv">F</span><span>Profile</span></button>
+    </nav>
+
+    <!-- Story Creator Modal -->
+    <div class="reels-modal" id="frStoryModal" hidden>
+      <div class="reels-modal-backdrop" id="frStoryBackdrop"></div>
+      <div class="reels-modal-sheet fr-sheet-dark">
+        <div class="reels-modal-head">
+          <h3>✨ Add to Story</h3>
+          <button type="button" class="reels-modal-close" id="frStoryClose">✕</button>
+        </div>
+        <form id="frStoryForm" class="fr-auth-form">
+          <input type="file" id="frStoryFile" accept="image/*,video/*" class="fr-input" required />
+          <input type="text" id="frStoryCaption" class="fr-input" placeholder="Add a short caption…" maxlength="120" />
+          <button type="submit" class="fr-submit-btn" id="frStorySubmitBtn">🚀 Share Story</button>
+          <p class="fr-auth-msg" id="frStoryStatus" hidden></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Full-Screen Story Viewer -->
+    <section class="fr-story-viewer" id="frStoryViewer" hidden aria-label="Story Viewer">
+      <div class="fr-sv-bars" id="frSvBars"></div>
+      <div class="fr-sv-head">
+        <div class="fr-sv-user">
+          <span class="fr-av-sm" id="frSvAv">F</span>
+          <div><strong id="frSvName">User</strong><small id="frSvTime">now</small></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="fr-ico-btn" id="frSvDelBtn" hidden aria-label="Delete Story">🗑️</button>
+          <button type="button" class="fr-ico-btn" id="frSvCloseBtn" aria-label="Close Story">✕</button>
+        </div>
+      </div>
+      <img id="frSvImg" class="fr-sv-media" alt="" hidden />
+      <video id="frSvVid" class="fr-sv-media" playsinline hidden></video>
+      <div class="fr-sv-zones">
+        <div id="frSvPrevZone"></div>
+        <div id="frSvNextZone"></div>
+      </div>
+      <div class="fr-sv-caption" id="frSvCaption"></div>
+      <div class="fr-sv-foot">
+        <span class="fr-sv-viewers" id="frSvViewers" hidden>👁️ 0 views</span>
+        <form id="frSvReplyForm" style="display:flex;flex:1;gap:8px;">
+          <input type="text" id="frSvReplyInput" class="fr-sv-reply" placeholder="Reply to story…" />
+          <button type="submit" class="fr-chat-send">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Story Archive Modal (All Uploaded Stories Forever) -->
+    <div class="reels-modal" id="frArchiveModal" hidden>
+      <div class="reels-modal-backdrop" id="frArchiveBackdrop"></div>
+      <div class="reels-modal-sheet fr-sheet-dark" style="max-height:82dvh;overflow-y:auto;">
+        <div class="reels-modal-head">
+          <h3 id="frArchiveTitle">🕒 Story Archive</h3>
+          <button type="button" class="reels-modal-close" id="frArchiveClose">✕</button>
+        </div>
+        <div class="fr-grid-3" id="frArchiveGrid"></div>
+      </div>
+    </div>
+
+    <!-- Edit Profile & Public/Private Toggle Modal -->
+    <div class="reels-modal" id="frEditProfModal" hidden>
+      <div class="reels-modal-backdrop" id="frEditProfBackdrop"></div>
+      <div class="reels-modal-sheet fr-sheet-dark">
+        <div class="reels-modal-head">
+          <h3>✏️ Edit Profile</h3>
+          <button type="button" class="reels-modal-close" id="frEditProfClose">✕</button>
+        </div>
+        <form id="frEditProfForm" class="fr-auth-form">
+          <div class="fr-field"><label for="frEditDisplay">Display Name</label><input type="text" id="frEditDisplay" class="fr-input" required /></div>
+          <div class="fr-field"><label for="frEditBio">Bio</label><input type="text" id="frEditBio" class="fr-input" placeholder="Tell friends about you…" maxlength="120" /></div>
+          <label class="fr-toggle-row">
+            <div><strong>🔒 Private Account</strong><small>Only approved followers can see your reels &amp; stories</small></div>
+            <input type="checkbox" id="frEditPrivate" style="width:20px;height:20px;" />
+          </label>
+          <button type="submit" class="fr-submit-btn">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Activity & Follow Requests Modal -->
+    <div class="reels-modal" id="frActivityModal" hidden>
+      <div class="reels-modal-backdrop" id="frActivityBackdrop"></div>
+      <div class="reels-modal-sheet fr-sheet-dark" style="max-height:78dvh;overflow-y:auto;">
+        <div class="reels-modal-head">
+          <h3>❤️ Activity &amp; Requests</h3>
+          <button type="button" class="reels-modal-close" id="frActivityClose">✕</button>
+        </div>
+        <div id="frActivityList" class="fr-user-list" style="padding:0;"></div>
+      </div>
+    </div>
+
+    <!-- Liked By Modal -->
+    <div class="reels-modal" id="frLikedByModal" hidden>
+      <div class="reels-modal-backdrop" id="frLikedByBackdrop"></div>
+      <div class="reels-modal-sheet fr-sheet-dark" style="max-height:70dvh;overflow-y:auto;">
+        <div class="reels-modal-head">
+          <h3>❤️ Liked by</h3>
+          <button type="button" class="reels-modal-close" id="frLikedByClose">✕</button>
+        </div>
+        <div id="frLikedByList" class="fr-user-list" style="padding:0;"></div>
+      </div>
+    </div>
+
+    <!-- Send Reel to Friend Drawer -->
+    <div class="reels-modal" id="frSendModal" hidden>
+      <div class="reels-modal-backdrop" id="frSendBackdrop"></div>
+      <div class="reels-modal-sheet fr-sheet-dark" style="max-height:72dvh;overflow-y:auto;">
+        <div class="reels-modal-head">
+          <h3>✈️ Send Reel to Friend</h3>
+          <button type="button" class="reels-modal-close" id="frSendClose">✕</button>
+        </div>
+        <div id="frSendList" class="fr-user-list" style="padding:0;"></div>
+      </div>
+    </div>
+
+    <!-- Direct Messages (Inbox + 1-on-1 Chat + Voice Notes + Shared Reels + Reactions) -->
+    <section class="fr-dm-overlay" id="frDmOverlay" hidden aria-label="Direct Messages">
+      <div id="frDmInboxPane" style="display:flex;flex-direction:column;height:100%;">
+        <header class="fr-app-hdr">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="fr-ico-btn" id="frDmCloseBtn">←</button>
+            <strong>✉️ Messages</strong>
+          </div>
+        </header>
+        <div style="padding:10px 14px;"><input type="search" id="frDmSearch" class="fr-search-input" placeholder="Search friend to message…" /></div>
+        <div class="fr-dm-list" id="frDmList"></div>
+      </div>
+      <div id="frDmChatPane" hidden style="display:flex;flex-direction:column;height:100%;">
+        <header class="fr-app-hdr">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="fr-ico-btn" id="frDmBackBtn">←</button>
+            <span class="fr-av-sm" id="frChatAv">F</span>
+            <div><strong id="frChatName" style="display:block;font-size:13.5px;">Friend</strong><small id="frChatHandle" style="color:rgba(255,255,255,.65);font-size:11px;">@user</small></div>
+          </div>
+        </header>
+        <div class="fr-chat-msgs" id="frChatMsgs"></div>
+        <form class="fr-chat-bar" id="frChatForm">
+          <label class="fr-chat-ico" for="frChatMediaInput" title="Photo/Video">📎</label>
+          <input type="file" id="frChatMediaInput" accept="image/*,video/*" hidden />
+          <input type="text" id="frChatInput" class="fr-chat-input" placeholder="Message…" />
+          <button type="button" class="fr-chat-ico" id="frChatMicBtn" title="Voice Note">🎤</button>
+          <button type="submit" class="fr-chat-send">Send</button>
+        </form>
+      </div>
+    </section>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/cloud-config.js" defer></script>
     <script src="js/family-reels-auth.js" defer></script>
@@ -540,6 +765,7 @@
     <script src="js/video-save-helper.js"></script>
     <script src="js/reels-templates.js" defer></script>
     <script src="js/reels-app.js" defer></script>
+    <script src="js/fr-social.js" defer></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => navigator.serviceWorker.register("/family-reels/sw.js", { scope: "/family-reels/" }).catch(() => {}));

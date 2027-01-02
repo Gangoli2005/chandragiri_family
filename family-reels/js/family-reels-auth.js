@@ -72,7 +72,15 @@ window.FR_AUTH = (function () {
     const safe = {
       username: user.username,
       displayName: user.displayName,
+      bio: user.bio || "",
       avatarUrl: user.avatarUrl || "",
+      isPrivate: Boolean(user.isPrivate),
+      followers: Array.isArray(user.followers) ? user.followers : [],
+      following: Array.isArray(user.following) ? user.following : [],
+      followRequests: Array.isArray(user.followRequests) ? user.followRequests : [],
+      savedReels: Array.isArray(user.savedReels) ? user.savedReels : [],
+      savedSongs: Array.isArray(user.savedSongs) ? user.savedSongs : [],
+      reposts: Array.isArray(user.reposts) ? user.reposts : [],
       createdAt: user.createdAt || Date.now(),
     };
     try {
@@ -82,12 +90,18 @@ window.FR_AUTH = (function () {
     } catch {}
     applySessionUI(safe);
     prefillCreatorInputs(safe);
+    if (window.FR_SOCIAL && typeof window.FR_SOCIAL.onAuthChange === "function") {
+      window.FR_SOCIAL.onAuthChange(safe);
+    }
     return safe;
   }
 
   function clearSession() {
     try { localStorage.removeItem(SESSION_KEY); } catch {}
     applySessionUI(null);
+    if (window.FR_SOCIAL && typeof window.FR_SOCIAL.onAuthChange === "function") {
+      window.FR_SOCIAL.onAuthChange(null);
+    }
   }
 
   function getCurrentUser() {
@@ -274,7 +288,15 @@ window.FR_AUTH = (function () {
       const record = {
         username,
         displayName,
+        bio: "",
         avatarUrl,
+        isPrivate: false,
+        followers: [],
+        following: [],
+        followRequests: [],
+        savedReels: [],
+        savedSongs: [],
+        reposts: [],
         passwordSalt: salt,
         passwordHash: hash,
         createdAt: Date.now(),
@@ -400,6 +422,9 @@ window.FR_AUTH = (function () {
 
   return {
     getCurrentUser,
+    saveSession,
+    fetchUsersMap,
+    saveUsersMap,
     logout: clearSession,
     prefillCreatorInputs,
     normalizeUsername,
