@@ -5,7 +5,7 @@
  * - Cache-first for static assets & icons for instant native-app launch speed
  * - Never caches Supabase API calls, uploads, or external audio/video streams
  */
-const CACHE_NAME = "chandragiri-family-v49";
+const CACHE_NAME = "chandragiri-family-v50";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -36,6 +36,7 @@ const CORE_ASSETS = [
   "/css/cards-3d.css",
   "/css/cards-clean.css",
   "/css/video-studio-pro.css",
+  "/css/celebration-motion.css",
   "/js/data.js",
   "/js/celebrations.js",
   "/js/events.js",
@@ -66,6 +67,7 @@ const CORE_ASSETS = [
   "/js/tilt-3d.js",
   "/js/cards-clean.js",
   "/js/video-studio-pro.js",
+  "/js/celebration-motion.js",
   "/js/app-mode.js",
   "/js/celebration-spotlight.js",
   "/js/pwa.js",
