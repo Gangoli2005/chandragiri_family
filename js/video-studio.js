@@ -1340,13 +1340,15 @@
 
   async function pickWebCodecsVideoConfig(W, H, fps, bitrate) {
     if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") return null;
-    const codecs = ["avc1.42001f", "avc1.4d0028", "avc1.640028", "avc1.42E01E"];
+    const codecs = ["avc1.42001f", "avc1.42001e", "avc1.42E01E", "avc1.4d001f", "avc1.4d0028", "avc1.640028"];
     for (const codec of codecs) {
-      try {
-        const cfg = { codec, width: W, height: H, bitrate, framerate: fps, avc: { format: "avc" } };
-        const res = await VideoEncoder.isConfigSupported(cfg);
-        if (res && res.supported) return res.config || cfg;
-      } catch {}
+      for (const hw of ["no-preference", "prefer-software"]) {
+        try {
+          const cfg = { codec, width: W, height: H, bitrate, framerate: fps, hardwareAcceleration: hw, avc: { format: "avc" } };
+          const res = await VideoEncoder.isConfigSupported(cfg);
+          if (res && res.supported) return res.config || cfg;
+        } catch {}
+      }
     }
     return null;
   }
@@ -1621,6 +1623,15 @@
         timelineSegments,
         bitrate,
       });
+
+      // Guard: if WebCodecs returned a truncated MP4 (< 60% expected length), fall back cleanly!
+      if (result && result.blob && !state.exportCancelled) {
+        const probeSec = await probeBlobDuration(result.blob);
+        if (probeSec > 0 && probeSec < totalDurationSeconds * 0.6) {
+          console.warn("[VideoMaker Export] Engine 1 MP4 looked truncated, falling back!", { probeSec, expected: totalDurationSeconds });
+          result = null;
+        }
+      }
 
       // ENGINE 2 (Fallback for browsers without WebCodecs): Deterministic Wall-Clock Synced MediaRecorder + EBML Duration patch!
       if (!result && !state.exportCancelled) {

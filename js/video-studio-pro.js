@@ -102,7 +102,7 @@
         const r = document.querySelector("[data-aspect]") || $("vsAspectToggle");
         r?.click();
       } else if (act === "export") {
-        const exp = $("vsExportBtn") || $("vsSaveVideoBtn");
+        const exp = $("vsSaveBtn") || $("vsExportBtn") || $("vsSaveVideoBtn");
         exp?.scrollIntoView({ behavior: "smooth", block: "center" });
         exp?.click();
       }

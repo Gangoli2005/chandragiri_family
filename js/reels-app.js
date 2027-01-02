@@ -278,7 +278,7 @@
               <span>Share</span>
             </button>
             ${r.kind === "video" && r.videoUrl ? `
-            <a class="reel-act-btn" href="${esc(r.videoUrl)}" download="Chandragiri_Reel.mp4" title="Download Reel">
+            <a class="reel-act-btn" href="${esc(r.videoUrl)}" download="Chandragiri_Reel.${/\.webm(\?|$)/i.test(String(r.videoUrl)) ? "webm" : "mp4"}" title="Download Reel">
               <span class="reel-act-icon">⬇️</span>
               <span>Save</span>
             </a>` : ""}
