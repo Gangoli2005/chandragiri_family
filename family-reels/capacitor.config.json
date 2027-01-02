@@ -1,0 +1,16 @@
+{
+  "appId": "com.chandragiri.familyreels",
+  "appName": "Family reels",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "backgroundColor": "#0b0910",
+      "showSpinner": false
+    }
+  }
+}

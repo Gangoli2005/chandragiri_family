@@ -1,0 +1,25 @@
+{
+  "name": "Family reels",
+  "short_name": "Family reels",
+  "description": "Standalone Family reels experience with Username & Password login and real-time sync with Chandragiri Family.",
+  "start_url": "/family-reels/index.html",
+  "scope": "/family-reels/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0910",
+  "theme_color": "#0b0910",
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

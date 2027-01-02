@@ -3,6 +3,14 @@
     {
       "source": "/branch/:branchId",
       "destination": "/branch.html?id=:branchId"
+    },
+    {
+      "source": "/family-reels",
+      "destination": "/family-reels/index.html"
+    },
+    {
+      "source": "/family-reels/",
+      "destination": "/family-reels/index.html"
     }
   ],
   "crons": [

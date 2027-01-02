@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <base href="/family-reels/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Family reels</title>
+    <meta name="theme-color" content="#0b0910" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Family reels" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/reels.css" />
+    <link rel="stylesheet" href="css/family-reels-auth.css" />
+  </head>
+  <body class="cf-reels-page fr-standalone">
+    <!-- ==================== AUTH SCREEN (Login & Register) ==================== -->
+    <section class="fr-auth-overlay" id="frAuthOverlay" aria-label="Family reels sign in">
+      <div class="fr-auth-card">
+        <div class="fr-auth-brand">
+          <img src="/assets/icons/icon-192.png" alt="Family reels logo" class="fr-auth-logo" />
+          <h1>Family reels</h1>
+          <p>Watch, record &amp; share synced reels with Chandragiri Family</p>
+        </div>
+
+        <div class="fr-auth-tabs" role="tablist">
+          <button type="button" class="fr-auth-tab active" data-fr-tab="login">Login</button>
+          <button type="button" class="fr-auth-tab" data-fr-tab="register">Create Account</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="frLoginForm" class="fr-auth-form" autocomplete="on">
+          <div class="fr-field">
+            <label for="frLoginUser">Username</label>
+            <div class="fr-input-wrap">
+              <span class="fr-prefix">@</span>
+              <input type="text" id="frLoginUser" class="fr-input fr-input--at" placeholder="ashok" autocapitalize="none" autocomplete="username" required />
+            </div>
+          </div>
+          <div class="fr-field">
+            <label for="frLoginPass">Password</label>
+            <div class="fr-input-wrap">
+              <input type="password" id="frLoginPass" class="fr-input fr-input--pw" placeholder="Enter password" autocomplete="current-password" required />
+              <button type="button" class="fr-eye-btn" data-fr-eye="frLoginPass" aria-label="Show or hide password">👁️</button>
+            </div>
+          </div>
+          <button type="submit" class="fr-submit-btn" id="frLoginSubmit">Sign In to Family reels</button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="frRegisterForm" class="fr-auth-form" hidden autocomplete="on">
+          <label class="fr-av-picker" for="frRegAvatarInput">
+            <div class="fr-av-preview" id="frRegAvPreview">F</div>
+            <div class="fr-av-copy">
+              <strong>Profile Avatar (Optional)</strong>
+              <small>Tap to upload a photo, or keep your gold initial badge</small>
+            </div>
+            <input type="file" id="frRegAvatarInput" accept="image/*" hidden />
+          </label>
+          <div class="fr-field">
+            <label for="frRegName">Full Display Name</label>
+            <input type="text" id="frRegName" class="fr-input" placeholder="e.g. Ashok Chandragiri" required />
+          </div>
+          <div class="fr-field">
+            <label for="frRegUser">Username (Unique Handle)</label>
+            <div class="fr-input-wrap">
+              <span class="fr-prefix">@</span>
+              <input type="text" id="frRegUser" class="fr-input fr-input--at" placeholder="ashok" autocapitalize="none" minlength="3" maxlength="24" required />
+            </div>
+          </div>
+          <div class="fr-field">
+            <label for="frRegPass">Password</label>
+            <div class="fr-input-wrap">
+              <input type="password" id="frRegPass" class="fr-input fr-input--pw" placeholder="Create password (min 4 chars)" minlength="4" autocomplete="new-password" required />
+              <button type="button" class="fr-eye-btn" data-fr-eye="frRegPass" aria-label="Show or hide password">👁️</button>
+            </div>
+          </div>
+          <button type="submit" class="fr-submit-btn" id="frRegSubmit">Create Account &amp; Enter</button>
+        </form>
+
+        <p class="fr-auth-msg" id="frAuthMsg" hidden></p>
+        <p class="fr-auth-sync-note">☁️ Real-time synced with Chandragiri Family • No email required</p>
+      </div>
+    </section>
+
+    <!-- Floating Slim Top Bar inside Reels Feed -->
+    <div class="reels-topbar">
+      <div class="reels-tb-left">
+        <button type="button" class="fr-profile-chip" id="frProfileChip" hidden aria-label="Account and Logout">
+          <span class="fr-chip-av" id="frChipAv">F</span>
+          <span class="fr-chip-name" id="frChipName">@user</span>
+        </button>
+      </div>
+      <div class="reels-tb-right reels-top-right-controls">
+        <button type="button" class="reels-mute-btn" id="reelsGlobalMuteBtn" data-toggle-mute aria-label="Mute or Unmute" title="Sound / Mute">🔇</button>
+        <button type="button" class="reels-add-btn" id="reelsOpenUploadBtn">＋ Create</button>
+      </div>
+    </div>
+
+    <!-- Top Mode Switcher Strip (For You / Templates (40) / Camera) -->
+    <div class="reels-mode-strip" id="reelsModeStrip" role="tablist">
+      <button type="button" class="reels-mode-tab active" data-reels-mode="feed">For You</button>
+      <button type="button" class="reels-mode-tab" data-reels-mode="templates">Templates</button>
+      <button type="button" class="reels-mode-tab" data-reels-mode="camera">Camera</button>
+    </div>
+
+    <!-- Vertical Full-Screen Snap-Scroll Feed -->
+    <main class="reels-feed" id="reelsFeed" aria-label="Family reels feed"></main>
+
+    <!-- 40 Built-In Animated Photo-to-Video Templates Gallery -->
+    <section class="rt-gallery-view" id="rtGalleryView" hidden aria-label="40 Animated Reels Templates">
+      <div class="rt-cat-bar" id="rtCatBar">
+        <button type="button" class="rt-cat-pill active" data-rt-cat="all">All (40)</button>
+        <button type="button" class="rt-cat-pill" data-rt-cat="birthday">🎂 Birthday (10)</button>
+        <button type="button" class="rt-cat-pill" data-rt-cat="wedding">💍 Wedding &amp; Anniv (10)</button>
+        <button type="button" class="rt-cat-pill" data-rt-cat="festival">🪔 Telugu Festivals (10)</button>
+        <button type="button" class="rt-cat-pill" data-rt-cat="memories">⚡ Trending &amp; Beat-Sync (10)</button>
+      </div>
+      <div class="rt-grid" id="rtGrid"></div>
+    </section>
+
+    <!-- One-Tap Template Photo-to-Video Studio Modal -->
+    <section class="rt-studio" id="rtStudioModal" hidden aria-label="Template Video Studio">
+      <div class="rt-studio-top">
+        <button type="button" class="rc-round-btn" id="rtStudioCloseBtn" aria-label="Back to Templates">←</button>
+        <div class="rt-studio-title">
+          <strong id="rtStudioName">Template Name</strong>
+          <small id="rtStudioMeta">5 Photos • 18s • Beat Sync</small>
+        </div>
+        <button type="button" class="rt-song-pill" id="rtHeaderSongBtn" title="Change or trim song">🎵 <span id="rtHeaderSongLbl">Song</span></button>
+      </div>
+
+      <div class="rt-canvas-wrap">
+        <canvas id="rtCanvas" width="720" height="1280" class="rt-canvas"></canvas>
+        <button type="button" class="rt-play-pill rt-play-overlay" id="rtPreviewPlayBtn" aria-label="Play or Pause preview">▶️ Play</button>
+      </div>
+
+      <div class="rt-studio-sheet">
+        <div class="rt-slot-head">
+          <span id="rtSlotCountLbl">Select 5 Photos</span>
+          <div class="rt-slot-head-actions">
+            <button type="button" class="rt-compact-btn" id="rtCompactSlotsBtn" hidden title="Shift photos to remove empty gaps">⇄ Shift Gaps</button>
+            <label class="rt-pick-btn" for="rtPhotoInput">＋ Add / Replace Photos</label>
+          </div>
+          <input type="file" id="rtPhotoInput" accept="image/*" multiple hidden />
+          <input type="file" id="rtSingleSlotInput" accept="image/*" hidden />
+        </div>
+        <p class="rt-slot-tip">Drag &amp; drop or use ◀ ▶ to reorder • ✥ to frame • ✕ to remove</p>
+        <div class="rt-slots-row" id="rtSlotsRow"></div>
+
+        <div class="rt-controls-row">
+          <select id="rtMusicSelect" class="rt-select" aria-label="Background Music">
+            <option value="birthday">🎂 Birthday Celebration Tune</option>
+            <option value="wedding">💍 Shubha Muhurtham (Wedding)</option>
+            <option value="festival">🪔 Festive Temple Folk</option>
+            <option value="memories">❤️ Sweet Family Melody</option>
+            <option value="carnatic">🎵 Carnatic Celebration Flute</option>
+          </select>
+          <label class="rt-audio-upload-btn" for="rtCustomAudioInput" title="Pick custom MP3">🎵 MP3</label>
+          <button type="button" class="rt-audio-upload-btn rt-search-song-btn" id="rtOpenMusicPickerBtn" title="Search Songs">🔎 Song</button>
+          <input type="file" id="rtCustomAudioInput" accept="audio/*" hidden />
+        </div>
+        <input type="text" id="rtCaptionInput" class="rt-input" placeholder="Caption for your reel (optional)…" />
+        <p class="rt-status" id="rtStatus" hidden></p>
+      </div>
+
+      <div class="rt-export-row rt-studio-footer">
+        <button type="button" class="rc-pv-btn rc-pv-btn--dl" id="rtDownloadBtn">⬇️ Download Video</button>
+        <button type="button" class="rc-pv-btn rc-pv-btn--post" id="rtPostBtn">🚀 Post to Reels</button>
+      </div>
+    </section>
+
+    <!-- Full-Length Video Export Progress Modal -->
+    <div class="rt-export-modal" id="rtExportProgressModal" hidden role="status" aria-live="polite" aria-label="Exporting Video Progress">
+      <div class="rt-export-card">
+        <div class="rt-export-spinner" aria-hidden="true"></div>
+        <h3 id="rtExportTitle">🎬 Exporting Full Reel…</h3>
+        <p class="rt-export-time" id="rtExportTimeLbl">Exporting Video: 00:00 / 00:18 (0%)</p>
+        <small class="rt-export-slide" id="rtExportSlideLbl">Preparing timeline…</small>
+        <div class="rt-export-track"><div class="rt-export-fill" id="rtExportFill"></div></div>
+        <p class="rt-export-note">Please keep this screen open until 100% so every photo exports cleanly.</p>
+      </div>
+    </div>
+
+    <!-- Adjust Photo Framing Modal -->
+    <div class="rt-frame-modal" id="rtFrameModal" hidden role="dialog" aria-modal="true" aria-label="Adjust Photo Framing">
+      <div class="rt-frame-backdrop" id="rtFrameBackdrop"></div>
+      <div class="rt-frame-sheet">
+        <div class="rt-frame-head">
+          <div>
+            <h3 id="rtFrameTitle">✥ Adjust Photo Framing</h3>
+            <small>Drag the photo or use sliders to center faces cleanly</small>
+          </div>
+          <button type="button" class="rc-round-btn" id="rtFrameCloseBtn" aria-label="Close Framing">✕</button>
+        </div>
+        <div class="rt-frame-body">
+          <div class="rt-frame-stage" id="rtFrameStage">
+            <canvas id="rtFramePreviewCanvas" width="270" height="480" class="rt-frame-canvas"></canvas>
+            <div class="rt-frame-grid" aria-hidden="true"></div>
+            <span class="rt-frame-drag-hint">✋ Drag to position</span>
+          </div>
+          <div class="rt-frame-controls">
+            <label class="rt-frame-toggle">
+              <input type="checkbox" id="rtFrameFitToggle" />
+              <span><strong>Fit Full Photo</strong> <small>(Blurred Background)</small></span>
+            </label>
+            <div class="rt-frame-slider">
+              <div class="rt-frame-slider-top"><span>Left ↔ Right</span><strong id="rtFrameXVal">0%</strong></div>
+              <input type="range" id="rtFrameX" min="-50" max="50" step="1" value="0" />
+            </div>
+            <div class="rt-frame-slider">
+              <div class="rt-frame-slider-top"><span>Up ↕ Down</span><strong id="rtFrameYVal">0%</strong></div>
+              <input type="range" id="rtFrameY" min="-50" max="50" step="1" value="0" />
+            </div>
+            <div class="rt-frame-slider">
+              <div class="rt-frame-slider-top"><span>Zoom Fit</span><strong id="rtFrameZoomVal">1.00×</strong></div>
+              <input type="range" id="rtFrameZoom" min="1" max="2" step="0.05" value="1" />
+            </div>
+            <div class="rt-frame-actions">
+              <button type="button" class="rt-frame-btn rt-frame-btn--ghost" id="rtFrameResetBtn">↺ Reset</button>
+              <button type="button" class="rt-frame-btn rt-frame-btn--primary" id="rtFrameDoneBtn">✓ Apply Framing</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account / Switch / Logout Sheet -->
+    <div class="reels-modal" id="frAccountModal" hidden>
+      <div class="reels-modal-backdrop" id="frAcctBackdrop"></div>
+      <div class="reels-modal-sheet">
+        <div class="reels-modal-head">
+          <h3>👤 Family reels Account</h3>
+          <button type="button" class="reels-modal-close" id="frAcctClose">✕</button>
+        </div>
+        <div class="fr-acct-hero">
+          <div class="fr-acct-av" id="frAcctAv">F</div>
+          <div>
+            <strong id="frAcctName">Display Name</strong>
+            <small id="frAcctHandle">@username</small>
+          </div>
+        </div>
+        <div class="fr-acct-actions">
+          <button type="button" class="fr-acct-btn" id="frSwitchBtn">⇄ Switch Account</button>
+          <button type="button" class="fr-acct-btn fr-acct-btn--danger" id="frLogoutBtn">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Choice Sheet -->
+    <div class="reels-modal" id="reelsCreateChoiceModal" hidden>
+      <div class="reels-modal-backdrop" id="reelsCreateChoiceBackdrop"></div>
+      <div class="reels-modal-sheet">
+        <div class="reels-modal-head">
+          <h3>✨ Create a Reel</h3>
+          <button type="button" class="reels-modal-close" id="reelsCreateChoiceClose">✕</button>
+        </div>
+        <div class="reels-create-choices">
+          <button type="button" class="reels-choice-card reels-choice-card--cam" id="reelsChoiceCameraBtn">
+            <span class="reels-choice-icon">🎥</span>
+            <span class="reels-choice-text">
+              <strong>Record with Camera</strong>
+              <small>HD Beauty, zoom, timer &amp; synced music</small>
+            </span>
+          </button>
+          <button type="button" class="reels-choice-card reels-choice-card--up" id="reelsChoiceUploadBtn">
+            <span class="reels-choice-icon">📁</span>
+            <span class="reels-choice-text">
+              <strong>Upload from Gallery</strong>
+              <small>Pick a saved video or paste Instagram Reel link</small>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sound Preview Drawer -->
+    <div class="reels-modal" id="reelsSoundModal" hidden>
+      <div class="reels-modal-backdrop" id="reelsSoundBackdrop"></div>
+      <div class="reels-modal-sheet reels-sound-sheet">
+        <div class="reels-modal-head">
+          <h3>🎵 Reel Sound</h3>
+          <button type="button" class="reels-modal-close" id="reelsSoundClose">✕</button>
+        </div>
+        <div class="reels-sound-hero">
+          <div class="reels-sound-disc-lg" id="reelsSoundDiscLg">🎵</div>
+          <div class="reels-sound-meta">
+            <strong id="reelsSoundTitle">Original Audio</strong>
+            <small id="reelsSoundArtist">Family reels</small>
+            <button type="button" class="reels-sound-preview-btn" id="reelsSoundPreviewBtn">▶️ Preview Sound</button>
+          </div>
+        </div>
+        <button type="button" class="reels-submit-btn reels-use-sound-cta" id="reelsUseSoundBtn">🎥 Use This Sound</button>
+      </div>
+    </div>
+
+    <!-- Full-Screen Reels Camera (100dvh) -->
+    <section class="rc-overlay" id="reelsCameraOverlay" hidden aria-label="Reels Camera">
+      <div class="rc-progress-wrap">
+        <div class="rc-progress-track" id="rcProgressTrack"><div class="rc-progress-fill" id="rcProgressFill"></div></div>
+        <div class="rc-seg-marks" id="rcSegMarks"></div>
+      </div>
+      <video id="rcSourceVideo" playsinline muted autoplay class="rc-hidden-video"></video>
+      <canvas id="rcCanvas" width="720" height="1280" class="rc-canvas"></canvas>
+      <div class="rc-countdown" id="rcCountdown" hidden>3</div>
+
+      <div class="rc-topbar">
+        <button type="button" class="rc-round-btn" id="rcCloseBtn" aria-label="Close Camera">✕</button>
+        <button type="button" class="rc-sound-pill" id="rcSoundBanner" hidden>
+          <span class="rc-sp-note">♪</span>
+          <span class="rc-sp-name" id="rcSoundName">Sound</span>
+          <span class="rc-sp-x" id="rcSoundClearBtn" title="Remove sound">✕</span>
+        </button>
+        <button type="button" class="rc-music-add-btn" id="rcPickMusicBtn" title="Add or change song">🎵 Music</button>
+        <span class="rc-timer-badge" id="rcTimeBadge">0:00 / 0:15</span>
+      </div>
+
+      <div class="rc-side-rail">
+        <button type="button" class="rc-rail-btn" id="rcFlipBtn" title="Flip Camera"><span class="rc-rail-icon">🔄</span><small>Flip</small></button>
+        <button type="button" class="rc-rail-btn" id="rcSpeedBtn" title="Speed"><span class="rc-rail-icon" id="rcSpeedVal">1x</span><small>Speed</small></button>
+        <button type="button" class="rc-rail-btn" id="rcTimerBtn" title="Countdown Timer"><span class="rc-rail-icon" id="rcTimerVal">⏱️</span><small id="rcTimerLbl">Off</small></button>
+        <button type="button" class="rc-rail-btn" id="rcBeautyBtn" title="HD Face Beauty & Glow"><span class="rc-rail-icon">🪄</span><small id="rcBeautyLbl">HD 65%</small></button>
+        <button type="button" class="rc-rail-btn" id="rcCompareBtn" title="Hold to compare"><span class="rc-rail-icon">👁️</span><small>Compare</small></button>
+        <button type="button" class="rc-rail-btn" id="rcDurBtn" title="Max Length"><span class="rc-rail-icon" id="rcDurVal">15s</span><small>Length</small></button>
+      </div>
+
+      <div class="rc-compare-badge" id="rcCompareBadge" hidden>ORIGINAL (BEFORE)</div>
+      <div class="rc-beauty-panel" id="rcBeautyPanel" hidden>
+        <div class="rc-bp-head">
+          <strong>🪄 HD Face Beauty &amp; Clear Glow</strong>
+          <button type="button" class="rc-bp-close" id="rcBeautyCloseBtn">✕</button>
+        </div>
+        <div class="rc-bp-presets">
+          <button type="button" class="rc-bp-chip" data-beauty-preset="0">Off</button>
+          <button type="button" class="rc-bp-chip" data-beauty-preset="30">Light</button>
+          <button type="button" class="rc-bp-chip active" data-beauty-preset="65">Natural HD</button>
+          <button type="button" class="rc-bp-chip" data-beauty-preset="100">Full Glam</button>
+        </div>
+        <div class="rc-bp-slider-row">
+          <span>Intensity</span>
+          <input type="range" id="rcBeautySlider" min="0" max="100" step="1" value="65" />
+          <strong id="rcBeautyPct">65%</strong>
+        </div>
+        <div class="rc-bp-toggles">
+          <button type="button" class="rc-bp-tog active" id="rcToggleSmooth">✨ Skin Smooth</button>
+          <button type="button" class="rc-bp-tog active" id="rcToggleGlow">🌟 Bright Glow</button>
+          <button type="button" class="rc-bp-tog active" id="rcToggleSharp">🔍 HD Crisp</button>
+        </div>
+      </div>
+
+      <div class="rc-bottom">
+        <div class="rc-zoom-bar" id="rcZoomBar" aria-label="Camera zoom">
+          <button type="button" class="rc-zoom-pill" data-rc-zoom="0.85">0.85x</button>
+          <button type="button" class="rc-zoom-pill active" data-rc-zoom="1">1x</button>
+          <button type="button" class="rc-zoom-pill" data-rc-zoom="1.5">1.5x</button>
+          <button type="button" class="rc-zoom-pill" data-rc-zoom="2">2x</button>
+          <input type="range" id="rcZoomSlider" class="rc-zoom-slider" min="0.85" max="3" step="0.05" value="1" aria-label="Zoom level" />
+          <span class="rc-zoom-val" id="rcZoomVal">1.0x</span>
+        </div>
+        <div class="rc-filter-carousel" id="rcFilterCarousel" role="tablist"></div>
+        <div class="rc-shutter-row">
+          <button type="button" class="rc-sec-btn" id="rcRetakeBtn" hidden>↺ Reset</button>
+          <button type="button" class="rc-shutter-btn" id="rcShutterBtn" aria-label="Record"><span class="rc-shutter-inner"></span></button>
+          <button type="button" class="rc-next-btn" id="rcDoneBtn" hidden>Next ➜</button>
+        </div>
+        <p class="rc-hint" id="rcHint">Tap to record or hold • Tap again to pause</p>
+      </div>
+
+      <div class="rc-preview" id="rcPreviewScreen" hidden>
+        <video id="rcPreviewVideo" playsinline loop controls class="rc-preview-video"></video>
+        <div class="rc-sticker-badge" id="rcStickerPreview" hidden></div>
+        <div class="rc-preview-top">
+          <button type="button" class="rc-round-btn" id="rcPreviewBackBtn" aria-label="Back to camera">←</button>
+          <span class="rc-preview-tag" id="rcPreviewMeta">Recorded Reel</span>
+        </div>
+        <div class="rc-preview-sheet">
+          <input type="text" id="rcCreatorInput" class="rc-pv-input" placeholder="Your name" />
+          <input type="text" id="rcCaptionInput" class="rc-pv-input" placeholder="Write a caption…" />
+          <input type="text" id="rcStickerInput" class="rc-pv-input" placeholder="✨ Optional text sticker" />
+          <div class="rc-pv-actions">
+            <button type="button" class="rc-pv-btn rc-pv-btn--dl" id="rcDownloadBtn">⬇️ Download</button>
+            <button type="button" class="rc-pv-btn rc-pv-btn--post" id="rcPostBtn">🚀 Post Reel</button>
+          </div>
+          <p class="rc-pv-status" id="rcPreviewStatus" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upload Video / Instagram Reel Modal -->
+    <div class="reels-modal" id="reelsUploadModal" hidden>
+      <div class="reels-modal-backdrop" id="reelsUploadBackdrop"></div>
+      <div class="reels-modal-sheet">
+        <div class="reels-modal-head">
+          <h3>🎞️ Add to Family reels</h3>
+          <button type="button" class="reels-modal-close" id="reelsUploadClose">✕</button>
+        </div>
+        <div class="reels-utabs">
+          <button type="button" class="reels-utab active" data-utab="video">📹 Upload Video</button>
+          <button type="button" class="reels-utab" data-utab="instagram">📸 Instagram Reel</button>
+        </div>
+        <div id="reelsPaneVideo">
+          <label class="reels-lbl" for="reelCreatorInput">Your Name</label>
+          <input type="text" id="reelCreatorInput" class="reels-input" placeholder="Display Name" />
+          <label class="reels-lbl" for="reelVideoInput">Pick Video from Gallery</label>
+          <input type="file" id="reelVideoInput" accept="video/*" class="reels-file-input" />
+          <label class="reels-lbl" for="reelCaptionInput">Caption</label>
+          <input type="text" id="reelCaptionInput" class="reels-input" placeholder="Write a caption…" />
+          <label class="reels-lbl" for="reelMusicSelect">Template Music Track</label>
+          <select id="reelMusicSelect" class="reels-input">
+            <option value="birthday">🎂 Birthday Celebration Tune</option>
+            <option value="wedding">💍 Shubha Muhurtham (Wedding)</option>
+            <option value="festival">🪔 Festive Temple Folk</option>
+            <option value="memories">❤️ Sweet Family Melody</option>
+            <option value="carnatic">🎵 Carnatic Celebration Flute</option>
+          </select>
+          <button type="button" class="reels-submit-btn" id="reelsPostVideoBtn">🚀 Post Family Reel</button>
+        </div>
+        <div id="reelsPaneInsta" hidden>
+          <label class="reels-lbl" for="instaCreatorInput">Shared By</label>
+          <input type="text" id="instaCreatorInput" class="reels-input" placeholder="Display Name" />
+          <label class="reels-lbl" for="instaUrlInput">Public Instagram Reel Link</label>
+          <input type="url" id="instaUrlInput" class="reels-input" placeholder="https://www.instagram.com/reel/ABC123xyz/" />
+          <label class="reels-lbl" for="instaCaptionInput">Caption (optional)</label>
+          <input type="text" id="instaCaptionInput" class="reels-input" placeholder="Caption…" />
+          <button type="button" class="reels-submit-btn reels-submit-btn--insta" id="reelsPostInstaBtn">📸 Add Instagram Reel</button>
+        </div>
+        <p class="reels-status" id="reelsUploadStatus" hidden></p>
+      </div>
+    </div>
+
+    <!-- Comments Drawer -->
+    <div class="reels-modal" id="reelsCommentsModal" hidden>
+      <div class="reels-modal-backdrop" id="reelsCommentsBackdrop"></div>
+      <div class="reels-modal-sheet">
+        <div class="reels-modal-head">
+          <h3>💬 Comments</h3>
+          <button type="button" class="reels-modal-close" id="reelsCommentsClose">✕</button>
+        </div>
+        <div class="reels-comments-list" id="reelsCommentsList"></div>
+        <form class="reels-comment-form" id="reelsCommentForm">
+          <input type="text" id="reelsCommentInput" placeholder="Write a sweet comment…" required />
+          <button type="submit">Post</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Multi-Language Music Picker & Waveform Trimmer -->
+    <div class="reels-modal rmp-modal" id="rmpModal" hidden>
+      <div class="reels-modal-backdrop" id="rmpBackdrop"></div>
+      <div class="reels-modal-sheet rmp-sheet">
+        <div class="reels-modal-head">
+          <h3>🎵 Choose Reel Music</h3>
+          <button type="button" class="reels-modal-close" id="rmpCloseBtn">✕</button>
+        </div>
+        <div class="reels-utabs">
+          <button type="button" class="reels-utab active" data-rmp-tab="search">🔎 Search Songs</button>
+          <button type="button" class="reels-utab" data-rmp-tab="device">📁 From Device</button>
+        </div>
+        <div id="rmpPaneSearch">
+          <label class="rmp-quick-device-btn" for="rmpDeviceInput">📁 Choose Song from Phone (MP3 / M4A)</label>
+          <div class="rmp-lang-row" id="rmpLangRow">
+            <button type="button" class="rmp-lang-chip active" data-rmp-lang="all">All</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="telugu">Telugu</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="tamil">Tamil</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="kannada">Kannada</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="hindi">Hindi</button>
+          </div>
+          <form class="rmp-search-form" id="rmpSearchForm">
+            <input type="search" id="rmpSearchInput" class="reels-input" placeholder="Search song or movie name…" />
+            <button type="submit" class="rmp-search-btn">Go</button>
+          </form>
+          <p class="rmp-hint" id="rmpStatus">Search full songs in Telugu, Tamil, Kannada or Hindi.</p>
+          <div class="rmp-results" id="rmpResults"></div>
+        </div>
+        <div id="rmpPaneDevice" hidden>
+          <label class="rmp-device-drop" for="rmpDeviceInput">
+            <span class="rmp-dev-icon">📁</span>
+            <strong>Choose MP3 / M4A / WAV from Phone</strong>
+            <small>Select any full song saved on your device</small>
+          </label>
+          <input type="file" id="rmpDeviceInput" accept="audio/*" hidden />
+        </div>
+        <div id="rmpTrimPane" class="rmp-trim-pane" hidden>
+          <div class="rmp-trim-head">
+            <button type="button" class="rmp-back-btn" id="rmpTrimBackBtn">← Songs</button>
+            <div class="rmp-trim-meta"><strong id="rmpTrimTitle">Song Title</strong><small id="rmpTrimSub">Full Song</small></div>
+            <button type="button" class="rmp-play-btn" id="rmpTrimPlayBtn" aria-label="Play or Pause">⏸</button>
+          </div>
+          <div class="rmp-trim-times">
+            <span>Start: <strong id="rmpTrimStartLbl">0:00</strong></span>
+            <span class="rmp-trim-dur-pill" id="rmpTrimDurLbl">Selected: 15s</span>
+            <span>End: <strong id="rmpTrimEndLbl">0:15</strong></span>
+          </div>
+          <div class="rmp-wave-stage" id="rmpWaveStage">
+            <canvas id="rmpWaveCanvas" width="600" height="84" class="rmp-wave-canvas"></canvas>
+            <div class="rmp-dim-left" id="rmpDimLeft"></div>
+            <div class="rmp-dim-right" id="rmpDimRight"></div>
+            <div class="rmp-trim-window" id="rmpTrimWindow">
+              <div class="rmp-handle rmp-handle--l" id="rmpHandleStart"></div>
+              <div class="rmp-handle rmp-handle--r" id="rmpHandleEnd"></div>
+            </div>
+            <div class="rmp-playhead" id="rmpPlayhead"></div>
+          </div>
+          <p class="rmp-hint" id="rmpTrimHint">Drag the gold box or handles to pick your favorite chorus/verse!</p>
+          <button type="button" class="reels-submit-btn rmp-trim-done" id="rmpTrimDoneBtn">✅ Done — Use Trimmed Song</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Reel Confirmation Modal -->
+    <div class="reels-modal" id="reelsDeleteModal" hidden>
+      <div class="reels-modal-backdrop" id="reelsDeleteBackdrop"></div>
+      <div class="reels-modal-sheet">
+        <div class="reels-modal-head">
+          <h3>🗑️ Delete this reel?</h3>
+          <button type="button" class="reels-modal-close" id="reelsDeleteClose">✕</button>
+        </div>
+        <p style="margin:0 0 14px;font-size:.86rem;color:#475569;">This permanently removes the reel from both Family reels and the main Chandragiri Family app.</p>
+        <div class="rmp-del-btns">
+          <button type="button" class="reels-utab" id="reelsDeleteCancelBtn">Cancel</button>
+          <button type="button" class="reels-submit-btn rmp-del-confirm" id="reelsDeleteConfirmBtn">🗑️ Delete Reel</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/cloud-config.js" defer></script>
+    <script src="js/family-reels-auth.js" defer></script>
+    <script src="js/reels-music-picker.js" defer></script>
+    <script src="js/reels-camera.js" defer></script>
+    <script src="js/vendor/mp4-muxer.min.js"></script>
+    <script src="js/video-save-helper.js"></script>
+    <script src="js/reels-templates.js" defer></script>
+    <script src="js/reels-app.js" defer></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("/family-reels/sw.js", { scope: "/family-reels/" }).catch(() => {}));
+      }
+    </script>
+  </body>
+</html>
