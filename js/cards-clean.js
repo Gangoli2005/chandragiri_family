@@ -129,6 +129,7 @@
     subLine: PERSON_THEMES.young.defaultSub,
     teWish: PERSON_THEMES.young.defaultTe,
     wishMsg: PERSON_THEMES.young.defaultWish,
+    signature: "",
     origImg: null,
     cutoutCanvas: null,
     removeBg: false,
@@ -426,14 +427,17 @@
     ctx.fillText(state.name || "", 0, 66);
     ctx.restore();
 
-    // Clean Telugu Wish & Family Signature anchored gracefully at bottom
+    // Clean Telugu Wish anchored gracefully at bottom (optional custom signature only if typed)
+    const customSig = String(state.signature || "").trim();
     ctx.textAlign = "center";
     ctx.fillStyle = t.ink;
     ctx.font = "700 34px 'Noto Sans Telugu', sans-serif";
-    ctx.fillText(state.teWish || t.defaultTe, W / 2, H - 96);
-    ctx.fillStyle = t.sub;
-    ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("WITH LOVE • CHANDRAGIRI FAMILY", W / 2, H - 48);
+    ctx.fillText(state.teWish || t.defaultTe, W / 2, customSig ? H - 96 : H - 72);
+    if (customSig) {
+      ctx.fillStyle = t.sub;
+      ctx.font = "600 24px 'Plus Jakarta Sans', 'Noto Sans Telugu', sans-serif";
+      ctx.fillText(customSig, W / 2, H - 48);
+    }
   }
 
   /* ==================== FORMAT 2: Left-Side Cutout + Luxury Gold & Florals (4:3) ==================== */
@@ -492,32 +496,31 @@
     const tx = 605;
     const maxW = W - tx - 72;
     ctx.textAlign = "left";
-    ctx.fillStyle = t.sub;
-    ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("CHANDRAGIRI FAMILY", tx, 200);
-
     ctx.fillStyle = t.ink;
     ctx.font = "800 66px 'Playfair Display', Georgia, serif";
-    ctx.fillText(state.headline || t.defaultHeadline, tx, 286);
+    ctx.fillText(state.headline || t.defaultHeadline, tx, 276);
 
     ctx.fillStyle = t.gold;
     ctx.font = "700 54px 'Playfair Display', 'Noto Sans Telugu', serif";
-    ctx.fillText(state.name || "", tx, 366);
+    ctx.fillText(state.name || "", tx, 356);
 
     ctx.fillStyle = t.gold;
-    ctx.fillRect(tx, 396, 130, 4);
+    ctx.fillRect(tx, 386, 130, 4);
 
     ctx.fillStyle = t.ink;
     ctx.font = "700 34px 'Noto Sans Telugu', sans-serif";
-    wrapLines(ctx, state.teWish || t.defaultTe, tx, 464, maxW, 46, 2);
+    wrapLines(ctx, state.teWish || t.defaultTe, tx, 456, maxW, 46, 2);
 
     ctx.fillStyle = t.sub;
     ctx.font = "500 26px 'Plus Jakarta Sans', sans-serif";
-    wrapLines(ctx, state.wishMsg || t.defaultWish, tx, 560, maxW, 38, 4);
+    wrapLines(ctx, state.wishMsg || t.defaultWish, tx, 552, maxW, 38, 4);
 
-    ctx.fillStyle = t.ink;
-    ctx.font = "italic 600 28px 'Playfair Display', serif";
-    ctx.fillText("With Love & Blessings — చంద్రగిరి కుటుంబం", tx, H - 96);
+    const customSig = String(state.signature || "").trim();
+    if (customSig) {
+      ctx.fillStyle = t.ink;
+      ctx.font = "italic 600 28px 'Playfair Display', 'Noto Sans Telugu', serif";
+      ctx.fillText(customSig, tx, H - 96);
+    }
   }
 
   /* ==================== FORMAT 3: Modern Arch Spotlight (9:16 WhatsApp Status) ==================== */
@@ -586,10 +589,6 @@
 
     // Bold Modern Typography Below Arch
     ctx.textAlign = "center";
-    ctx.fillStyle = t.sub;
-    ctx.font = "700 30px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("CHANDRAGIRI FAMILY", W / 2, 134);
-
     ctx.fillStyle = t.ink;
     ctx.font = "800 92px 'Playfair Display', Georgia, serif";
     ctx.fillText(state.headline || t.defaultHeadline, W / 2, 1300);
@@ -606,9 +605,12 @@
     ctx.font = "500 32px 'Plus Jakarta Sans', sans-serif";
     wrapLines(ctx, state.wishMsg || t.defaultWish, W / 2, 1630, W - 170, 44, 3);
 
-    ctx.fillStyle = t.ink;
-    ctx.font = "italic 600 36px 'Playfair Display', serif";
-    ctx.fillText("With Love & Blessings — చంద్రగిరి కుటుంబం", W / 2, H - 104);
+    const customSig = String(state.signature || "").trim();
+    if (customSig) {
+      ctx.fillStyle = t.ink;
+      ctx.font = "italic 600 36px 'Playfair Display', 'Noto Sans Telugu', serif";
+      ctx.fillText(customSig, W / 2, H - 104);
+    }
   }
 
   function renderAllThree() {
@@ -764,6 +766,9 @@
     $("ccHeadlineInput").addEventListener("input", (e) => { state.headline = e.target.value; renderAllThree(); });
     $("ccTeInput").addEventListener("input", (e) => { state.teWish = e.target.value; renderAllThree(); });
     $("ccWishInput").addEventListener("input", (e) => { state.wishMsg = e.target.value; renderAllThree(); });
+    if ($("ccSignatureInput")) {
+      $("ccSignatureInput").addEventListener("input", (e) => { state.signature = e.target.value; renderAllThree(); });
+    }
 
     document.querySelectorAll("[data-cc-act]").forEach((btn) => {
       btn.addEventListener("click", () => {

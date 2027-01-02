@@ -721,13 +721,16 @@
     drawWrappedText(ctx, state.wish, isVert ? W * 0.5 : tx, isVert ? H * 0.765 : H * 0.805, isVert ? W * 0.78 : maxW, isVert ? 42 : 34, "center");
     ctx.restore();
 
-    // Subtle family signature
-    ctx.save();
-    ctx.font = `700 ${isVert ? 24 : 20}px "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif`;
-    ctx.fillStyle = "rgba(255, 250, 232, 0.92)";
-    ctx.textAlign = "center";
-    ctx.fillText("CHANDRAGIRI FAMILY • చంద్రగిరి కుటుంబం", isVert ? W * 0.5 : tx, isVert ? H * 0.945 : H * 0.93);
-    ctx.restore();
+    // Optional user-typed signature only (blank by default for clean card bottom)
+    const customSig = ($("lgcSignatureInput")?.value || $("ccSignatureInput")?.value || "").trim();
+    if (customSig) {
+      ctx.save();
+      ctx.font = `700 ${isVert ? 24 : 20}px "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif`;
+      ctx.fillStyle = "rgba(255, 250, 232, 0.92)";
+      ctx.textAlign = "center";
+      ctx.fillText(customSig, isVert ? W * 0.5 : tx, isVert ? H * 0.945 : H * 0.93);
+      ctx.restore();
+    }
   }
 
   /* ==================== Download PNG & Share Directly to WhatsApp ==================== */
@@ -759,7 +762,7 @@
     if (!blob) return;
     const safeName = String(state.name || "Family").replace(/[^a-zA-Z0-9]+/g, "_");
     const file = new File([blob], `Chandragiri_${state.occasion}_${safeName}.png`, { type: "image/png" });
-    const msg = `${state.headline}, ${state.name}! ${state.wishTe ? state.wishTe + " " : ""}${state.wish} — Chandragiri Family ❤️`;
+    const msg = `${state.headline}, ${state.name}! ${state.wishTe ? state.wishTe + " " : ""}${state.wish}`;
 
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {

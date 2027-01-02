@@ -229,10 +229,6 @@
       ctx.font = '700 22px "Poppins", sans-serif';
       ctx.fillText(`📅 ${card.date}`, rx + 24, 552);
 
-      ctx.fillStyle = darkBg ? "#fde68a" : "#7c2d12";
-      ctx.font = '700 22px "Noto Sans Telugu", sans-serif';
-      ctx.fillText("— చంద్రగిరి కుటుంబం (Chandragiri Family)", rx, 622);
-
       const a = document.createElement("a");
       a.download = `chandragiri-${card.type}-${card.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
       a.href = cv.toDataURL("image/png");
@@ -352,7 +348,7 @@
             name: c.name,
             nameTe: c.titleTe,
             type: c.type,
-            message: `${c.titleTe}\n${c.title}\n${c.message}\n\n— చంద్రగిరి కుటుంబం (Chandragiri Family)`,
+            message: `${c.titleTe}\n${c.title}\n${c.message}`,
             useCustomOnly: true,
           });
         }

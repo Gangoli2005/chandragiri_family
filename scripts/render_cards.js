@@ -475,7 +475,6 @@ function buildBirthdayCardHtml({ card, rootDir, nameEn, wishTe }) {
       </svg>
 
       ${shortTeWish ? `<div class="telugu-line">${escapeHtml(shortTeWish)}</div>` : ""}
-      <div class="family-sig">— చంద్రగిరి కుటుంబం —</div>
     </div>
   </div>
 </body>
@@ -564,11 +563,9 @@ function buildOccasionCardHtml({ card, tag, wishTe, wishEn }) {
     <div class="frame-outer"></div>
     <div class="frame-inner"></div>
     <div class="content">
-      <div class="brand">CHANDRAGIRI FAMILY</div>
       <div class="tag">${escapeHtml(tag)}</div>
       <div class="wish-te">${escapeHtml(wishTe)}</div>
       <div class="wish-en">${escapeHtml(wishEn)}</div>
-      <div class="footer">— చంద్రగిరి కుటుంబం —</div>
     </div>
   </div>
 </body>
@@ -686,7 +683,6 @@ function buildAnniversaryCardHtml({ card, rootDir, nameEn, wishTe }) {
       <div class="anniv-line">Anniversary</div>
       <div class="couple-line">${escapeHtml(coupleName)}</div>
       ${shortTeWish ? `<div class="te-line">${escapeHtml(shortTeWish)}</div>` : ""}
-      <div class="sig">— చంద్రగిరి కుటుంబం —</div>
     </div>
   </div>
 </body>

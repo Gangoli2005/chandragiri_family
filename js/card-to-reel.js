@@ -76,17 +76,13 @@
     const msg = ($("lgcWishInput")?.value || "May every moment shine with joy & blessings!").trim();
 
     ctx.textAlign = "center";
-    ctx.fillStyle = "#f0c060";
-    ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("CHANDRAGIRI FAMILY", cardW / 2, cardH * 0.2);
-
     ctx.fillStyle = "#ffffff";
     ctx.font = "700 58px 'Playfair Display', Georgia, serif";
-    ctx.fillText(name.slice(0, 22), cardW / 2, cardH * 0.32);
+    ctx.fillText(name.slice(0, 22), cardW / 2, cardH * 0.30);
 
     ctx.fillStyle = "#fde68a";
     ctx.font = "700 36px 'Noto Sans Telugu', sans-serif";
-    ctx.fillText(te.slice(0, 32), cardW / 2, cardH * 0.46);
+    ctx.fillText(te.slice(0, 32), cardW / 2, cardH * 0.45);
 
     // Word-wrap English wish cleanly
     ctx.fillStyle = "rgba(255, 247, 230, 0.92)";
@@ -106,12 +102,13 @@
     });
     if (line) ctx.fillText(line, cardW / 2, y);
 
-    ctx.fillStyle = "#f0c060";
-    ctx.font = "italic 600 34px 'Playfair Display', Georgia, serif";
-    ctx.fillText("With Love & Blessings", cardW / 2, cardH * 0.84);
-    ctx.fillStyle = "rgba(255, 247, 230, 0.78)";
-    ctx.font = "600 24px 'Noto Sans Telugu', sans-serif";
-    ctx.fillText("చంద్రగిరి కుటుంబం", cardW / 2, cardH * 0.89);
+    // Optional user-typed signature only (blank by default for a clean card bottom)
+    const customSig = ($("ccSignatureInput")?.value || $("lgcSignatureInput")?.value || "").trim();
+    if (customSig) {
+      ctx.fillStyle = "#f0c060";
+      ctx.font = "italic 600 32px 'Playfair Display', 'Noto Sans Telugu', Georgia, serif";
+      ctx.fillText(customSig, cardW / 2, cardH * 0.86);
+    }
   }
 
   function drawMotionFrame(ctx, srcCanvas, tNorm, fx) {
