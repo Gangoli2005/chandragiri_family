@@ -1390,6 +1390,25 @@
       if (video.paused && !revealed && stage2Started) tryPlayWithSound();
     });
 
+    // Only show Welcome Intro on initial visit or manual browser refresh (F5 / pull-to-refresh).
+    // Clicking "Home" in any navigation bar sets `cf_skip_intro_once` so it jumps straight to Home!
+    let skipOnce = false;
+    let isReload = false;
+    try {
+      skipOnce = sessionStorage.getItem("cf_skip_intro_once") === "1";
+      sessionStorage.removeItem("cf_skip_intro_once");
+      const nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
+      isReload = nav ? nav.type === "reload" : Boolean(performance.navigation && performance.navigation.type === 1);
+    } catch {}
+
+    if (skipOnce && !isReload) {
+      revealed = true;
+      overlay.hidden = true;
+      document.body.classList.remove("intro-active");
+      try { video.pause(); } catch {}
+      return;
+    }
+
     startIntro();
   }
 

@@ -87,13 +87,25 @@
     document.body.prepend(aside);
 
     aside.addEventListener("click", (e) => {
+      const homeLink = e.target.closest('a[href^="index.html"]');
+      if (homeLink) {
+        try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
+      }
       const b = e.target.closest("[data-dsb-branch]");
       if (!b) return;
       const bid = b.getAttribute("data-dsb-branch");
       if (typeof window.CF_OPEN_BRANCH === "function") {
         window.CF_OPEN_BRANCH(bid);
       } else {
+        try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
         location.href = `index.html${q}${q ? "&" : "?"}branch=${encodeURIComponent(bid)}`;
+      }
+    });
+    // Also guard ANY in-page Home link (headers, footers, cards) so clicking Home never replays intro!
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="index.html"]');
+      if (a) {
+        try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
       }
     });
   }

@@ -22,6 +22,8 @@
     <link rel="stylesheet" href="css/family-theme.css" />
     <link rel="stylesheet" href="css/luxury-gold-cards.css" />
     <link rel="stylesheet" href="css/cards-2026.css" />
+    <link rel="stylesheet" href="css/reels.css" />
+    <link rel="stylesheet" href="css/modern-cards-studio.css" />
     <link rel="stylesheet" href="css/mobile-only.css" />
     <link rel="stylesheet" href="css/installed-app.css" />
     <link rel="stylesheet" href="css/desktop-sidebar.css" />
@@ -418,7 +420,7 @@
       .sp-card--ceremony { background: linear-gradient(135deg, #fffdf9 0%, #ecfdf5 100%); border-color: #10b981; }
     </style>
   </head>
-  <body>
+  <body class="cf-cards-page">
     <header class="cf-nav-bar">
       <div class="cf-nav-inner">
         <a class="cf-brand" href="index.html">
@@ -442,102 +444,170 @@
         <div class="hero" id="cardsPageHero"></div>
       </div>
 
-      <!-- Luxury Champagne-Gold Card Studio (9:16 WhatsApp Status & 16:10 Card + AI Cutout!) -->
-      <section class="lgc-studio" id="luxuryGoldCardStudio" aria-label="Luxury Champagne-Gold Card Studio">
+      <!-- Modern Canva / Instagram-Style Greeting Cards & Motion Reel Studio -->
+      <section class="lgc-studio mcs-studio" id="luxuryGoldCardStudio" aria-label="Modern Greeting Card & Reel Studio">
         <div class="lgc-head">
-          <span class="lgc-badge">✨ New Luxury Champagne-Gold Edition</span>
-          <h2>Champagne-Gold Cards &amp; 9:16 WhatsApp Status</h2>
-          <p>Warm champagne-gold (#DFC798 → #C3A367), 3D glossy gold accents, automatic background-free cutout portrait &amp; elegant script wishes!</p>
+          <div>
+            <span class="lgc-badge">✨ Modern Card &amp; Motion Reel Studio</span>
+            <h2>Greeting Cards &amp; 15s Video Reels</h2>
+            <p>Luxury studio templates, AI background-free cutout portrait, custom Telugu/English wishes — and 1-tap animate any card into a Reel with your favorite song!</p>
+          </div>
         </div>
 
         <div class="lgc-ratio-bar" role="tablist">
-          <button type="button" class="lgc-ratio-btn active" data-lgc-ratio="9:16">📱 WhatsApp Status (9:16 • 1080×1920)</button>
-          <button type="button" class="lgc-ratio-btn" data-lgc-ratio="16:10">🖼️ Standard Card (16:10 • Landscape)</button>
+          <button type="button" class="lgc-ratio-btn active" data-lgc-ratio="9:16">📱 9:16 Status</button>
+          <button type="button" class="lgc-ratio-btn" data-lgc-ratio="4:5">📸 4:5 Portrait</button>
+          <button type="button" class="lgc-ratio-btn" data-lgc-ratio="16:10">🖼️ 16:10 Card</button>
         </div>
-
-        <!-- Horizontal Scrollable Category Pills & Template Gallery Carousel -->
-        <div class="lgc-cat-scroll" id="lgcCatScroll" role="tablist" aria-label="Template Categories">
-          <button type="button" class="lgc-cat-pill active" data-lgc-cat="all">✨ All</button>
-          <button type="button" class="lgc-cat-pill" data-lgc-cat="birthday">🎂 Birthday</button>
-          <button type="button" class="lgc-cat-pill" data-lgc-cat="anniversary">💍 Anniversary</button>
-          <button type="button" class="lgc-cat-pill" data-lgc-cat="festival">🪔 Festivals</button>
-          <button type="button" class="lgc-cat-pill" data-lgc-cat="ceremony">🙏 Ceremonies</button>
-        </div>
-        <div class="lgc-tpl-carousel" id="lgcTplCarousel" aria-label="Card Templates"></div>
 
         <div class="lgc-grid">
-          <!-- High-Res Live Card Preview + Export Buttons -->
+          <!-- Left: Sticky Live Card Preview + Make Reel CTA -->
           <div class="lgc-preview-col">
             <div class="lgc-canvas-frame is-vertical" id="lgcCanvasFrame">
               <canvas id="lgcCanvas" width="1080" height="1920"></canvas>
             </div>
+            <button type="button" class="mcs-reel-cta" id="mcsOpenReelBtn">🎬 Animate as Video Reel + Add Song</button>
             <div class="lgc-export-row">
-              <button type="button" class="lgc-dl-btn" id="lgcDownloadBtn">⬇️ Download for WhatsApp Status</button>
-              <button type="button" class="lgc-wa-btn" id="lgcShareWaBtn">💬 Share directly to WhatsApp</button>
+              <button type="button" class="lgc-dl-btn" id="lgcDownloadBtn">⬇️ Download PNG</button>
+              <button type="button" class="lgc-wa-btn" id="lgcShareWaBtn">💬 Share WhatsApp</button>
             </div>
           </div>
 
-          <!-- Simple Controls -->
-          <div class="lgc-controls">
-            <div class="lgc-occ-pills" role="group" aria-label="Card Occasion">
-              <button type="button" class="lgc-occ-btn active" data-lgc-occ="birthday">🎂 Birthday</button>
-              <button type="button" class="lgc-occ-btn" data-lgc-occ="anniversary">💍 Anniversary</button>
-              <button type="button" class="lgc-occ-btn" data-lgc-occ="festival">🪔 Festival</button>
-              <button type="button" class="lgc-occ-btn" data-lgc-occ="ceremony">🙏 Ceremony / Elders</button>
+          <!-- Right: 4-Tab Modern Control Sheet -->
+          <div class="mcs-controls-card">
+            <div class="mcs-tabs" role="tablist" aria-label="Studio tabs">
+              <button type="button" class="mcs-tab-btn active" data-mcs-tab="templates">
+                <span class="mcs-t-ico">🎨</span>
+                <span>Templates</span>
+              </button>
+              <button type="button" class="mcs-tab-btn" data-mcs-tab="photo">
+                <span class="mcs-t-ico">✂️</span>
+                <span>Photo Cutout</span>
+              </button>
+              <button type="button" class="mcs-tab-btn" data-mcs-tab="wishes">
+                <span class="mcs-t-ico">✍️</span>
+                <span>Wishes</span>
+              </button>
+              <button type="button" class="mcs-tab-btn" data-mcs-tab="reel">
+                <span class="mcs-t-ico">🎵</span>
+                <span>Make Reel</span>
+              </button>
             </div>
 
-            <div class="lgc-field" id="lgcFestivalRow" hidden>
-              <label for="lgcFestivalSelect">Festival Theme</label>
-              <select id="lgcFestivalSelect"></select>
-            </div>
+            <div class="mcs-tab-body">
+              <!-- Tab 1: Templates -->
+              <div class="mcs-pane" data-mcs-pane="templates">
+                <div class="lgc-cat-scroll" id="lgcCatScroll" role="tablist" aria-label="Template Categories">
+                  <button type="button" class="lgc-cat-pill active" data-lgc-cat="all">✨ All</button>
+                  <button type="button" class="lgc-cat-pill" data-lgc-cat="birthday">🎂 Birthday</button>
+                  <button type="button" class="lgc-cat-pill" data-lgc-cat="anniversary">💍 Anniversary</button>
+                  <button type="button" class="lgc-cat-pill" data-lgc-cat="festival">🪔 Festivals</button>
+                  <button type="button" class="lgc-cat-pill" data-lgc-cat="ceremony">🙏 Ceremonies</button>
+                </div>
+                <div class="lgc-tpl-carousel" id="lgcTplCarousel" aria-label="Card Templates"></div>
 
-            <div class="lgc-field">
-              <label for="lgcMemberSelect">Choose Family Member (Synced Portrait)</label>
-              <select id="lgcMemberSelect"></select>
-            </div>
-
-            <div class="lgc-photo-panel">
-              <div class="lgc-photo-btns">
-                <input type="file" id="lgcFileInput" accept="image/*" hidden />
-                <button type="button" class="lgc-act-btn" id="lgcUploadBtn">📸 Upload Photo</button>
-                <button type="button" class="lgc-act-btn lgc-act-btn--ai" id="lgcBgToggleBtn">✨ Remove Background (ON)</button>
+                <div class="lgc-occ-pills" role="group" aria-label="Card Occasion" style="margin-top:12px;">
+                  <button type="button" class="lgc-occ-btn active" data-lgc-occ="birthday">🎂 Birthday</button>
+                  <button type="button" class="lgc-occ-btn" data-lgc-occ="anniversary">💍 Anniversary</button>
+                  <button type="button" class="lgc-occ-btn" data-lgc-occ="festival">🪔 Festival</button>
+                  <button type="button" class="lgc-occ-btn" data-lgc-occ="ceremony">🙏 Ceremony</button>
+                </div>
+                <div class="lgc-field" id="lgcFestivalRow" hidden style="margin-top:12px;">
+                  <label for="lgcFestivalSelect">Festival Theme</label>
+                  <select id="lgcFestivalSelect"></select>
+                </div>
               </div>
-              <p class="lgc-bg-status" id="lgcBgStatus">AI cutout automatically removes photo background for seamless blending.</p>
-              <div class="lgc-sliders">
-                <div class="lgc-slider-item">
-                  <label for="lgcZoom"><span>Zoom</span><span id="lgcZoomVal">1.0×</span></label>
-                  <input type="range" id="lgcZoom" min="0.7" max="2.2" step="0.05" value="1" />
+
+              <!-- Tab 2: Photo Cutout -->
+              <div class="mcs-pane" data-mcs-pane="photo" hidden>
+                <div class="lgc-field">
+                  <label for="lgcMemberSelect">Choose Family Member (Synced Portrait)</label>
+                  <select id="lgcMemberSelect"></select>
                 </div>
-                <div class="lgc-slider-item">
-                  <label for="lgcPosX"><span>Left / Right</span><span id="lgcPosXVal">0%</span></label>
-                  <input type="range" id="lgcPosX" min="-35" max="35" step="1" value="0" />
-                </div>
-                <div class="lgc-slider-item">
-                  <label for="lgcPosY"><span>Up / Down</span><span id="lgcPosYVal">0%</span></label>
-                  <input type="range" id="lgcPosY" min="-35" max="35" step="1" value="0" />
+                <div class="lgc-photo-panel">
+                  <div class="lgc-photo-btns">
+                    <input type="file" id="lgcFileInput" accept="image/*" hidden />
+                    <button type="button" class="lgc-act-btn" id="lgcUploadBtn">📸 Upload Photo</button>
+                    <button type="button" class="lgc-act-btn lgc-act-btn--ai" id="lgcBgToggleBtn">✨ Remove Background (ON)</button>
+                  </div>
+                  <p class="lgc-bg-status" id="lgcBgStatus">AI cutout automatically removes photo background for seamless blending.</p>
+                  <div class="lgc-sliders">
+                    <div class="lgc-slider-item">
+                      <label for="lgcZoom"><span>Zoom</span><span id="lgcZoomVal">1.0×</span></label>
+                      <input type="range" id="lgcZoom" min="0.7" max="2.2" step="0.05" value="1" />
+                    </div>
+                    <div class="lgc-slider-item">
+                      <label for="lgcPosX"><span>Left / Right</span><span id="lgcPosXVal">0%</span></label>
+                      <input type="range" id="lgcPosX" min="-35" max="35" step="1" value="0" />
+                    </div>
+                    <div class="lgc-slider-item">
+                      <label for="lgcPosY"><span>Up / Down</span><span id="lgcPosYVal">0%</span></label>
+                      <input type="range" id="lgcPosY" min="-35" max="35" step="1" value="0" />
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="lgc-field">
-              <label for="lgcHeadlineInput">Script Headline</label>
-              <input type="text" id="lgcHeadlineInput" value="Happy Birthday" />
-            </div>
-            <div class="lgc-field">
-              <label for="lgcRibbonInput">Ribbon Subtitle</label>
-              <input type="text" id="lgcRibbonInput" value="TO YOU" />
-            </div>
-            <div class="lgc-field">
-              <label for="lgcNameInput">Name on Card</label>
-              <input type="text" id="lgcNameInput" value="Gangoli" />
-            </div>
-            <div class="lgc-field">
-              <label for="lgcWishTeInput">Telugu Wish (తెలుగు శుభాకాంక్ష)</label>
-              <input type="text" id="lgcWishTeInput" value="పుట్టినరోజు శుభాకాంక్షలు!" />
-            </div>
-            <div class="lgc-field">
-              <label for="lgcWishInput">Custom Message</label>
-              <textarea id="lgcWishInput">May your day sparkle with joy, laughter, good health &amp; endless blessings!</textarea>
+              <!-- Tab 3: Wishes & Fonts -->
+              <div class="mcs-pane" data-mcs-pane="wishes" hidden>
+                <div class="lgc-controls" style="padding:0;border:none;box-shadow:none;background:transparent;">
+                  <div class="lgc-field">
+                    <label for="mcsFontSelect">Typography Style</label>
+                    <select id="mcsFontSelect">
+                      <option value="script">Classic Luxury Script (Great Vibes)</option>
+                      <option value="serif">Royal Editorial Serif (Playfair Display)</option>
+                      <option value="modern">Clean Modern Sans (Poppins)</option>
+                    </select>
+                  </div>
+                  <div class="lgc-field">
+                    <label for="lgcHeadlineInput">Script Headline</label>
+                    <input type="text" id="lgcHeadlineInput" value="Happy Birthday" />
+                  </div>
+                  <div class="lgc-field">
+                    <label for="lgcRibbonInput">Ribbon Subtitle</label>
+                    <input type="text" id="lgcRibbonInput" value="TO YOU" />
+                  </div>
+                  <div class="lgc-field">
+                    <label for="lgcNameInput">Name on Card</label>
+                    <input type="text" id="lgcNameInput" value="Gangoli" />
+                  </div>
+                  <div class="lgc-field">
+                    <label for="lgcWishTeInput">Telugu Wish (తెలుగు శుభాకాంక్ష)</label>
+                    <input type="text" id="lgcWishTeInput" value="పుట్టినరోజు శుభాకాంక్షలు!" />
+                  </div>
+                  <div class="lgc-field">
+                    <label for="lgcWishInput">Custom Message</label>
+                    <textarea id="lgcWishInput">May your day sparkle with joy, laughter, good health &amp; endless blessings!</textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 4: Make Reel + Add Song -->
+              <div class="mcs-pane" data-mcs-pane="reel" hidden>
+                <div class="mcs-reel-panel">
+                  <div class="mcs-reel-song-card">
+                    <div class="mcs-reel-song-ico">🎵</div>
+                    <div class="mcs-reel-song-meta">
+                      <strong id="mcsSongName">Birthday Celebration Beat</strong>
+                      <small id="mcsSongSub">Chandragiri Family • 15s clip</small>
+                    </div>
+                  </div>
+
+                  <button type="button" class="mcs-pick-song-btn" id="mcsPickSongBtn">🔎 Choose / Trim Any Song (MP3 + Telugu/Tamil/Kannada/Hindi)</button>
+
+                  <div>
+                    <label style="display:block;font-size:0.78rem;font-weight:700;color:#475569;margin-bottom:8px;">Animation Effect</label>
+                    <div class="mcs-fx-pills">
+                      <button type="button" class="mcs-fx-pill active" data-mcs-fx="sparkles">✨ Golden Sparkles</button>
+                      <button type="button" class="mcs-fx-pill" data-mcs-fx="confetti">🎉 Confetti Burst</button>
+                      <button type="button" class="mcs-fx-pill" data-mcs-fx="hearts">❤️ Floating Hearts</button>
+                    </div>
+                  </div>
+
+                  <button type="button" class="mcs-reel-cta" id="mcsTabOpenReelBtn">🎬 Preview &amp; Export 15s HD Video Reel</button>
+                  <p style="margin:0;font-size:0.78rem;color:#64748b;">Creates a smooth 15-second 720×1280 motion reel with Ken Burns zoom, shimmer sweep, floating particles &amp; your chosen trimmed song — ready for WhatsApp Status or Family Reels!</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -2193,6 +2263,96 @@
         document.fonts.ready.then(renderAll);
       }
     </script>
+    <!-- 15s Card-to-Reel Motion Export Modal -->
+    <div class="ctr-modal" id="ctrModal" hidden role="dialog" aria-modal="true" aria-label="Card to Video Reel Studio">
+      <div class="ctr-backdrop" id="ctrBackdrop"></div>
+      <div class="ctr-sheet">
+        <div class="ctr-head">
+          <h3>🎬 15s Card Video Reel</h3>
+          <button type="button" class="ctr-close" id="ctrCloseBtn" aria-label="Close">✕</button>
+        </div>
+        <div class="ctr-stage">
+          <canvas id="ctrCanvas" width="720" height="1280"></canvas>
+        </div>
+        <div class="ctr-prog-bar"><div class="ctr-prog-fill" id="ctrProgFill"></div></div>
+        <p class="ctr-status" id="ctrStatus">Tap Record to animate your greeting card with sparkles &amp; music!</p>
+        <div class="ctr-actions">
+          <button type="button" class="ctr-btn ctr-btn--gold" id="ctrGenerateBtn">🎬 Record 15s HD Video Reel</button>
+          <button type="button" class="ctr-btn ctr-btn--emerald" id="ctrDownloadBtn" disabled>⬇️ Download Reel</button>
+          <button type="button" class="ctr-btn ctr-btn--wa" id="ctrWaBtn" disabled>💬 WhatsApp Status</button>
+          <button type="button" class="ctr-btn ctr-btn--ghost" id="ctrPostBtn" disabled>🎞️ Post to Family Reels</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Song Music Picker & Interactive Waveform Trimmer Modal -->
+    <div class="reels-modal rmp-modal" id="rmpModal" hidden>
+      <div class="reels-modal-backdrop" id="rmpBackdrop"></div>
+      <div class="reels-modal-sheet rmp-sheet">
+        <div class="reels-modal-head">
+          <h3>🎵 Choose Reel Music</h3>
+          <button type="button" class="reels-modal-close" id="rmpCloseBtn">✕</button>
+        </div>
+        <div class="reels-utabs">
+          <button type="button" class="reels-utab active" data-rmp-tab="search">🔎 Search Songs</button>
+          <button type="button" class="reels-utab" data-rmp-tab="device">📁 From Device</button>
+        </div>
+        <div id="rmpPaneSearch">
+          <label class="rmp-quick-device-btn" for="rmpDeviceInput">📁 Choose Song from Phone (MP3 / M4A)</label>
+          <div class="rmp-lang-row" id="rmpLangRow">
+            <button type="button" class="rmp-lang-chip active" data-rmp-lang="all">All</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="telugu">Telugu</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="tamil">Tamil</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="kannada">Kannada</button>
+            <button type="button" class="rmp-lang-chip" data-rmp-lang="hindi">Hindi</button>
+          </div>
+          <form class="rmp-search-form" id="rmpSearchForm">
+            <input type="search" id="rmpSearchInput" class="reels-input" placeholder="Search song or movie name…" />
+            <button type="submit" class="rmp-search-btn">Go</button>
+          </form>
+          <p class="rmp-hint" id="rmpStatus">Pick a language or type any song name (Telugu, Tamil, Kannada, Hindi).</p>
+          <div class="rmp-results" id="rmpResults"></div>
+        </div>
+        <div id="rmpPaneDevice" hidden>
+          <label class="rmp-device-drop" for="rmpDeviceInput">
+            <span class="rmp-dev-icon">📁</span>
+            <strong>Choose MP3 / M4A / WAV from Phone</strong>
+            <small>Select any full song saved on your device</small>
+          </label>
+          <input type="file" id="rmpDeviceInput" accept="audio/*" hidden />
+        </div>
+        <div id="rmpTrimPane" class="rmp-trim-pane" hidden>
+          <div class="rmp-trim-head">
+            <button type="button" class="rmp-back-btn" id="rmpTrimBackBtn">← Songs</button>
+            <div class="rmp-trim-meta">
+              <strong id="rmpTrimTitle">Song Title</strong>
+              <small id="rmpTrimSub">Full Song</small>
+            </div>
+            <button type="button" class="rmp-play-btn" id="rmpTrimPlayBtn" aria-label="Play or Pause">⏸</button>
+          </div>
+          <div class="rmp-trim-times">
+            <span>Start: <strong id="rmpTrimStartLbl">0:00</strong></span>
+            <span class="rmp-trim-dur-pill" id="rmpTrimDurLbl">Selected: 15s</span>
+            <span>End: <strong id="rmpTrimEndLbl">0:15</strong></span>
+          </div>
+          <div class="rmp-wave-stage" id="rmpWaveStage">
+            <canvas id="rmpWaveCanvas" width="600" height="84" class="rmp-wave-canvas"></canvas>
+            <div class="rmp-dim-left" id="rmpDimLeft"></div>
+            <div class="rmp-dim-right" id="rmpDimRight"></div>
+            <div class="rmp-trim-window" id="rmpTrimWindow">
+              <div class="rmp-handle rmp-handle--l" id="rmpHandleStart" title="Drag start"></div>
+              <div class="rmp-handle rmp-handle--r" id="rmpHandleEnd" title="Drag end"></div>
+            </div>
+            <div class="rmp-playhead" id="rmpPlayhead"></div>
+          </div>
+          <p class="rmp-hint" id="rmpTrimHint">Drag the gold box or handles to pick your favorite chorus/verse!</p>
+          <button type="button" class="reels-submit-btn rmp-trim-done" id="rmpTrimDoneBtn">✅ Done — Use Trimmed Song</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/reels-music-picker.js" defer></script>
+    <script src="js/card-to-reel.js" defer></script>
     <script src="js/split-cards.js" defer></script>
     <script src="js/celebration-mode.js" defer></script>
     <script src="js/mobile-nav.js" defer></script>

@@ -56,6 +56,17 @@
     <script src="js/app-mode.js"></script>
   </head>
   <body class="intro-active">
+    <script>
+      (function () {
+        try {
+          var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
+          var isReload = nav ? nav.type === "reload" : (performance.navigation && performance.navigation.type === 1);
+          if (!isReload && sessionStorage.getItem("cf_skip_intro_once") === "1") {
+            document.body.classList.remove("intro-active");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <!-- ================= 2-STAGE FULL-SCREEN WELCOME INTRO ================= -->
     <div class="welcome-intro" id="welcomeIntro" role="dialog" aria-modal="true" aria-label="Chandragiri Family Welcome">
       <!-- Stage 1: Full-screen "చంద్రగిరి కుటుంబం" title splash -->

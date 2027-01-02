@@ -1,0 +1,469 @@
+/* ==========================================================================
+   Chandragiri Family — Modern Canva / Instagram-Style Greeting Cards Studio
+   & 15-Second Card-to-Reel Motion Export Studio (Mobile + Desktop)
+   ========================================================================== */
+
+body.cf-cards-page {
+  background: radial-gradient(circle at top right, #fef3c7 0%, #faf7f2 40%, #f1f5f9 100%) !important;
+  color: #1e293b;
+  font-family: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
+}
+
+/* Hide dated duplicate hero banner so the modern studio opens immediately */
+#cardsPageHero {
+  display: none !important;
+}
+
+/* Studio Wrapper */
+#luxuryGoldCardStudio.mcs-studio {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+
+.mcs-studio .lgc-head {
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 20px 24px;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #0f172a 0%, #0f4c5c 62%, #1e1b4b 100%);
+  border: 1.5px solid rgba(253, 230, 138, 0.35);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+  color: #fff;
+}
+.mcs-studio .lgc-badge {
+  background: rgba(253, 230, 138, 0.16);
+  border: 1px solid rgba(253, 230, 138, 0.5);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  display: inline-block;
+  margin-bottom: 6px;
+}
+.mcs-studio .lgc-head h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+  color: #ffffff;
+  font-family: "Poppins", "Noto Sans Telugu", sans-serif;
+  font-weight: 800;
+}
+.mcs-studio .lgc-head p {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 640px;
+}
+
+/* Format Pills (9:16 Status / 4:5 Portrait / 16:10 Landscape) */
+.mcs-studio .lgc-ratio-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: #ffffff;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1.5px solid #e6dec8;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  margin: 0 0 18px;
+}
+.mcs-studio .lgc-ratio-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.mcs-studio .lgc-ratio-btn.active {
+  background: #0f4c5c;
+  color: #fde68a;
+  box-shadow: 0 4px 12px rgba(15, 76, 92, 0.25);
+}
+
+/* Two-Column Canva/Instagram Studio Layout (Laptop >= 768px) */
+.mcs-studio .lgc-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.mcs-studio .lgc-preview-col {
+  position: sticky;
+  top: 20px;
+  background: #0f172a;
+  border-radius: 26px;
+  padding: 18px;
+  border: 1.5px solid rgba(253, 230, 138, 0.25);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+.mcs-studio .lgc-canvas-frame {
+  width: 100%;
+  max-width: 340px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid rgba(253, 230, 138, 0.35);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+  background: #1e1b4b;
+  transition: aspect-ratio 0.2s ease, max-width 0.2s ease;
+}
+.mcs-studio .lgc-canvas-frame.is-portrait-45 {
+  aspect-ratio: 4 / 5 !important;
+  max-width: 360px;
+}
+.mcs-studio .lgc-canvas-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Prominent Reel CTA + Export Row */
+.mcs-reel-cta {
+  width: 100%;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f59e0b 0%, #e05a47 55%, #ec4899 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 26px rgba(224, 90, 71, 0.38);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.mcs-reel-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(224, 90, 71, 0.48);
+}
+
+.mcs-studio .lgc-export-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mcs-studio .lgc-dl-btn,
+.mcs-studio .lgc-wa-btn {
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+}
+.mcs-studio .lgc-dl-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.mcs-studio .lgc-wa-btn {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* Right-Side Glassmorphic Tabbed Control Sheet */
+.mcs-controls-card {
+  background: #ffffff;
+  border: 1.5px solid #e6dec8;
+  border-radius: 26px;
+  box-shadow: 0 14px 36px rgba(15, 76, 92, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mcs-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #faf7f2;
+  border-bottom: 1.5px solid #ece5d5;
+  padding: 8px;
+  gap: 6px;
+}
+.mcs-tab-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 10px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.mcs-tab-btn .mcs-t-ico { font-size: 1.15rem; }
+.mcs-tab-btn.active {
+  background: #0f4c5c;
+  color: #fde68a;
+  box-shadow: 0 4px 12px rgba(15, 76, 92, 0.2);
+}
+
+.mcs-tab-body {
+  padding: 20px;
+}
+.mcs-pane[hidden] { display: none !important; }
+
+/* Reel Builder Tab Inside Studio */
+.mcs-reel-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mcs-reel-song-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1.5px solid #f59e0b;
+}
+.mcs-reel-song-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #0f4c5c;
+  color: #fde68a;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.mcs-reel-song-meta {
+  flex: 1;
+  min-width: 0;
+}
+.mcs-reel-song-meta strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #0f4c5c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mcs-reel-song-meta small {
+  display: block;
+  font-size: 0.75rem;
+  color: #92400e;
+}
+.mcs-fx-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mcs-fx-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #e6dec8;
+  background: #faf7f2;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mcs-fx-pill.active {
+  background: #0f4c5c;
+  color: #fde68a;
+  border-color: #0f4c5c;
+}
+.mcs-pick-song-btn {
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1.5px dashed #d97706;
+  background: #fffdf5;
+  color: #0f4c5c;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.mcs-pick-song-btn:hover { background: #fef3c7; }
+
+/* Card-to-Reel Full Motion Export Modal */
+.ctr-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ctr-modal[hidden] { display: none !important; }
+.ctr-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 10, 20, 0.85);
+  backdrop-filter: blur(8px);
+}
+.ctr-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: 26px;
+  background: linear-gradient(165deg, #0f172a 0%, #1e1b4b 100%);
+  border: 1.5px solid rgba(253, 230, 138, 0.35);
+  color: #fff;
+  padding: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ctr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ctr-head h3 { margin: 0; font-size: 1.05rem; color: #fde68a; }
+.ctr-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.ctr-stage {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(253, 230, 138, 0.4);
+  background: #000;
+}
+.ctr-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ctr-prog-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.ctr-prog-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f59e0b, #ec4899);
+  transition: width 0.1s linear;
+}
+.ctr-status {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #fde68a;
+}
+.ctr-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ctr-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.ctr-btn--gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; grid-column: span 2; }
+.ctr-btn--emerald { background: #10b981; color: #fff; }
+.ctr-btn--wa { background: #16a34a; color: #fff; }
+.ctr-btn--ghost { background: rgba(255, 255, 255, 0.14); color: #fff; grid-column: span 2; }
+.ctr-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Mobile Studio Layout (<= 767px): Sticky top live preview + clean bottom control sheet */
+@media (max-width: 767px) {
+  #luxuryGoldCardStudio.mcs-studio {
+    padding: 8px 10px 92px;
+  }
+  .mcs-studio .lgc-head {
+    padding: 14px 16px;
+    border-radius: 18px;
+    margin-bottom: 10px;
+  }
+  .mcs-studio .lgc-head p { display: none; }
+  .mcs-studio .lgc-ratio-bar {
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .mcs-studio .lgc-ratio-btn {
+    flex: 1;
+    padding: 7px 6px;
+    font-size: 0.68rem;
+  }
+  .mcs-studio .lgc-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .mcs-studio .lgc-preview-col {
+    position: sticky;
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    z-index: 20;
+    padding: 12px;
+    border-radius: 20px;
+    gap: 10px;
+  }
+  .mcs-studio .lgc-canvas-frame {
+    max-width: 190px;
+    border-radius: 14px;
+  }
+  .mcs-controls-card {
+    border-radius: 22px;
+  }
+  .mcs-tab-btn {
+    font-size: 0.66rem;
+    padding: 8px 4px;
+  }
+  .mcs-tab-body {
+    padding: 14px;
+  }
+}
+
+/* Keep the Music Picker modal cleanly above everything on cards.html */
+body.cf-cards-page .rmp-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 100000 !important;
+}

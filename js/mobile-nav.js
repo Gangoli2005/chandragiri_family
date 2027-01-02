@@ -113,6 +113,9 @@
     nav.addEventListener("click", (e) => {
       const a = e.target.closest("[data-mbn-key]");
       if (!a) return;
+      if (a.getAttribute("href") && a.getAttribute("href").startsWith("index.html")) {
+        try { sessionStorage.setItem("cf_skip_intro_once", "1"); } catch {}
+      }
       nav.querySelectorAll(".cf-mbn-item").forEach((el) => el.classList.toggle("is-active", el === a));
     });
   }

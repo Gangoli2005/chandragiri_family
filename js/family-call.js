@@ -28,7 +28,12 @@
     facingMode: "user",
     micMuted: false,
     camOff: false,
+    glowOn: true,
+    spotlight: false,
+    speakerOn: true,
     inCall: false,
+    speakTimer: null,
+    audioCtx: null,
     sbClient: null,
     channel: null,
     peers: new Map(), // peerId -> { pc, name, muted, camOff, pendingCandidates[], stream, tile }
@@ -105,12 +110,20 @@
     tile.className = `vc-tile ${isLocal ? "is-local" : "is-remote"}`;
     tile.innerHTML = `
       <video autoplay playsinline ${isLocal ? "muted" : ""}></video>
-      <div class="vc-tile-placeholder" hidden><span>👤</span></div>
+      <div class="vc-tile-placeholder" hidden><span>${String(label || "F").trim().charAt(0).toUpperCase() || "👤"}</span></div>
+      <div class="vc-tile-top">
+        <span class="vc-net-badge">● HD</span>
+      </div>
       <div class="vc-tile-bar">
         <span class="vc-tile-name">${String(label || "Family").replace(/</g, "&lt;")}</span>
         <span class="vc-tile-state"></span>
       </div>
     `;
+    tile.addEventListener("click", () => {
+      if (!state.spotlight) return;
+      document.querySelectorAll("#vcVideoGrid .vc-tile").forEach((t) => t.classList.toggle("is-spotlight-main", t === tile));
+    });
+    if (isLocal && state.glowOn) tile.classList.add("is-glow");
     grid.appendChild(tile);
     return tile;
   }
@@ -377,6 +390,14 @@
       entry.muted = Boolean(payload.muted);
       entry.camOff = Boolean(payload.camOff);
       updateTileState(payload.from, entry.muted, entry.camOff, entry.name);
+      const t = document.getElementById(`vcTile_${payload.from}`);
+      if (t && typeof payload.glow === "boolean") t.classList.toggle("is-glow", payload.glow);
+    });
+    ch.on("broadcast", { event: "reaction" }, ({ payload }) => {
+      if (payload && payload.emoji) spawnFloatingEmoji(payload.emoji);
+    });
+    ch.on("broadcast", { event: "chat" }, ({ payload }) => {
+      if (payload && payload.text) appendCallChatMsg(payload.name || "Family", payload.text);
     });
     ch.on("broadcast", { event: "leave" }, ({ payload }) => {
       if (payload && payload.from) removePeer(payload.from);
@@ -384,8 +405,9 @@
 
     ch.subscribe((status) => {
       if (status === "SUBSCRIBED") {
-        sendSignal("join", { name: state.name, muted: state.micMuted, camOff: state.camOff });
-        setStatus($("vcStageStatus"), "🟢 Connected! Tap 🔔 Ring All so everyone gets a call alert on their phone.", false);
+        sendSignal("join", { name: state.name, muted: state.micMuted, camOff: state.camOff, glow: state.glowOn });
+        startSpeakingMonitor();
+        setStatus($("vcStageStatus"), "🟢 Connected! Tap 🔔 Ring All or 🎉 React to celebrate live together!", false);
         setTimeout(() => { if ($("vcStageStatus")) $("vcStageStatus").hidden = true; }, 5000);
       }
     });
@@ -464,6 +486,7 @@
   function leaveCall() {
     sendSignal("leave", {});
     state.inCall = false;
+    if (state.speakTimer) { clearInterval(state.speakTimer); state.speakTimer = null; }
     state.peers.forEach((_, pid) => removePeer(pid));
     state.peers.clear();
     if (state.localStream) {
@@ -475,6 +498,9 @@
       state.channel = null;
     }
     $("vcVideoGrid").innerHTML = "";
+    if ($("vcReactionBar")) $("vcReactionBar").hidden = true;
+    if ($("vcChatDrawer")) $("vcChatDrawer").hidden = true;
+    if ($("vcChatMsgs")) $("vcChatMsgs").innerHTML = "";
     $("vcStage").hidden = true;
     $("vcLobby").hidden = false;
     $("vcStatus").hidden = true;
@@ -509,6 +535,82 @@
     }
   }
 
+  function spawnFloatingEmoji(emoji) {
+    const layer = $("vcEmojiLayer");
+    if (!layer) return;
+    const el = document.createElement("span");
+    el.className = "vcr-float-emoji";
+    el.textContent = emoji;
+    el.style.left = `${14 + Math.random() * 72}%`;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+
+  function appendCallChatMsg(sender, text) {
+    const list = $("vcChatMsgs");
+    if (!list) return;
+    const row = document.createElement("div");
+    row.className = "vcr-cmsg";
+    row.innerHTML = `<strong>${String(sender || "Family").replace(/</g, "&lt;")}</strong><span>${String(text || "").replace(/</g, "&lt;")}</span>`;
+    list.appendChild(row);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function startSpeakingMonitor() {
+    if (state.speakTimer || !state.localStream) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      const ctx = state.audioCtx || new AC();
+      state.audioCtx = ctx;
+      const src = ctx.createMediaStreamSource(state.localStream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      const buf = new Uint8Array(analyser.frequencyBinCount);
+      state.speakTimer = setInterval(() => {
+        if (!state.inCall) { clearInterval(state.speakTimer); state.speakTimer = null; return; }
+        analyser.getByteFrequencyData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) sum += buf[i];
+        const avg = sum / buf.length;
+        const localTile = document.getElementById(`vcTile_${state.peerId}`);
+        if (localTile) localTile.classList.toggle("is-speaking", !state.micMuted && avg > 24);
+      }, 180);
+    } catch {}
+  }
+
+  function toggleGlow() {
+    state.glowOn = !state.glowOn;
+    const localTile = document.getElementById(`vcTile_${state.peerId}`);
+    if (localTile) localTile.classList.toggle("is-glow", state.glowOn);
+    const btn = $("vcGlowBtn");
+    if (btn) btn.classList.toggle("is-glow-on", state.glowOn);
+    sendSignal("state", { muted: state.micMuted, camOff: state.camOff, glow: state.glowOn });
+  }
+
+  function toggleSpotlight() {
+    state.spotlight = !state.spotlight;
+    const grid = $("vcVideoGrid");
+    const btn = $("vcSpotlightBtn");
+    if (grid) {
+      grid.classList.toggle("is-spotlight", state.spotlight);
+      const tiles = [...grid.querySelectorAll(".vc-tile")];
+      tiles.forEach((t, i) => t.classList.toggle("is-spotlight-main", state.spotlight && i === (tiles.length > 1 ? 1 : 0)));
+    }
+    if (btn) btn.classList.toggle("is-active", state.spotlight);
+  }
+
+  function toggleSpeaker() {
+    state.speakerOn = !state.speakerOn;
+    document.querySelectorAll("#vcVideoGrid .vc-tile.is-remote video").forEach((v) => { v.muted = !state.speakerOn; });
+    const btn = $("vcSpeakerBtn");
+    if (btn) {
+      btn.textContent = state.speakerOn ? "🔊 Speaker" : "🔇 Audio Off";
+      btn.classList.toggle("is-off", !state.speakerOn);
+    }
+  }
+
   function init() {
     const saved = getSavedName();
     if (saved) $("vcNameInput").value = saved;
@@ -521,6 +623,40 @@
     $("vcMuteBtn").addEventListener("click", toggleMute);
     $("vcCamBtn").addEventListener("click", toggleCamera);
     $("vcFlipBtn").addEventListener("click", flipCamera);
+    $("vcGlowBtn")?.addEventListener("click", toggleGlow);
+    if ($("vcGlowBtn")) $("vcGlowBtn").classList.toggle("is-glow-on", state.glowOn);
+    $("vcSpeakerBtn")?.addEventListener("click", toggleSpeaker);
+    $("vcSpotlightBtn")?.addEventListener("click", toggleSpotlight);
+    $("vcReactToggleBtn")?.addEventListener("click", () => {
+      const bar = $("vcReactionBar");
+      if (bar) bar.hidden = !bar.hidden;
+    });
+    document.querySelectorAll("[data-vc-emoji]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const emoji = btn.getAttribute("data-vc-emoji");
+        spawnFloatingEmoji(emoji);
+        sendSignal("reaction", { emoji });
+      });
+    });
+    $("vcChatToggleBtn")?.addEventListener("click", () => {
+      const dr = $("vcChatDrawer");
+      if (dr) dr.hidden = !dr.hidden;
+      $("vcChatToggleBtn").classList.toggle("is-active", dr && !dr.hidden);
+    });
+    $("vcChatCloseBtn")?.addEventListener("click", () => {
+      const dr = $("vcChatDrawer");
+      if (dr) dr.hidden = true;
+      $("vcChatToggleBtn")?.classList.remove("is-active");
+    });
+    $("vcChatForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = $("vcChatInput");
+      const text = (inp && inp.value || "").trim();
+      if (!text) return;
+      inp.value = "";
+      appendCallChatMsg(`${state.name || "You"} (You)`, text);
+      sendSignal("chat", { name: state.name || "Family", text });
+    });
     $("vcLeaveBtn").addEventListener("click", leaveCall);
 
     window.addEventListener("beforeunload", () => {

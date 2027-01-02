@@ -20,6 +20,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/family-theme.css" />
+    <link rel="stylesheet" href="css/call-room.css" />
     <link rel="stylesheet" href="css/mobile-only.css" />
     <link rel="stylesheet" href="css/installed-app.css" />
     <link rel="stylesheet" href="css/desktop-sidebar.css" />
@@ -296,7 +297,7 @@
       body.is-installed-app .vc-lobby h1 { color: var(--app-emerald) !important; }
     </style>
   </head>
-  <body>
+  <body class="cf-call-page">
     <header class="cf-nav-bar">
       <div class="cf-nav-inner">
         <a class="cf-brand" href="index.html">
@@ -315,56 +316,91 @@
       </div>
     </header>
 
-    <main class="vc-main">
-      <!-- Lobby View -->
-      <section class="vc-lobby" id="vcLobby">
-        <div class="vc-icon" aria-hidden="true">📹</div>
-        <h1>Chandragiri Family Video Call</h1>
-        <p class="vc-telugu-sub">చంద్రగిరి కుటుంబం లైవ్ వీడియో కాల్</p>
-        <p class="vc-desc">Direct, built-in live video call right inside your family app — no downloads, no login, works on Android, iPhone &amp; laptop!</p>
+    <main class="vcr-main">
+      <!-- Modern Glassmorphic Lobby -->
+      <section class="vcr-lobby" id="vcLobby">
+        <div class="vcr-lobby-orb" aria-hidden="true">📹</div>
+        <h1>Family Hangout Call Room</h1>
+        <p class="vcr-telugu">చంద్రగిరి కుటుంబం లైవ్ వీడియో కాల్</p>
+        <p class="vcr-desc">Warm, joyful face-to-face video calls with live emoji reactions, HD Beauty Glow, speaking rings &amp; live side chat — works on Android, iPhone &amp; laptop!</p>
 
-        <div class="vc-field">
+        <div class="vcr-field">
           <label for="vcNameInput">Your Name (మీ పేరు)</label>
-          <input type="text" id="vcNameInput" class="vc-input" placeholder="e.g. Gangoli, Radhamma, Kalyani..." maxlength="40" />
+          <input type="text" id="vcNameInput" class="vcr-input" placeholder="e.g. Gangoli, Radhamma, Kalyani..." maxlength="40" />
         </div>
 
-        <div class="vc-actions">
-          <button type="button" class="vc-btn vc-btn--join" id="vcJoinBtn">📹 Start / Join Video Call</button>
-          <button type="button" class="vc-btn vc-btn--ring" id="vcRingBtn">🔔 Ring Everyone (Notify All App Users)</button>
-          <a class="vc-btn vc-btn--wa" id="vcWaShareBtn" target="_blank" rel="noopener">💬 Share Call Link on WhatsApp</a>
+        <div class="vcr-lobby-actions">
+          <button type="button" class="vcr-btn vcr-btn--join" id="vcJoinBtn">📹 Start / Join Call Room</button>
+          <button type="button" class="vcr-btn vcr-btn--ring" id="vcRingBtn">🔔 Ring Everyone (Notify All Devices)</button>
+          <a class="vcr-btn vcr-btn--wa" id="vcWaShareBtn" target="_blank" rel="noopener">💬 Share Call Link on WhatsApp</a>
         </div>
 
-        <p class="vc-status" id="vcStatus" hidden></p>
-        <p class="vc-tip">
-          💡 First tap <strong>📹 Start / Join Video Call</strong> and press <strong>Allow</strong> for Camera &amp; Mic. Then tap <strong>🔔 Ring Everyone</strong> so family phones ring right away!
-        </p>
+        <p class="vcr-status" id="vcStatus" hidden></p>
+        <p class="vcr-tip">💡 Tap <strong>Start / Join Call Room</strong> and Allow Camera &amp; Mic. Then tap <strong>Ring Everyone</strong> to invite the whole family!</p>
       </section>
 
-      <!-- Built-in Native WebRTC Call Stage -->
-      <section class="vc-stage" id="vcStage" hidden>
-        <div class="vc-stage-bar">
-          <strong id="vcCountBadge">Waiting for family… (1 in call)</strong>
-          <div class="vc-stage-btns">
-            <button type="button" class="vc-chip-btn vc-chip-btn--ring" id="vcStageRingBtn">🔔 Ring All</button>
-            <a class="vc-chip-btn vc-chip-btn--wa" id="vcStageWaBtn" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <!-- Vibrant Modern Active Call Stage -->
+      <section class="vcr-stage" id="vcStage" hidden>
+        <div class="vcr-topbar">
+          <div class="vcr-topbar-left">
+            <span class="vcr-live-dot" aria-hidden="true"></span>
+            <strong id="vcCountBadge">Waiting for family… (1 in call)</strong>
+          </div>
+          <div class="vcr-topbar-btns">
+            <button type="button" class="vcr-pill-btn" id="vcSpotlightBtn">🌟 Spotlight</button>
+            <button type="button" class="vcr-pill-btn" id="vcChatToggleBtn">💬 Chat</button>
+            <button type="button" class="vcr-pill-btn vcr-pill-btn--ring" id="vcStageRingBtn">🔔 Ring All</button>
+            <a class="vcr-pill-btn vcr-pill-btn--wa" id="vcStageWaBtn" target="_blank" rel="noopener">WhatsApp</a>
           </div>
         </div>
 
-        <div class="vc-video-grid is-solo" id="vcVideoGrid"></div>
+        <div class="vcr-body">
+          <div class="vcr-video-grid is-solo" id="vcVideoGrid"></div>
 
-        <div class="vc-waiting-card" id="vcWaitingCard">
-          👋 You're live! Tap <strong>🔔 Ring All</strong> or share on <strong>💬 WhatsApp</strong> — as soon as another family member opens this page, you'll see &amp; hear each other immediately!
+          <!-- Collapsible In-Call Live Side Chat Drawer -->
+          <aside class="vcr-chat-drawer" id="vcChatDrawer" hidden aria-label="In-call chat">
+            <div class="vcr-chat-head">
+              <span>💬 Live Call Chat</span>
+              <button type="button" id="vcChatCloseBtn" style="background:none;border:none;color:#fff;font-size:1rem;cursor:pointer;">✕</button>
+            </div>
+            <div class="vcr-chat-msgs" id="vcChatMsgs"></div>
+            <form class="vcr-chat-form" id="vcChatForm">
+              <input type="text" id="vcChatInput" placeholder="Send a message…" maxlength="200" />
+              <button type="submit">Send</button>
+            </form>
+          </aside>
         </div>
 
-        <div class="vc-dock">
-          <button type="button" class="vc-dock-btn" id="vcMuteBtn">🎤 Mic On</button>
-          <button type="button" class="vc-dock-btn" id="vcCamBtn">📹 Cam On</button>
-          <button type="button" class="vc-dock-btn" id="vcFlipBtn">🔄 Flip</button>
-          <button type="button" class="vc-dock-btn vc-dock-btn--leave" id="vcLeaveBtn">📵 Leave</button>
+        <div class="vcr-waiting" id="vcWaitingCard">
+          👋 You're live in the Family Hangout! Tap <strong>🔔 Ring All</strong> or share on <strong>WhatsApp</strong> so family members join right away!
         </div>
 
-        <p class="vc-status" id="vcStageStatus" hidden></p>
+        <!-- Floating Emoji Reaction Picker Bar -->
+        <div class="vcr-reaction-bar" id="vcReactionBar" hidden>
+          <button type="button" class="vcr-react-btn" data-vc-emoji="❤️">❤️</button>
+          <button type="button" class="vcr-react-btn" data-vc-emoji="🎉">🎉</button>
+          <button type="button" class="vcr-react-btn" data-vc-emoji="👏">👏</button>
+          <button type="button" class="vcr-react-btn" data-vc-emoji="😂">😂</button>
+          <button type="button" class="vcr-react-btn" data-vc-emoji="🎂">🎂</button>
+          <button type="button" class="vcr-react-btn" data-vc-emoji="🙏">🙏</button>
+        </div>
+
+        <!-- Floating Glassmorphic Bottom Control Dock -->
+        <div class="vcr-dock">
+          <button type="button" class="vcr-dock-btn" id="vcMuteBtn">🎤 Mic On</button>
+          <button type="button" class="vcr-dock-btn" id="vcCamBtn">📹 Cam On</button>
+          <button type="button" class="vcr-dock-btn" id="vcFlipBtn">🔄 Flip</button>
+          <button type="button" class="vcr-dock-btn" id="vcGlowBtn">✨ Glow</button>
+          <button type="button" class="vcr-dock-btn" id="vcReactToggleBtn">🎉 React</button>
+          <button type="button" class="vcr-dock-btn" id="vcSpeakerBtn">🔊 Speaker</button>
+          <button type="button" class="vcr-dock-btn vcr-dock-btn--leave" id="vcLeaveBtn">📵 End</button>
+        </div>
+
+        <p class="vcr-status" id="vcStageStatus" hidden></p>
       </section>
+
+      <!-- Live Animated Floating Emoji Layer -->
+      <div class="vcr-emoji-layer" id="vcEmojiLayer" aria-hidden="true"></div>
     </main>
 
     <footer class="cf-footer">
