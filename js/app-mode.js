@@ -124,12 +124,16 @@
     `;
     document.body.appendChild(drawerWrap);
 
+    let prevBodyOverflow = "";
     const openDrawer = () => {
+      prevBodyOverflow = document.body.style.overflow || "";
+      document.body.style.overflow = "hidden";
       drawerWrap.hidden = false;
       requestAnimationFrame(() => drawerWrap.classList.add("is-open"));
     };
     const closeDrawer = () => {
       drawerWrap.classList.remove("is-open");
+      document.body.style.overflow = prevBodyOverflow;
       setTimeout(() => { drawerWrap.hidden = true; }, 220);
     };
     top.querySelector("#cfAppMenuBtn").addEventListener("click", openDrawer);
