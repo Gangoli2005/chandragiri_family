@@ -2318,6 +2318,58 @@ body.is-installed-app .rt-gallery-view {
   }
 }
 
+/* ==================== Real-Time Export Progress Modal (00:00 / 00:18 • 0% -> 100%) ==================== */
+.rt-export-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(7, 6, 12, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
+}
+.rt-export-modal[hidden] { display: none !important; }
+.rt-export-card {
+  width: min(360px, 100%);
+  padding: 24px 22px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #1b1528, #0e0b14);
+  border: 1.5px solid rgba(253, 230, 138, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  text-align: center;
+  color: #fff;
+}
+.rt-export-spinner {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  border: 3.5px solid rgba(253, 230, 138, 0.25);
+  border-top-color: #fde68a;
+  animation: cfSpinDisc 0.85s linear infinite;
+}
+.rt-export-card h3 { margin: 0 0 6px; font-size: 1.05rem; color: #fde68a; }
+.rt-export-time { margin: 0 0 4px; font-size: 0.92rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.rt-export-slide { display: block; font-size: 0.75rem; color: rgba(253, 230, 138, 0.85); margin-bottom: 14px; }
+.rt-export-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.rt-export-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d97706, #fde68a);
+  transition: width 0.12s linear;
+}
+.rt-export-note { margin: 12px 0 0; font-size: 0.7rem; color: rgba(255, 255, 255, 0.65); line-height: 1.4; }
+
 @media (min-width: 768px) {
   body.cf-reels-page .reels-feed {
     display: flex;

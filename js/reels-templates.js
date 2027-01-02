@@ -701,7 +701,7 @@
     ctx.restore();
   }
 
-  function renderFrameAt(elapsedSec) {
+  function renderFrameAt(elapsedSec, totalDurOverride) {
     const cv = $("rtCanvas");
     const tpl = state.activeTpl;
     if (!cv || !tpl) return;
@@ -709,9 +709,12 @@
     const cw = cv.width, ch = cv.height;
     const photos = activePhotos();
     const count = Math.max(1, photos.length || tpl.slots);
-    const perSlide = tpl.duration / count;
-    const idx = Math.floor((elapsedSec % tpl.duration) / perSlide);
-    const localT = (elapsedSec % tpl.duration) - idx * perSlide;
+    const totalDur = Math.max(0.5, Number(totalDurOverride) || Number(tpl.duration) || 15);
+    const safeElapsed = Math.max(0, elapsedSec);
+    const wrapped = totalDurOverride ? Math.min(totalDur - 0.001, safeElapsed) : (safeElapsed % totalDur);
+    const perSlide = totalDur / count;
+    const idx = Math.min(count - 1, Math.floor(wrapped / perSlide));
+    const localT = wrapped - idx * perSlide;
     const localP = Math.min(1, localT / perSlide);
     const transDur = Math.min(0.45, perSlide * 0.28);
 
@@ -721,28 +724,28 @@
     const nextImg = nextPhoto ? nextPhoto.img : null;
 
     ctx.clearRect(0, 0, cw, ch);
-    drawSlide(ctx, img, nextImg, tpl, cw, ch, localP, elapsedSec, curPhoto, nextPhoto);
+    drawSlide(ctx, img, nextImg, tpl, cw, ch, localP, safeElapsed, curPhoto, nextPhoto);
 
     // Smooth transitions at the end of each slide
-    if (nextImg && localT > perSlide - transDur) {
+    if (nextImg && localT > perSlide - transDur && (!totalDurOverride || idx < count - 1)) {
       const tp = (localT - (perSlide - transDur)) / transDur;
       if (tpl.transition === "white-flash") {
         ctx.fillStyle = `rgba(255,255,255,${Math.sin(tp * Math.PI) * 0.85})`;
         ctx.fillRect(0, 0, cw, ch);
       } else if (tpl.transition === "cross-dissolve") {
-        ctx.save(); ctx.globalAlpha = tp; drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec, nextPhoto, curPhoto); ctx.restore();
+        ctx.save(); ctx.globalAlpha = tp; drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, safeElapsed, nextPhoto, curPhoto); ctx.restore();
       } else if (tpl.transition === "push-left") {
-        ctx.save(); ctx.translate(cw * (1 - tp), 0); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec, nextPhoto, curPhoto); ctx.restore();
+        ctx.save(); ctx.translate(cw * (1 - tp), 0); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, safeElapsed, nextPhoto, curPhoto); ctx.restore();
       } else if (tpl.transition === "push-right") {
-        ctx.save(); ctx.translate(-cw * (1 - tp), 0); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec, nextPhoto, curPhoto); ctx.restore();
+        ctx.save(); ctx.translate(-cw * (1 - tp), 0); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, safeElapsed, nextPhoto, curPhoto); ctx.restore();
       } else if (tpl.transition === "push-up") {
-        ctx.save(); ctx.translate(0, ch * (1 - tp)); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec, nextPhoto, curPhoto); ctx.restore();
+        ctx.save(); ctx.translate(0, ch * (1 - tp)); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, safeElapsed, nextPhoto, curPhoto); ctx.restore();
       } else if (tpl.transition === "push-down") {
-        ctx.save(); ctx.translate(0, -ch * (1 - tp)); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, elapsedSec, nextPhoto, curPhoto); ctx.restore();
+        ctx.save(); ctx.translate(0, -ch * (1 - tp)); drawSlide(ctx, nextImg, img, tpl, cw, ch, 0, safeElapsed, nextPhoto, curPhoto); ctx.restore();
       }
     }
 
-    drawParticles(ctx, tpl.particle, cw, ch, elapsedSec);
+    drawParticles(ctx, tpl.particle, cw, ch, safeElapsed);
   }
 
   /* ==================== Photo Framing Popover (Pan X / Pan Y / Zoom / Fit Full Photo) ==================== */
@@ -800,9 +803,135 @@
     }
   }
 
-  /* ==================== Audio Playback & Video Export ==================== */
+  /* ==================== Audio Playback & Full-Length Video Export ==================== */
+  function fmtMMSS(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function computeTemplateTotalDurationMs(tpl, activeCount) {
+    const count = Math.max(1, Number(activeCount) || 1);
+    const slotCount = Math.max(1, Number(tpl && tpl.slots) || count);
+    const tplSec = Math.max(5, Number(tpl && tpl.duration) || 18);
+    // Exact per-slot share summed across all active slots (e.g., 6 slots * 3000ms = 18000ms)
+    const perSlotMs = Math.round((tplSec * 1000) / slotCount);
+    const slotSumMs = count * perSlotMs;
+    const trimWindowMs =
+      state.customAudioUrl && Number(state.trimEnd) > Number(state.trimStart) + 0.5
+        ? Math.round((Number(state.trimEnd) - Number(state.trimStart)) * 1000)
+        : 0;
+    const totalDurationMs = trimWindowMs >= 3000 ? trimWindowMs : Math.max(3000, slotSumMs);
+    return { totalDurationMs, perSlotMs, slotSumMs, trimWindowMs };
+  }
+
+  async function fixWebmDuration(blob, durationMs) {
+    try {
+      const buf = await blob.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const view = new DataView(buf);
+      const readId = (pos) => {
+        if (pos >= bytes.length) return null;
+        const b = bytes[pos];
+        let len = 1, mask = 0x80;
+        while (len <= 4 && !(b & mask)) { mask >>= 1; len++; }
+        if (len > 4 || pos + len > bytes.length) return null;
+        let id = 0;
+        for (let i = 0; i < len; i++) id = (id << 8) | bytes[pos + i];
+        return { id, len };
+      };
+      const readSize = (pos) => {
+        if (pos >= bytes.length) return null;
+        const b = bytes[pos];
+        let len = 1, mask = 0x80;
+        while (len <= 8 && !(b & mask)) { mask >>= 1; len++; }
+        if (len > 8 || pos + len > bytes.length) return null;
+        let val = b & (mask - 1);
+        let allOnes = val === mask - 1;
+        for (let i = 1; i < len; i++) {
+          val = val * 256 + bytes[pos + i];
+          if (bytes[pos + i] !== 0xff) allOnes = false;
+        }
+        return { val: allOnes ? -1 : val, len };
+      };
+      let off = 0;
+      const limit = Math.min(bytes.length, 65536);
+      while (off < limit) {
+        const el = readId(off);
+        if (!el) break;
+        const sz = readSize(off + el.len);
+        if (!sz) break;
+        const dataStart = off + el.len + sz.len;
+        if (el.id === 0x18538067) { off = dataStart; continue; } // Segment
+        if (el.id === 0x1549a966) { // Info
+          const infoEnd = sz.val < 0 ? limit : Math.min(bytes.length, dataStart + sz.val);
+          let p = dataStart, timecodeScale = 1000000, durOffset = -1, durLen = 0;
+          while (p < infoEnd) {
+            const sub = readId(p);
+            if (!sub) break;
+            const subSz = readSize(p + sub.len);
+            if (!subSz || subSz.val < 0) break;
+            const subStart = p + sub.len + subSz.len;
+            if (sub.id === 0x2ad7b1) {
+              let ts = 0;
+              for (let i = 0; i < subSz.val; i++) ts = ts * 256 + bytes[subStart + i];
+              if (ts > 0) timecodeScale = ts;
+            } else if (sub.id === 0x4489) {
+              durOffset = subStart; durLen = subSz.val;
+            }
+            p = subStart + subSz.val;
+          }
+          const scaledDur = (durationMs * 1000000) / timecodeScale;
+          if (durOffset >= 0 && (durLen === 4 || durLen === 8)) {
+            if (durLen === 8) view.setFloat64(durOffset, scaledDur, false);
+            else view.setFloat32(durOffset, scaledDur, false);
+            return new Blob([buf], { type: blob.type });
+          }
+          if (durOffset < 0 && sz.val >= 0 && sz.val < 120 && sz.len === 1 && sz.val + 11 < 127) {
+            const durBytes = new Uint8Array(11);
+            durBytes[0] = 0x44; durBytes[1] = 0x89; durBytes[2] = 0x88;
+            new DataView(durBytes.buffer).setFloat64(3, scaledDur, false);
+            const out = new Uint8Array(bytes.length + 11);
+            out.set(bytes.subarray(0, off + el.len), 0);
+            out[off + el.len] = 0x80 | (sz.val + 11);
+            out.set(bytes.subarray(dataStart, infoEnd), dataStart);
+            out.set(durBytes, infoEnd);
+            out.set(bytes.subarray(infoEnd), infoEnd + 11);
+            return new Blob([out], { type: blob.type });
+          }
+          break;
+        }
+        if (sz.val < 0) break;
+        off = dataStart + sz.val;
+      }
+    } catch {}
+    return blob;
+  }
+
+  function showRtExportProgress(elapsedMs, totalDurationMs, slideIdx, slideCount, note) {
+    const modal = $("rtExportProgressModal");
+    if (modal) modal.hidden = false;
+    const clampedMs = Math.max(0, Math.min(totalDurationMs, elapsedMs));
+    const pct = Math.min(100, Math.round((clampedMs / Math.max(1, totalDurationMs)) * 100));
+    const timeTxt = `Exporting Video: ${fmtMMSS(clampedMs)} / ${fmtMMSS(totalDurationMs)} (${pct}%)`;
+    if ($("rtExportTimeLbl")) $("rtExportTimeLbl").textContent = timeTxt;
+    if ($("rtExportSlideLbl")) $("rtExportSlideLbl").textContent = note || `Rendering Photo ${slideIdx} of ${slideCount}…`;
+    if ($("rtExportFill")) $("rtExportFill").style.width = `${pct}%`;
+    const st = $("rtStatus");
+    if (st) { st.textContent = `⏳ ${timeTxt}`; st.hidden = false; }
+  }
+
+  function hideRtExportProgress() {
+    const modal = $("rtExportProgressModal");
+    if (modal) modal.hidden = true;
+  }
+
   function stopAudio() {
-    if (state.audioEl) { try { state.audioEl.pause(); } catch {} state.audioEl = null; }
+    if (state.audioEl) {
+      try { state.audioEl.ontimeupdate = null; state.audioEl.onended = null; state.audioEl.pause(); } catch {}
+      state.audioEl = null;
+    }
     if (state.synthTimer) { clearInterval(state.synthTimer); state.synthTimer = null; }
   }
 
@@ -828,11 +957,15 @@
       const tEnd = Number(state.trimEnd) || 0;
       el.currentTime = tStart;
       el.loop = !(tEnd > tStart);
+      const loopBack = () => {
+        if (state.audioEl !== el) return;
+        try { el.currentTime = tStart; el.play().catch(() => {}); } catch {}
+      };
       if (tEnd > tStart) {
-        el.ontimeupdate = () => {
-          if (el.currentTime >= tEnd) { el.currentTime = tStart; el.play().catch(() => {}); }
-        };
+        el.ontimeupdate = () => { if (el.currentTime >= tEnd) loopBack(); };
       }
+      // Never let a short song ending stop export — always loop smoothly until master clock finishes
+      el.onended = loopBack;
       try {
         const src = state.audioCtx.createMediaElementSource(el);
         const g = state.audioCtx.createGain();
@@ -840,7 +973,7 @@
         src.connect(g);
         g.connect(state.audioCtx.destination);
         if (forExport && state.audioDest) g.connect(state.audioDest);
-        el.play().catch(() => {});
+        await el.play().catch(() => {});
         state.audioEl = el;
         return forExport && state.audioDest ? state.audioDest.stream.getAudioTracks()[0] : null;
       } catch {}
@@ -896,47 +1029,140 @@
   async function renderAndExportBlob() {
     const tpl = state.activeTpl;
     const cv = $("rtCanvas");
-    const status = $("rtStatus");
     if (!tpl || !cv) throw new Error("No template selected");
-    if (!activePhotos().length) throw new Error(`Please add at least 1 photo (recommended ${tpl.slots})!`);
+    const filled = activePhotos();
+    if (!filled.length) throw new Error(`Please add at least 1 photo (recommended ${tpl.slots})!`);
     stopPreview();
 
+    const { totalDurationMs, perSlotMs, slotSumMs, trimWindowMs } = computeTemplateTotalDurationMs(tpl, filled.length);
+    const totalSec = totalDurationMs / 1000;
+    console.info("[ReelsTemplate Export] Starting", {
+      templateId: tpl.id,
+      activeSlides: filled.length,
+      perSlotMs,
+      slotSumMs,
+      trimWindowMs,
+      totalDurationMs,
+    });
+
+    showRtExportProgress(0, totalDurationMs, 1, filled.length, "Starting audio & recorder…");
     const audioTrack = await startAudio(true);
+
+    // Draw frame 0 BEFORE starting captureStream so the first frame is crisp and never black
+    renderFrameAt(0, totalSec);
     const stream = cv.captureStream(30);
-    const tracks = [...stream.getVideoTracks()];
+    const videoTrack = stream.getVideoTracks()[0] || null;
+    const tracks = videoTrack ? [videoTrack] : [];
     if (audioTrack) tracks.push(audioTrack);
     const combined = new MediaStream(tracks);
-    const mime = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
-      .find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
+
+    // Prefer reliable WebM codecs on Chrome/Android (patched with exact EBML Duration header); MP4 fallback for Safari
+    const mime = [
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+      "video/mp4;codecs=avc1,mp4a.40.2",
+      "video/mp4",
+    ].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
 
     return new Promise((resolve, reject) => {
       const chunks = [];
       let rec;
+      let stopped = false;
+      let rafId = 0;
+      let heartbeatId = 0;
       try {
-        rec = mime ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 4_500_000 }) : new MediaRecorder(combined);
-      } catch (err) { stopAudio(); return reject(err); }
-      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
-      rec.onerror = (ev) => { stopAudio(); reject(ev.error || new Error("Export error")); };
-      rec.onstop = () => {
+        rec = mime
+          ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 4_500_000, audioBitsPerSecond: 128_000 })
+          : new MediaRecorder(combined);
+      } catch (err) {
         stopAudio();
-        const usedMime = rec.mimeType || mime || "video/webm";
-        resolve({ blob: new Blob(chunks, { type: usedMime }), mime: usedMime });
+        hideRtExportProgress();
+        return reject(err);
+      }
+
+      const cleanupTimers = () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        if (heartbeatId) { clearInterval(heartbeatId); heartbeatId = 0; }
       };
-      rec.start(200);
-      const t0 = performance.now();
-      const total = tpl.duration;
-      const tick = setInterval(() => {
-        const elapsed = (performance.now() - t0) / 1000;
-        renderFrameAt(Math.min(total, elapsed));
-        if (status) {
-          status.textContent = `⏳ Creating Reel… ${Math.min(100, Math.round((elapsed / total) * 100))}%`;
-          status.hidden = false;
+
+      rec.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+      rec.onerror = (ev) => {
+        stopped = true;
+        cleanupTimers();
+        stopAudio();
+        hideRtExportProgress();
+        reject(ev.error || new Error("Export error"));
+      };
+      rec.onstop = async () => {
+        cleanupTimers();
+        stopAudio();
+        try {
+          const usedMime = rec.mimeType || mime || "video/webm";
+          const rawBlob = new Blob(chunks, { type: usedMime });
+          const finalBlob = usedMime.includes("webm") ? await fixWebmDuration(rawBlob, totalDurationMs) : rawBlob;
+          showRtExportProgress(totalDurationMs, totalDurationMs, filled.length, filled.length, "✅ Finalizing full video…");
+          console.info("[ReelsTemplate Export] Done", {
+            totalDurationMs,
+            bytes: finalBlob.size,
+            mime: usedMime,
+          });
+          setTimeout(hideRtExportProgress, 450);
+          resolve({ blob: finalBlob, mime: usedMime, durationMs: totalDurationMs });
+        } catch (err) {
+          hideRtExportProgress();
+          reject(err);
         }
-        if (elapsed >= total) {
-          clearInterval(tick);
-          setTimeout(() => { try { if (rec.state !== "inactive") rec.stop(); } catch {} }, 120);
+      };
+
+      // Reset playback clock to 0 at the EXACT moment mediaRecorder.start(100) begins
+      let elapsedMs = 0;
+      rec.start(100);
+      const exportStartTime = performance.now();
+
+      const stopCleanly = () => {
+        if (stopped) return;
+        stopped = true;
+        cleanupTimers();
+        renderFrameAt(totalSec, totalSec);
+        if (videoTrack && typeof videoTrack.requestFrame === "function") {
+          try { videoTrack.requestFrame(); } catch {}
         }
-      }, 33);
+        showRtExportProgress(totalDurationMs, totalDurationMs, filled.length, filled.length, "Finalizing & saving file…");
+        try { if (rec.state === "recording") rec.requestData(); } catch {}
+        setTimeout(() => {
+          try { if (rec.state !== "inactive") rec.stop(); } catch {}
+        }, 180);
+      };
+
+      const stepExport = () => {
+        if (stopped) return;
+        elapsedMs = Math.max(0, performance.now() - exportStartTime);
+        const clampedMs = Math.min(totalDurationMs, elapsedMs);
+        renderFrameAt(clampedMs / 1000, totalSec);
+        if (videoTrack && typeof videoTrack.requestFrame === "function") {
+          try { videoTrack.requestFrame(); } catch {}
+        }
+        const slideIdx = Math.min(filled.length, Math.floor((clampedMs / Math.max(1, totalDurationMs)) * filled.length) + 1);
+        showRtExportProgress(clampedMs, totalDurationMs, slideIdx, filled.length);
+
+        if (elapsedMs >= totalDurationMs) {
+          stopCleanly();
+          return;
+        }
+        rafId = requestAnimationFrame(stepExport);
+      };
+
+      // Heartbeat keeps export ticking reliably even if rAF slows momentarily on mobile
+      heartbeatId = setInterval(() => {
+        if (stopped) return;
+        const nowElapsed = performance.now() - exportStartTime;
+        if (nowElapsed >= totalDurationMs) stopCleanly();
+      }, 150);
+
+      rafId = requestAnimationFrame(stepExport);
     });
   }
 
@@ -1259,13 +1485,14 @@
       const dl = $("rtDownloadBtn"), po = $("rtPostBtn"), st = $("rtStatus");
       dl.disabled = true; po.disabled = true;
       try {
-        const { blob, mime } = await renderAndExportBlob();
+        const { blob, mime, durationMs } = await renderAndExportBlob();
         const ext = mime.includes("mp4") ? "mp4" : "webm";
+        const secs = Math.round((durationMs || state.activeTpl.duration * 1000) / 1000);
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `Chandragiri_${state.activeTpl.id}.${ext}`;
+        a.download = `Chandragiri_${state.activeTpl.id}_${secs}s.${ext}`;
         document.body.appendChild(a); a.click(); a.remove();
-        st.textContent = "✅ Downloaded HD Reel!"; st.hidden = false;
+        st.textContent = `✅ Downloaded Full ${fmtMMSS(secs * 1000)} Reel!`; st.hidden = false;
       } catch (err) {
         st.textContent = `⚠️ ${err.message || "Export failed"}`; st.hidden = false;
       } finally {
@@ -1276,7 +1503,8 @@
       const dl = $("rtDownloadBtn"), po = $("rtPostBtn"), st = $("rtStatus");
       dl.disabled = true; po.disabled = true;
       try {
-        const { blob, mime } = await renderAndExportBlob();
+        const { blob, mime, durationMs } = await renderAndExportBlob();
+        const secs = Math.max(1, Math.round((durationMs || state.activeTpl.duration * 1000) / 1000));
         if (typeof state.onPostReel === "function") {
           const creator = localStorage.getItem("cf_caller_name") || "Family Member";
           const caption = ($("rtCaptionInput").value || "").trim() || `${state.activeTpl.emoji} ${state.activeTpl.name} Reel!`;
@@ -1285,7 +1513,7 @@
             mime,
             creatorName: creator,
             caption,
-            durationSec: state.activeTpl.duration,
+            durationSec: secs,
             filterName: state.activeTpl.name,
             speed: 1,
             sound: { name: state.activeTpl.name, musicTrackId: state.trackId, artist: creator },

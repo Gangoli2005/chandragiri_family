@@ -108,6 +108,20 @@
       </div>
     </section>
 
+    <!-- Real-Time Full-Length Video Export Progress Modal -->
+    <div class="rt-export-modal" id="rtExportProgressModal" hidden role="status" aria-live="polite" aria-label="Exporting Video Progress">
+      <div class="rt-export-card">
+        <div class="rt-export-spinner" aria-hidden="true"></div>
+        <h3 id="rtExportTitle">🎬 Exporting Full Reel…</h3>
+        <p class="rt-export-time" id="rtExportTimeLbl">Exporting Video: 00:00 / 00:18 (0%)</p>
+        <small class="rt-export-slide" id="rtExportSlideLbl">Preparing timeline…</small>
+        <div class="rt-export-track">
+          <div class="rt-export-fill" id="rtExportFill"></div>
+        </div>
+        <p class="rt-export-note">Please keep this screen open until 100% so every photo exports cleanly.</p>
+      </div>
+    </div>
+
     <!-- Adjust Photo Framing / Crop Position Popover (Pan X / Pan Y / Zoom / Fit Full Photo) -->
     <div class="rt-frame-modal" id="rtFrameModal" hidden role="dialog" aria-modal="true" aria-label="Adjust Photo Framing">
       <div class="rt-frame-backdrop" id="rtFrameBackdrop"></div>

@@ -1459,13 +1459,10 @@
         if (frameIdx % 4 === 0 || frameIdx === totalFrames - 1) {
           const slideNum = activeSeg ? activeSeg.index + 1 : 1;
           const pct = Math.min(92, Math.round(((frameIdx + 1) / totalFrames) * 92));
-          const itemLabel = allPhotos
-            ? "Photo"
-            : activeSeg && activeSeg.item && activeSeg.item.kind === "video"
-            ? "Clip"
-            : "Photo";
+          const mmssCur = `${String(Math.floor(currentTime / 60)).padStart(2, "0")}:${String(Math.floor(currentTime % 60)).padStart(2, "0")}`;
+          const mmssTot = `${String(Math.floor(totalDurationSeconds / 60)).padStart(2, "0")}:${String(Math.floor(totalDurationSeconds % 60)).padStart(2, "0")}`;
           $("vsProgressFill").style.width = `${pct}%`;
-          $("vsProgressLabel").textContent = `Saving MP4 ${itemLabel} ${slideNum} of ${timelineSegments.length} (${fmtTime(currentTime)} / ${fmtTime(totalDurationSeconds)})... ${pct}%`;
+          $("vsProgressLabel").textContent = `Exporting Video: ${mmssCur} / ${mmssTot} (${pct}%) — Slide ${slideNum}/${timelineSegments.length}`;
           state.playhead = currentTime;
           $("vsScrubber").max = String(totalDurationSeconds);
           $("vsScrubber").value = String(currentTime);
@@ -1571,6 +1568,13 @@
       alert("Could not determine total video length. Please try adding your photos again.");
       return;
     }
+    const totalDurationMs = Math.round(totalDurationSeconds * 1000);
+    console.info("[VideoMaker Export] Starting", {
+      itemCount: timelineSegments.length,
+      totalDurationSeconds,
+      totalDurationMs,
+      segmentDurations: timelineSegments.map((s) => Number(s.duration.toFixed(2))),
+    });
 
     const fps = 30;
     const totalFrames = Math.max(1, Math.ceil(totalDurationSeconds * fps));
@@ -1618,7 +1622,7 @@
         bitrate,
       });
 
-      // ENGINE 2 (Fallback for browsers without WebCodecs): MediaRecorder WebM + EBML Duration patch!
+      // ENGINE 2 (Fallback for browsers without WebCodecs): Deterministic Wall-Clock Synced MediaRecorder + EBML Duration patch!
       if (!result && !state.exportCancelled) {
         drawFrame(ectx, W, H, 0, timelineSegments);
         const canvasStream = exportCanvas.captureStream(fps);
@@ -1645,57 +1649,81 @@
           recorder.onstop = () => resolve();
         });
 
-        recorder.start(250);
-        let currentFrame = 0;
+        const fmtClock = (ms) => {
+          const s = Math.max(0, Math.floor(ms / 1000));
+          return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+        };
+
+        // Reset clock strictly to 0 at the exact moment recorder.start(100) begins
+        let elapsedMs = 0;
         let exportStopped = false;
-        let tickBusy = false;
-        let intervalId = 0;
+        let rafId = 0;
+        let heartbeatId = 0;
+        recorder.start(100);
+        const exportStartTime = performance.now();
 
         const finishRecording = () => {
           if (exportStopped) return;
           exportStopped = true;
-          clearInterval(intervalId);
-          try { if (recorder.state === "recording") recorder.requestData(); } catch {}
-          setTimeout(() => { try { if (recorder.state !== "inactive") recorder.stop(); } catch {} }, 250);
-        };
-
-        const advanceOneFrame = () => {
-          if (exportStopped || tickBusy) return;
-          if (state.exportCancelled) { finishRecording(); return; }
-          tickBusy = true;
-          try {
-            const currentTime = Math.min(totalDurationSeconds, currentFrame / fps);
-            const activeSeg =
-              timelineSegments.find((s) => currentTime >= s.start && currentTime < s.end) ||
-              timelineSegments[timelineSegments.length - 1];
-            const slideNum = activeSeg ? activeSeg.index + 1 : 1;
-            const pct = Math.min(100, Math.round((currentTime / totalDurationSeconds) * 100));
-            $("vsProgressFill").style.width = `${pct}%`;
-            $("vsProgressLabel").textContent = `Saving Photo ${slideNum} of ${timelineSegments.length} (${fmtTime(currentTime)} / ${fmtTime(totalDurationSeconds)})...`;
-            drawFrame(ectx, W, H, currentTime, timelineSegments);
-            if (canvasTrack && typeof canvasTrack.requestFrame === "function") {
-              try { canvasTrack.requestFrame(); } catch {}
-            }
-            if (pvCtx && pvCanvas) pvCtx.drawImage(exportCanvas, 0, 0, pvCanvas.width, pvCanvas.height);
-            currentFrame += 1;
-            if (currentFrame >= totalFrames) finishRecording();
-          } finally {
-            tickBusy = false;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          if (heartbeatId) { clearInterval(heartbeatId); heartbeatId = 0; }
+          drawFrame(ectx, W, H, totalDurationSeconds, timelineSegments);
+          if (canvasTrack && typeof canvasTrack.requestFrame === "function") {
+            try { canvasTrack.requestFrame(); } catch {}
           }
+          try { if (recorder.state === "recording") recorder.requestData(); } catch {}
+          setTimeout(() => { try { if (recorder.state !== "inactive") recorder.stop(); } catch {} }, 220);
         };
 
-        intervalId = setInterval(advanceOneFrame, Math.round(1000 / fps));
-        requestAnimationFrame(advanceOneFrame);
+        const stepWallClock = () => {
+          if (exportStopped) return;
+          if (state.exportCancelled) { finishRecording(); return; }
+          elapsedMs = Math.max(0, performance.now() - exportStartTime);
+          const clampedMs = Math.min(totalDurationMs, elapsedMs);
+          const currentTime = clampedMs / 1000;
+          const activeSeg =
+            timelineSegments.find((s) => currentTime >= s.start && currentTime < s.end) ||
+            timelineSegments[timelineSegments.length - 1];
+          const slideNum = activeSeg ? activeSeg.index + 1 : 1;
+          const pct = Math.min(100, Math.round((clampedMs / Math.max(1, totalDurationMs)) * 100));
+          $("vsProgressFill").style.width = `${pct}%`;
+          $("vsProgressLabel").textContent = `Exporting Video: ${fmtClock(clampedMs)} / ${fmtClock(totalDurationMs)} (${pct}%) — Slide ${slideNum}/${timelineSegments.length}`;
+          state.playhead = currentTime;
+          $("vsScrubber").max = String(totalDurationSeconds);
+          $("vsScrubber").value = String(currentTime);
+          $("vsTimeCur").textContent = fmtTime(currentTime);
+          $("vsTimeTot").textContent = fmtTime(totalDurationSeconds);
+
+          drawFrame(ectx, W, H, currentTime, timelineSegments);
+          if (canvasTrack && typeof canvasTrack.requestFrame === "function") {
+            try { canvasTrack.requestFrame(); } catch {}
+          }
+          if (pvCtx && pvCanvas) pvCtx.drawImage(exportCanvas, 0, 0, pvCanvas.width, pvCanvas.height);
+
+          if (elapsedMs >= totalDurationMs) {
+            finishRecording();
+            return;
+          }
+          rafId = requestAnimationFrame(stepWallClock);
+        };
+
+        heartbeatId = setInterval(() => {
+          if (exportStopped) return;
+          if (performance.now() - exportStartTime >= totalDurationMs) finishRecording();
+        }, 150);
+
+        rafId = requestAnimationFrame(stepWallClock);
         await donePromise;
-        clearInterval(intervalId);
+        if (rafId) cancelAnimationFrame(rafId);
+        if (heartbeatId) clearInterval(heartbeatId);
         if (audioSeg && audioSeg.src) { try { audioSeg.src.stop(); } catch {} }
 
         if (!state.exportCancelled && recordedChunks.length) {
           const finalMime = recorder.mimeType || mime || "video/webm";
           const rawBlob = new Blob(recordedChunks, { type: finalMime });
           const isWebm = finalMime.includes("webm");
-          const fixedBlob = isWebm ? await fixWebmDuration(rawBlob, totalDurationSeconds * 1000) : rawBlob;
-          result = { blob: fixedBlob, ext: isWebm ? "webm" : "mp4", engine: "mediarecorder-fixed" };
+          const fixedBlob = isWebm ? await fixWebmDuration(rawBlob, totalDurationMs) : rawBlob;
+          result = { blob: fixedBlob, ext: isWebm ? "webm" : "mp4", engine: "mediarecorder-wallclock-fixed" };
         }
       }
     } finally {
