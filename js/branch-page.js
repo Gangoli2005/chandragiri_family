@@ -18,7 +18,7 @@
       titleTe: "కల్యాణి - శీను కుటుంబం",
       short: "Kalyani & Seenu",
       desc: "Love, joy, and cherished memories together",
-      cover: "assets/cover-kalyani-seenu.jpg",
+      cover: "/assets/cover-kalyani-seenu.jpg",
       coupleIds: ["person-kalyani", "person-seenu"],
     },
     {
@@ -29,7 +29,7 @@
       titleTe: "రాధమ్మ - బాలాజీ కుటుంబం",
       short: "Radha & Balaji",
       desc: "Happy moments, laughter, and family bonds",
-      cover: "assets/cover-radha-balaji.jpg",
+      cover: "/assets/cover-radha-balaji.jpg",
       coupleIds: ["bday-0-Radhamma", "bday-6-Balaji"],
     },
     {
@@ -40,7 +40,7 @@
       titleTe: "కనక - సుబ్రహ్మణ్యం కుటుంబం",
       short: "Kanaka & Subramanyam",
       desc: "Tradition, blessings, and heartfelt memories",
-      cover: "assets/cover-kanaka-subramanyam.jpg",
+      cover: "/assets/cover-kanaka-subramanyam.jpg",
       coupleIds: ["person-kanaka", "person-subramanyam"],
     },
     {
@@ -51,7 +51,7 @@
       titleTe: "వెంకటేష్ - కళావతి కుటుంబం",
       short: "Venkatesh & Kalavathi",
       desc: "Warmth, happiness, and timeless memories",
-      cover: "assets/cover-venky-kalavathi.jpg",
+      cover: "/assets/cover-venky-kalavathi.jpg",
       coupleIds: ["bday-9-Venkatesh", "bday-14-Kalavathi"],
     },
     {
@@ -62,7 +62,7 @@
       titleTe: "నందిని - ఆనంద్ కుటుంబం",
       short: "Nandhini & Anandh",
       desc: "Every smile is a priceless memory",
-      cover: "assets/cover-nandini-anandh.jpg",
+      cover: "/assets/cover-nandini-anandh.jpg",
       coupleIds: ["person-nandhini", "person-anandh"],
     },
     {
@@ -73,7 +73,7 @@
       titleTe: "కుమారి - అశోక్ కుటుంబం",
       short: "Kumari & Ashok",
       desc: "Celebrations, journeys, and unforgettable days",
-      cover: "assets/cover-kumari-ashok.jpg",
+      cover: "/assets/cover-kumari-ashok.jpg",
       coupleIds: ["bday-7-Kumari", "bday-15-Ashok"],
     },
     {
@@ -84,7 +84,7 @@
       titleTe: "పెద్దల ఆశీస్సులు — మూల స్తంభాలు",
       short: "🙏 Elders",
       desc: "Our roots, blessings, and timeless family legacy",
-      cover: "assets/family-founders.jpg",
+      cover: "/assets/family-founders.jpg",
       coupleIds: ["elder-manikyam", "elder-gunasundaramma", "elder-gowramma"],
     },
   ];
@@ -131,11 +131,30 @@
     return "kalyani-seenu";
   }
 
-  function getPortrait(memberId) {
-    if (window.CF_MEMBER_PHOTOS && typeof window.CF_MEMBER_PHOTOS.get === "function") {
-      return window.CF_MEMBER_PHOTOS.get(memberId) || "";
+  function initialsOf(name) {
+    const parts = String(name || "C").trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return (parts[0] || "C").slice(0, 2).toUpperCase();
+  }
+
+  function getPortrait(memberId, nameEn = "") {
+    const mp = window.CF_MEMBER_PHOTOS;
+    if (!mp) return "";
+    if (typeof mp.resolveMemberPhoto === "function") {
+      return mp.resolveMemberPhoto(memberId, nameEn) || "";
+    }
+    if (typeof mp.getPhoto === "function") {
+      return mp.getPhoto(memberId, "") || "";
     }
     return "";
+  }
+
+  function renderAvatarInner(pic, name) {
+    const init = esc(initialsOf(name));
+    if (!pic) {
+      return `<span class="br-av-fallback">${init}</span>`;
+    }
+    return `<img src="${esc(pic)}" alt="${esc(name)}" loading="lazy" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='grid';" /><span class="br-av-fallback" style="display:none;">${init}</span>`;
   }
 
   function findBirthday(member) {
@@ -194,25 +213,26 @@
     $("brHeroAvatars").innerHTML = branch.coupleIds
       .map((id) => {
         const m = members.find((x) => x.id === id);
-        const pic = getPortrait(id);
-        const init = m ? m.nameEn.charAt(0).toUpperCase() : "C";
-        return `<div class="br-av-ring">${pic ? `<img src="${esc(pic)}" alt="${esc(m ? m.nameEn : "")}" />` : esc(init)}</div>`;
+        const name = m ? m.nameEn : "Chandragiri";
+        const pic = getPortrait(id, name);
+        return `<div class="br-av-ring" title="${esc(name)}">${renderAvatarInner(pic, name)}</div>`;
       })
       .join("");
 
     const anniv = branch.num ? findAnniversary(branch) : "";
     $("brMembersGrid").innerHTML = members
       .map((m) => {
-        const pic = getPortrait(m.id);
+        const pic = getPortrait(m.id, m.nameEn);
         const bday = findBirthday(m);
         const badge = bday ? `🎂 ${bday}` : anniv && (m.role === "Mother" || m.role === "Father") ? `💍 ${anniv}` : "";
         return `
           <article class="br-mem-card" data-open-member="${esc(m.id)}">
-            <div class="br-mem-pic">${pic ? `<img src="${esc(pic)}" alt="${esc(m.nameEn)}" loading="lazy" />` : esc(m.nameEn.charAt(0).toUpperCase())}</div>
+            <div class="br-mem-pic">${renderAvatarInner(pic, m.nameEn)}</div>
             <span class="br-mem-role">${esc(m.role)}</span>
             <strong>${esc(m.nameEn)}</strong>
             <span class="br-mem-te">${esc(m.nameTe)}</span>
             ${badge ? `<span class="br-mem-date">${badge}</span>` : ""}
+            <button type="button" class="br-mem-up-btn" data-update-photo="${esc(m.id)}" data-update-name="${esc(m.nameEn)}">📷 Update Photo</button>
           </article>`;
       })
       .join("");
@@ -234,7 +254,7 @@
     add(branch.cover, `${branch.titleEn} — Group Portrait`);
     // 2. Member Portraits
     members.forEach((m) => {
-      const p = getPortrait(m.id);
+      const p = getPortrait(m.id, m.nameEn);
       if (p) add(p, `${m.nameEn} (${m.nameTe})`);
     });
     // 3. Matching Cloud Uploads (cf_gallery_uploads_v1)
@@ -270,22 +290,29 @@
       .join("");
   }
 
+  let activeModalMember = null;
   function openMemberModal(memberId) {
     const branch = getCurrentBranch();
     const m = getBranchMembers(branch).find((x) => x.id === memberId);
     if (!m) return;
+    activeModalMember = m;
     const isApp = document.documentElement.classList.contains("is-installed-app");
     const q = isApp ? "?mode=app" : "";
-    const pic = getPortrait(m.id);
+    const pic = getPortrait(m.id, m.nameEn);
     const img = $("brMpImg");
     const init = $("brMpInitials");
+    img.onerror = () => {
+      img.hidden = true;
+      init.textContent = initialsOf(m.nameEn);
+      init.hidden = false;
+    };
     if (pic) {
       img.src = pic;
       img.hidden = false;
       init.hidden = true;
     } else {
       img.hidden = true;
-      init.textContent = m.nameEn.charAt(0).toUpperCase();
+      init.textContent = initialsOf(m.nameEn);
       init.hidden = false;
     }
     $("brMpNameEn").textContent = m.nameEn;
@@ -403,18 +430,40 @@
     renderHeroAndMembers();
     renderGallery();
     pullBranchCloudData();
-    window.addEventListener("cf:portraits-updated", () => {
+    const refreshPortraits = () => {
       renderHeroAndMembers();
       renderGallery();
-    });
+      if (activeModalMember && !$("brMemberModal").hidden) {
+        openMemberModal(activeModalMember.id);
+      }
+    };
+    window.addEventListener("cf:portraits-updated", refreshPortraits);
+    if (window.CF_MEMBER_PHOTOS && typeof window.CF_MEMBER_PHOTOS.onChange === "function") {
+      window.CF_MEMBER_PHOTOS.onChange(refreshPortraits);
+    }
 
     $("brSwitcher")?.addEventListener("click", (e) => {
       const b = e.target.closest("[data-switch-branch]");
       if (b) switchBranch(b.dataset.switchBranch);
     });
     $("brMembersGrid")?.addEventListener("click", (e) => {
+      const upBtn = e.target.closest("[data-update-photo]");
+      if (upBtn) {
+        e.stopPropagation();
+        if (window.CF_MEMBER_PHOTOS && typeof window.CF_MEMBER_PHOTOS.openPhotoUploader === "function") {
+          window.CF_MEMBER_PHOTOS.openPhotoUploader(upBtn.dataset.updatePhoto, upBtn.dataset.updateName, { allowDirect: true });
+        } else {
+          alert("⏳ Portrait uploader is still loading — please try again in a moment.");
+        }
+        return;
+      }
       const c = e.target.closest("[data-open-member]");
       if (c) openMemberModal(c.dataset.openMember);
+    });
+    $("brMpPhotoBtn")?.addEventListener("click", () => {
+      if (activeModalMember && window.CF_MEMBER_PHOTOS && typeof window.CF_MEMBER_PHOTOS.openPhotoUploader === "function") {
+        window.CF_MEMBER_PHOTOS.openPhotoUploader(activeModalMember.id, activeModalMember.nameEn, { allowDirect: true });
+      }
     });
     $("brMemberClose")?.addEventListener("click", () => { $("brMemberModal").hidden = true; });
     $("brMemberBackdrop")?.addEventListener("click", () => { $("brMemberModal").hidden = true; });

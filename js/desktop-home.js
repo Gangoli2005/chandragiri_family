@@ -9,13 +9,36 @@
 
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const BRANCHES = [
-    { id: "kalyani-seenu", num: 1, title: "Kalyani & Seenu", te: "కళ్యాణి & శీను", kids: "Jayashankar, Ramcharan", count: 4, cover: "assets/cover-kalyani-seenu.jpg" },
-    { id: "radha-balaji", num: 2, title: "Radha & Balaji", te: "రాధమ్మ & బాలాజీ", kids: "Divyasree, Gangoli", count: 4, cover: "assets/cover-radha-balaji.jpg" },
-    { id: "kanaka-subramanyam", num: 3, title: "Kanaka & Subramanyam", te: "కనక & సుబ్రహ్మణ్యం", kids: "Yaswanth, Rakshitha", count: 4, cover: "assets/cover-kanaka-subramanyam.jpg" },
-    { id: "venky-kalavathi", num: 4, title: "Venkatesh & Kalavathi", te: "వెంకటేష్ & కళావతి", kids: "Puneeth, Mahi", count: 4, cover: "assets/cover-venky-kalavathi.jpg" },
-    { id: "nandini-anandh", num: 5, title: "Nandhini & Anandh", te: "నందిని & ఆనంద్", kids: "Dhanush, Madhav", count: 4, cover: "assets/cover-nandini-anandh.jpg" },
-    { id: "kumari-ashok", num: 6, title: "Kumari & Ashok", te: "కుమారి & అశోక్", kids: "Yuvan, Koushal", count: 4, cover: "assets/cover-kumari-ashok.jpg" },
+    { id: "kalyani-seenu", num: 1, title: "Kalyani & Seenu", te: "కళ్యాణి & శీను", kids: "Jayashankar, Ramcharan", count: 4, cover: "/assets/cover-kalyani-seenu.jpg", coupleIds: ["person-kalyani", "person-seenu"] },
+    { id: "radha-balaji", num: 2, title: "Radha & Balaji", te: "రాధమ్మ & బాలాజీ", kids: "Divyasree, Gangoli", count: 4, cover: "/assets/cover-radha-balaji.jpg", coupleIds: ["bday-0-Radhamma", "bday-6-Balaji"] },
+    { id: "kanaka-subramanyam", num: 3, title: "Kanaka & Subramanyam", te: "కనక & సుబ్రహ్మణ్యం", kids: "Yaswanth, Rakshitha", count: 4, cover: "/assets/cover-kanaka-subramanyam.jpg", coupleIds: ["person-kanaka", "person-subramanyam"] },
+    { id: "venky-kalavathi", num: 4, title: "Venkatesh & Kalavathi", te: "వెంకటేష్ & కళావతి", kids: "Puneeth, Mahi", count: 4, cover: "/assets/cover-venky-kalavathi.jpg", coupleIds: ["bday-9-Venkatesh", "bday-14-Kalavathi"] },
+    { id: "nandini-anandh", num: 5, title: "Nandhini & Anandh", te: "నందిని & ఆనంద్", kids: "Dhanush, Madhav", count: 4, cover: "/assets/cover-nandini-anandh.jpg", coupleIds: ["person-nandhini", "person-anandh"] },
+    { id: "kumari-ashok", num: 6, title: "Kumari & Ashok", te: "కుమారి & అశోక్", kids: "Yuvan, Koushal", count: 4, cover: "/assets/cover-kumari-ashok.jpg", coupleIds: ["bday-7-Kumari", "bday-15-Ashok"] },
   ];
+
+  function initialsOf(name) {
+    const parts = String(name || "C").trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return (parts[0] || "C").slice(0, 2).toUpperCase();
+  }
+
+  function resolveMemberPic(id, name) {
+    const mp = window.CF_MEMBER_PHOTOS;
+    if (!mp) return "";
+    if (typeof mp.resolveMemberPhoto === "function") return mp.resolveMemberPhoto(id, name) || "";
+    if (typeof mp.getPhoto === "function") return mp.getPhoto(id, "") || "";
+    return "";
+  }
+
+  function avatarSpan(id, name, cls) {
+    const pic = resolveMemberPic(id, name);
+    const init = esc(initialsOf(name));
+    if (!pic) {
+      return `<span class="${cls}" title="${esc(name)}"><span class="cf-dh-av-fb">${init}</span></span>`;
+    }
+    return `<span class="${cls}" title="${esc(name)}"><img src="${esc(pic)}" alt="${esc(name)}" loading="lazy" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='grid';" /><span class="cf-dh-av-fb" style="display:none;">${init}</span></span>`;
+  }
 
   const QUICK_CARDS = [
     { icon: "🎉", title: "Events & Celebrations", sub: "Birthdays, anniversaries, Telugu festivals & reminders", href: "events.html", accent: "emerald" },
@@ -217,20 +240,34 @@
           <a class="cf-dh-link" href="#familyTreeSection">View Connected Tree →</a>
         </div>
         <div class="cf-dh-branch-grid">
-          ${BRANCHES.map((b) => `
+          ${BRANCHES.map((b) => {
+            const roster = Array.isArray(window.CF_ROSTER) ? window.CF_ROSTER : [];
+            const members = roster.filter((m) => m.branchId === b.id || m.branch === b.title);
+            const heads = b.coupleIds.map((id) => members.find((m) => m.id === id) || { id, nameEn: b.title });
+            return `
             <button type="button" class="cf-dh-bcard" data-dh-branch="${b.id}">
-              <img src="${b.cover}" alt="${esc(b.title)}" class="cf-dh-bimg" loading="lazy" />
-              <div class="cf-dh-binfo">
+              <div class="cf-dh-btop">
+                <div class="cf-dh-bdual">
+                  ${heads.map((h) => avatarSpan(h.id, h.nameEn, "cf-dh-bav")).join("")}
+                </div>
                 <div class="cf-dh-bmeta">
                   <span class="cf-dh-bnum">Branch ${b.num}</span>
-                  <span class="cf-dh-bcount">${b.count} members</span>
+                  <span class="cf-dh-bcount">${members.length || b.count} members</span>
                 </div>
+              </div>
+              <div class="cf-dh-binfo">
                 <strong>${esc(b.title)}</strong>
                 <span class="cf-dh-bte">${esc(b.te)}</span>
                 <small>Children: ${esc(b.kids)}</small>
               </div>
-            </button>
-          `).join("")}
+              <div class="cf-dh-bstack-row">
+                <div class="cf-dh-bstack">
+                  ${members.map((m) => avatarSpan(m.id, m.nameEn, "cf-dh-bstack-av")).join("")}
+                </div>
+                <span class="cf-dh-bopen">View →</span>
+              </div>
+            </button>`;
+          }).join("")}
         </div>
       </div>
 

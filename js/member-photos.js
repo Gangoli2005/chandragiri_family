@@ -576,8 +576,34 @@ window.CF_MEMBER_PHOTOS = (function () {
     reader.readAsDataURL(file);
   }
 
-  function openPhotoUploader(memberId, memberName) {
-    if (window.CF_ADMIN && !window.CF_ADMIN.isUnlocked()) {
+  function resolveMemberPhoto(memberId, nameEn = "") {
+    const direct = getPhoto(memberId, "");
+    if (direct) return direct;
+    const map = loadMap();
+    const keys = Object.keys(map).filter((k) => Boolean(map[k]));
+    const clean = String(nameEn || "").toLowerCase().trim();
+    if (!clean) return "";
+    // Safe exact-token alias matching (handles Venky/Venkey, Yaswanth/Yashwanth, Koushal/Kowshal, Radha/Radhamma)
+    const aliases = [clean];
+    if (clean === "venkatesh" || clean === "venky" || clean === "venkey") aliases.push("venkatesh", "venky", "venkey");
+    if (clean === "yaswanth" || clean === "yashwanth") aliases.push("yaswanth", "yashwanth");
+    if (clean === "koushal" || clean === "kowshal") aliases.push("koushal", "kowshal");
+    if (clean === "radha" || clean === "radhamma") aliases.push("radhamma", "radha");
+    if (clean === "nandhini" || clean === "nandini") aliases.push("nandhini", "nandini");
+    if (clean === "anandh" || clean === "anand") aliases.push("anandh", "anand");
+    for (const a of aliases) {
+      const hit = keys.find((k) => {
+        const kl = k.toLowerCase();
+        if (kl.startsWith("couple-")) return false;
+        return kl === a || kl.endsWith(`-${a}`);
+      });
+      if (hit && map[hit]) return map[hit];
+    }
+    return "";
+  }
+
+  function openPhotoUploader(memberId, memberName, opts = {}) {
+    if (!opts.allowDirect && window.CF_ADMIN && !window.CF_ADMIN.isUnlocked()) {
       alert("🔒 Photo editing is locked. Tap 'Admin Edit Mode' and enter the Admin PIN to update portraits.");
       return;
     }
@@ -639,6 +665,7 @@ window.CF_MEMBER_PHOTOS = (function () {
   return {
     getAll,
     getPhoto,
+    resolveMemberPhoto,
     getByNameHint,
     resolveCoupleKey,
     hasCustomPhoto,

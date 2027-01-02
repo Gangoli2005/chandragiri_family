@@ -71,13 +71,13 @@
             <span class="cf-dsb-chev" aria-hidden="true">▼</span>
           </summary>
           <div class="cf-dsb-branch-list">
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kalyani-seenu" title="Kalyani & Seenu Family (Jayashankar, Ramcharan)">1. Kalyani &amp; Seenu Family</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="radha-balaji" title="Radha & Balaji Family (Divyasree, Gangoli)">2. Radha &amp; Balaji Family</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kanaka-subramanyam" title="Kanaka & Subramanyam Family (Yaswanth, Rakshitha)">3. Kanaka &amp; Subramanyam Family</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="venky-kalavathi" title="Venkatesh & Kalavathi Family (Puneeth, Mahi)">4. Venkatesh &amp; Kalavathi Family</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="nandini-anandh" title="Nandhini & Anandh Family (Dhanush, Madhav)">5. Nandhini &amp; Anandh Family</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kumari-ashok" title="Kumari & Ashok Family (Yuvan, Koushal)">6. Kumari &amp; Ashok Family</button>
-            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="elders" title="Elders Heritage">🙏 Elders Heritage</button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kalyani-seenu" title="Kalyani & Seenu Family (Jayashankar, Ramcharan)"><span class="cf-dsb-br-avs" data-br-avs="person-kalyani:K,person-seenu:S"></span><span class="cf-dsb-br-lbl">1. Kalyani &amp; Seenu</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="radha-balaji" title="Radha & Balaji Family (Divyasree, Gangoli)"><span class="cf-dsb-br-avs" data-br-avs="bday-0-Radhamma:R,bday-6-Balaji:B"></span><span class="cf-dsb-br-lbl">2. Radha &amp; Balaji</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kanaka-subramanyam" title="Kanaka & Subramanyam Family (Yaswanth, Rakshitha)"><span class="cf-dsb-br-avs" data-br-avs="person-kanaka:K,person-subramanyam:S"></span><span class="cf-dsb-br-lbl">3. Kanaka &amp; Subramanyam</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="venky-kalavathi" title="Venkatesh & Kalavathi Family (Puneeth, Mahi)"><span class="cf-dsb-br-avs" data-br-avs="bday-9-Venkatesh:V,bday-14-Kalavathi:K"></span><span class="cf-dsb-br-lbl">4. Venkatesh &amp; Kalavathi</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="nandini-anandh" title="Nandhini & Anandh Family (Dhanush, Madhav)"><span class="cf-dsb-br-avs" data-br-avs="person-nandhini:N,person-anandh:A"></span><span class="cf-dsb-br-lbl">5. Nandhini &amp; Anandh</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kumari-ashok" title="Kumari & Ashok Family (Yuvan, Koushal)"><span class="cf-dsb-br-avs" data-br-avs="bday-7-Kumari:K,bday-15-Ashok:A"></span><span class="cf-dsb-br-lbl">6. Kumari &amp; Ashok</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="elders" title="Elders Heritage"><span class="cf-dsb-br-avs" data-br-avs="elder-manikyam:M,elder-gunasundaramma:G"></span><span class="cf-dsb-br-lbl">Elders Heritage</span></button>
           </div>
         </details>
       </nav>
@@ -87,6 +87,34 @@
       </div>
     `;
     document.body.prepend(aside);
+
+    const hydrateBranchAvs = () => {
+      const mp = window.CF_MEMBER_PHOTOS;
+      aside.querySelectorAll("[data-br-avs]").forEach((wrap) => {
+        const specs = (wrap.getAttribute("data-br-avs") || "").split(",").filter(Boolean);
+        wrap.innerHTML = specs.map((sp) => {
+          const [id, init] = sp.split(":");
+          const pic = mp && typeof mp.resolveMemberPhoto === "function"
+            ? mp.resolveMemberPhoto(id, "")
+            : mp && typeof mp.getPhoto === "function"
+              ? mp.getPhoto(id, "")
+              : "";
+          if (!pic) return `<span class="cf-dsb-mini-av"><span class="cf-dsb-mini-fb">${init}</span></span>`;
+          return `<span class="cf-dsb-mini-av"><img src="${pic}" alt="" loading="lazy" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='grid';" /><span class="cf-dsb-mini-fb" style="display:none;">${init}</span></span>`;
+        }).join("");
+      });
+    };
+    hydrateBranchAvs();
+    if (window.CF_MEMBER_PHOTOS && typeof window.CF_MEMBER_PHOTOS.onChange === "function") {
+      window.CF_MEMBER_PHOTOS.onChange(hydrateBranchAvs);
+    } else {
+      setTimeout(() => {
+        hydrateBranchAvs();
+        if (window.CF_MEMBER_PHOTOS && typeof window.CF_MEMBER_PHOTOS.onChange === "function") {
+          window.CF_MEMBER_PHOTOS.onChange(hydrateBranchAvs);
+        }
+      }, 600);
+    }
 
     aside.addEventListener("click", (e) => {
       const homeLink = e.target.closest('a[href^="index.html"]');
