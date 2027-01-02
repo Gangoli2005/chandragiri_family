@@ -12,7 +12,7 @@
   const LOCAL_KEY = "cf_reels_cache_v1";
   const LIKED_KEY = "cf_reels_liked_v1";
 
-  const STARTER_REELS = [
+  const BASE_STARTER = [
     {
       id: "tpl-birthday-beat",
       kind: "template-card",
@@ -68,6 +68,7 @@
       },
     },
   ];
+  const getStarterReels = () => [...(Array.isArray(window.FR_AI_REELS) ? window.FR_AI_REELS : []), ...BASE_STARTER];
 
   const $ = (id) => document.getElementById(id);
 
@@ -131,10 +132,11 @@
     } catch {}
     try {
       const cached = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
-      if (Array.isArray(cached) && cached.length) state.reels = cached;
-      else state.reels = STARTER_REELS.slice();
+      const byId = new Map();
+      [...(Array.isArray(cached) ? cached : []), ...getStarterReels()].forEach((r) => { if (r && r.id) byId.set(r.id, r); });
+      state.reels = [...byId.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     } catch {
-      state.reels = STARTER_REELS.slice();
+      state.reels = getStarterReels();
     }
   }
 
@@ -159,7 +161,7 @@
           return true;
         });
         const byId = new Map();
-        [...validCloud, ...STARTER_REELS].forEach((r) => { if (r && r.id) byId.set(r.id, r); });
+        [...validCloud, ...getStarterReels()].forEach((r) => { if (r && r.id) byId.set(r.id, r); });
         state.reels = [...byId.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         saveLocal();
         renderFeed();
@@ -249,11 +251,14 @@
           <button type="button" class="reel-mute-pill" data-toggle-mute aria-label="Mute or Unmute">${state.muted ? "🔇" : "🔊"}</button>`;
       } else {
         const slots = (r.template && r.template.slots) || [1.5, 2, 1.5, 2.5];
+        const motCls = r.aiMotion ? `fr-ai-mot fr-ai-mot--${esc(r.aiMotion)}` : "";
         mediaHtml = `
-          <div class="reel-template-showcase">
-            ${r.cover ? `<img src="${esc(r.cover)}" alt="" />` : ""}
+          <div class="reel-template-showcase ${motCls}">
+            ${r.cover ? `<img src="${esc(r.cover)}" alt="" class="fr-ai-bg-img" />` : ""}
+            <div class="fr-ai-shimmer" aria-hidden="true"></div>
             <div class="reel-ts-content">
-              <h3>✨ ${esc((r.template && r.template.name) || "Family Reel Template")}</h3>
+              ${r.aiBadge ? `<span class="fr-ai-pill">✨ ${esc(r.aiBadge)}</span>` : ""}
+              <h3>${r.aiBadge ? "" : "✨ "}${esc((r.template && r.template.name) || "Family Reel Template")}</h3>
               <p>${slots.length} timed photo/video slots • ${esc((r.template && r.template.musicName) || "Celebration Music")}</p>
               <div class="reel-slot-chips">
                 ${slots.map((s, idx) => `<span class="reel-slot-chip">Slot ${idx + 1}: ${s}s</span>`).join("")}

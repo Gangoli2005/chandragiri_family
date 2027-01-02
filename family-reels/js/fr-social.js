@@ -485,7 +485,9 @@ window.FR_SOCIAL = (function () {
   /* ==================== 2. Home Social Feed (Reels + Reposts) ==================== */
   function buildHomeFeedItems() {
     const cur = me();
-    const visibleReels = state.reels.filter((r) => canViewReel(r) && !String(r.id).startsWith("tpl-"));
+    const aiList = Array.isArray(window.FR_AI_REELS) ? window.FR_AI_REELS : [];
+    const mergedReels = [...state.reels, ...aiList.filter((a) => !state.reels.some((r) => r.id === a.id))];
+    const visibleReels = mergedReels.filter((r) => canViewReel(r) && (!String(r.id).startsWith("tpl-") || r.isAi));
     const items = visibleReels.map((r) => ({ type: "reel", reel: r, ts: Number(r.createdAt || 0), repostedBy: null }));
     // Add reposted reels from self & followed users
     Object.values(state.users).forEach((u) => {
@@ -741,11 +743,13 @@ window.FR_SOCIAL = (function () {
           </div>`).join("")
       : `<p class="fr-empty">No users match "${esc(q)}".</p>`;
 
-    const pubReels = state.reels.filter((r) => !String(r.id).startsWith("tpl-") && (!r.creatorUsername || !(state.users[r.creatorUsername] && state.users[r.creatorUsername].isPrivate)));
-    $("frTrendingGrid").innerHTML = pubReels.slice(0, 24).map((r) => `
-      <button type="button" class="fr-grid-tile" data-jump-reel="${esc(r.id)}">
+    const aiList = Array.isArray(window.FR_AI_REELS) ? window.FR_AI_REELS : [];
+    const merged = [...state.reels, ...aiList.filter((a) => !state.reels.some((r) => r.id === a.id))];
+    const pubReels = merged.filter((r) => (!String(r.id).startsWith("tpl-") || r.isAi) && (!r.creatorUsername || !(state.users[r.creatorUsername] && state.users[r.creatorUsername].isPrivate)));
+    $("frTrendingGrid").innerHTML = pubReels.slice(0, 30).map((r) => `
+      <button type="button" class="fr-grid-tile ${r.aiMotion ? "fr-ai-tile" : ""}" data-jump-reel="${esc(r.id)}">
         ${r.videoUrl ? `<video src="${esc(r.videoUrl)}" muted playsinline preload="metadata"></video>` : `<img src="${esc(r.cover || "/assets/cover-all-together.jpg")}" alt="" />`}
-        <span class="fr-grid-stats">❤️ ${Math.max(Number(r.likes || 0), ensureArr(r.likedBy).length)}</span>
+        <span class="fr-grid-stats">${r.isAi ? "✨ " : "❤️ "}${Math.max(Number(r.likes || 0), ensureArr(r.likedBy).length)}</span>
       </button>`).join("");
   }
 

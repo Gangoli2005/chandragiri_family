@@ -1,4 +1,4 @@
-const CACHE_NAME = "family-reels-v4";
+const CACHE_NAME = "family-reels-v5";
 const CORE_ASSETS = [
   "/family-reels/",
   "/family-reels/index.html",
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   "/family-reels/css/family-reels-auth.css",
   "/family-reels/css/fr-social.css",
   "/family-reels/js/cloud-config.js",
+  "/family-reels/js/ai-reels-data.js",
   "/family-reels/js/family-reels-auth.js",
   "/family-reels/js/fr-social.js",
   "/family-reels/js/reels-music-picker.js",

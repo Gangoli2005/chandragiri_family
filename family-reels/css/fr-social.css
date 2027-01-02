@@ -941,3 +941,44 @@ body:not([data-fr-active-tab="reels"]) #rtGalleryView {
 .fr-req-btns { display: flex; gap: 6px; }
 .fr-req-accept { background: #16a34a; color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
 .fr-req-decline { background: rgba(255, 255, 255, 0.12); color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+/* ==================== 20 Looping Animated AI Showcase Reels ==================== */
+.fr-ai-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f0c060, #ec4899);
+  color: #1f1006;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.fr-ai-shimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 28%, rgba(253, 230, 138, 0.22) 48%, transparent 68%);
+  animation: frAiShimmer 4.6s ease-in-out infinite;
+}
+@keyframes frAiShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.fr-ai-mot .fr-ai-bg-img { will-change: transform, filter; }
+.fr-ai-mot--zoom .fr-ai-bg-img { animation: frAiZoom 7s ease-in-out infinite alternate; }
+.fr-ai-mot--pan .fr-ai-bg-img { animation: frAiPan 8s ease-in-out infinite alternate; }
+.fr-ai-mot--beat .fr-ai-bg-img { animation: frAiBeat 2.2s cubic-bezier(.22,1,.36,1) infinite; }
+.fr-ai-mot--drift .fr-ai-bg-img { animation: frAiDrift 9s ease-in-out infinite alternate; }
+.fr-ai-mot--tilt .fr-ai-bg-img { animation: frAiTilt 6.5s ease-in-out infinite alternate; }
+.fr-ai-mot--glow .fr-ai-bg-img { animation: frAiGlow 5s ease-in-out infinite alternate; }
+.fr-ai-mot--float .fr-ai-bg-img { animation: frAiFloat 7s ease-in-out infinite alternate; }
+@keyframes frAiZoom { from { transform: scale(1.0); } to { transform: scale(1.22); } }
+@keyframes frAiPan { from { transform: scale(1.18) translateX(-4%); } to { transform: scale(1.18) translateX(4%); } }
+@keyframes frAiBeat { 0%, 100% { transform: scale(1.03); filter: brightness(1); } 18% { transform: scale(1.18); filter: brightness(1.16); } 40% { transform: scale(1.06); } }
+@keyframes frAiDrift { from { transform: scale(1.14) translate(-2%, -2%); } to { transform: scale(1.24) translate(2%, 2%); } }
+@keyframes frAiTilt { from { transform: scale(1.16) rotate(-2.5deg); } to { transform: scale(1.16) rotate(2.5deg); } }
+@keyframes frAiGlow { from { transform: scale(1.06); filter: saturate(1.05) brightness(0.96); } to { transform: scale(1.16); filter: saturate(1.3) brightness(1.14); } }
+@keyframes frAiFloat { from { transform: scale(1.12) translateY(2.5%); } to { transform: scale(1.2) translateY(-2.5%); } }
+.fr-ai-tile img { animation: frAiZoom 8s ease-in-out infinite alternate; }
