@@ -151,7 +151,6 @@
           <a class="nav-link" href="reels.html" id="navReelsLink">🎞️ Reels</a>
           <a class="nav-link" href="create-video.html" id="navVideoMakerLink">🎬 Video Maker</a>
           <a class="nav-link" href="call.html" id="navVideoCallLink">📹 Video Call</a>
-          <a class="nav-link" href="sing.html" id="navSingLink">🎤 Singing</a>
           <button type="button" class="nav-link" id="navShareBtn" data-i18n="navShare">షేర్ &amp; బ్యాకప్</button>
         </nav>
 
@@ -169,6 +168,9 @@
 
     <!-- ================= HOME VIEW ================= -->
     <main id="homeView">
+      <!-- True Widescreen Desktop Dashboard (strictly hidden on mobile <= 767px) -->
+      <section id="cfDesktopDashboard" class="cf-dh" aria-label="Chandragiri Family Dashboard"></section>
+
       <section class="hero-section" aria-label="Chandragiri Family Album">
         <div class="container">
           <div class="hero-frame">
@@ -258,20 +260,20 @@
               <h3>Family Tree &amp; Members</h3>
               <p>Browse Elders, Couples &amp; all Birthday Stars in one clean directory.</p>
             </a>
-            <a class="cf-quick-card qc-gallery" href="#familiesSection">
+            <a class="cf-quick-card qc-gallery" href="gallery.html">
               <span class="qc-icon">📸</span>
-              <h3>Photo &amp; Video Gallery</h3>
-              <p>Shared family memories across all 7 Chandragiri branches.</p>
+              <h3>Photo Gallery</h3>
+              <p>All family portraits, branch covers, event photos &amp; shared memories.</p>
             </a>
             <a class="cf-quick-card qc-video" href="create-video.html">
               <span class="qc-icon">🎬</span>
               <h3>Family Video Maker</h3>
               <p>Create HD slideshow videos with Telugu songs, lyrics &amp; 20 transitions.</p>
             </a>
-            <a class="cf-quick-card qc-sing" href="sing.html">
-              <span class="qc-icon">🎤</span>
-              <h3>Family Singing Studio</h3>
-              <p>Simple 3-step Telugu karaoke studio — pick, sing, save &amp; share!</p>
+            <a class="cf-quick-card qc-sing" href="reels.html">
+              <span class="qc-icon">🎞️</span>
+              <h3>Family Reels &amp; Camera</h3>
+              <p>Watch family reels, record with HD beauty filters &amp; try 40 templates!</p>
             </a>
           </div>
         </div>
@@ -638,6 +640,7 @@
     <script src="js/celebration-mode.js" defer></script>
     <script src="js/mobile-nav.js" defer></script>
     <script src="js/desktop-sidebar.js" defer></script>
+    <script src="js/desktop-home.js" defer></script>
     <script src="js/pwa.js" defer></script>
     <script src="js/voice-call-global.js" defer></script>
     <script src="js/celebration-spotlight.js" defer></script>

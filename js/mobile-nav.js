@@ -12,7 +12,7 @@
     const p = (location.pathname || "").toLowerCase();
     if (p.endsWith("events.html")) return "events";
     if (p.endsWith("create-video.html")) return "video";
-    if (p.endsWith("sing.html")) return "sing";
+    if (p.endsWith("reels.html")) return "reels";
     if (location.hash === "#familyTreeSection") return "family";
     return "home";
   }
@@ -91,7 +91,7 @@
       { key: "family", icon: "👨‍👩‍👧‍👦", label: "Family", href: isHome ? "#familyTreeSection" : "index.html#familyTreeSection" },
       { key: "events", icon: "🎉", label: "Events", href: "events.html" },
       { key: "video", icon: "🎬", label: "Video", href: "create-video.html" },
-      { key: "sing", icon: "🎤", label: "Singing", href: "sing.html" },
+      { key: "reels", icon: "🎞️", label: "Reels", href: "reels.html" },
     ];
 
     nav.innerHTML = items

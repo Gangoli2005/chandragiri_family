@@ -257,6 +257,37 @@
     if (window.CF_MEMBER_PHOTOS && typeof window.CF_MEMBER_PHOTOS.onChange === "function") {
       window.CF_MEMBER_PHOTOS.onChange(collectAllPhotos);
     }
+
+    // Live real-time refresh whenever anyone posts a chat photo, reel cover, or member portrait
+    let rtStarted = false;
+    const startGalleryRealtime = () => {
+      if (rtStarted) return;
+      const sb = getSupabase();
+      if (!sb) return;
+      rtStarted = true;
+      const metaTable = ((window.CF_CLOUD_CONFIG || {}).metaTableName || "family_meta").trim();
+      const ch = sb.channel("cf-gallery-live-v1");
+      ch.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: metaTable },
+        (payload) => {
+          const k = payload && payload.new && payload.new.key;
+          if (!k || k === "cf_chat_messages_v1" || k === "cf_reels_v1" || k === "member_portraits_v1") {
+            collectAllPhotos();
+          }
+        }
+      );
+      ch.subscribe();
+    };
+    let rtTries = 0;
+    const tryRt = () => {
+      if (getSupabase()) startGalleryRealtime();
+      else if (rtTries < 10) { rtTries++; setTimeout(tryRt, 400); }
+    };
+    tryRt();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") collectAllPhotos();
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

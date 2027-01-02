@@ -42,7 +42,6 @@
     if (p.endsWith("reels.html")) return { key: "reels", title: "Family Reels", isSub: true };
     if (p.endsWith("create-video.html")) return { key: "video", title: "Video Maker", isSub: true };
     if (p.endsWith("call.html")) return { key: "call", title: "Family Video Call", isSub: true };
-    if (p.endsWith("sing.html")) return { key: "sing", title: "Singing Studio", isSub: true };
     if (p.endsWith("gallery.html")) return { key: "gallery", title: "Photo Gallery", isSub: true };
     if (location.hash === "#familyTreeSection") return { key: "family", title: "Chandragiri Family", isSub: false };
     return { key: "home", title: "Chandragiri Family", isSub: false };

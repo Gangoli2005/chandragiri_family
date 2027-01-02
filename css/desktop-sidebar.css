@@ -5,7 +5,8 @@
    ========================================================================== */
 
 /* Hidden on Mobile / Small Phone Screens AND during Introduction Page */
-.cf-dsb {
+.cf-dsb,
+.cf-dh {
   display: none !important;
 }
 
@@ -336,7 +337,7 @@ body.intro-active .welcome-intro {
     left: 260px !important;
   }
 
-  /* ==================== Unified Mobile-App-Style Desktop Home Page (Centered 960px Container) ==================== */
+  /* ==================== True Widescreen Desktop Home Dashboard (>= 768px) ==================== */
   body:not(.cf-chat-page):not(.cf-reels-page) {
     --app-bg: #faf7f2;
     --app-card: #ffffff;
@@ -349,75 +350,592 @@ body.intro-active .welcome-intro {
     background: var(--app-bg) !important;
     color: var(--app-text) !important;
   }
-  body.cf-desktop-home main,
-  body.cf-desktop-home .main-content,
-  body.cf-desktop-home .hero-section,
-  body.cf-desktop-home .cf-home-hub,
-  body.cf-desktop-home #familyTreeSection,
-  body.cf-desktop-home #familiesSection,
-  body.cf-desktop-home .cf-spotlight-section {
-    max-width: 960px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    padding-left: 24px !important;
-    padding-right: 24px !important;
+
+  /* Remove narrow 480px / 960px mobile-frame clamp on desktop Home */
+  body.cf-desktop-home #homeView {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 28px 36px 48px !important;
     box-sizing: border-box !important;
   }
-  body.cf-desktop-home .hero-section {
-    padding-top: 24px !important;
-    padding-bottom: 12px !important;
+  /* Hide the old stacked mobile hero/rollcall/quick-grid on desktop where .cf-dh takes over */
+  body.cf-desktop-home #homeView > .hero-section,
+  body.cf-desktop-home #homeView > .cf-highlights-section,
+  body.cf-desktop-home #homeView > .cf-rollcall-section,
+  body.cf-desktop-home #homeView > .cf-quick-section,
+  body.cf-desktop-home #homeView > .families-section {
+    display: none !important;
   }
-  body.cf-desktop-home .hero-frame {
-    border-radius: 22px !important;
-    border: 1.5px solid #e6dec8 !important;
-    overflow: hidden !important;
+  body.cf-desktop-home #familyTreeSection,
+  body.cf-desktop-home #familyTreeSection .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 28px 0 0 !important;
     padding: 0 !important;
-    box-shadow: 0 12px 32px rgba(15, 76, 92, 0.14) !important;
+    box-sizing: border-box !important;
   }
-  body.cf-desktop-home .hero {
-    border-radius: 20px !important;
-    overflow: hidden !important;
-    min-height: 260px;
-  }
-  body.cf-desktop-home .hero.is-celebrating {
-    background: linear-gradient(125deg, #0f4c5c, #e05a47) !important;
-  }
-  body.cf-desktop-home .hero-title {
-    color: #ffffff !important;
-  }
-  body.cf-desktop-home .hero-eyebrow,
-  body.cf-desktop-home .hero-tagline {
-    color: #fde68a !important;
-  }
-  /* Crisp Quick Action Cards matching Mobile App palette */
-  body.cf-desktop-home .cf-quick-grid {
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 14px !important;
-  }
-  body.cf-desktop-home .cf-quick-card {
-    border-radius: 18px !important;
-    padding: 18px 14px !important;
-    min-height: 118px !important;
-    box-shadow: 0 8px 22px rgba(15, 76, 92, 0.14) !important;
-  }
-  body.cf-desktop-home .qc-family { background: linear-gradient(135deg, #0f4c5c, #1a6c82) !important; }
-  body.cf-desktop-home .qc-gallery { background: linear-gradient(135deg, #d97706, #f59e0b) !important; }
-  body.cf-desktop-home .qc-video { background: linear-gradient(135deg, #e05a47, #f27968) !important; }
-  body.cf-desktop-home .qc-sing { background: linear-gradient(135deg, #1e293b, #334155) !important; }
 
-  /* Unified Spotlight Cards (Birthday / Elders / Couples) */
-  body.cf-desktop-home .cf-spot-card {
-    background: #ffffff !important;
-    border: 1.5px solid #e6dec8 !important;
-    border-radius: 18px !important;
-    box-shadow: 0 6px 18px rgba(15, 76, 92, 0.08) !important;
+  body.cf-desktop-home .cf-dh {
+    display: flex !important;
+    flex-direction: column;
+    gap: 28px;
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
+    font-family: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
+    box-sizing: border-box;
   }
-  body.cf-desktop-home .cf-spot-card--birthday { border-left: 5px solid #e05a47 !important; }
-  body.cf-desktop-home .cf-spot-card--elder { border-left: 5px solid #d97706 !important; }
-  body.cf-desktop-home .cf-spot-card--couple { border-left: 5px solid #0f4c5c !important; }
-  body.cf-desktop-home .cf-spot-badge { background: #fef3c7 !important; color: #0f4c5c !important; }
-  body.cf-desktop-home .cf-spot-link { color: #0f4c5c !important; }
+
+  /* 2-Column Widescreen Hero Banner */
+  .cf-dh-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+    gap: 28px;
+    align-items: stretch;
+    padding: 36px 40px;
+    border-radius: 26px;
+    background: linear-gradient(125deg, #0f4c5c 0%, #146376 58%, #0a3440 100%);
+    border: 1.5px solid rgba(253, 230, 138, 0.32);
+    box-shadow: 0 18px 44px rgba(15, 76, 92, 0.18);
+    color: #ffffff;
+    box-sizing: border-box;
+  }
+  .cf-dh-hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+  }
+  .cf-dh-emblem-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cf-dh-emblem {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    border: 2px solid #fde68a;
+    object-fit: cover;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  }
+  .cf-dh-greeting {
+    display: inline-block;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #fde68a;
+    letter-spacing: 0.02em;
+  }
+  .cf-dh-date {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.82);
+    margin-top: 2px;
+  }
+  .cf-dh-title {
+    margin: 0;
+    font-size: clamp(1.9rem, 2.8vw, 2.55rem);
+    line-height: 1.15;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .cf-dh-title span {
+    display: block;
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    font-weight: 600;
+    color: #fde68a;
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .cf-dh-sub {
+    margin: 0;
+    max-width: 580px;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .cf-dh-hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .cf-dh-stat {
+    min-width: 112px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(253, 230, 138, 0.25);
+    backdrop-filter: blur(6px);
+  }
+  .cf-dh-stat strong {
+    display: block;
+    font-size: 1.45rem;
+    line-height: 1.1;
+    color: #fde68a;
+  }
+  .cf-dh-stat span {
+    display: block;
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: 2px;
+  }
+  .cf-dh-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .cf-dh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    cursor: pointer;
+  }
+  .cf-dh-btn:hover { transform: translateY(-1px); }
+  .cf-dh-btn--gold {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #1e293b;
+    box-shadow: 0 8px 20px rgba(217, 119, 6, 0.35);
+  }
+  .cf-dh-btn--ghost {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  .cf-dh-btn--emerald {
+    background: #0f4c5c;
+    color: #ffffff;
+  }
+  .cf-dh-btn--outline {
+    background: #faf7f2;
+    color: #0f4c5c;
+    border: 1.5px solid #e6dec8;
+  }
+
+  /* Today's Celebration Spotlight Card */
+  .cf-dh-hero-spot {
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 22px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    border: 2px solid #fde68a;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.16);
+  }
+  .cf-dh-hero-spot.is-today {
+    background: linear-gradient(160deg, #fffdf5 0%, #fef3c7 100%);
+    border-color: #f59e0b;
+  }
+  .cf-dh-spot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cf-dh-spot-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #0f4c5c;
+    background: #e6f2f4;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .cf-dh-hero-spot.is-today .cf-dh-spot-pill {
+    background: #e05a47;
+    color: #ffffff;
+  }
+  .cf-dh-spot-count {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #d97706;
+  }
+  .cf-dh-spot-body {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .cf-dh-spot-img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center top;
+    border: 4px solid #d97706;
+    box-shadow: 0 8px 20px rgba(15, 76, 92, 0.18);
+    flex-shrink: 0;
+    background: #fef3c7;
+  }
+  .cf-dh-spot-kind {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #d97706;
+  }
+  .cf-dh-spot-body h2 {
+    margin: 2px 0 4px;
+    font-size: 1.38rem;
+    line-height: 1.2;
+    color: #0f4c5c;
+  }
+  .cf-dh-spot-te {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #475569;
+  }
+  .cf-dh-spot-date {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .cf-dh-spot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Section Headings */
+  .cf-dh-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cf-dh-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .cf-dh-head h2 {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: #0f4c5c;
+  }
+  .cf-dh-head p {
+    margin: 2px 0 0;
+    font-size: 0.84rem;
+    color: #576574;
+  }
+  .cf-dh-link {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #d97706;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cf-dh-link:hover { text-decoration: underline; }
+
+  /* Quick Access Wide Horizontal Cards (3x2 Grid) */
+  .cf-dh-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (min-width: 1440px) {
+    .cf-dh-quick-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 1120px) {
+    .cf-dh-hero { grid-template-columns: 1fr; padding: 28px; }
+    .cf-dh-quick-grid,
+    .cf-dh-branch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cf-dh-split { grid-template-columns: 1fr !important; }
+  }
+  .cf-dh-qcard {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 1.5px solid #e6dec8;
+    text-decoration: none;
+    color: #1e293b;
+    box-shadow: 0 6px 18px rgba(15, 76, 92, 0.06);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    box-sizing: border-box;
+  }
+  .cf-dh-qcard:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(15, 76, 92, 0.12);
+    border-color: #d97706;
+  }
+  .cf-dh-qico {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  .cf-dh-qcard--emerald .cf-dh-qico { background: #e6f2f4; }
+  .cf-dh-qcard--gold .cf-dh-qico { background: #fef3c7; }
+  .cf-dh-qcard--coral .cf-dh-qico { background: #fee2e2; }
+  .cf-dh-qcard--plum .cf-dh-qico { background: #f3e8ff; }
+  .cf-dh-qcard--amber .cf-dh-qico { background: #ffedd5; }
+  .cf-dh-qcard--teal .cf-dh-qico { background: #ccfbf1; }
+  .cf-dh-qcopy {
+    flex: 1;
+    min-width: 0;
+  }
+  .cf-dh-qcopy strong {
+    display: block;
+    font-size: 0.96rem;
+    color: #0f4c5c;
+  }
+  .cf-dh-qcopy small {
+    display: block;
+    font-size: 0.76rem;
+    color: #576574;
+    line-height: 1.35;
+    margin-top: 2px;
+  }
+  .cf-dh-qarr {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #d97706;
+    flex-shrink: 0;
+  }
+
+  /* 6 Family Branches Showcase (3x2 Grid) */
+  .cf-dh-branch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .cf-dh-bcard {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 1.5px solid #e6dec8;
+    box-shadow: 0 6px 18px rgba(15, 76, 92, 0.06);
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .cf-dh-bcard:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(15, 76, 92, 0.12);
+    border-color: #d97706;
+  }
+  .cf-dh-bimg {
+    width: 82px;
+    height: 82px;
+    border-radius: 14px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid #fde68a;
+  }
+  .cf-dh-binfo {
+    flex: 1;
+    min-width: 0;
+  }
+  .cf-dh-bmeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .cf-dh-bnum {
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #0f4c5c;
+    background: #e6f2f4;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .cf-dh-bcount {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #d97706;
+  }
+  .cf-dh-binfo strong {
+    display: block;
+    font-size: 0.96rem;
+    color: #0f4c5c;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cf-dh-bte {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #475569;
+  }
+  .cf-dh-binfo small {
+    display: block;
+    font-size: 0.72rem;
+    color: #64748b;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 2-Column Split: Upcoming Celebrations & Recent Memories */
+  .cf-dh-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .cf-dh-panel {
+    background: #ffffff;
+    border: 1.5px solid #e6dec8;
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 6px 20px rgba(15, 76, 92, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .cf-dh-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .cf-dh-panel-head h3 {
+    margin: 0;
+    font-size: 1.06rem;
+    font-weight: 800;
+    color: #0f4c5c;
+  }
+  .cf-dh-evlist {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cf-dh-evrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #faf7f2;
+    border: 1px solid #ece5d5;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .cf-dh-evrow:hover {
+    border-color: #d97706;
+    background: #fffbeb;
+  }
+  .cf-dh-evav {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #e6f2f4;
+    border: 2px solid #d97706;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
+  .cf-dh-evav img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .cf-dh-evinfo {
+    flex: 1;
+    min-width: 0;
+  }
+  .cf-dh-evinfo strong {
+    display: block;
+    font-size: 0.88rem;
+    color: #0f4c5c;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cf-dh-evinfo small {
+    display: block;
+    font-size: 0.74rem;
+    color: #576574;
+  }
+  .cf-dh-evbadge {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #b45309;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cf-dh-evbadge.is-today {
+    background: #e05a47;
+    color: #ffffff;
+  }
+  .cf-dh-memgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .cf-dh-memcard {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    display: block;
+    text-decoration: none;
+    border: 1.5px solid #e6dec8;
+    background: #0f172a;
+  }
+  .cf-dh-memcard img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.25s ease;
+  }
+  .cf-dh-memcard:hover img {
+    transform: scale(1.05);
+  }
+  .cf-dh-memcap {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 20px 10px 8px;
+    background: linear-gradient(transparent, rgba(15, 23, 42, 0.82));
+    color: #ffffff;
+  }
+  .cf-dh-memcap strong {
+    display: block;
+    font-size: 0.76rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cf-dh-memcap small {
+    display: block;
+    font-size: 0.66rem;
+    color: #fde68a;
+  }
 
   /* Unified Royal Emerald & Marigold Gold Family Tree Canvas */
   body.cf-desktop-home .cf-gt-scroll {
@@ -425,8 +943,9 @@ body.intro-active .welcome-intro {
     --cf-tree-halo: #e6f2f4 !important;
     background: #ffffff !important;
     border: 1.5px solid #e6dec8 !important;
-    border-radius: 20px !important;
-    padding: 18px !important;
+    border-radius: 22px !important;
+    padding: 22px !important;
+    box-shadow: 0 8px 24px rgba(15, 76, 92, 0.06) !important;
   }
   body.cf-desktop-home .cf-gt-diagram-title { color: #0f4c5c !important; }
   body.cf-desktop-home .cf-gt-diagram-sub { color: #d97706 !important; }
@@ -450,21 +969,13 @@ body.intro-active .welcome-intro {
     border-color: #0f4c5c !important;
     color: #ffffff !important;
   }
-  /* Keep Home Page clean and focused just like Mobile App */
-  body.cf-desktop-home .cf-rollcall-section {
-    max-width: 960px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    padding-left: 24px !important;
-    padding-right: 24px !important;
-  }
 
   /* Events & Celebrations + Photo Gallery unified right-side layout */
   .ev-main,
   .gal-main {
-    max-width: 960px !important;
+    max-width: 1280px !important;
     margin: 0 auto !important;
-    padding: 24px !important;
+    padding: 28px 36px !important;
     position: relative !important;
     box-sizing: border-box !important;
   }

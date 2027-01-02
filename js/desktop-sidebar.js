@@ -15,7 +15,6 @@
     if (p.endsWith("reels.html")) return "reels";
     if (p.endsWith("chat.html")) return "chat";
     if (p.endsWith("call.html")) return "call";
-    if (p.endsWith("sing.html")) return "sing";
     if (p.endsWith("gallery.html")) return "gallery";
     return "home";
   }
@@ -36,7 +35,6 @@
       { key: "reels", icon: "🎞️", label: "Reels", href: `reels.html${q}` },
       { key: "chat", icon: "💬", label: "Family Chat", href: `chat.html${q}` },
       { key: "call", icon: "📹", label: "Video Call Room", href: `call.html${q}` },
-      { key: "sing", icon: "🎤", label: "Singing Studio", href: `sing.html${q}` },
       { key: "gallery", icon: "📸", label: "Photo Gallery", href: `gallery.html${q}` },
     ];
 

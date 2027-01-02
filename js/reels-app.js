@@ -151,8 +151,14 @@
     try {
       const { data } = await sb.from(getCfg().metaTable).select("value").eq("key", META_KEY).maybeSingle();
       if (data && Array.isArray(data.value) && data.value.length) {
+        // Filter out broken local `blob:` URLs saved by older versions so users never see dead black reels!
+        const validCloud = data.value.filter((r) => {
+          if (!r || !r.id) return false;
+          if (r.kind === "video" && /^blob:/i.test(String(r.videoUrl || ""))) return false;
+          return true;
+        });
         const byId = new Map();
-        [...data.value, ...STARTER_REELS].forEach((r) => { if (r && r.id) byId.set(r.id, r); });
+        [...validCloud, ...STARTER_REELS].forEach((r) => { if (r && r.id) byId.set(r.id, r); });
         state.reels = [...byId.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         saveLocal();
         renderFeed();
@@ -160,12 +166,32 @@
     } catch {}
   }
 
+  function connectRealtimeReels() {
+    const sb = getSupabase();
+    if (!sb || state.rtChannel) return;
+    const ch = sb.channel("cf-reels-live-v1", { config: { broadcast: { self: false } } });
+    ch.on("broadcast", { event: "reels_updated" }, () => { pullFromCloud(); });
+    ch.on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: getCfg().metaTable, filter: `key=eq.${META_KEY}` },
+      () => { pullFromCloud(); }
+    );
+    ch.subscribe();
+    state.rtChannel = ch;
+  }
+
   async function pushToCloud() {
     const sb = getSupabase();
     if (!sb) return;
     try {
-      const onlyCloud = state.reels.filter((r) => !String(r.id).startsWith("tpl-")).slice(0, 60);
+      // Never persist temporary `blob:` URLs into the cloud database!
+      const onlyCloud = state.reels
+        .filter((r) => !String(r.id).startsWith("tpl-") && !(r.kind === "video" && /^blob:/i.test(String(r.videoUrl || ""))))
+        .slice(0, 60);
       await sb.from(getCfg().metaTable).upsert({ key: META_KEY, value: onlyCloud }, { onConflict: "key" });
+      if (state.rtChannel) {
+        state.rtChannel.send({ type: "broadcast", event: "reels_updated", payload: { ts: Date.now() } }).catch(() => {});
+      }
     } catch {}
   }
 
@@ -191,7 +217,12 @@
       } else if (r.kind === "video" && r.videoUrl) {
         const spd = Number(r.speed) && Number(r.speed) !== 1 ? ` data-reel-speed="${Number(r.speed)}"` : "";
         mediaHtml = `
-          <video class="reel-media-video" src="${esc(r.videoUrl)}"${spd} loop playsinline ${state.muted ? "muted" : ""} preload="metadata"></video>
+          <video class="reel-media-video" src="${esc(r.videoUrl)}"${spd} loop playsinline webkit-playsinline="true" crossorigin="anonymous" ${state.muted ? "muted" : ""} preload="metadata"></video>
+          <div class="reel-vid-loader" hidden></div>
+          <div class="reel-vid-error" hidden>
+            <span>⚠️ Video couldn't load</span>
+            <button type="button" class="reel-vid-retry" data-retry-vid>🔄 Tap to Retry</button>
+          </div>
           <button type="button" class="reel-mute-pill" data-toggle-mute aria-label="Mute or Unmute">${state.muted ? "🔇" : "🔊"}</button>`;
       } else {
         const slots = (r.template && r.template.slots) || [1.5, 2, 1.5, 2.5];
@@ -253,26 +284,55 @@
         </article>`;
     }).join("");
 
-    // Auto-play / pause videos smoothly as user swipes vertically
+    // Attach buffering spinner + error retry handlers on every video
+    const slides = [...feed.querySelectorAll(".reel-slide")];
+    slides.forEach((slide) => {
+      const vid = slide.querySelector("video.reel-media-video");
+      const loader = slide.querySelector(".reel-vid-loader");
+      const errBox = slide.querySelector(".reel-vid-error");
+      if (!vid) return;
+      vid.addEventListener("waiting", () => { if (loader) loader.hidden = false; });
+      vid.addEventListener("canplay", () => { if (loader) loader.hidden = true; if (errBox) errBox.hidden = true; });
+      vid.addEventListener("playing", () => { if (loader) loader.hidden = true; if (errBox) errBox.hidden = true; });
+      vid.addEventListener("error", () => { if (loader) loader.hidden = true; if (errBox) errBox.hidden = false; });
+      const retry = slide.querySelector("[data-retry-vid]");
+      if (retry) {
+        retry.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (errBox) errBox.hidden = true;
+          if (loader) loader.hidden = false;
+          vid.load();
+          vid.play().catch(() => {});
+        });
+      }
+    });
+
+    // Smart Preloading (i and i + 1) & Auto-Play / Pause off-screen reels cleanly
     if ("IntersectionObserver" in window) {
       state.observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((en) => {
             const vid = en.target.querySelector("video.reel-media-video");
             if (!vid) return;
+            const idx = slides.indexOf(en.target);
             if (en.isIntersecting && en.intersectionRatio >= 0.6) {
+              vid.preload = "auto";
               vid.muted = state.muted;
               const spd = Number(vid.dataset.reelSpeed) || 1;
               if (spd > 0) vid.playbackRate = spd;
               vid.play().catch(() => {});
+              // Warm preload next reel (i + 1)
+              const nextVid = slides[idx + 1] && slides[idx + 1].querySelector("video.reel-media-video");
+              if (nextVid) nextVid.preload = "auto";
             } else {
               vid.pause();
+              if (idx > 1) vid.preload = "none";
             }
           });
         },
         { threshold: [0.6] }
       );
-      feed.querySelectorAll(".reel-slide").forEach((s) => state.observer.observe(s));
+      slides.forEach((s) => state.observer.observe(s));
     }
   }
 
@@ -321,23 +381,29 @@
     status.hidden = false;
 
     const sb = getSupabase();
-    let videoUrl = "";
-    if (sb) {
-      try {
-        const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
-        const path = `reels/reel_${Date.now()}.${ext}`;
-        const { error } = await sb.storage.from(getCfg().bucket).upload(path, file, {
-          contentType: file.type || "video/mp4",
-          upsert: true,
-        });
-        if (error) throw error;
-        const { data } = sb.storage.from(getCfg().bucket).getPublicUrl(path);
-        videoUrl = (data && data.publicUrl) || "";
-      } catch (err) {
-        status.textContent = `⚠️ Cloud upload failed (${err.message || "try smaller video"}). Showing locally.`;
-      }
+    if (!sb) {
+      status.textContent = "⚠️ Cloud storage isn't connected right now. Please check internet & try again.";
+      btn.disabled = false;
+      return;
     }
-    if (!videoUrl) videoUrl = URL.createObjectURL(file);
+    const safeUser = creator.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 24) || "family";
+    let videoUrl = "";
+    try {
+      const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+      const path = `reels/${Date.now()}_${safeUser}.${ext}`;
+      const { error } = await sb.storage.from(getCfg().bucket).upload(path, file, {
+        contentType: file.type || "video/mp4",
+        upsert: false,
+      });
+      if (error) throw error;
+      const { data } = sb.storage.from(getCfg().bucket).getPublicUrl(path);
+      videoUrl = (data && data.publicUrl) || "";
+      if (!videoUrl) throw new Error("Missing public video URL");
+    } catch (err) {
+      status.textContent = `❌ Upload failed (${err.message || "try a smaller video"}). Please try again.`;
+      btn.disabled = false;
+      return;
+    }
 
     const trackNames = {
       birthday: "Birthday Celebration Tune",
@@ -447,20 +513,24 @@
 
   async function postCameraReel({ blob, mime, creatorName, caption, stickerText, durationSec, filterName, speed, sound }) {
     const sb = getSupabase();
-    let videoUrl = "";
-    const ext = String(mime || "").includes("mp4") ? "mp4" : "webm";
-    if (sb) {
-      const path = `reels/cam_${Date.now()}.${ext}`;
-      const { error } = await sb.storage.from(getCfg().bucket).upload(path, blob, {
-        contentType: mime || "video/webm",
-        upsert: true,
-      });
-      if (!error) {
-        const { data } = sb.storage.from(getCfg().bucket).getPublicUrl(path);
-        videoUrl = (data && data.publicUrl) || "";
-      }
+    if (!sb) {
+      throw new Error("Cloud storage isn't connected right now. Please check your internet and try again.");
     }
-    if (!videoUrl) videoUrl = URL.createObjectURL(blob);
+    const safeUser = String(creatorName || "family").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 24) || "family";
+    const ext = String(mime || "").includes("mp4") ? "mp4" : "webm";
+    const path = `reels/${Date.now()}_${safeUser}.${ext}`;
+    const { error } = await sb.storage.from(getCfg().bucket).upload(path, blob, {
+      contentType: mime || "video/webm",
+      upsert: false,
+    });
+    if (error) {
+      throw new Error(`Video upload failed (${error.message || "try a shorter clip"}).`);
+    }
+    const { data } = sb.storage.from(getCfg().bucket).getPublicUrl(path);
+    const videoUrl = (data && data.publicUrl) || "";
+    if (!videoUrl) {
+      throw new Error("Could not get public video URL from cloud storage.");
+    }
 
     const soundMeta = sound || {};
     const newReel = {
@@ -527,10 +597,18 @@
 
     let tries = 0;
     const sync = () => {
-      if (getSupabase()) pullFromCloud();
-      else if (tries < 12) { tries++; setTimeout(sync, 300); }
+      if (getSupabase()) {
+        pullFromCloud();
+        connectRealtimeReels();
+      } else if (tries < 12) {
+        tries++;
+        setTimeout(sync, 300);
+      }
     };
     sync();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") pullFromCloud();
+    });
 
     // Top-right Create (+) button opens choice sheet ("Record with Camera" vs "Upload from Gallery")
     $("reelsOpenUploadBtn").addEventListener("click", () => { $("reelsCreateChoiceModal").hidden = false; });

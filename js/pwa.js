@@ -105,7 +105,7 @@ window.CF_PWA = (function () {
       title: "Chandragiri Family (చంద్రగిరి కుటుంబం)",
       text:
         customText ||
-        "చంద్రగిరి కుటుంబం (Chandragiri Family) App — Photos, Family Tree, Events, Greeting Cards, Video Maker & Singing Studio!",
+        "చంద్రగిరి కుటుంబం (Chandragiri Family) App — Photos, Family Tree, Events, Greeting Cards, Video Maker, Reels & Family Chat!",
       url: customUrl || APP_URL,
     };
     if (navigator.share) {
@@ -290,6 +290,22 @@ window.CF_PWA = (function () {
 
   function init() {
     registerSW();
+    // Auto-check for newly deployed Vercel versions on focus & reload cleanly when SW updates!
+    if ("serviceWorker" in navigator) {
+      let swReloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (swReloading) return;
+        swReloading = true;
+        location.reload();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          navigator.serviceWorker.getRegistration().then((reg) => {
+            if (reg) reg.update().catch(() => {});
+          }).catch(() => {});
+        }
+      });
+    }
     mountMobileInstallBanner();
     updateInstallButtons();
     checkExistingPushState();

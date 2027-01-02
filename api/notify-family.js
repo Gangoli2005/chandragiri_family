@@ -33,7 +33,7 @@ const DEFAULT_URLS = {
   birthday: "/events.html",
   event: "/events.html",
   wish: "/events.html#wishes",
-  recording: "/sing.html",
+  recording: "/reels.html",
   call: "/call.html?mode=app&join=1",
 };
 

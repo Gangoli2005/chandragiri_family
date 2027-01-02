@@ -1,7 +1,7 @@
 {
   "name": "Chandragiri Family",
   "short_name": "Chandragiri",
-  "description": "చంద్రగిరి కుటుంబం — Photos, Family Tree, Events, Greeting Cards, Video Maker & Singing Studio.",
+  "description": "చంద్రగిరి కుటుంబం — Photos, Family Tree, Events, Greeting Cards, Video Maker, Reels & Family Chat.",
   "start_url": "/index.html?mode=app",
   "scope": "/",
   "display": "standalone",

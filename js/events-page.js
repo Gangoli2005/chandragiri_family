@@ -555,6 +555,27 @@
       window.CF_MEMBER_PHOTOS.onChange(render);
     }
 
+    // Instant refresh across tabs & when returning to the app
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === CUSTOM_KEY || ev.key === REMINDER_KEY) render();
+      if (ev.key === GB_KEY) renderWishes();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") { render(); renderWishes(); }
+    });
+
+    // Subscribe to Supabase Realtime portrait/meta changes so events stay live across devices
+    const startEventsRealtime = () => {
+      const c = window.CF_CLOUD_CONFIG || {};
+      if (!c.supabaseUrl || !c.supabaseAnonKey || !window.supabase || typeof window.supabase.createClient !== "function") return;
+      const sb = window.supabase.createClient(c.supabaseUrl.trim(), c.supabaseAnonKey.trim());
+      const metaTable = (c.metaTableName || "family_meta").trim();
+      sb.channel("cf-events-live-v1")
+        .on("postgres_changes", { event: "*", schema: "public", table: metaTable, filter: "key=eq.member_portraits_v1" }, () => render())
+        .subscribe();
+    };
+    setTimeout(startEventsRealtime, 400);
+
     render();
     renderWishes();
   }
