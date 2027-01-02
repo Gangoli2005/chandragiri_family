@@ -1,0 +1,106 @@
+/**
+ * Chandragiri Family — Permanent Left Navigation Sidebar (Desktop >= 768px)
+ * - Strictly hidden on mobile phones (<= 767px) via css/desktop-sidebar.css
+ * - Highlights active page, preserves `?mode=app` when active, and includes
+ *   the collapsible "Family Branches (6)" dropdown accordion
+ */
+(function () {
+  "use strict";
+
+  function getActiveKey() {
+    const p = (location.pathname || "").toLowerCase();
+    if (p.endsWith("events.html")) return "events";
+    if (p.endsWith("cards.html")) return "cards";
+    if (p.endsWith("create-video.html")) return "video";
+    if (p.endsWith("reels.html")) return "reels";
+    if (p.endsWith("chat.html")) return "chat";
+    if (p.endsWith("call.html")) return "call";
+    if (p.endsWith("sing.html")) return "sing";
+    return "home";
+  }
+
+  function mountDesktopSidebar() {
+    if (document.getElementById("cfDesktopSidebar")) return;
+    const active = getActiveKey();
+    const isHome = active === "home";
+    const isApp = document.documentElement.classList.contains("is-installed-app");
+    const q = isApp ? "?mode=app" : "";
+
+    const links = [
+      { key: "home", icon: "🏠", label: "Home", href: `index.html${q}` },
+      { key: "events", icon: "🎉", label: "Events & Celebrations", href: `events.html${q}` },
+      { key: "cards", icon: "💌", label: "Greeting Cards", href: `cards.html${q}` },
+      { key: "video", icon: "🎬", label: "Video Maker", href: `create-video.html${q}` },
+      { key: "reels", icon: "🎞️", label: "Reels", href: `reels.html${q}` },
+      { key: "chat", icon: "💬", label: "Family Chat", href: `chat.html${q}` },
+      { key: "call", icon: "📹", label: "Video Call Room", href: `call.html${q}` },
+      { key: "sing", icon: "🎤", label: "Singing Studio", href: `sing.html${q}` },
+      { key: "gallery", icon: "📸", label: "Photo Gallery", href: isHome ? "#familiesSection" : `index.html${q}#familiesSection` },
+    ];
+
+    const aside = document.createElement("aside");
+    aside.id = "cfDesktopSidebar";
+    aside.className = "cf-dsb";
+    aside.setAttribute("aria-label", "Main navigation");
+    aside.innerHTML = `
+      <a class="cf-dsb-brand" href="index.html${q}">
+        <img src="assets/icons/icon-192.png" alt="" class="cf-dsb-logo" />
+        <div>
+          <strong>Chandragiri Family</strong>
+          <small>చంద్రగిరి కుటుంబం</small>
+        </div>
+      </a>
+      <nav class="cf-dsb-nav">
+        ${links
+          .map(
+            (l) => `
+          <a class="cf-dsb-link ${active === l.key ? "is-active" : ""}" href="${l.href}">
+            <span class="cf-dsb-ico" aria-hidden="true">${l.icon}</span>
+            <span>${l.label}</span>
+          </a>`
+          )
+          .join("")}
+        <details class="cf-dsb-branches">
+          <summary class="cf-dsb-link cf-dsb-branch-sum">
+            <span class="cf-dsb-sum-left">
+              <span class="cf-dsb-ico" aria-hidden="true">👨‍👩‍👧‍👦</span>
+              <span>Family Branches (6)</span>
+            </span>
+            <span class="cf-dsb-chev" aria-hidden="true">▼</span>
+          </summary>
+          <div class="cf-dsb-branch-list">
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kalyani-seenu">1. Kalyani &amp; Seenu <span>Jayashankar, Ramcharan</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="radha-balaji">2. Radha &amp; Balaji <span>Divyasree, Gangoli</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kanaka-subramanyam">3. Kanaka &amp; Subramanyam <span>Yaswanth, Rakshitha</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="venky-kalavathi">4. Venkatesh &amp; Kalavathi <span>Puneeth, Mahi</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="nandini-anandh">5. Nandhini &amp; Anandh <span>Dhanush, Madhav</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="kumari-ashok">6. Kumari &amp; Ashok <span>Yuvan, Koushal</span></button>
+            <button type="button" class="cf-dsb-branch-btn" data-dsb-branch="elders">🙏 Elders Heritage <span>Manikam, Gunasundaramma, Gowramma</span></button>
+          </div>
+        </details>
+      </nav>
+      <div class="cf-dsb-footer">
+        <button type="button" class="cf-dsb-foot-btn" data-cf-enable-push>🔔 Turn On Family Alerts</button>
+        <button type="button" class="cf-dsb-foot-btn" data-cf-admin-toggle>🔒 Admin Edit Mode</button>
+      </div>
+    `;
+    document.body.prepend(aside);
+
+    aside.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-dsb-branch]");
+      if (!b) return;
+      const bid = b.getAttribute("data-dsb-branch");
+      if (typeof window.CF_OPEN_BRANCH === "function") {
+        window.CF_OPEN_BRANCH(bid);
+      } else {
+        location.href = `index.html${q}${q ? "&" : "?"}branch=${encodeURIComponent(bid)}`;
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountDesktopSidebar);
+  } else {
+    mountDesktopSidebar();
+  }
+})();

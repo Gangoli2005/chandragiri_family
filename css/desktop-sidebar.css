@@ -1,0 +1,287 @@
+/* ==========================================================================
+   Chandragiri Family — Persistent Left Navigation Sidebar (Desktop >= 768px)
+   Mobile screens (<= 767px) keep the existing Mobile App & slide-out drawer
+   100% untouched!
+   ========================================================================== */
+
+/* Hidden on Mobile / Small Phone Screens */
+.cf-dsb {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  /* Hide old top horizontal navbars & mobile app chrome on desktop */
+  header.cf-nav-bar,
+  header.site-header,
+  .cf-mobile-app-header,
+  .cf-mobile-bottom-nav,
+  .cf-mobile-drawer-backdrop,
+  .cf-app-topbar,
+  .cf-app-tabbar,
+  .cf-app-drawer-backdrop {
+    display: none !important;
+  }
+
+  /* Two-Column Split Shell: Fixed 260px Left Sidebar + Scrolling Right Content */
+  html {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  body,
+  body.is-installed-app {
+    margin-left: 260px !important;
+    margin-top: 0 !important;
+    margin-right: 0 !important;
+    margin-bottom: 0 !important;
+    width: calc(100% - 260px) !important;
+    max-width: calc(100% - 260px) !important;
+    min-height: 100vh;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    box-sizing: border-box;
+  }
+
+  /* Left-Side Permanent Navigation Sidebar */
+  .cf-dsb {
+    display: flex !important;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    height: 100vh;
+    background: linear-gradient(180deg, #0f4c5c 0%, #09323d 100%);
+    color: #ffffff;
+    border-right: 1px solid rgba(253, 230, 138, 0.25);
+    box-shadow: 6px 0 28px rgba(15, 23, 42, 0.18);
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 400;
+    font-family: "Poppins", "Noto Sans Telugu", system-ui, sans-serif;
+    box-sizing: border-box;
+    padding: 18px 12px 16px;
+    gap: 14px;
+  }
+  .cf-dsb::-webkit-scrollbar { width: 5px; }
+  .cf-dsb::-webkit-scrollbar-thumb { background: rgba(253, 230, 138, 0.3); border-radius: 999px; }
+
+  .cf-dsb-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    text-decoration: none;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .cf-dsb-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: 2px solid #fde68a;
+    flex-shrink: 0;
+    object-fit: cover;
+  }
+  .cf-dsb-brand strong {
+    display: block;
+    font-size: 0.96rem;
+    line-height: 1.2;
+    color: #fde68a;
+  }
+  .cf-dsb-brand small {
+    display: block;
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+  }
+
+  .cf-dsb-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .cf-dsb-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border-left: 3px solid transparent;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    box-sizing: border-box;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cf-dsb-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+  .cf-dsb-link.is-active {
+    background: rgba(253, 230, 138, 0.18);
+    border-left-color: #fde68a;
+    color: #fde68a;
+    font-weight: 700;
+  }
+  .cf-dsb-ico {
+    width: 22px;
+    text-align: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  /* Collapsible Family Branches (6) Accordion */
+  .cf-dsb-branches {
+    margin-top: 4px;
+  }
+  .cf-dsb-branch-sum {
+    justify-content: space-between;
+    list-style: none;
+  }
+  .cf-dsb-branch-sum::-webkit-details-marker { display: none; }
+  .cf-dsb-sum-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cf-dsb-chev {
+    font-size: 0.7rem;
+    transition: transform 0.2s ease;
+    color: #fde68a;
+  }
+  .cf-dsb-branches[open] .cf-dsb-chev {
+    transform: rotate(180deg);
+  }
+  .cf-dsb-branch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 6px 4px 6px 12px;
+  }
+  .cf-dsb-branch-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+  .cf-dsb-branch-btn:hover {
+    background: rgba(253, 230, 138, 0.2);
+    border-color: rgba(253, 230, 138, 0.5);
+  }
+  .cf-dsb-branch-btn span {
+    display: block;
+    font-size: 0.65rem;
+    color: rgba(253, 230, 138, 0.85);
+    font-weight: 500;
+  }
+
+  .cf-dsb-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
+  }
+  .cf-dsb-foot-btn {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(253, 230, 138, 0.45);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fde68a;
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .cf-dsb-foot-btn:hover {
+    background: rgba(253, 230, 138, 0.2);
+  }
+
+  /* ==================== Adapt Full-Screen Fixed Interactive Pages to Right Panel ==================== */
+  /* Family Chat */
+  body.cf-chat-page .chat-shell,
+  body.cf-chat-page .chat-page-container,
+  body.is-installed-app.cf-chat-page .chat-shell,
+  body.is-installed-app.cf-chat-page .chat-page-container {
+    position: fixed !important;
+    top: 0 !important;
+    left: 260px !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: calc(100vw - 260px) !important;
+    max-width: calc(100vw - 260px) !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    border: none !important;
+    z-index: 50;
+  }
+
+  /* Family Reels Feed, Topbar, Mode Strip & 40-Template Gallery */
+  body.cf-reels-page .reels-topbar,
+  body.is-installed-app.cf-reels-page .reels-topbar {
+    left: 260px !important;
+    top: 0 !important;
+    right: 0 !important;
+    width: calc(100vw - 260px) !important;
+  }
+  body.cf-reels-page .reels-mode-strip,
+  body.is-installed-app.cf-reels-page .reels-mode-strip {
+    top: 12px !important;
+    left: calc(260px + (100vw - 260px) / 2) !important;
+  }
+  body.cf-reels-page .reels-feed,
+  body.is-installed-app.cf-reels-page .reels-feed {
+    left: 260px !important;
+    right: 0 !important;
+    width: calc(100vw - 260px) !important;
+    height: 100vh !important;
+  }
+  body.cf-reels-page .reel-slide {
+    height: 100vh;
+  }
+  body.cf-reels-page .reel-info-left {
+    bottom: 34px;
+  }
+  body.cf-reels-page .reel-actions-right {
+    bottom: 40px;
+  }
+  body.cf-reels-page .rt-gallery-view,
+  body.is-installed-app.cf-reels-page .rt-gallery-view {
+    left: 260px !important;
+    right: 0 !important;
+    width: calc(100vw - 260px) !important;
+    padding-top: 76px !important;
+    padding-bottom: 32px !important;
+  }
+
+  /* Welcome Intro & Celebration Spotlight stay centered in right area */
+  .welcome-intro {
+    left: 260px !important;
+    width: calc(100vw - 260px) !important;
+  }
+  .cf-csp-backdrop {
+    left: 260px !important;
+  }
+}
