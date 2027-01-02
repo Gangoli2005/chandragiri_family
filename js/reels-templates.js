@@ -1425,7 +1425,7 @@
     el.textContent = String(txt).slice(0, 18);
   }
 
-  function openStudio(tplId) {
+  function openStudio(tplId, remixOpts) {
     const tpl = TEMPLATES.find((t) => t.id === tplId);
     if (!tpl) return;
     stopPreview();
@@ -1434,15 +1434,24 @@
     state.photos = new Array(tpl.slots).fill(null);
     state.replaceSlotIdx = -1;
     state.dragSrcIdx = -1;
-    state.trackId = tpl.defaultTrack || "festival";
-    state.customAudioUrl = "";
-    state.customAudioName = "";
+    const song = (remixOpts && remixOpts.songData) || null;
+    state.trackId = (song && song.musicTrackId) || tpl.defaultTrack || "festival";
+    state.customAudioUrl = (song && /^https:\/\//i.test(String(song.audioUrl || ""))) ? song.audioUrl : "";
+    state.customAudioName = (song && (song.songTitle || song.name)) || "";
+    state.trimStart = (song && Number(song.trimStart)) || 0;
+    state.trimEnd = (song && Number(song.trimEnd)) || 0;
     state.elapsed = 0;
     $("rtStudioName").textContent = `${tpl.emoji} ${tpl.name}`;
     $("rtStudioMeta").textContent = `${tpl.slots} Photos • ${tpl.duration}s • ${MOTION_LABELS[tpl.motion] || tpl.motion}`;
     $("rtMusicSelect").value = state.trackId;
-    updateHeaderSongLabel();
-    $("rtStatus").textContent = "▶️ Live sample preview playing! Tap '+ Add / Replace Photos' to drop in your own photos.";
+    updateHeaderSongLabel(state.customAudioName);
+    const cap = $("rtCaptionInput");
+    if (cap) {
+      cap.value = remixOpts && remixOpts.promptPhotos ? `Template: ${tpl.name}` : "";
+    }
+    $("rtStatus").textContent = remixOpts && remixOpts.promptPhotos
+      ? `🎬 Remixing "${tpl.name}" with synced song! Tap '+ Add / Replace Photos' to choose your own photos.`
+      : "▶️ Live sample preview playing! Tap '+ Add / Replace Photos' to drop in your own photos.";
     $("rtStatus").hidden = false;
     $("rtStudioModal").hidden = false;
     document.body.classList.add("cf-rt-studio-open");
@@ -1785,20 +1794,49 @@
       const dl = $("rtDownloadBtn"), po = $("rtPostBtn"), st = $("rtStatus");
       dl.disabled = true; po.disabled = true;
       try {
+        const tpl = state.activeTpl;
         const { blob, mime, durationMs } = await renderAndExportBlob();
-        const secs = Math.max(1, Math.round((durationMs || state.activeTpl.duration * 1000) / 1000));
+        const secs = Math.max(1, Math.round((durationMs || tpl.duration * 1000) / 1000));
+        const filledCount = Math.max(1, activePhotos().length || tpl.slots);
+        const perSlotSec = Number((secs / filledCount).toFixed(2));
+        const slotDurations = Array.from({ length: filledCount }, () => perSlotSec);
         if (typeof state.onPostReel === "function") {
           const creator = localStorage.getItem("cf_caller_name") || "Family Member";
-          const caption = ($("rtCaptionInput").value || "").trim() || `${state.activeTpl.emoji} ${state.activeTpl.name} Reel!`;
+          const rawCap = ($("rtCaptionInput").value || "").trim();
+          const caption = rawCap || `${tpl.emoji} ${tpl.name} Reel!`;
+          const safeAudioUrl = /^https:\/\//i.test(String(state.customAudioUrl || "")) ? state.customAudioUrl : "";
+          const songTitle = state.customAudioName || ($("rtHeaderSongLbl") && $("rtHeaderSongLbl").textContent) || tpl.name;
           await state.onPostReel({
             blob,
             mime,
             creatorName: creator,
             caption,
             durationSec: secs,
-            filterName: state.activeTpl.name,
+            filterName: tpl.name,
             speed: 1,
-            sound: { name: state.activeTpl.name, musicTrackId: state.trackId, artist: creator },
+            templateId: tpl.id,
+            templateName: tpl.name,
+            slotCount: tpl.slots,
+            slotDurations,
+            styleId: tpl.cat || "memories",
+            showInReels: true,
+            showInVideos: true,
+            songData: {
+              songTitle,
+              artist: creator,
+              audioUrl: safeAudioUrl,
+              musicTrackId: state.trackId || tpl.defaultTrack || "festival",
+              trimStart: Number(state.trimStart) || 0,
+              trimEnd: Number(state.trimEnd) || secs,
+            },
+            sound: {
+              name: songTitle,
+              musicTrackId: state.trackId || tpl.defaultTrack || "festival",
+              artist: creator,
+              audioUrl: safeAudioUrl,
+              trimStart: Number(state.trimStart) || 0,
+              trimEnd: Number(state.trimEnd) || secs,
+            },
           });
           closeStudio();
         }

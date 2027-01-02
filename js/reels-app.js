@@ -213,11 +213,16 @@
       state.observer = null;
     }
 
-    feed.innerHTML = state.reels.map((r) => {
+    feed.innerHTML = state.reels.filter((r) => r && r.showInReels !== false).map((r) => {
       const isLiked = state.likedIds.has(r.id);
       const likeCount = Number(r.likes || 0) + (isLiked && !r._likedSeeded ? 0 : 0);
       const commentCount = Array.isArray(r.comments) ? r.comments.length : 0;
-      const canTemplate = r.kind !== "instagram" && r.template && Array.isArray(r.template.slots) && r.template.slots.length > 0;
+      const tplId = r.templateId || (r.template && r.template.templateId) || "";
+      const tplLabel = r.templateName || (r.template && r.template.name) || "";
+      const canTemplate = r.kind !== "instagram" && (Boolean(tplId) || (r.template && Array.isArray(r.template.slots) && r.template.slots.length > 0));
+      const tplBtnText = tplId && tplLabel
+        ? `🎬 Use Template • ${tplLabel}`
+        : `🎬 Use Template (${(r.template && r.template.slots ? r.template.slots.length : 5)} slots)`;
 
       let mediaHtml = "";
       if (r.kind === "instagram" && r.instaCode) {
@@ -258,7 +263,7 @@
           ${r.stickerText ? `<div class="reel-sticker-overlay">${esc(r.stickerText)}</div>` : ""}
           <div class="reel-vignette"></div>
           <div class="reel-info-left">
-            ${canTemplate ? `<button type="button" class="reel-use-template-btn" data-use-template="${esc(r.id)}">✨ Use Template (${r.template.slots.length} slots)</button>` : ""}
+            ${canTemplate ? `<button type="button" class="reel-use-template-btn" data-use-template="${esc(r.id)}">${esc(tplBtnText)}</button>` : ""}
             <div class="reel-creator-row">
               <div class="reel-creator-av">${esc(String(r.creatorName || "F").charAt(0).toUpperCase())}</div>
               <span class="reel-creator-name">${esc(r.creatorName || "Chandragiri Family")}</span>
@@ -364,21 +369,32 @@
   }
 
   function useTemplate(reelId) {
-    // Stay INSIDE the Reels Page — open the In-Page TikTok-style Template Studio!
+    // Stay INSIDE the Reels Page — open the In-Page Template Studio with exact templateId & songData!
     const r = state.reels.find((x) => x.id === reelId);
     if (window.CF_REELS_TEMPLATES && typeof window.CF_REELS_TEMPLATES.openStudio === "function") {
       pauseFeedVideos();
       const list = typeof window.CF_REELS_TEMPLATES.list === "function" ? window.CF_REELS_TEMPLATES.list() : [];
-      const catHint = (r && r.template && r.template.styleId) || "birthday";
-      const match = list.find((t) => t.id === reelId) || list.find((t) => t.cat === catHint) || list[0];
+      const exactTplId = (r && (r.templateId || (r.template && r.template.templateId))) || reelId;
+      const catHint = (r && (r.styleId || (r.template && r.template.styleId))) || "birthday";
+      const match = list.find((t) => t.id === exactTplId) || list.find((t) => t.cat === catHint) || list[0];
       if (match) {
-        // Switch mode pill to Templates visually & open studio right inside Reels page
+        const songData = (r && r.songData) || (r && r.template && {
+          songTitle: r.template.musicName,
+          artist: r.template.artist || r.creatorName,
+          audioUrl: r.template.audioUrl || r.videoUrl || "",
+          musicTrackId: r.template.musicTrackId || match.defaultTrack || "festival",
+          trimStart: Number(r.template.trimStart) || 0,
+          trimEnd: Number(r.template.trimEnd) || match.duration,
+        }) || null;
         document.querySelectorAll("[data-reels-mode]").forEach((b) => b.classList.toggle("active", b.dataset.reelsMode === "templates"));
-        window.CF_REELS_TEMPLATES.openStudio(match.id);
+        window.CF_REELS_TEMPLATES.openStudio(match.id, {
+          songData,
+          creditName: (r && (r.templateName || (r.template && r.template.name))) || match.name,
+          promptPhotos: true,
+        });
         return;
       }
     }
-    // Fallback: open in-page templates grid
     const tv = $("rtGalleryView");
     if (tv) {
       pauseFeedVideos();
@@ -559,7 +575,10 @@
     $("reelsSoundModal").hidden = true;
   }
 
-  async function postCameraReel({ blob, mime, creatorName, caption, stickerText, durationSec, filterName, speed, sound }) {
+  async function postCameraReel({
+    blob, mime, creatorName, caption, stickerText, durationSec, filterName, speed, sound,
+    templateId, templateName, slotCount, slotDurations, styleId, songData, showInReels, showInVideos,
+  }) {
     const sb = getSupabase();
     if (!sb) {
       throw new Error("Cloud storage isn't connected right now. Please check your internet and try again.");
@@ -589,30 +608,51 @@
     }
 
     const soundMeta = sound || {};
+    const sd = songData || {
+      songTitle: soundMeta.name || `Original Audio · ${creatorName}`,
+      artist: soundMeta.artist || creatorName,
+      audioUrl: /^https:\/\//i.test(String(soundMeta.audioUrl || "")) ? soundMeta.audioUrl : videoUrl,
+      musicTrackId: soundMeta.musicTrackId || "festival",
+      trimStart: Number(soundMeta.trimStart) || 0,
+      trimEnd: Number(soundMeta.trimEnd) || durationSec || 15,
+    };
+    const finalDur = Math.max(0, Math.round(Number(durationSec) || 0));
+    const finalSlots = Array.isArray(slotDurations) && slotDurations.length ? slotDurations : [1.5, 2.0, 1.5, 2.5];
     const newReel = {
-      id: `cam_${Date.now()}`,
+      id: templateId ? `tplreel_${Date.now()}` : `cam_${Date.now()}`,
       kind: "video",
       videoUrl,
       creatorName,
+      creatorPhoto: "",
       caption,
       stickerText: stickerText || "",
       speed: Number(speed) || 1,
       filterName: filterName || "Normal",
-      durationSec: Math.max(0, Math.round(Number(durationSec) || 0)),
+      duration: finalDur,
+      durationSec: finalDur,
+      templateId: templateId || "",
+      templateName: templateName || "",
+      slotCount: Number(slotCount) || finalSlots.length,
+      slotDurations: finalSlots,
+      songData: { ...sd, audioUrl: sd.audioUrl || videoUrl },
+      showInReels: showInReels !== false,
+      showInVideos: showInVideos !== false,
+      styleId: styleId || "festival",
       likes: 0,
       comments: [],
       createdAt: Date.now(),
       template: {
-        name: soundMeta.name || `${creatorName}'s Original Reel`,
+        templateId: templateId || "",
+        name: templateName || soundMeta.name || `${creatorName}'s Original Reel`,
         creatorName,
-        musicTrackId: soundMeta.musicTrackId || "festival",
-        musicName: soundMeta.name || `Original Audio · ${creatorName}`,
-        artist: soundMeta.artist || creatorName,
-        audioUrl: soundMeta.audioUrl || videoUrl,
-        trimStart: Number(soundMeta.trimStart) || 0,
-        trimEnd: Number(soundMeta.trimEnd) || durationSec || 15,
-        styleId: "festival",
-        slots: [1.5, 2.0, 1.5, 2.5],
+        musicTrackId: sd.musicTrackId || "festival",
+        musicName: sd.songTitle || `Original Audio · ${creatorName}`,
+        artist: sd.artist || creatorName,
+        audioUrl: sd.audioUrl || videoUrl,
+        trimStart: Number(sd.trimStart) || 0,
+        trimEnd: Number(sd.trimEnd) || finalDur || 15,
+        styleId: styleId || "festival",
+        slots: finalSlots,
       },
     };
     state.reels.unshift(newReel);
@@ -671,6 +711,24 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") pullFromCloud();
     });
+    // Support deep-link remix from Videos Page: reels.html?remixTpl=<templateId>&remixReel=<reelId>
+    const qParams = new URLSearchParams(location.search);
+    const remixTpl = qParams.get("remixTpl");
+    const remixReelId = qParams.get("remixReel");
+    if (remixTpl && window.CF_REELS_TEMPLATES && typeof window.CF_REELS_TEMPLATES.openStudio === "function") {
+      setTimeout(() => {
+        const srcReel = remixReelId ? state.reels.find((x) => x.id === remixReelId) : null;
+        const songData = (srcReel && srcReel.songData) || (srcReel && srcReel.template && {
+          songTitle: srcReel.template.musicName,
+          artist: srcReel.template.artist || srcReel.creatorName,
+          audioUrl: srcReel.template.audioUrl || srcReel.videoUrl || "",
+          musicTrackId: srcReel.template.musicTrackId || "festival",
+          trimStart: Number(srcReel.template.trimStart) || 0,
+          trimEnd: Number(srcReel.template.trimEnd) || 18,
+        }) || null;
+        window.CF_REELS_TEMPLATES.openStudio(remixTpl, { songData, promptPhotos: true });
+      }, 280);
+    }
     // Safety net polling so Mobile <-> Web stay in sync even if cellular WS drops
     setInterval(() => {
       if (document.visibilityState === "visible") pullFromCloud();

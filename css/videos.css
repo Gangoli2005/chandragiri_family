@@ -463,6 +463,8 @@ body.cf-videos-page {
 .vid-act-btn--gold { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fde68a; }
 .vid-act-btn--wa { background: #15803d; border-color: #4ade80; }
 .vid-act-btn--danger { background: rgba(220, 38, 38, 0.22); border-color: rgba(248, 113, 113, 0.6); color: #fecaca; }
+.vid-act-btn--tpl { background: linear-gradient(135deg, #5c162e, #0f4c5c); border-color: #fde68a; color: #fde68a; }
+.vid-act-btn[hidden] { display: none !important; }
 
 /* Upload Modal */
 .vid-modal {

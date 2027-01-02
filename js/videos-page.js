@@ -174,7 +174,7 @@
   }
 
   function getPlayableVideos() {
-    return state.allItems.filter((r) => r && (r.kind === "video" && r.videoUrl));
+    return state.allItems.filter((r) => r && r.kind === "video" && r.videoUrl && r.showInVideos !== false);
   }
 
   function getInstaVideos() {
@@ -279,6 +279,17 @@
     $("vtSub").textContent = `${item.creatorName || "Family Member"} • ${fmtDate(item.createdAt)}`;
     $("vtLikeCount").textContent = Number(item.likes || 0);
     $("vtLikeBtn").classList.toggle("is-liked", state.likedIds.has(item.id));
+    const tplBtn = $("vtUseTemplateBtn");
+    const tplId = item.templateId || (item.template && item.template.templateId) || "";
+    const tplName = item.templateName || (item.template && item.template.name) || "";
+    if (tplBtn) {
+      if (tplId) {
+        tplBtn.textContent = tplName ? `🎬 Use Template • ${tplName}` : "🎬 Use Template";
+        tplBtn.hidden = false;
+      } else {
+        tplBtn.hidden = true;
+      }
+    }
 
     const vid = $("vtVideo");
     const ifr = $("vtIframe");
@@ -585,6 +596,15 @@
       saveLocal();
       render();
       await pushToCloud();
+    });
+    $("vtUseTemplateBtn")?.addEventListener("click", () => {
+      const it = state.activeVideo;
+      if (!it) return;
+      const tplId = it.templateId || (it.template && it.template.templateId) || "";
+      if (!tplId) return;
+      const isApp = document.documentElement.classList.contains("is-installed-app");
+      const base = isApp ? "reels.html?mode=app&" : "reels.html?";
+      location.href = `${base}remixTpl=${encodeURIComponent(tplId)}&remixReel=${encodeURIComponent(it.id)}`;
     });
     $("vtDownloadBtn")?.addEventListener("click", () => downloadFullVideo(state.activeVideo));
     $("vtShareBtn")?.addEventListener("click", () => shareToWhatsApp(state.activeVideo));
