@@ -13,7 +13,7 @@
     birthday: {
       label: "Birthday Celebration",
       filter: "saturate(1.22) contrast(1.06) brightness(1.04)",
-      particles: "confetti",
+      particles: "none",
       accent: "#e11d74",
       gold: "#f59e0b",
       titleBg: "rgba(124, 45, 18, 0.82)",
@@ -22,7 +22,7 @@
     wedding: {
       label: "Wedding & Couple",
       filter: "sepia(0.18) saturate(1.24) brightness(1.04)",
-      particles: "petals",
+      particles: "none",
       accent: "#9f1239",
       gold: "#eab308",
       titleBg: "rgba(110, 26, 46, 0.82)",
@@ -31,7 +31,7 @@
     festival: {
       label: "Festival & Traditional",
       filter: "sepia(0.14) saturate(1.32) contrast(1.05) brightness(1.05)",
-      particles: "sparkles",
+      particles: "none",
       accent: "#c2410c",
       gold: "#f59e0b",
       titleBg: "rgba(124, 45, 18, 0.86)",
@@ -40,7 +40,7 @@
     memories: {
       label: "Sweet Memories",
       filter: "sepia(0.28) contrast(1.04) brightness(0.98)",
-      particles: "softGlow",
+      particles: "none",
       accent: "#7c2d12",
       gold: "#d97706",
       titleBg: "rgba(42, 28, 22, 0.82)",
@@ -49,7 +49,7 @@
     automix: {
       label: "Dynamic Auto-Mix",
       filter: "contrast(1.06) saturate(1.12)",
-      particles: "sparkles",
+      particles: "none",
       accent: "#1e293b",
       gold: "#f59e0b",
       titleBg: "rgba(30, 41, 59, 0.82)",
@@ -614,60 +614,8 @@
     ctx.restore();
   }
 
-  function drawParticles(ctx, W, H, t, kind) {
-    if (!kind) return;
-    ctx.save();
-    if (kind === "confetti") {
-      PARTICLES.forEach((p, i) => {
-        const px = ((p.x + Math.sin(t * 1.4 + p.phase) * 4) / 100) * W;
-        const py = (((p.y + t * 18 * p.spd) % 112) / 100) * H - 12;
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(t * 2.2 + p.phase);
-        ctx.fillStyle = p.col;
-        ctx.globalAlpha = 0.85;
-        ctx.fillRect(-p.sz * 0.6, -p.sz * 0.35, p.sz * 1.2, p.sz * 0.7);
-        ctx.restore();
-        // occasional soft floating balloon dot
-        if (i < 6) {
-          const bx = ((i * 17 + 8) / 100) * W;
-          const by = H - (((t * 32 * p.spd + i * 120) % (H + 90)));
-          ctx.globalAlpha = 0.25;
-          ctx.fillStyle = p.col;
-          ctx.beginPath();
-          ctx.arc(bx, by, Math.min(W, H) * 0.032, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-    } else if (kind === "petals") {
-      PARTICLES.slice(0, 26).forEach((p, i) => {
-        const px = ((p.x + Math.sin(t * 1.2 + p.phase) * 7) / 100) * W;
-        const py = (((p.y + t * 14 * p.spd) % 110) / 100) * H - 10;
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(t * 1.4 + p.phase);
-        ctx.fillStyle = i % 2 === 0 ? "#fb7185" : "#f59e0b";
-        ctx.globalAlpha = 0.76;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.sz * 0.85, p.sz * 0.45, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-    } else if (kind === "sparkles" || kind === "softGlow") {
-      const count = kind === "softGlow" ? 18 : 28;
-      PARTICLES.slice(0, count).forEach((p) => {
-        const px = (p.x / 100) * W + Math.sin(t * 0.9 + p.phase) * 14;
-        const py = (p.y / 100) * H + Math.cos(t * 0.8 + p.phase) * 12;
-        const pulse = 0.35 + 0.55 * Math.abs(Math.sin(t * 2.1 + p.phase));
-        const r = Math.min(W, H) * (kind === "softGlow" ? 0.018 : 0.008) * pulse + 2;
-        ctx.globalAlpha = pulse * 0.75;
-        ctx.fillStyle = "#fde68a";
-        ctx.beginPath();
-        ctx.arc(px, py, r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-    ctx.restore();
+  function drawParticles() {
+    // Clean distraction-free video studio: no falling flowers, confetti, petals, or sparkles.
   }
 
   function roundRectPath(ctx, x, y, w, h, r) {
@@ -760,15 +708,7 @@
       drawItem(ctx, curItem, W, H, localP, transType, 1, 0, 0);
     }
 
-    // Animated Celebration Particles
-    drawParticles(ctx, W, H, clampedT, st.particles);
-
-    // Subtle warm frame border matching website theme
-    ctx.save();
-    ctx.strokeStyle = "rgba(245, 198, 92, 0.55)";
-    ctx.lineWidth = Math.max(4, Math.min(W, H) * 0.008);
-    ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, W - ctx.lineWidth, H - ctx.lineWidth);
-    ctx.restore();
+    // Clean edge-to-edge video frame (no falling particles or celebration overlays)
 
     // Opening Title Banner (first 3.6 seconds)
     const title = (state.titleText || "").trim();
