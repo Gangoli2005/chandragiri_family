@@ -1,11 +1,10 @@
 /* ==========================================================================
-   Chandragiri Family — 60fps Multi-Directional Celebration Motion Layer
-   4 synchronized GPU-accelerated streams (translate3d + opacity only!):
-     1. Falling Down from Top (mini gold portraits + wish pills + confetti)
-     2. Floating Upward from Bottom (glowing balloons + photo bubbles)
-     3. Gliding In from Left (featured portrait frame + ribbon banner)
-     4. Gliding In from Right (wish card + matching portrait tile)
-   pointer-events: none on particle layer so everything underneath stays tappable!
+   Chandragiri Family — 24-Hour Continuous Multi-Color Celebration Motion
+   Active ALL DAY LONG (00:00:00 – 23:59:59 IST / Asia/Kolkata) on Home Page!
+   Cycles through 6 vibrant glowing festive colors:
+     Gold (#F59E0B) • Rose (#EC4899) • Emerald (#10B981)
+     Violet (#8B5CF6) • Coral (#F97316) • Sky Cyan (#06B6D4)
+   GPU-accelerated translate3d + pointer-events: none for silky 60fps!
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -18,31 +17,39 @@
 .cfm-layer {
   position: fixed;
   inset: 0;
-  z-index: 4200;
+  z-index: 3800;
   pointer-events: none;
   overflow: hidden;
 }
 .cfm-layer[hidden] { display: none !important; }
 
-/* ==================== 1. Falling Down from Top ==================== */
+/* Vibrant Color Ring Tokens */
+.cfm-c-gold    { --c1: #f59e0b; --c2: #fde68a; --glow: rgba(245, 158, 11, 0.55); --ink: #78350f; }
+.cfm-c-rose    { --c1: #ec4899; --c2: #fbcfe8; --glow: rgba(236, 72, 153, 0.55); --ink: #831843; }
+.cfm-c-emerald { --c1: #10b981; --c2: #a7f3d0; --glow: rgba(16, 185, 129, 0.52); --ink: #064e3b; }
+.cfm-c-violet  { --c1: #8b5cf6; --c2: #ddd6fe; --glow: rgba(139, 92, 246, 0.55); --ink: #4c1d95; }
+.cfm-c-coral   { --c1: #f97316; --c2: #fed7aa; --glow: rgba(249, 115, 22, 0.55); --ink: #7c2d12; }
+.cfm-c-cyan    { --c1: #06b6d4; --c2: #cffafe; --glow: rgba(6, 182, 212, 0.52);  --ink: #164e63; }
+
+/* ==================== 1. Gentle Swaying Fall (Top -> Bottom, Infinite) ==================== */
 .cfm-fall-item {
   position: absolute;
-  top: -120px;
+  top: -130px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px 5px 5px;
+  padding: 5px 13px 5px 5px;
   border-radius: 999px;
-  background: rgba(255, 252, 245, 0.92);
-  border: 2px solid #d4962a;
-  box-shadow: 0 10px 26px rgba(92, 22, 46, 0.24);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), var(--c2));
+  border: 2.5px solid var(--c1);
+  box-shadow: 0 0 18px var(--glow), 0 8px 22px rgba(0, 0, 0, 0.16);
   font-family: "Plus Jakarta Sans", "Noto Sans Telugu", sans-serif;
   font-size: 0.78rem;
   font-weight: 800;
-  color: #5c162e;
+  color: var(--ink);
   white-space: nowrap;
   will-change: transform, opacity;
-  animation: cfmFallDown var(--dur, 7.5s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0s) forwards;
+  animation: cfmFallSway var(--dur, 10s) ease-in-out var(--delay, 0s) infinite;
 }
 .cfm-fall-item img {
   width: 38px;
@@ -50,140 +57,148 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: center top;
-  border: 2px solid #f0c060;
+  border: 2px solid var(--c1);
 }
-@keyframes cfmFallDown {
-  0% { transform: translate3d(0, 0, 0) rotate(-7deg); opacity: 0; }
-  10% { opacity: 1; }
-  35% { transform: translate3d(16px, 38vh, 0) rotate(6deg); }
-  65% { transform: translate3d(-15px, 72vh, 0) rotate(-8deg); opacity: 1; }
-  100% { transform: translate3d(10px, 118vh, 0) rotate(7deg); opacity: 0; }
+.cfm-fall-item.is-rounded img {
+  border-radius: 10px;
+}
+@keyframes cfmFallSway {
+  0%   { transform: translate3d(0, 0, 0) rotate(-12deg); opacity: 0; }
+  8%   { opacity: 0.96; }
+  30%  { transform: translate3d(22px, 34vh, 0) rotate(10deg); }
+  58%  { transform: translate3d(-20px, 68vh, 0) rotate(-11deg); opacity: 0.95; }
+  88%  { transform: translate3d(16px, 104vh, 0) rotate(12deg); opacity: 0.8; }
+  100% { transform: translate3d(0, 122vh, 0) rotate(-8deg); opacity: 0; }
 }
 
-/* Festive Confetti Bits */
+/* Continuous Festive Confetti */
 .cfm-confetti {
   position: absolute;
-  top: -24px;
-  width: 10px;
-  height: 16px;
+  top: -20px;
+  width: 9px;
+  height: 15px;
   border-radius: 3px;
+  background: var(--c1);
+  box-shadow: 0 0 8px var(--glow);
   will-change: transform, opacity;
-  animation: cfmConfettiFall var(--dur, 6s) linear var(--delay, 0s) forwards;
+  animation: cfmConfettiLoop var(--dur, 8s) linear var(--delay, 0s) infinite;
 }
-@keyframes cfmConfettiFall {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.95; }
-  100% { transform: translate3d(var(--drift, 28px), 112vh, 0) rotate(540deg); opacity: 0; }
+@keyframes cfmConfettiLoop {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.92; }
+  100% { transform: translate3d(var(--drift, 32px), 114vh, 0) rotate(560deg); opacity: 0; }
 }
 
-/* ==================== 2. Floating Upward from Bottom ==================== */
+/* ==================== 2. Floating Balloon Rise (Bottom -> Top, Infinite) ==================== */
 .cfm-rise-bubble {
   position: absolute;
   bottom: -140px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px;
-  border-radius: 50%;
-  width: 96px;
-  height: 96px;
   justify-content: center;
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.72), rgba(240, 192, 96, 0.42));
-  border: 2px solid rgba(253, 230, 138, 0.85);
-  box-shadow: 0 0 28px rgba(212, 150, 42, 0.42), inset 0 2px 10px rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(6px);
+  gap: 4px;
+  width: 94px;
+  height: 94px;
+  padding: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.85), var(--c2) 60%, var(--c1));
+  border: 2.5px solid var(--c1);
+  box-shadow: 0 0 26px var(--glow), inset 0 2px 10px rgba(255, 255, 255, 0.8);
   will-change: transform, opacity;
-  animation: cfmRiseUp var(--dur, 8s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) forwards;
+  animation: cfmBalloonRise var(--dur, 11s) ease-in-out var(--delay, 0s) infinite;
 }
 .cfm-rise-bubble img {
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   object-fit: cover;
   object-position: center top;
-  border: 2px solid #fff;
+  border: 2px solid #ffffff;
 }
 .cfm-rise-bubble span {
   font-size: 0.62rem;
   font-weight: 800;
-  color: #5c162e;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 1px 6px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 1px 7px;
   border-radius: 999px;
   max-width: 82px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@keyframes cfmRiseUp {
-  0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
-  14% { opacity: 1; transform: translate3d(12px, -18vh, 0) scale(1); }
-  55% { transform: translate3d(-14px, -62vh, 0) scale(1.04); opacity: 0.95; }
-  100% { transform: translate3d(8px, -122vh, 0) scale(0.92); opacity: 0; }
+@keyframes cfmBalloonRise {
+  0%   { transform: translate3d(0, 0, 0) scale(0.84); opacity: 0; }
+  12%  { opacity: 0.94; transform: translate3d(14px, -18vh, 0) scale(1); }
+  52%  { transform: translate3d(-16px, -62vh, 0) scale(1.06); opacity: 0.94; }
+  90%  { opacity: 0.5; }
+  100% { transform: translate3d(10px, -124vh, 0) scale(0.9); opacity: 0; }
 }
 
-/* ==================== 3 & 4. Gliding In from Left & Right Sides ==================== */
+/* ==================== 3. Side-Gliding Ribbon Entrances (Left & Right, Infinite) ==================== */
 .cfm-glide {
   position: absolute;
   top: var(--top, 26%);
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 9px 14px;
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(92, 22, 46, 0.92), rgba(40, 14, 28, 0.94));
-  border: 2px solid #f0c060;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
-  color: #fff;
-  max-width: 260px;
+  background: linear-gradient(135deg, rgba(24, 14, 28, 0.92), var(--c1));
+  border: 2px solid var(--c2);
+  box-shadow: 0 0 26px var(--glow), 0 14px 34px rgba(0, 0, 0, 0.32);
+  color: #ffffff;
+  max-width: 255px;
   will-change: transform, opacity;
 }
 .cfm-glide img {
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   object-fit: cover;
   object-position: center top;
-  border: 2.5px solid #fde68a;
+  border: 2.5px solid #ffffff;
   flex-shrink: 0;
 }
 .cfm-glide strong {
   display: block;
   font-family: "Playfair Display", Georgia, serif;
-  font-size: 0.96rem;
-  color: #fde68a;
+  font-size: 0.92rem;
+  color: #ffffff;
   line-height: 1.2;
 }
 .cfm-glide small {
   display: block;
   font-family: "Noto Sans Telugu", sans-serif;
-  font-size: 0.72rem;
-  color: #fff7ed;
+  font-size: 0.7rem;
+  color: var(--c2);
 }
 
 .cfm-glide--left {
-  left: 20px;
-  animation: cfmGlideLeft 6.5s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.3s) forwards;
+  left: 16px;
+  animation: cfmGlideLeftLoop 12s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.4s) infinite;
 }
-@keyframes cfmGlideLeft {
-  0% { transform: translate3d(-135%, 0, 0); opacity: 0; }
-  18%, 72% { transform: translate3d(0, 0, 0); opacity: 1; }
-  100% { transform: translate3d(-135%, 0, 0); opacity: 0; }
+@keyframes cfmGlideLeftLoop {
+  0%, 10%  { transform: translate3d(-140%, 0, 0) scale(0.95); opacity: 0; }
+  20%      { transform: translate3d(0, 0, 0) scale(1.05); opacity: 1; }
+  25%, 52% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  62%, 100%{ transform: translate3d(-140%, 0, 0) scale(0.95); opacity: 0; }
 }
 
 .cfm-glide--right {
-  right: 20px;
+  right: 16px;
   flex-direction: row-reverse;
   text-align: right;
-  animation: cfmGlideRight 6.5s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.55s) forwards;
+  animation: cfmGlideRightLoop 12s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 2.2s) infinite;
 }
-@keyframes cfmGlideRight {
-  0% { transform: translate3d(135%, 0, 0); opacity: 0; }
-  18%, 72% { transform: translate3d(0, 0, 0); opacity: 1; }
-  100% { transform: translate3d(135%, 0, 0); opacity: 0; }
+@keyframes cfmGlideRightLoop {
+  0%, 10%  { transform: translate3d(140%, 0, 0) scale(0.95); opacity: 0; }
+  20%      { transform: translate3d(0, 0, 0) scale(1.05); opacity: 1; }
+  25%, 52% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  62%, 100%{ transform: translate3d(140%, 0, 0) scale(0.95); opacity: 0; }
 }
 
-/* ==================== Accessible Replay / Celebrate Floating Pill ==================== */
+/* ==================== Floating Toggle / Celebrate Button ==================== */
 .cfm-replay-btn {
   position: fixed;
   right: 16px;
@@ -192,16 +207,16 @@
   padding: 10px 16px;
   border-radius: 999px;
   border: 1.5px solid #fde68a;
-  background: linear-gradient(135deg, #5c162e 0%, #9a3412 55%, #d4962a 100%);
+  background: linear-gradient(135deg, #5c162e 0%, #ec4899 52%, #f59e0b 100%);
   color: #ffffff;
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 10px 28px rgba(92, 22, 46, 0.38);
+  box-shadow: 0 10px 26px rgba(92, 22, 46, 0.38);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.cfm-replay-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(212, 150, 42, 0.45); }
+.cfm-replay-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(236, 72, 153, 0.44); }
 
 @media (max-width: 767px) {
   .cfm-replay-btn {
@@ -210,8 +225,8 @@
     padding: 8px 13px;
     font-size: 0.72rem;
   }
-  .cfm-glide { max-width: 195px; padding: 7px 10px; gap: 7px; }
-  .cfm-glide img { width: 40px; height: 40px; }
-  .cfm-glide strong { font-size: 0.8rem; }
-  .cfm-glide small { font-size: 0.64rem; }
+  .cfm-glide { max-width: 192px; padding: 7px 10px; gap: 7px; }
+  .cfm-glide img { width: 38px; height: 38px; }
+  .cfm-glide strong { font-size: 0.78rem; }
+  .cfm-glide small { font-size: 0.62rem; }
 }
